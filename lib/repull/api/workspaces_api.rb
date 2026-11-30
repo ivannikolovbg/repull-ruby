@@ -19,6 +19,63 @@ module Repull
     def initialize(api_client = ApiClient.default)
       @api_client = api_client
     end
+    # Open a demo sandbox
+    # Opens a demo sandbox for this workspace, so you (or your coding agent) can build before connecting a real account: three listings with a year of calendar, about 190 reservations with guests, conversations and messages, reviews, inquiries and payouts, all made up. Returns the existing sandbox when there is one (200), so calling it again is safe; a new one is 201. Read it with your own API key plus `X-Workspace-Id: <workspaceId>`. It is read-only: every write is refused with `403 sandbox_read_only`, which names the real connect step, and every response from it carries `isDemo: true` and the `X-Repull-Demo: true` header. A sandbox is not a sub-workspace: it is not on your plan and its listings are never billed.
+    # @param [Hash] opts the optional parameters
+    # @return [CreateSandbox200Response]
+    def create_sandbox(opts = {})
+      data, _status_code, _headers = create_sandbox_with_http_info(opts)
+      data
+    end
+
+    # Open a demo sandbox
+    # Opens a demo sandbox for this workspace, so you (or your coding agent) can build before connecting a real account: three listings with a year of calendar, about 190 reservations with guests, conversations and messages, reviews, inquiries and payouts, all made up. Returns the existing sandbox when there is one (200), so calling it again is safe; a new one is 201. Read it with your own API key plus &#x60;X-Workspace-Id: &lt;workspaceId&gt;&#x60;. It is read-only: every write is refused with &#x60;403 sandbox_read_only&#x60;, which names the real connect step, and every response from it carries &#x60;isDemo: true&#x60; and the &#x60;X-Repull-Demo: true&#x60; header. A sandbox is not a sub-workspace: it is not on your plan and its listings are never billed.
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(CreateSandbox200Response, Integer, Hash)>] CreateSandbox200Response data, response status code and response headers
+    def create_sandbox_with_http_info(opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: WorkspacesApi.create_sandbox ...'
+      end
+      # resource path
+      local_var_path = '/v1/sandbox'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'CreateSandbox200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"WorkspacesApi.create_sandbox",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: WorkspacesApi#create_sandbox\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Deactivate a workspace
     # Offboard one of your customers. Disconnects every account still connected in the sub-workspace (Airbnb hosts, Booking.com properties, Vrbo sign-ins, PMSs), deactivates its listings so they stop counting toward your plan, and marks the workspace inactive. Nothing is deleted: its listings, reservations and conversations are kept, and it stays in `GET /v1/workspaces` with `active: false` and `deactivatedAt`. Nothing is changed on the channels themselves. Calling it again is safe. Undo it with `POST /v1/workspaces/{workspaceId}/reactivate`. Workspace names don't have to be unique; the `workspaceId` (or your own `externalRef`) identifies a workspace.
     # @param workspace_id [String] A &#x60;workspaceId&#x60; from &#x60;GET /v1/workspaces&#x60;.
@@ -78,6 +135,63 @@ module Repull
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: WorkspacesApi#deactivate_workspace\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Get the demo sandbox
+    # The demo sandbox this workspace opened with `POST /v1/sandbox`, or `404` when it has none. Call it on your own workspace (no `X-Workspace-Id`).
+    # @param [Hash] opts the optional parameters
+    # @return [GetSandbox200Response]
+    def get_sandbox(opts = {})
+      data, _status_code, _headers = get_sandbox_with_http_info(opts)
+      data
+    end
+
+    # Get the demo sandbox
+    # The demo sandbox this workspace opened with &#x60;POST /v1/sandbox&#x60;, or &#x60;404&#x60; when it has none. Call it on your own workspace (no &#x60;X-Workspace-Id&#x60;).
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(GetSandbox200Response, Integer, Hash)>] GetSandbox200Response data, response status code and response headers
+    def get_sandbox_with_http_info(opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: WorkspacesApi.get_sandbox ...'
+      end
+      # resource path
+      local_var_path = '/v1/sandbox'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetSandbox200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"WorkspacesApi.get_sandbox",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: WorkspacesApi#get_sandbox\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

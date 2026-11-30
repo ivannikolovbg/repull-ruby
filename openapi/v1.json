@@ -88,7 +88,7 @@
     },
     {
       "name": "Workspaces",
-      "description": "Sub-workspaces \u2014 one per customer of yours. Open one with `POST /v1/connect` and `workspace`, then read and write its data with `X-Workspace-Id`."
+      "description": "Sub-workspaces \u2014 one per customer of yours. Open one with `POST /v1/connect` and `workspace`, then read and write its data with `X-Workspace-Id`. Also your demo sandbox (`POST /v1/sandbox`): read-only made-up data to build against before you connect a real account, read with the same header."
     },
     {
       "name": "Migrate",
@@ -75754,6 +75754,265 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/v1/sandbox": {
+      "get": {
+        "operationId": "getSandbox",
+        "summary": "Get the demo sandbox",
+        "description": "The demo sandbox this workspace opened with `POST /v1/sandbox`, or `404` when it has none. Call it on your own workspace (no `X-Workspace-Id`).",
+        "tags": [
+          "Workspaces"
+        ],
+        "responses": {
+          "200": {
+            "description": "The sandbox",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "workspaceId": {
+                          "type": "string",
+                          "description": "Send it as `X-Workspace-Id` with your own API key to read the sandbox.",
+                          "example": "2210"
+                        },
+                        "name": {
+                          "type": "string",
+                          "example": "Acme Rentals (demo sandbox)"
+                        },
+                        "isDemo": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ],
+                          "description": "Always true. Every write to the sandbox is refused with `403 sandbox_read_only`."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "counts": {
+                          "type": "object",
+                          "properties": {
+                            "listings": {
+                              "type": "integer",
+                              "example": 3
+                            },
+                            "reservations": {
+                              "type": "integer",
+                              "example": 193
+                            },
+                            "conversations": {
+                              "type": "integer",
+                              "example": 195
+                            },
+                            "reviews": {
+                              "type": "integer",
+                              "example": 118
+                            }
+                          }
+                        },
+                        "usage": {
+                          "type": "string",
+                          "description": "How to call the sandbox, in one sentence."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createSandbox",
+        "summary": "Open a demo sandbox",
+        "description": "Opens a demo sandbox for this workspace, so you (or your coding agent) can build before connecting a real account: three listings with a year of calendar, about 190 reservations with guests, conversations and messages, reviews, inquiries and payouts, all made up. Returns the existing sandbox when there is one (200), so calling it again is safe; a new one is 201. Read it with your own API key plus `X-Workspace-Id: <workspaceId>`. It is read-only: every write is refused with `403 sandbox_read_only`, which names the real connect step, and every response from it carries `isDemo: true` and the `X-Repull-Demo: true` header. A sandbox is not a sub-workspace: it is not on your plan and its listings are never billed.",
+        "tags": [
+          "Workspaces"
+        ],
+        "responses": {
+          "200": {
+            "description": "The sandbox already existed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "workspaceId": {
+                              "type": "string",
+                              "description": "Send it as `X-Workspace-Id` with your own API key to read the sandbox.",
+                              "example": "2210"
+                            },
+                            "name": {
+                              "type": "string",
+                              "example": "Acme Rentals (demo sandbox)"
+                            },
+                            "isDemo": {
+                              "type": "boolean",
+                              "enum": [
+                                true
+                              ],
+                              "description": "Always true. Every write to the sandbox is refused with `403 sandbox_read_only`."
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "counts": {
+                              "type": "object",
+                              "properties": {
+                                "listings": {
+                                  "type": "integer",
+                                  "example": 3
+                                },
+                                "reservations": {
+                                  "type": "integer",
+                                  "example": 193
+                                },
+                                "conversations": {
+                                  "type": "integer",
+                                  "example": 195
+                                },
+                                "reviews": {
+                                  "type": "integer",
+                                  "example": 118
+                                }
+                              }
+                            },
+                            "usage": {
+                              "type": "string",
+                              "description": "How to call the sandbox, in one sentence."
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "created": {
+                              "type": "boolean",
+                              "enum": [
+                                false
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Sandbox opened",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "workspaceId": {
+                              "type": "string",
+                              "description": "Send it as `X-Workspace-Id` with your own API key to read the sandbox.",
+                              "example": "2210"
+                            },
+                            "name": {
+                              "type": "string",
+                              "example": "Acme Rentals (demo sandbox)"
+                            },
+                            "isDemo": {
+                              "type": "boolean",
+                              "enum": [
+                                true
+                              ],
+                              "description": "Always true. Every write to the sandbox is refused with `403 sandbox_read_only`."
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "counts": {
+                              "type": "object",
+                              "properties": {
+                                "listings": {
+                                  "type": "integer",
+                                  "example": 3
+                                },
+                                "reservations": {
+                                  "type": "integer",
+                                  "example": 193
+                                },
+                                "conversations": {
+                                  "type": "integer",
+                                  "example": 195
+                                },
+                                "reviews": {
+                                  "type": "integer",
+                                  "example": 118
+                                }
+                              }
+                            },
+                            "usage": {
+                              "type": "string",
+                              "description": "How to call the sandbox, in one sentence."
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "created": {
+                              "type": "boolean",
+                              "enum": [
+                                true
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       }

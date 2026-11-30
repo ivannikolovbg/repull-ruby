@@ -4,9 +4,77 @@ All URIs are relative to *https://api.repull.dev*
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
+| [**create_sandbox**](WorkspacesApi.md#create_sandbox) | **POST** /v1/sandbox | Open a demo sandbox |
 | [**deactivate_workspace**](WorkspacesApi.md#deactivate_workspace) | **POST** /v1/workspaces/{workspaceId}/deactivate | Deactivate a workspace |
+| [**get_sandbox**](WorkspacesApi.md#get_sandbox) | **GET** /v1/sandbox | Get the demo sandbox |
 | [**list_workspaces**](WorkspacesApi.md#list_workspaces) | **GET** /v1/workspaces | List workspaces |
 | [**reactivate_workspace**](WorkspacesApi.md#reactivate_workspace) | **POST** /v1/workspaces/{workspaceId}/reactivate | Reactivate a workspace |
+
+
+## create_sandbox
+
+> <CreateSandbox200Response> create_sandbox
+
+Open a demo sandbox
+
+Opens a demo sandbox for this workspace, so you (or your coding agent) can build before connecting a real account: three listings with a year of calendar, about 190 reservations with guests, conversations and messages, reviews, inquiries and payouts, all made up. Returns the existing sandbox when there is one (200), so calling it again is safe; a new one is 201. Read it with your own API key plus `X-Workspace-Id: <workspaceId>`. It is read-only: every write is refused with `403 sandbox_read_only`, which names the real connect step, and every response from it carries `isDemo: true` and the `X-Repull-Demo: true` header. A sandbox is not a sub-workspace: it is not on your plan and its listings are never billed.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::WorkspacesApi.new
+
+begin
+  # Open a demo sandbox
+  result = api_instance.create_sandbox
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling WorkspacesApi->create_sandbox: #{e}"
+end
+```
+
+#### Using the create_sandbox_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<CreateSandbox200Response>, Integer, Hash)> create_sandbox_with_http_info
+
+```ruby
+begin
+  # Open a demo sandbox
+  data, status_code, headers = api_instance.create_sandbox_with_http_info
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <CreateSandbox200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling WorkspacesApi->create_sandbox_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**CreateSandbox200Response**](CreateSandbox200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
 
 
 ## deactivate_workspace
@@ -67,6 +135,72 @@ end
 ### Return type
 
 [**DeactivateWorkspace200Response**](DeactivateWorkspace200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_sandbox
+
+> <GetSandbox200Response> get_sandbox
+
+Get the demo sandbox
+
+The demo sandbox this workspace opened with `POST /v1/sandbox`, or `404` when it has none. Call it on your own workspace (no `X-Workspace-Id`).
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::WorkspacesApi.new
+
+begin
+  # Get the demo sandbox
+  result = api_instance.get_sandbox
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling WorkspacesApi->get_sandbox: #{e}"
+end
+```
+
+#### Using the get_sandbox_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<GetSandbox200Response>, Integer, Hash)> get_sandbox_with_http_info
+
+```ruby
+begin
+  # Get the demo sandbox
+  data, status_code, headers = api_instance.get_sandbox_with_http_info
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <GetSandbox200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling WorkspacesApi->get_sandbox_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**GetSandbox200Response**](GetSandbox200Response.md)
 
 ### Authorization
 
