@@ -8926,6 +8926,16 @@
             "format": "date-time",
             "nullable": true
           },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When Repull first stored this reservation."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When Repull last changed this reservation."
+          },
           "airbnb": {
             "allOf": [
               {
@@ -19370,7 +19380,7 @@
             "items": {
               "$ref": "#/components/schemas/TiketChildPrice"
             },
-            "description": "Children prices. **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`."
+            "description": "Children prices for `rates`, one entry per age band. The bands must match the age groups set for the property in the tiket.com extranet. Can be sent with `price` or `occupancyPrices`, or on its own. Each room type and rate plan keeps its own children prices, and they are read back after the write."
           },
           "currency": {
             "type": "string",
@@ -23811,7 +23821,7 @@
                   "locale": {
                     "type": "string",
                     "nullable": true,
-                    "description": "Optional UI language for the hosted Connect pages. Accepts any supported locale code (currently `en`, `fr`, `de`, `es`, `it`, `nl`). When set it pins the language for the whole flow, overriding the workspace `default_language`. Unknown codes are ignored and the page falls back to the workspace default, then `Accept-Language`, then `en`. The end user can still override per-visit with a `?locale=` query param on the hosted page.",
+                    "description": "Optional UI language for the hosted Connect pages. Accepts any supported locale code (currently `en`, `fr`, `de`, `es`, `it`, `nl`, `pt`, `pl`, `vi`, `id`, `th`, `zh`, `ja`, `he`; `he` renders right to left). When set it pins the language for the whole flow, overriding the workspace `default_language`. Unknown codes are ignored and the page falls back to the workspace default, then `Accept-Language`, then `en`. The end user can still override per-visit with a `?locale=` query param on the hosted page.",
                     "example": "fr"
                   },
                   "purpose": {
@@ -24088,7 +24098,7 @@
                   "locale": {
                     "type": "string",
                     "nullable": true,
-                    "description": "Airbnb and Booking.com \u2014 optional UI language for the hosted Connect pages. Accepts any supported locale code (currently `en`, `fr`, `de`, `es`, `it`, `nl`); unknown codes are ignored and resolution falls back to the workspace `default_language`, then `Accept-Language`, then `en`.",
+                    "description": "Airbnb and Booking.com \u2014 optional UI language for the hosted Connect pages. Accepts any supported locale code (currently `en`, `fr`, `de`, `es`, `it`, `nl`, `pt`, `pl`, `vi`, `id`, `th`, `zh`, `ja`, `he`; `he` renders right to left); unknown codes are ignored and resolution falls back to the workspace `default_language`, then `Accept-Language`, then `en`.",
                     "example": "fr"
                   }
                 }
@@ -45433,7 +45443,7 @@
       "put": {
         "operationId": "update_tiket_availability",
         "summary": "Write tiket.com rates, availability or restrictions",
-        "description": "`type` selects the write:\n\n- `availability` \u2014 rooms to sell per room type (`availableRooms`). `stopSell` with a `ratePlanCode` also closes that rate plan.\n- `rates` \u2014 `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, per room type and rate plan. `currency` defaults to the property currency.\n- `restrictions` \u2014 `minStay`, `maxStay`, `stopSell`, `closedToArrival`, `closedToDeparture`, `minAdvanceDays`, `maxAdvanceDays`.\n\nDates are inclusive and must fall between today and 500 days ahead. Every update is checked before anything is sent; a problem returns `422 invalid_params` naming each field, and nothing is written.\n\n**Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.\n\n**Every write is read back.** `applied` is `verified` when tiket.com holds what was sent, `mismatch` when it holds something else (see `mismatches`), or `unverified` with `verify: false`. tiket.com's own warnings come back verbatim in `warnings`. A write tiket.com refuses returns `tiket_rejected` with tiket.com's reason and its reference (`echoToken`) in `value_received`.\n\nTo write by listing instead of by room type, use `PUT /v1/channels/tiket/listings/{id}/pricing`.",
+        "description": "`type` selects the write:\n\n- `availability` \u2014 rooms to sell per room type (`availableRooms`). `stopSell` with a `ratePlanCode` also closes that rate plan.\n- `rates` \u2014 `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, and `childPrices` per age band, per room type and rate plan. `currency` defaults to the property currency.\n- `restrictions` \u2014 `minStay`, `maxStay`, `stopSell`, `closedToArrival`, `closedToDeparture`, `minAdvanceDays`, `maxAdvanceDays`.\n\nDates are inclusive and must fall between today and 500 days ahead. Every update is checked before anything is sent; a problem returns `422 invalid_params` naming each field, and nothing is written.\n\n**Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.\n\n**Every write is read back.** `applied` is `verified` when tiket.com holds what was sent, `mismatch` when it holds something else (see `mismatches`), or `unverified` with `verify: false`. tiket.com's own warnings come back verbatim in `warnings`. A write tiket.com refuses returns `tiket_rejected` with tiket.com's reason and its reference (`echoToken`) in `value_received`.\n\nTo write by listing instead of by room type, use `PUT /v1/channels/tiket/listings/{id}/pricing`.",
         "tags": [
           "Tiket"
         ],
@@ -45471,7 +45481,7 @@
             "$ref": "#/components/responses/NotFound"
           },
           "422": {
-            "description": "`invalid_params` \u2014 an update failed validation (each field is named; children rates are refused while paused), nothing was sent. Or `tiket_rejected` \u2014 tiket.com refused the write; `value_received` carries tiket.com's issues and `echoToken`.",
+            "description": "`invalid_params` \u2014 an update failed validation (each field is named), nothing was sent. Or `tiket_rejected` \u2014 tiket.com refused the write; `value_received` carries tiket.com's issues and `echoToken`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -45732,7 +45742,7 @@
       "put": {
         "operationId": "update_tiket_listing_pricing",
         "summary": "Write tiket.com rates, availability or restrictions for a listing",
-        "description": "Same contract as `PUT /v1/channels/tiket/availability`, addressed by listing. `roomTypeCode` is always the listing's room; `ratePlanCode` defaults to every rate plan of the room selected for pushes (`pushTarget`), so one update row is sent to each. `type` defaults to `rates`.\n\n**Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.",
+        "description": "Same contract as `PUT /v1/channels/tiket/availability`, addressed by listing. `roomTypeCode` is always the listing's room; `ratePlanCode` defaults to every rate plan of the room selected for pushes (`pushTarget`), so one update row is sent to each. `type` defaults to `rates`.\n\n**Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.",
         "tags": [
           "Tiket"
         ],

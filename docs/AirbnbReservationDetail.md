@@ -42,6 +42,8 @@
 | **customer_id** | **String** |  | [optional] |
 | **airbnb_host_id** | **String** | Use &#x60;accountId&#x60;. | [optional] |
 | **booked_at** | **Time** |  | [optional] |
+| **created_at** | **Time** | When Repull first stored this reservation. | [optional] |
+| **updated_at** | **Time** | When Repull last changed this reservation. | [optional] |
 | **airbnb** | [**AirbnbReservation**](AirbnbReservation.md) | The Airbnb record, in the list endpoint&#39;s shape. Null only while it is still being imported. |  |
 
 ## Example
@@ -88,6 +90,8 @@ instance = Repull::AirbnbReservationDetail.new(
   customer_id: null,
   airbnb_host_id: null,
   booked_at: null,
+  created_at: null,
+  updated_at: null,
   airbnb: null
 )
 ```

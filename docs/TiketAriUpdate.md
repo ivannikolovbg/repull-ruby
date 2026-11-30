@@ -11,7 +11,7 @@
 | **available_rooms** | **Integer** | &#x60;availability&#x60;: rooms to sell. | [optional] |
 | **price** | **Float** | &#x60;rates&#x60; on a Room Based property: price per night, tax included. Greater than 0. | [optional] |
 | **occupancy_prices** | [**Array&lt;TiketOccupancyPrice&gt;**](TiketOccupancyPrice.md) | &#x60;rates&#x60; on an Occupancy Based property. Send &#x60;price&#x60; or &#x60;occupancyPrices&#x60;, not both. | [optional] |
-| **child_prices** | [**Array&lt;TiketChildPrice&gt;**](TiketChildPrice.md) | Children prices. **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes &#x60;childPrices&#x60; is refused with &#x60;422 invalid_params&#x60; and nothing is sent. Children rates set in the tiket.com extranet still apply. Send &#x60;price&#x60; or &#x60;occupancyPrices&#x60; without &#x60;childPrices&#x60;. | [optional] |
+| **child_prices** | [**Array&lt;TiketChildPrice&gt;**](TiketChildPrice.md) | Children prices for &#x60;rates&#x60;, one entry per age band. The bands must match the age groups set for the property in the tiket.com extranet. Can be sent with &#x60;price&#x60; or &#x60;occupancyPrices&#x60;, or on its own. Each room type and rate plan keeps its own children prices, and they are read back after the write. | [optional] |
 | **currency** | **String** | ISO 4217. Defaults to the property currency. | [optional] |
 | **min_stay** | **Integer** | &#x60;restrictions&#x60;: minimum nights. | [optional] |
 | **max_stay** | **Integer** | &#x60;restrictions&#x60;: maximum nights. | [optional] |

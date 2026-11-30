@@ -103,6 +103,12 @@ module Repull
 
     attr_accessor :booked_at
 
+    # When Repull first stored this reservation.
+    attr_accessor :created_at
+
+    # When Repull last changed this reservation.
+    attr_accessor :updated_at
+
     # The Airbnb record, in the list endpoint's shape. Null only while it is still being imported.
     attr_accessor :airbnb
 
@@ -147,6 +153,8 @@ module Repull
         :'customer_id' => :'customerId',
         :'airbnb_host_id' => :'airbnbHostId',
         :'booked_at' => :'bookedAt',
+        :'created_at' => :'createdAt',
+        :'updated_at' => :'updatedAt',
         :'airbnb' => :'airbnb'
       }
     end
@@ -202,6 +210,8 @@ module Repull
         :'customer_id' => :'String',
         :'airbnb_host_id' => :'String',
         :'booked_at' => :'Time',
+        :'created_at' => :'Time',
+        :'updated_at' => :'Time',
         :'airbnb' => :'AirbnbReservation'
       }
     end
@@ -450,6 +460,14 @@ module Repull
         self.booked_at = attributes[:'booked_at']
       end
 
+      if attributes.key?(:'created_at')
+        self.created_at = attributes[:'created_at']
+      end
+
+      if attributes.key?(:'updated_at')
+        self.updated_at = attributes[:'updated_at']
+      end
+
       if attributes.key?(:'airbnb')
         self.airbnb = attributes[:'airbnb']
       else
@@ -620,6 +638,8 @@ module Repull
           customer_id == o.customer_id &&
           airbnb_host_id == o.airbnb_host_id &&
           booked_at == o.booked_at &&
+          created_at == o.created_at &&
+          updated_at == o.updated_at &&
           airbnb == o.airbnb
     end
 
@@ -632,7 +652,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, reservation_id, confirmation_code, listing_id, airbnb_listing_id, account_id, account_name, guest_id, platform, pms_source, booking_reservation_number, unit_external_id, unit_name, status, payment_status, check_in, check_out, guest_details, guest_name, guest_count, total_price, currency, payout, payout_currency, price_breakdown, custom_fields, cancellation_policy, cancellation_reason, cancellation_date, host_notes, guest_notes, internal_notes, time_zone, check_in_time, check_out_time, customer_id, airbnb_host_id, booked_at, airbnb].hash
+      [id, reservation_id, confirmation_code, listing_id, airbnb_listing_id, account_id, account_name, guest_id, platform, pms_source, booking_reservation_number, unit_external_id, unit_name, status, payment_status, check_in, check_out, guest_details, guest_name, guest_count, total_price, currency, payout, payout_currency, price_breakdown, custom_fields, cancellation_policy, cancellation_reason, cancellation_date, host_notes, guest_notes, internal_notes, time_zone, check_in_time, check_out_time, customer_id, airbnb_host_id, booked_at, created_at, updated_at, airbnb].hash
     end
 
     # Builds the object from hash
