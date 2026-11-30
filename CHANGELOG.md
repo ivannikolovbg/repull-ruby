@@ -2,6 +2,12 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.66 — 2026-11-30
+
+- New: `GET /v1/sandbox`
+- New: `POST /v1/sandbox`
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.65 — 2026-11-28
 
 - Removed (no longer in the API): `POST /v1/migrations/channex`
