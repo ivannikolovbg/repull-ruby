@@ -38,6 +38,12 @@ module Repull
     # Guest's preferred language (BCP-47 / ISO 639-1).
     attr_accessor :language
 
+    # The guest's country of residence, ISO 3166-1 alpha-2. Booking.com reports it for the booker on its reservations; Airbnb and Vrbo do not send it, so it is `null` there unless the guest gave an address another way. Always present: `null` means no country is known.
+    attr_accessor :country
+
+    # The guest's postal address, in the same shape listings use. Booking.com often sends the booker's street, city and postal code with the country; a part it left out is `null`. `null` when nothing beyond the country is known (Airbnb, Vrbo, or a Booking.com booker who gave only a country). Always present.
+    attr_accessor :address
+
     class EnumAttributeValidator
       attr_reader :datatype
       attr_reader :allowable_values
@@ -70,7 +76,9 @@ module Repull
         :'phone' => :'phone',
         :'phone_type' => :'phoneType',
         :'phone_expires_at' => :'phoneExpiresAt',
-        :'language' => :'language'
+        :'language' => :'language',
+        :'country' => :'country',
+        :'address' => :'address'
       }
     end
 
@@ -94,7 +102,9 @@ module Repull
         :'phone' => :'String',
         :'phone_type' => :'GuestPhoneType',
         :'phone_expires_at' => :'Time',
-        :'language' => :'String'
+        :'language' => :'String',
+        :'country' => :'String',
+        :'address' => :'PostalAddress'
       }
     end
 
@@ -106,7 +116,9 @@ module Repull
         :'email',
         :'phone',
         :'phone_expires_at',
-        :'language'
+        :'language',
+        :'country',
+        :'address'
       ])
     end
 
@@ -157,6 +169,14 @@ module Repull
       if attributes.key?(:'language')
         self.language = attributes[:'language']
       end
+
+      if attributes.key?(:'country')
+        self.country = attributes[:'country']
+      end
+
+      if attributes.key?(:'address')
+        self.address = attributes[:'address']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -186,7 +206,9 @@ module Repull
           phone == o.phone &&
           phone_type == o.phone_type &&
           phone_expires_at == o.phone_expires_at &&
-          language == o.language
+          language == o.language &&
+          country == o.country &&
+          address == o.address
     end
 
     # @see the `==` method
@@ -198,7 +220,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, first_name, last_name, email, phone, phone_type, phone_expires_at, language].hash
+      [id, first_name, last_name, email, phone, phone_type, phone_expires_at, language, country, address].hash
     end
 
     # Builds the object from hash

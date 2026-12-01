@@ -12,6 +12,8 @@
 | **phone_type** | [**GuestPhoneType**](GuestPhoneType.md) | Present whenever &#x60;phone&#x60; is. &#x60;airbnb_relay&#x60; when &#x60;phone&#x60; is a temporary Airbnb relay number (SMS only, expires 48h after checkout, shared across hosts, never a guest identifier); &#x60;guest&#x60; otherwise. | [optional] |
 | **phone_expires_at** | **Time** | Only next to an Airbnb relay number: when it stops working (checkout + 48 hours). &#x60;null&#x60; when Airbnb did not give the checkout time with its offset. A cancelled reservation&#39;s relay number stops working at cancellation, whatever this says. | [optional] |
 | **language** | **String** | Guest&#39;s preferred language (BCP-47 / ISO 639-1). | [optional] |
+| **country** | **String** | The guest&#39;s country of residence, ISO 3166-1 alpha-2. Booking.com reports it for the booker on its reservations; Airbnb and Vrbo do not send it, so it is &#x60;null&#x60; there unless the guest gave an address another way. Always present: &#x60;null&#x60; means no country is known. | [optional] |
+| **address** | [**PostalAddress**](PostalAddress.md) | The guest&#39;s postal address, in the same shape listings use. Booking.com often sends the booker&#39;s street, city and postal code with the country; a part it left out is &#x60;null&#x60;. &#x60;null&#x60; when nothing beyond the country is known (Airbnb, Vrbo, or a Booking.com booker who gave only a country). Always present. | [optional] |
 
 ## Example
 
@@ -26,7 +28,9 @@ instance = Repull::ReservationPrimaryGuest.new(
   phone: null,
   phone_type: null,
   phone_expires_at: 2026-11-22T16:00Z,
-  language: null
+  language: null,
+  country: NL,
+  address: null
 )
 ```
 
