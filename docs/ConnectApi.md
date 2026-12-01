@@ -42,6 +42,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**submit_smoobu_credentials**](ConnectApi.md#submit_smoobu_credentials) | **POST** /v1/connect/smoobu/credentials | Submit Smoobu credentials for a Connect session |
 | [**submit_track_credentials**](ConnectApi.md#submit_track_credentials) | **POST** /v1/connect/track/credentials | Submit Track credentials for a Connect session |
 | [**submit_vrbo_credentials**](ConnectApi.md#submit_vrbo_credentials) | **POST** /v1/connect/vrbo/credentials | Submit Vrbo credentials for a Connect session |
+| [**tokeet_connect_callback**](ConnectApi.md#tokeet_connect_callback) | **GET** /v1/connect/tokeet/callback | Tokeet OAuth callback |
 | [**update_connect_write_policy**](ConnectApi.md#update_connect_write_policy) | **PATCH** /v1/connect/{provider}/write-policy | Change what the app may change in a PMS |
 | [**verify_booking_hotel**](ConnectApi.md#verify_booking_hotel) | **POST** /v1/connect/booking/verify | Verify a Booking.com hotel ID for a Connect session |
 | [**verify_tiket_claim**](ConnectApi.md#verify_tiket_claim) | **POST** /v1/connect/tiket/verify | Claim a tiket.com property in a Connect session |
@@ -2608,6 +2609,75 @@ end
 
 - **Content-Type**: application/json
 - **Accept**: application/json
+
+
+## tokeet_connect_callback
+
+> tokeet_connect_callback(state, opts)
+
+Tokeet OAuth callback
+
+Tokeet's OAuth redirect after the host allows or denies access on Tokeet's consent screen. It finishes the Connect session and redirects the host to the hosted Connect page. Called by the host's browser, not by integrators.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+
+api_instance = Repull::ConnectApi.new
+state = 'state_example' # String | The signed Connect state Repull sent to Tokeet.
+opts = {
+  code: 'code_example', # String | Authorization code from Tokeet.
+  error: 'error_example' # String | Set by Tokeet when the host denied access (`access_denied`).
+}
+
+begin
+  # Tokeet OAuth callback
+  api_instance.tokeet_connect_callback(state, opts)
+rescue Repull::ApiError => e
+  puts "Error when calling ConnectApi->tokeet_connect_callback: #{e}"
+end
+```
+
+#### Using the tokeet_connect_callback_with_http_info variant
+
+This returns an Array which contains the response data (`nil` in this case), status code and headers.
+
+> <Array(nil, Integer, Hash)> tokeet_connect_callback_with_http_info(state, opts)
+
+```ruby
+begin
+  # Tokeet OAuth callback
+  data, status_code, headers = api_instance.tokeet_connect_callback_with_http_info(state, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => nil
+rescue Repull::ApiError => e
+  puts "Error when calling ConnectApi->tokeet_connect_callback_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **state** | **String** | The signed Connect state Repull sent to Tokeet. |  |
+| **code** | **String** | Authorization code from Tokeet. | [optional] |
+| **error** | **String** | Set by Tokeet when the host denied access (&#x60;access_denied&#x60;). | [optional] |
+
+### Return type
+
+nil (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: Not defined
 
 
 ## update_connect_write_policy
