@@ -2,6 +2,11 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.70 — 2026-12-01
+
+- New: `country` (ISO 3166-1 alpha-2) and `address` (`PostalAddress`) on the reservation's `primary_guest` (`ReservationPrimaryGuest`). Both nullable; Booking.com reports them for the booker.
+- Regenerated from the live spec.
+
 ## 0.2.69 — 2026-12-01
 
 - New: `POST /v1/reservations/{id}/confirm` — confirm (reinstate) a reservation cancelled in Repull; `confirmedIn` on `reservation.updated`.
