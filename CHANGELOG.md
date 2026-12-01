@@ -2,6 +2,11 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.68 — 2026-12-01
+
+- Cancel a channel booking in Repull only (`scope: "repull"` on reservations cancel); `cancelledIn` on `reservation.cancelled`.
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.67 — 2026-12-01
 
 - Regenerated from the live spec (automated spec refresh).
