@@ -3489,6 +3489,11 @@
               "checkinDate": "2026-06-11",
               "checkoutDate": "2026-06-16"
             }
+          },
+          "confirmedIn": {
+            "type": "string",
+            "description": "Present when a reservation cancelled in Repull was confirmed again in Repull (`POST /v1/reservations/{id}/confirm`, or Confirm in the dashboard): `previousAttributes.status` is `cancelled` and the nights are closed again.",
+            "example": "repull"
           }
         }
       },
@@ -40832,7 +40837,7 @@
       "post": {
         "operationId": "cancel_reservation",
         "summary": "Cancel a reservation",
-        "description": "Cancels a reservation where it lives.\n\n- **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** \u2014 `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` \u2192 `capabilities.reservations.cancel` says which applies.\n- **Direct, website or owner bookings**: cancelled in Repull \u2014 the nights are released and `reservation.cancelled` fires.\n- **A channel booking** (Airbnb, Booking.com, VRBO), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.\n- **A channel booking with `\"scope\": \"repull\"`** (Airbnb, Booking.com, Vrbo, tiket.com, connected directly): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: \"repull\"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: \"channel\"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability).\n\nCancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.\n\nPMS integrations other than Mews and Cloudbeds are verified against the vendor's API documentation only.\n\n`X-Account-Id` restricts the reservation to one connected account. Returns `403 listing_inactive` when the listing is inactive.",
+        "description": "Cancels a reservation where it lives.\n\n- **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** \u2014 `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` \u2192 `capabilities.reservations.cancel` says which applies.\n- **Direct, website or owner bookings**: cancelled in Repull \u2014 the nights are released and `reservation.cancelled` fires.\n- **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.\n- **A channel booking with `\"scope\": \"repull\"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: \"repull\"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: \"channel\"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).\n\nCancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.\n\nPMS integrations other than Mews and Cloudbeds are verified against the vendor's API documentation only.\n\n`X-Account-Id` restricts the reservation to one connected account. Returns `403 listing_inactive` when the listing is inactive.",
         "tags": [
           "Reservations"
         ],
@@ -40876,7 +40881,7 @@
                     "enum": [
                       "repull"
                     ],
-                    "description": "`repull`: cancel a channel booking (Airbnb, Booking.com, Vrbo, tiket.com) in Repull only, while the channel processes the guest's cancellation. Its nights reopen on your other channels; the booking stays on its channel until the channel cancels it. Leave it out to cancel where the booking lives (a channel booking is then refused with `409 reservation_owned_by_channel`)."
+                    "description": "`repull`: cancel a channel booking (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel) in Repull only, while the channel processes the guest's cancellation. Its nights reopen on your other channels; the booking stays on its channel until the channel cancels it. Leave it out to cancel where the booking lives (a channel booking is then refused with `409 reservation_owned_by_channel`)."
                   }
                 }
               }
@@ -40939,7 +40944,7 @@
                       "properties": {
                         "channel": {
                           "type": "string",
-                          "description": "The booking's own channel, which still holds it: `airbnb`, `booking`, `vrbo` or `tiket`.",
+                          "description": "The booking's own channel, which still holds it: `airbnb`, `booking`, `vrbo`, `tiket`, \u2026.",
                           "example": "vrbo"
                         },
                         "stillOnChannel": {
@@ -76104,6 +76109,274 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/v1/reservations/{id}/confirm": {
+      "post": {
+        "operationId": "confirm_reservation",
+        "summary": "Confirm a reservation cancelled in Repull",
+        "description": "Reinstates a reservation that was cancelled **in Repull**: a channel booking cancelled with `POST /v1/reservations/{id}/cancel` `{\"scope\":\"repull\"}` (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), or a direct, website or owner booking cancelled in Repull. For when the guest kept the stay after all, or the cancellation was a mistake.\n\n- The booking goes back to the status it had before the cancellation.\n- Its nights close again in Repull and on every connected channel (`channels` says where).\n- Channel syncs apply to it normally again: a later cancellation by the channel cancels it as usual.\n- `reservation.updated` fires with `previousAttributes.status: \"cancelled\"` and `confirmedIn: \"repull\"`.\n\n**Refused, nothing changed:**\n- `409 reservation_dates_taken` \u2014 another booking now holds some of the nights; `conflicts` lists them. Confirming would double-book, and there is no override.\n- `409 reservation_not_confirmable` \u2014 the booking was not cancelled in Repull: the channel cancelled it (`reason: cancelled_by_channel`), the channel has cancelled it too since (`channel_cancelled_too`), or a PMS cancelled it \u2014 restore it in the PMS (`cancelled_in_pms`). Also a booking that is not cancelled and not confirmed, such as a booking request (`not_cancelled`; answer it with accept or decline).\n\nMoney is not re-charged: a refund made when it was cancelled stays refunded. Confirming a reservation that is already confirmed is not an error: the response carries `alreadyConfirmed: true`.\n\n`X-Account-Id` restricts the reservation to one connected account. Returns `403 listing_inactive` when the listing is inactive.",
+        "tags": [
+          "Reservations"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Reservation id."
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "name": "X-Account-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "126"
+            },
+            "description": "Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` \u2192 `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide."
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "description": "Why it was confirmed again; recorded on the reservation's timeline."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Confirmed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "confirmationCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "listingId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "The status it is back to (normally `confirmed`).",
+                      "example": "confirmed"
+                    },
+                    "checkIn": {
+                      "type": "string",
+                      "format": "date",
+                      "nullable": true
+                    },
+                    "checkOut": {
+                      "type": "string",
+                      "format": "date",
+                      "nullable": true
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "alreadyConfirmed": {
+                      "type": "boolean",
+                      "description": "Present and true when the reservation was not cancelled. Nothing was changed."
+                    },
+                    "confirmedIn": {
+                      "type": "string",
+                      "enum": [
+                        "repull"
+                      ],
+                      "description": "Present when it was reinstated."
+                    },
+                    "channels": {
+                      "type": "object",
+                      "description": "Where the nights were closed again.",
+                      "properties": {
+                        "closedOn": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Channels that accepted the update.",
+                          "example": [
+                            "airbnb",
+                            "booking",
+                            "vrbo"
+                          ]
+                        },
+                        "notClosedOn": {
+                          "type": "array",
+                          "description": "Channels that did not accept the update. Retry with `PUT /v1/availability/{listingId}`.",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "channel": {
+                                "type": "string"
+                              },
+                              "error": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "note": {
+                          "type": "string",
+                          "description": "Present when no channel was updated: none is connected, or the stay is in the past."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidJson": {
+                    "summary": "The body is not JSON",
+                    "value": {
+                      "error": {
+                        "code": "invalid_json",
+                        "message": "Request body is not valid JSON: Unexpected token",
+                        "fix": "Send a JSON object with `Content-Type: application/json`.",
+                        "docs_url": "https://repull.dev/docs/errors/invalid_json",
+                        "request_id": "req_01J5X7Y8Z9ABCDEF12345678"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ListingInactive"
+          },
+          "404": {
+            "description": "The reservation is not in this workspace (or not in the `X-Account-Id` account).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "Not in this workspace (or not in the X-Account-Id account)",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Reservation 215708 not found in this workspace.",
+                        "fix": "Verify the reservation exists in this workspace (`GET /v1/reservations`) and, with `X-Account-Id`, that its listing belongs to that account.",
+                        "docs_url": "https://repull.dev/docs/errors/not_found",
+                        "request_id": "req_01J5X7Y8Z9ABCDEF12345678"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not confirmed: another booking holds some of the nights (`reservation_dates_taken`, with `conflicts`), or the booking was not cancelled in Repull (`reservation_not_confirmable`, with `reason`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "datesTaken": {
+                    "summary": "Another booking now holds some of the nights",
+                    "value": {
+                      "error": {
+                        "code": "reservation_dates_taken",
+                        "message": "Some of these nights are booked again: HMX4CMA2X9 (airbnb, 2027-01-12 to 2027-01-15). Confirming would double-book them, so nothing was changed.",
+                        "fix": "Another booking now holds some of these nights (`conflicts`). Confirming would double-book them, so nothing was changed. Move or cancel the other booking first, or leave this one cancelled.",
+                        "docs_url": "https://repull.dev/docs/errors/reservation_dates_taken",
+                        "request_id": "req_01J5X7Y8Z9ABCDEF12345678",
+                        "conflicts": [
+                          {
+                            "id": "737901",
+                            "confirmationCode": "HMX4CMA2X9",
+                            "channel": "airbnb",
+                            "checkIn": "2027-01-12",
+                            "checkOut": "2027-01-15"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "notConfirmable": {
+                    "summary": "The channel cancelled it",
+                    "value": {
+                      "error": {
+                        "code": "reservation_not_confirmable",
+                        "message": "vrbo cancelled this reservation, so it is no longer booked there. Only a reservation cancelled in Repull can be confirmed again.",
+                        "fix": "Only a booking cancelled in Repull can be confirmed again. A booking the channel cancelled is no longer booked there; one a PMS cancelled is restored in the PMS.",
+                        "docs_url": "https://repull.dev/docs/errors/reservation_not_confirmable",
+                        "request_id": "req_01J5X7Y8Z9ABCDEF12345678",
+                        "reason": "cancelled_by_channel"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body is invalid (`invalid_params`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidParams": {
+                    "summary": "A field failed validation",
+                    "value": {
+                      "error": {
+                        "code": "invalid_params",
+                        "message": "`checkOut` is invalid: `checkOut` (2026-10-01) must be after `checkIn` (2026-10-05) \u2014 a stay spans at least one night.",
+                        "fix": "Send the departure date as `YYYY-MM-DD`, after `checkIn`, e.g. `\"checkOut\": \"2026-10-05\"`.",
+                        "docs_url": "https://repull.dev/docs/errors/invalid_params",
+                        "request_id": "req_01J5X7Y8Z9ABCDEF12345678",
+                        "field": "checkOut",
+                        "value_received": "2026-10-01"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

@@ -6,6 +6,7 @@ All URIs are relative to *https://api.repull.dev*
 | ------ | ------------ | ----------- |
 | [**accept_reservation_request**](ReservationsApi.md#accept_reservation_request) | **POST** /v1/reservations/{id}/accept | Accept a booking request |
 | [**cancel_reservation**](ReservationsApi.md#cancel_reservation) | **POST** /v1/reservations/{id}/cancel | Cancel a reservation |
+| [**confirm_reservation**](ReservationsApi.md#confirm_reservation) | **POST** /v1/reservations/{id}/confirm | Confirm a reservation cancelled in Repull |
 | [**create_reservation**](ReservationsApi.md#create_reservation) | **POST** /v1/reservations | Create a reservation |
 | [**decline_reservation_request**](ReservationsApi.md#decline_reservation_request) | **POST** /v1/reservations/{id}/decline | Decline a booking request |
 | [**get_reservation**](ReservationsApi.md#get_reservation) | **GET** /v1/reservations/{id} | Get reservation details |
@@ -94,7 +95,7 @@ end
 
 Cancel a reservation
 
-Cancels a reservation where it lives.  - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies. - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires. - **A channel booking** (Airbnb, Booking.com, VRBO), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync. - **A channel booking with `\"scope\": \"repull\"`** (Airbnb, Booking.com, Vrbo, tiket.com, connected directly): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: \"repull\"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: \"channel\"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability).  Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.  PMS integrations other than Mews and Cloudbeds are verified against the vendor's API documentation only.  `X-Account-Id` restricts the reservation to one connected account. Returns `403 listing_inactive` when the listing is inactive.
+Cancels a reservation where it lives.  - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies. - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires. - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync. - **A channel booking with `\"scope\": \"repull\"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: \"repull\"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: \"channel\"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).  Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.  PMS integrations other than Mews and Cloudbeds are verified against the vendor's API documentation only.  `X-Account-Id` restricts the reservation to one connected account. Returns `403 listing_inactive` when the listing is inactive.
 
 ### Examples
 
@@ -154,6 +155,83 @@ end
 ### Return type
 
 [**CancelReservation200Response**](CancelReservation200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## confirm_reservation
+
+> <ConfirmReservation200Response> confirm_reservation(id, opts)
+
+Confirm a reservation cancelled in Repull
+
+Reinstates a reservation that was cancelled **in Repull**: a channel booking cancelled with `POST /v1/reservations/{id}/cancel` `{\"scope\":\"repull\"}` (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), or a direct, website or owner booking cancelled in Repull. For when the guest kept the stay after all, or the cancellation was a mistake.  - The booking goes back to the status it had before the cancellation. - Its nights close again in Repull and on every connected channel (`channels` says where). - Channel syncs apply to it normally again: a later cancellation by the channel cancels it as usual. - `reservation.updated` fires with `previousAttributes.status: \"cancelled\"` and `confirmedIn: \"repull\"`.  **Refused, nothing changed:** - `409 reservation_dates_taken` — another booking now holds some of the nights; `conflicts` lists them. Confirming would double-book, and there is no override. - `409 reservation_not_confirmable` — the booking was not cancelled in Repull: the channel cancelled it (`reason: cancelled_by_channel`), the channel has cancelled it too since (`channel_cancelled_too`), or a PMS cancelled it — restore it in the PMS (`cancelled_in_pms`). Also a booking that is not cancelled and not confirmed, such as a booking request (`not_cancelled`; answer it with accept or decline).  Money is not re-charged: a refund made when it was cancelled stays refunded. Confirming a reservation that is already confirmed is not an error: the response carries `alreadyConfirmed: true`.  `X-Account-Id` restricts the reservation to one connected account. Returns `403 listing_inactive` when the listing is inactive.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ReservationsApi.new
+id = 56 # Integer | Reservation id.
+opts = {
+  idempotency_key: '9f1c2f7e-4a3b-4f2e-9c8d-1b6a0e5d7c31', # String | Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged `Idempotency-Status: cached` — without running the operation again, so no duplicate reservation, guest or guest message is created.  - Same key while the first request is still in flight → `409 idempotency_key_in_use`. - Same key with a DIFFERENT payload → `422 idempotency_key_reused`. Generate a new key per distinct request; reuse one only when retrying that exact request. - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status >= 500, `408`, `425` and `429`, and the refusals that happen before anything is done and tell you to fix something outside the request first — `connection_reauth_required`, `listing_inactive`, and the rate/daily limits. Every other answer, including a final refusal such as `422 airbnb_rejected`, is stored and replayed.
+  x_account_id: '126', # String | Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` → `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide.
+  confirm_reservation_request: Repull::ConfirmReservationRequest.new # ConfirmReservationRequest | 
+}
+
+begin
+  # Confirm a reservation cancelled in Repull
+  result = api_instance.confirm_reservation(id, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ReservationsApi->confirm_reservation: #{e}"
+end
+```
+
+#### Using the confirm_reservation_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<ConfirmReservation200Response>, Integer, Hash)> confirm_reservation_with_http_info(id, opts)
+
+```ruby
+begin
+  # Confirm a reservation cancelled in Repull
+  data, status_code, headers = api_instance.confirm_reservation_with_http_info(id, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <ConfirmReservation200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ReservationsApi->confirm_reservation_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Reservation id. |  |
+| **idempotency_key** | **String** | Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged &#x60;Idempotency-Status: cached&#x60; — without running the operation again, so no duplicate reservation, guest or guest message is created.  - Same key while the first request is still in flight → &#x60;409 idempotency_key_in_use&#x60;. - Same key with a DIFFERENT payload → &#x60;422 idempotency_key_reused&#x60;. Generate a new key per distinct request; reuse one only when retrying that exact request. - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status &gt;&#x3D; 500, &#x60;408&#x60;, &#x60;425&#x60; and &#x60;429&#x60;, and the refusals that happen before anything is done and tell you to fix something outside the request first — &#x60;connection_reauth_required&#x60;, &#x60;listing_inactive&#x60;, and the rate/daily limits. Every other answer, including a final refusal such as &#x60;422 airbnb_rejected&#x60;, is stored and replayed. | [optional] |
+| **x_account_id** | **String** | Restrict the request to one connected account (a Repull connection id, &#x60;GET /v1/connect&#x60; → &#x60;id&#x60;). A listing or reservation outside that account answers &#x60;404 not_found&#x60;. Omit it to act workspace-wide. | [optional] |
+| **confirm_reservation_request** | [**ConfirmReservationRequest**](ConfirmReservationRequest.md) |  | [optional] |
+
+### Return type
+
+[**ConfirmReservation200Response**](ConfirmReservation200Response.md)
 
 ### Authorization
 

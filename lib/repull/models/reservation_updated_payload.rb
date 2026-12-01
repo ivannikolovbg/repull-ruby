@@ -21,11 +21,15 @@ module Repull
     # Sparse map: every key here is a field on the reservation snapshot whose value changed in this event, mapped to its prior value. Mirrors the keys of `ReservationWebhookObject` (e.g. `checkinDate`, `checkoutDate`, `status`). Receivers can diff `object[k]` vs `previousAttributes[k]` to know what moved.
     attr_accessor :previous_attributes
 
+    # Present when a reservation cancelled in Repull was confirmed again in Repull (`POST /v1/reservations/{id}/confirm`, or Confirm in the dashboard): `previousAttributes.status` is `cancelled` and the nights are closed again.
+    attr_accessor :confirmed_in
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'object' => :'object',
-        :'previous_attributes' => :'previousAttributes'
+        :'previous_attributes' => :'previousAttributes',
+        :'confirmed_in' => :'confirmedIn'
       }
     end
 
@@ -43,7 +47,8 @@ module Repull
     def self.openapi_types
       {
         :'object' => :'ReservationWebhookObject',
-        :'previous_attributes' => :'Hash<String, Object>'
+        :'previous_attributes' => :'Hash<String, Object>',
+        :'confirmed_in' => :'String'
       }
     end
 
@@ -79,6 +84,10 @@ module Repull
         if (value = attributes[:'previous_attributes']).is_a?(Hash)
           self.previous_attributes = value
         end
+      end
+
+      if attributes.key?(:'confirmed_in')
+        self.confirmed_in = attributes[:'confirmed_in']
       end
     end
 
@@ -118,7 +127,8 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           object == o.object &&
-          previous_attributes == o.previous_attributes
+          previous_attributes == o.previous_attributes &&
+          confirmed_in == o.confirmed_in
     end
 
     # @see the `==` method
@@ -130,7 +140,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [object, previous_attributes].hash
+      [object, previous_attributes, confirmed_in].hash
     end
 
     # Builds the object from hash
