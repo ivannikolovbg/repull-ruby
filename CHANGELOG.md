@@ -2,6 +2,10 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.67 — 2026-12-01
+
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.66 — 2026-11-30
 
 - New: `GET /v1/sandbox`
