@@ -27,13 +27,17 @@ module Repull
     # Free-form cancellation reason from the source channel, if available.
     attr_accessor :reason
 
+    # Where it was cancelled. `repull`: in Repull (API or dashboard). For a channel booking cancelled with `scope: \"repull\"` the channel still holds the booking until it processes the cancellation. `channel`: the channel (or PMS) cancelled it and the sync brought it in, including, once, the channel catching up with an earlier `repull` cancellation. Absent on events from before this field existed.
+    attr_accessor :cancelled_in
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'object' => :'object',
         :'cancelled_at' => :'cancelledAt',
         :'cancelled_by' => :'cancelledBy',
-        :'reason' => :'reason'
+        :'reason' => :'reason',
+        :'cancelled_in' => :'cancelledIn'
       }
     end
 
@@ -53,14 +57,15 @@ module Repull
         :'object' => :'ReservationWebhookObject',
         :'cancelled_at' => :'Time',
         :'cancelled_by' => :'String',
-        :'reason' => :'String'
+        :'reason' => :'String',
+        :'cancelled_in' => :'String'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
-        :'reason'
+        :'reason',
       ])
     end
 
@@ -96,6 +101,10 @@ module Repull
 
       if attributes.key?(:'reason')
         self.reason = attributes[:'reason']
+      end
+
+      if attributes.key?(:'cancelled_in')
+        self.cancelled_in = attributes[:'cancelled_in']
       end
     end
 
@@ -137,7 +146,8 @@ module Repull
           object == o.object &&
           cancelled_at == o.cancelled_at &&
           cancelled_by == o.cancelled_by &&
-          reason == o.reason
+          reason == o.reason &&
+          cancelled_in == o.cancelled_in
     end
 
     # @see the `==` method
@@ -149,7 +159,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [object, cancelled_at, cancelled_by, reason].hash
+      [object, cancelled_at, cancelled_by, reason, cancelled_in].hash
     end
 
     # Builds the object from hash

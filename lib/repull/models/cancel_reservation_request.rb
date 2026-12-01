@@ -18,10 +18,36 @@ module Repull
     # Why it was cancelled; recorded on the reservation (and in the PMS's notes).
     attr_accessor :reason
 
+    # `repull`: cancel a channel booking (Airbnb, Booking.com, Vrbo, tiket.com) in Repull only, while the channel processes the guest's cancellation. Its nights reopen on your other channels; the booking stays on its channel until the channel cancels it. Leave it out to cancel where the booking lives (a channel booking is then refused with `409 reservation_owned_by_channel`).
+    attr_accessor :scope
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
-        :'reason' => :'reason'
+        :'reason' => :'reason',
+        :'scope' => :'scope'
       }
     end
 
@@ -38,7 +64,8 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'reason' => :'String'
+        :'reason' => :'String',
+        :'scope' => :'String'
       }
     end
 
@@ -67,6 +94,10 @@ module Repull
       if attributes.key?(:'reason')
         self.reason = attributes[:'reason']
       end
+
+      if attributes.key?(:'scope')
+        self.scope = attributes[:'scope']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -81,7 +112,19 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      scope_validator = EnumAttributeValidator.new('String', ["repull"])
+      return false unless scope_validator.valid?(@scope)
       true
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] scope Object to be assigned
+    def scope=(scope)
+      validator = EnumAttributeValidator.new('String', ["repull"])
+      unless validator.valid?(scope)
+        fail ArgumentError, "invalid value for \"scope\", must be one of #{validator.allowable_values}."
+      end
+      @scope = scope
     end
 
     # Checks equality by comparing each attribute.
@@ -89,7 +132,8 @@ module Repull
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
-          reason == o.reason
+          reason == o.reason &&
+          scope == o.scope
     end
 
     # @see the `==` method
@@ -101,7 +145,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [reason].hash
+      [reason, scope].hash
     end
 
     # Builds the object from hash

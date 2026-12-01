@@ -32,6 +32,11 @@ module Repull
     # Present and true when the reservation was already cancelled.
     attr_accessor :already_cancelled
 
+    # Present when the booking was cancelled in Repull (a direct, website or owner booking, or a channel booking with `scope: \"repull\"`). Absent when it was cancelled in a PMS (`pms`).
+    attr_accessor :cancelled_in
+
+    attr_accessor :channel_booking
+
     attr_accessor :pms
 
     class EnumAttributeValidator
@@ -67,6 +72,8 @@ module Repull
         :'check_out' => :'checkOut',
         :'updated_at' => :'updatedAt',
         :'already_cancelled' => :'alreadyCancelled',
+        :'cancelled_in' => :'cancelledIn',
+        :'channel_booking' => :'channelBooking',
         :'pms' => :'pms'
       }
     end
@@ -92,6 +99,8 @@ module Repull
         :'check_out' => :'Date',
         :'updated_at' => :'String',
         :'already_cancelled' => :'Boolean',
+        :'cancelled_in' => :'String',
+        :'channel_booking' => :'CancelReservation200ResponseChannelBooking',
         :'pms' => :'ReservationPmsOutcome'
       }
     end
@@ -155,6 +164,14 @@ module Repull
         self.already_cancelled = attributes[:'already_cancelled']
       end
 
+      if attributes.key?(:'cancelled_in')
+        self.cancelled_in = attributes[:'cancelled_in']
+      end
+
+      if attributes.key?(:'channel_booking')
+        self.channel_booking = attributes[:'channel_booking']
+      end
+
       if attributes.key?(:'pms')
         self.pms = attributes[:'pms']
       end
@@ -174,6 +191,8 @@ module Repull
       warn '[DEPRECATED] the `valid?` method is obsolete'
       status_validator = EnumAttributeValidator.new('String', ["cancelled"])
       return false unless status_validator.valid?(@status)
+      cancelled_in_validator = EnumAttributeValidator.new('String', ["repull"])
+      return false unless cancelled_in_validator.valid?(@cancelled_in)
       true
     end
 
@@ -185,6 +204,16 @@ module Repull
         fail ArgumentError, "invalid value for \"status\", must be one of #{validator.allowable_values}."
       end
       @status = status
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] cancelled_in Object to be assigned
+    def cancelled_in=(cancelled_in)
+      validator = EnumAttributeValidator.new('String', ["repull"])
+      unless validator.valid?(cancelled_in)
+        fail ArgumentError, "invalid value for \"cancelled_in\", must be one of #{validator.allowable_values}."
+      end
+      @cancelled_in = cancelled_in
     end
 
     # Checks equality by comparing each attribute.
@@ -200,6 +229,8 @@ module Repull
           check_out == o.check_out &&
           updated_at == o.updated_at &&
           already_cancelled == o.already_cancelled &&
+          cancelled_in == o.cancelled_in &&
+          channel_booking == o.channel_booking &&
           pms == o.pms
     end
 
@@ -212,7 +243,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, confirmation_code, listing_id, status, check_in, check_out, updated_at, already_cancelled, pms].hash
+      [id, confirmation_code, listing_id, status, check_in, check_out, updated_at, already_cancelled, cancelled_in, channel_booking, pms].hash
     end
 
     # Builds the object from hash
