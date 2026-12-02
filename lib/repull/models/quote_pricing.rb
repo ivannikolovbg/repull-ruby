@@ -15,6 +15,7 @@ require 'time'
 
 module Repull
   class QuotePricing < ApiModelBase
+    # The nights, after the length-of-stay discount.
     attr_accessor :nightly_total
 
     attr_accessor :length_of_stay_discount

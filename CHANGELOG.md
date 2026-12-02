@@ -2,6 +2,12 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.71 — 2026-12-02
+
+- New: `pricing_source` (`website` | `listing`) on `Quote` from `QuotesApi#get_quote`. A workspace with no booking website now gets a quote priced from the listing's own rates, fees and taxes (`pricing_source: "listing"`, `website_id: nil`) instead of `422 quote_unavailable`. `website_id` is now nullable.
+- `get_quote`: `:guests` documented; omit it to price the stay without a capacity check.
+- Regenerated from the live spec.
+
 ## 0.2.70 — 2026-12-01
 
 - New: `country` (ISO 3166-1 alpha-2) and `address` (`PostalAddress`) on the reservation's `primary_guest` (`ReservationPrimaryGuest`). Both nullable; Booking.com reports them for the booker.

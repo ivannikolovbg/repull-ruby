@@ -17,7 +17,11 @@ module Repull
   class Quote < ApiModelBase
     attr_accessor :listing_id
 
+    # The booking website the stay was priced against. Null when `pricingSource` is `listing`.
     attr_accessor :website_id
+
+    # What the price is based on. `website`: the workspace's booking website, with its markup, custom fees and tax overrides. `listing`: the host's own rates, fees and taxes for the listing (the workspace has no booking website). A listing price does not include the guest fees a channel such as Airbnb or Booking.com adds on its side.
+    attr_accessor :pricing_source
 
     attr_accessor :check_in
 
@@ -44,6 +48,7 @@ module Repull
       {
         :'listing_id' => :'listingId',
         :'website_id' => :'websiteId',
+        :'pricing_source' => :'pricingSource',
         :'check_in' => :'checkIn',
         :'check_out' => :'checkOut',
         :'guests' => :'guests',
@@ -71,6 +76,7 @@ module Repull
       {
         :'listing_id' => :'String',
         :'website_id' => :'String',
+        :'pricing_source' => :'String',
         :'check_in' => :'Date',
         :'check_out' => :'Date',
         :'guests' => :'Integer',
@@ -86,6 +92,7 @@ module Repull
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'website_id',
         :'available_units',
       ])
     end
@@ -112,6 +119,10 @@ module Repull
 
       if attributes.key?(:'website_id')
         self.website_id = attributes[:'website_id']
+      end
+
+      if attributes.key?(:'pricing_source')
+        self.pricing_source = attributes[:'pricing_source']
       end
 
       if attributes.key?(:'check_in')
@@ -173,6 +184,7 @@ module Repull
       self.class == o.class &&
           listing_id == o.listing_id &&
           website_id == o.website_id &&
+          pricing_source == o.pricing_source &&
           check_in == o.check_in &&
           check_out == o.check_out &&
           guests == o.guests &&
@@ -193,7 +205,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_id, website_id, check_in, check_out, guests, nights, available, reason, currency, available_units, pricing].hash
+      [listing_id, website_id, pricing_source, check_in, check_out, guests, nights, available, reason, currency, available_units, pricing].hash
     end
 
     # Builds the object from hash
