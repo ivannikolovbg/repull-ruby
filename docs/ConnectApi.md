@@ -13,6 +13,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**get_booking_extranet_login_status**](ConnectApi.md#get_booking_extranet_login_status) | **GET** /v1/connect/booking-extranet-login/status | Booking.com direct-login status |
 | [**get_connect_status**](ConnectApi.md#get_connect_status) | **GET** /v1/connect/{provider} | Get connection status |
 | [**get_connect_write_policy**](ConnectApi.md#get_connect_write_policy) | **GET** /v1/connect/{provider}/write-policy | Get what the app may change in a PMS |
+| [**get_expedia_login_status**](ConnectApi.md#get_expedia_login_status) | **GET** /v1/connect/expedia-login/status | Expedia sign-in status |
 | [**get_price_labs_session_status**](ConnectApi.md#get_price_labs_session_status) | **GET** /v1/connect/pricelabs/session | PriceLabs session status |
 | [**get_vrbo_connect_import**](ConnectApi.md#get_vrbo_connect_import) | **GET** /v1/connect/vrbo-login/session | Import progress of the session&#39;s Vrbo account |
 | [**invite_booking_extranet_user**](ConnectApi.md#invite_booking_extranet_user) | **POST** /v1/connect/booking-extranet-login/invite | Connect Booking.com by inviting a user |
@@ -28,10 +29,12 @@ All URIs are relative to *https://api.repull.dev*
 | [**search_connect_session_listing_options**](ConnectApi.md#search_connect_session_listing_options) | **GET** /v1/connect/sessions/{sessionId}/listing-options | Search listings for a Connect mapping picker |
 | [**select_connect_provider**](ConnectApi.md#select_connect_provider) | **POST** /v1/connect/sessions/{sessionId}/select-provider | Bind a picker session to a provider |
 | [**start_booking_extranet_login**](ConnectApi.md#start_booking_extranet_login) | **POST** /v1/connect/booking-extranet-login/session | Sign in with a Booking.com Extranet user |
+| [**start_expedia_login**](ConnectApi.md#start_expedia_login) | **POST** /v1/connect/expedia-login/session | Sign in with an Expedia Partner Central login |
 | [**submit_beds24_credentials**](ConnectApi.md#submit_beds24_credentials) | **POST** /v1/connect/beds24/credentials | Submit Beds24 credentials for a Connect session |
 | [**submit_bookingsync_credentials**](ConnectApi.md#submit_bookingsync_credentials) | **POST** /v1/connect/bookingsync/credentials | Submit BookingSync credentials for a Connect session |
 | [**submit_ciirus_credentials**](ConnectApi.md#submit_ciirus_credentials) | **POST** /v1/connect/ciirus/credentials | Submit CiiRUS credentials for a Connect session |
 | [**submit_cloudbeds_credentials**](ConnectApi.md#submit_cloudbeds_credentials) | **POST** /v1/connect/cloudbeds/credentials | Submit Cloudbeds credentials for a Connect session |
+| [**submit_expedia_login_code**](ConnectApi.md#submit_expedia_login_code) | **POST** /v1/connect/expedia-login/code | Submit the code Expedia sent |
 | [**submit_guesty_credentials**](ConnectApi.md#submit_guesty_credentials) | **POST** /v1/connect/guesty/credentials | Submit Guesty credentials for a Connect session |
 | [**submit_hospitable_credentials**](ConnectApi.md#submit_hospitable_credentials) | **POST** /v1/connect/hospitable/credentials | Submit Hospitable credentials for a Connect session |
 | [**submit_hostaway_credentials**](ConnectApi.md#submit_hostaway_credentials) | **POST** /v1/connect/hostaway/credentials | Submit Hostaway credentials for a Connect session |
@@ -662,6 +665,72 @@ end
 ### Authorization
 
 [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_expedia_login_status
+
+> <GetExpediaLoginStatus200Response> get_expedia_login_status(session_id, account_id)
+
+Expedia sign-in status
+
+Live state of an Expedia sign-in started with `POST /v1/connect/expedia-login/session`. `needsCode: true` means Expedia sent a code: the sign-in code it emails to the login (`codeKind: sign_in`, status `awaiting_otp`), or a step-up verification code by text or email (`codeKind: mfa`, status `awaiting_mfa`, `codeSentTo` / `codeChannel` say where). Send it to `POST /v1/connect/expedia-login/code`. On `active` the session moves to unit mapping (`awaitingMapping: true`), or completes when it was opened with `mapping: api` (`completed: true`); the connection is then `expedia:{accountId}` on `GET /v1/connect`.  Called by the hosted Connect page. No API key — the session ID is the capability token.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+
+api_instance = Repull::ConnectApi.new
+session_id = 'session_id_example' # String | The Connect session ID (capability token).
+account_id = 56 # Integer | 
+
+begin
+  # Expedia sign-in status
+  result = api_instance.get_expedia_login_status(session_id, account_id)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ConnectApi->get_expedia_login_status: #{e}"
+end
+```
+
+#### Using the get_expedia_login_status_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<GetExpediaLoginStatus200Response>, Integer, Hash)> get_expedia_login_status_with_http_info(session_id, account_id)
+
+```ruby
+begin
+  # Expedia sign-in status
+  data, status_code, headers = api_instance.get_expedia_login_status_with_http_info(session_id, account_id)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <GetExpediaLoginStatus200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ConnectApi->get_expedia_login_status_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **session_id** | **String** | The Connect session ID (capability token). |  |
+| **account_id** | **Integer** |  |  |
+
+### Return type
+
+[**GetExpediaLoginStatus200Response**](GetExpediaLoginStatus200Response.md)
+
+### Authorization
+
+No authorization required
 
 ### HTTP request headers
 
@@ -1645,6 +1714,70 @@ No authorization required
 - **Accept**: application/json
 
 
+## start_expedia_login
+
+> <StartExpediaLogin201Response> start_expedia_login(start_expedia_login_request)
+
+Sign in with an Expedia Partner Central login
+
+Starts the sign-in with the host's Expedia Partner Central email and password. The login is kept encrypted and Repull signs in to Partner Central; poll `GET /v1/connect/expedia-login/status`. If Expedia emails a code, post it to `POST /v1/connect/expedia-login/code`.  Called by the hosted Connect page. No API key — the session ID is the capability token.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+
+api_instance = Repull::ConnectApi.new
+start_expedia_login_request = Repull::StartExpediaLoginRequest.new({session_id: 'session_id_example', email: 'email_example', password: 'password_example'}) # StartExpediaLoginRequest | 
+
+begin
+  # Sign in with an Expedia Partner Central login
+  result = api_instance.start_expedia_login(start_expedia_login_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ConnectApi->start_expedia_login: #{e}"
+end
+```
+
+#### Using the start_expedia_login_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<StartExpediaLogin201Response>, Integer, Hash)> start_expedia_login_with_http_info(start_expedia_login_request)
+
+```ruby
+begin
+  # Sign in with an Expedia Partner Central login
+  data, status_code, headers = api_instance.start_expedia_login_with_http_info(start_expedia_login_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <StartExpediaLogin201Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ConnectApi->start_expedia_login_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **start_expedia_login_request** | [**StartExpediaLoginRequest**](StartExpediaLoginRequest.md) |  |  |
+
+### Return type
+
+[**StartExpediaLogin201Response**](StartExpediaLogin201Response.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
 ## submit_beds24_credentials
 
 > <SubmitBeds24Credentials200Response> submit_beds24_credentials(submit_beds24_credentials_request)
@@ -1914,6 +2047,70 @@ end
 ### Authorization
 
 [bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## submit_expedia_login_code
+
+> <UpdateListingPricingStrategy200Response> submit_expedia_login_code(submit_expedia_login_code_request)
+
+Submit the code Expedia sent
+
+Partner Central emails a 6-digit code the first time Repull signs in from a new device (status `awaiting_otp`), and can ask for a step-up verification code by text or email (status `awaiting_mfa`; `codeSentTo` on the status says where). Post either here.  Called by the hosted Connect page. No API key — the session ID is the capability token.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+
+api_instance = Repull::ConnectApi.new
+submit_expedia_login_code_request = Repull::SubmitExpediaLoginCodeRequest.new({session_id: 'session_id_example', account_id: 37, code: 'code_example'}) # SubmitExpediaLoginCodeRequest | 
+
+begin
+  # Submit the code Expedia sent
+  result = api_instance.submit_expedia_login_code(submit_expedia_login_code_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ConnectApi->submit_expedia_login_code: #{e}"
+end
+```
+
+#### Using the submit_expedia_login_code_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<UpdateListingPricingStrategy200Response>, Integer, Hash)> submit_expedia_login_code_with_http_info(submit_expedia_login_code_request)
+
+```ruby
+begin
+  # Submit the code Expedia sent
+  data, status_code, headers = api_instance.submit_expedia_login_code_with_http_info(submit_expedia_login_code_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <UpdateListingPricingStrategy200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ConnectApi->submit_expedia_login_code_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **submit_expedia_login_code_request** | [**SubmitExpediaLoginCodeRequest**](SubmitExpediaLoginCodeRequest.md) |  |  |
+
+### Return type
+
+[**UpdateListingPricingStrategy200Response**](UpdateListingPricingStrategy200Response.md)
+
+### Authorization
+
+No authorization required
 
 ### HTTP request headers
 

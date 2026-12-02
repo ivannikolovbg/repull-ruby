@@ -384,7 +384,7 @@ module Repull
         fail ArgumentError, 'invalid value for "opts[:"limit"]" when calling ConversationsApi.list_conversations, must be greater than or equal to 1.'
       end
 
-      allowable_values = ["airbnb", "booking", "vrbo", "website", "email"]
+      allowable_values = ["airbnb", "booking", "vrbo", "expedia", "website", "email"]
       if @api_client.config.client_side_validation && opts[:'platform'] && !allowable_values.include?(opts[:'platform'])
         fail ArgumentError, "invalid value for \"platform\", must be one of #{allowable_values}"
       end

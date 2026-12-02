@@ -26,6 +26,9 @@ module Repull
     # Ignored. The Vrbo markup is per listing, so there is no account to name; accepted so existing calls keep working.
     attr_accessor :account_id
 
+    # The Expedia property whose markup to set (or the property on another channel whose markup belongs to a property, other than Booking.com) — required when the listing is on more than one (refused otherwise with `409` listing the candidates).
+    attr_accessor :property_id
+
     class EnumAttributeValidator
       attr_reader :datatype
       attr_reader :allowable_values
@@ -54,7 +57,8 @@ module Repull
         :'channel' => :'channel',
         :'markup_percent' => :'markupPercent',
         :'hotel_id' => :'hotelId',
-        :'account_id' => :'accountId'
+        :'account_id' => :'accountId',
+        :'property_id' => :'propertyId'
       }
     end
 
@@ -74,7 +78,8 @@ module Repull
         :'channel' => :'String',
         :'markup_percent' => :'Float',
         :'hotel_id' => :'String',
-        :'account_id' => :'String'
+        :'account_id' => :'String',
+        :'property_id' => :'String'
       }
     end
 
@@ -120,6 +125,10 @@ module Repull
       if attributes.key?(:'account_id')
         self.account_id = attributes[:'account_id']
       end
+
+      if attributes.key?(:'property_id')
+        self.property_id = attributes[:'property_id']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -147,7 +156,7 @@ module Repull
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
       return false if @channel.nil?
-      channel_validator = EnumAttributeValidator.new('String', ["airbnb", "booking", "vrbo"])
+      channel_validator = EnumAttributeValidator.new('String', ["airbnb", "booking", "vrbo", "expedia"])
       return false unless channel_validator.valid?(@channel)
       return false if @markup_percent >= 100
       return false if @markup_percent <= -100
@@ -157,7 +166,7 @@ module Repull
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] channel Object to be assigned
     def channel=(channel)
-      validator = EnumAttributeValidator.new('String', ["airbnb", "booking", "vrbo"])
+      validator = EnumAttributeValidator.new('String', ["airbnb", "booking", "vrbo", "expedia"])
       unless validator.valid?(channel)
         fail ArgumentError, "invalid value for \"channel\", must be one of #{validator.allowable_values}."
       end
@@ -186,7 +195,8 @@ module Repull
           channel == o.channel &&
           markup_percent == o.markup_percent &&
           hotel_id == o.hotel_id &&
-          account_id == o.account_id
+          account_id == o.account_id &&
+          property_id == o.property_id
     end
 
     # @see the `==` method
@@ -198,7 +208,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [channel, markup_percent, hotel_id, account_id].hash
+      [channel, markup_percent, hotel_id, account_id, property_id].hash
     end
 
     # Builds the object from hash
