@@ -2,6 +2,14 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.72 — 2026-12-02
+
+- New: several units in one booking — `units` (`ReservationUnitLine[]`: `listing_id`, optional `unit_id`, `quantity`, per-line guests) and `group_hold_id` on `ReservationCreateRequest` (`ReservationsApi#create_reservation`); `reservations` on `ReservationCreateResponse` lists every reservation created.
+- New: unit blocks — `HotelsApi#list_unit_blocks`, `#create_unit_block`, `#get_unit_block`, `#delete_unit_block` (`/v1/unit-blocks`, `/v1/unit-blocks/{id}`); models `UnitBlock`, `UnitBlockCreateRequest`.
+- New: group holds — `HotelsApi#list_group_holds`, `#create_group_hold`, `#get_group_hold`, `#delete_group_hold` (`/v1/group-holds`, `/v1/group-holds/{id}`); models `GroupHold`, `GroupHoldCreateRequest`, `InventoryDeleted`.
+- New: `inventory` (`InventoryCapabilities`) on listing, reservation and connect-status capabilities.
+- Regenerated from the live spec.
+
 ## 0.2.71 — 2026-12-02
 
 - New: `pricing_source` (`website` | `listing`) on `Quote` from `QuotesApi#get_quote`. A workspace with no booking website now gets a quote priced from the listing's own rates, fees and taxes (`pricing_source: "listing"`, `website_id: nil`) instead of `422 quote_unavailable`. `website_id` is now nullable.
