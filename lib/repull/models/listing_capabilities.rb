@@ -14,9 +14,11 @@ require 'date'
 require 'time'
 
 module Repull
-  # `GET /v1/listings/{id}` only. What the API can do with this listing. `pms` is present when a connected PMS manages it.
+  # `GET /v1/listings/{id}` only. What the API can do with this listing: `reservations` (bookings, incl. several units in one booking), `inventory` (unit blocks and group holds). `pms` is present when a connected PMS manages it.
   class ListingCapabilities < ApiModelBase
     attr_accessor :reservations
+
+    attr_accessor :inventory
 
     attr_accessor :pms
 
@@ -24,6 +26,7 @@ module Repull
     def self.attribute_map
       {
         :'reservations' => :'reservations',
+        :'inventory' => :'inventory',
         :'pms' => :'pms'
       }
     end
@@ -42,6 +45,7 @@ module Repull
     def self.openapi_types
       {
         :'reservations' => :'ReservationCapabilities',
+        :'inventory' => :'InventoryCapabilities',
         :'pms' => :'PmsCapabilities'
       }
     end
@@ -72,6 +76,10 @@ module Repull
         self.reservations = attributes[:'reservations']
       end
 
+      if attributes.key?(:'inventory')
+        self.inventory = attributes[:'inventory']
+      end
+
       if attributes.key?(:'pms')
         self.pms = attributes[:'pms']
       end
@@ -98,6 +106,7 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           reservations == o.reservations &&
+          inventory == o.inventory &&
           pms == o.pms
     end
 
@@ -110,7 +119,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [reservations, pms].hash
+      [reservations, inventory, pms].hash
     end
 
     # Builds the object from hash

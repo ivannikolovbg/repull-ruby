@@ -36,6 +36,12 @@ module Repull
     # `totalPrice` on create is honoured; otherwise the PMS (or the rate engine) prices the stay.
     attr_accessor :custom_price
 
+    # `units` on `POST /v1/reservations`: several units (rooms) in one booking. Otherwise `422 pms_write_unsupported`.
+    attr_accessor :multi_unit
+
+    # `groupHoldId` on `POST /v1/reservations`: book against a group hold (`/v1/group-holds`).
+    attr_accessor :group_hold_booking
+
     # What the flags do not say: limits, required access, and why something is off.
     attr_accessor :notes
 
@@ -52,6 +58,8 @@ module Repull
         :'cancel' => :'cancel',
         :'quote' => :'quote',
         :'custom_price' => :'customPrice',
+        :'multi_unit' => :'multiUnit',
+        :'group_hold_booking' => :'groupHoldBooking',
         :'notes' => :'notes',
         :'verified_against' => :'verifiedAgainst'
       }
@@ -77,6 +85,8 @@ module Repull
         :'cancel' => :'Boolean',
         :'quote' => :'Boolean',
         :'custom_price' => :'Boolean',
+        :'multi_unit' => :'Boolean',
+        :'group_hold_booking' => :'Boolean',
         :'notes' => :'String',
         :'verified_against' => :'String'
       }
@@ -134,6 +144,14 @@ module Repull
         self.custom_price = attributes[:'custom_price']
       end
 
+      if attributes.key?(:'multi_unit')
+        self.multi_unit = attributes[:'multi_unit']
+      end
+
+      if attributes.key?(:'group_hold_booking')
+        self.group_hold_booking = attributes[:'group_hold_booking']
+      end
+
       if attributes.key?(:'notes')
         self.notes = attributes[:'notes']
       end
@@ -170,6 +188,8 @@ module Repull
           cancel == o.cancel &&
           quote == o.quote &&
           custom_price == o.custom_price &&
+          multi_unit == o.multi_unit &&
+          group_hold_booking == o.group_hold_booking &&
           notes == o.notes &&
           verified_against == o.verified_against
     end
@@ -183,7 +203,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [managed_by, provider, create, modify, cancel, quote, custom_price, notes, verified_against].hash
+      [managed_by, provider, create, modify, cancel, quote, custom_price, multi_unit, group_hold_booking, notes, verified_against].hash
     end
 
     # Builds the object from hash
