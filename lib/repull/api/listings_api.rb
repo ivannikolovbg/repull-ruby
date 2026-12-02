@@ -626,6 +626,79 @@ module Repull
       return data, status_code, headers
     end
 
+    # Follow an Expedia publish
+    # Each job of a publish (`steps`) and, with `refreshJobId` (a finished `POST /v1/channels/expedia/properties/{propertyId}/refresh`), the field-by-field read-back of what Partner Central holds against what was sent.
+    # @param id [Integer] Repull listing id.
+    # @param publish_id [String] &#x60;result.publishId&#x60; from the POST.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :refresh_job_id A finished property refresh job, for the read-back.
+    # @return [Hash<String, Object>]
+    def get_listing_publish_expedia(id, publish_id, opts = {})
+      data, _status_code, _headers = get_listing_publish_expedia_with_http_info(id, publish_id, opts)
+      data
+    end
+
+    # Follow an Expedia publish
+    # Each job of a publish (&#x60;steps&#x60;) and, with &#x60;refreshJobId&#x60; (a finished &#x60;POST /v1/channels/expedia/properties/{propertyId}/refresh&#x60;), the field-by-field read-back of what Partner Central holds against what was sent.
+    # @param id [Integer] Repull listing id.
+    # @param publish_id [String] &#x60;result.publishId&#x60; from the POST.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :refresh_job_id A finished property refresh job, for the read-back.
+    # @return [Array<(Hash<String, Object>, Integer, Hash)>] Hash<String, Object> data, response status code and response headers
+    def get_listing_publish_expedia_with_http_info(id, publish_id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: ListingsApi.get_listing_publish_expedia ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling ListingsApi.get_listing_publish_expedia"
+      end
+      # verify the required parameter 'publish_id' is set
+      if @api_client.config.client_side_validation && publish_id.nil?
+        fail ArgumentError, "Missing the required parameter 'publish_id' when calling ListingsApi.get_listing_publish_expedia"
+      end
+      # resource path
+      local_var_path = '/v1/listings/{id}/publish/expedia'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'publishId'] = publish_id
+      query_params[:'refreshJobId'] = opts[:'refresh_job_id'] if !opts[:'refresh_job_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'Hash<String, Object>'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"ListingsApi.get_listing_publish_expedia",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: ListingsApi#get_listing_publish_expedia\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Per-channel publish status
     # Returns connection state and sync activity per channel. `channels` is sync activity (empty until first push). `connections` is connection state (populated as soon as a channel is linked). Recommended polling cadence: at most once per 30s per listing — for bulk views, prefer `GET /v1/listings` and filter client-side.  **When a push fails, this endpoint says why.** `channels[].pushError` carries the channel's own reason for the last failed push, verbatim — `\"Links and contact info can't be shared\"`, `\"Check-in start time must be before end time\"`, `\"property_type_group must be one of […]\"`. It is free text written by the channel, so render it next to the retry button rather than parsing it. `null` when the last push succeeded or none has run; pair it with `pushStatus` to tell those two apart.  **It also says what you will not be allowed to change.** The `airbnb` entry in `connections` carries `lockedFields` — attributes Airbnb has locked on this listing. Airbnb does not refuse a write to one: it answers 200, reports the field as locked, and applies nothing, so a locked write is indistinguishable from a successful one unless you looked first. Read it before you let someone edit. Airbnb-only; no other channel has the concept, and no other entry carries the field.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [Integer] 
@@ -982,6 +1055,76 @@ module Repull
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: ListingsApi#list_listings\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Publish a listing's content to Expedia
+    # Send the listing's content to Expedia Partner Central (counterpart of `POST /v1/listings/{id}/publish/vrbo`).  With `propertyId` the listing fills that property: a room type is created (or `roomTypeId` updated), check-in/out and policies, photos, and the listing is mapped as one of the room type's units. Without it a property is created (Partner Central takes properties with 2+ units; send `units`, `legalEntity` and `tax`).  `dryRun: true` returns what would be sent and what is `missing`, sending nothing. Otherwise the writes run as Partner Central jobs: `202` with `result.publishId` and `result.jobs`; follow them with `GET` and `?publishId=`.
+    # @param id [Integer] Repull listing id.
+    # @param [Hash] opts the optional parameters
+    # @option opts [PublishListingExpediaRequest] :publish_listing_expedia_request 
+    # @return [Hash<String, Object>]
+    def publish_listing_expedia(id, opts = {})
+      data, _status_code, _headers = publish_listing_expedia_with_http_info(id, opts)
+      data
+    end
+
+    # Publish a listing&#39;s content to Expedia
+    # Send the listing&#39;s content to Expedia Partner Central (counterpart of &#x60;POST /v1/listings/{id}/publish/vrbo&#x60;).  With &#x60;propertyId&#x60; the listing fills that property: a room type is created (or &#x60;roomTypeId&#x60; updated), check-in/out and policies, photos, and the listing is mapped as one of the room type&#39;s units. Without it a property is created (Partner Central takes properties with 2+ units; send &#x60;units&#x60;, &#x60;legalEntity&#x60; and &#x60;tax&#x60;).  &#x60;dryRun: true&#x60; returns what would be sent and what is &#x60;missing&#x60;, sending nothing. Otherwise the writes run as Partner Central jobs: &#x60;202&#x60; with &#x60;result.publishId&#x60; and &#x60;result.jobs&#x60;; follow them with &#x60;GET&#x60; and &#x60;?publishId&#x3D;&#x60;.
+    # @param id [Integer] Repull listing id.
+    # @param [Hash] opts the optional parameters
+    # @option opts [PublishListingExpediaRequest] :publish_listing_expedia_request 
+    # @return [Array<(Hash<String, Object>, Integer, Hash)>] Hash<String, Object> data, response status code and response headers
+    def publish_listing_expedia_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: ListingsApi.publish_listing_expedia ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling ListingsApi.publish_listing_expedia"
+      end
+      # resource path
+      local_var_path = '/v1/listings/{id}/publish/expedia'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(opts[:'publish_listing_expedia_request'])
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'Hash<String, Object>'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"ListingsApi.publish_listing_expedia",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: ListingsApi#publish_listing_expedia\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

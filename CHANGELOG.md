@@ -2,6 +2,12 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.73 — 2026-12-02
+
+- New: **Expedia (beta)** — `ExpediaApi`: the Partner Central connection and Connect sign-in, properties and room types, listing sections (photos, amenities, policies, fees, rate plans), rates and availability, reservations, guest messages, reviews and payments, and publishing a listing to Expedia.
+- New: listing markups take `expedia` (with `property_id`).
+- Regenerated from the live spec.
+
 ## 0.2.72 — 2026-12-02
 
 - New: several units in one booking — `units` (`ReservationUnitLine[]`: `listing_id`, optional `unit_id`, `quantity`, per-line guests) and `group_hold_id` on `ReservationCreateRequest` (`ReservationsApi#create_reservation`); `reservations` on `ReservationCreateResponse` lists every reservation created.

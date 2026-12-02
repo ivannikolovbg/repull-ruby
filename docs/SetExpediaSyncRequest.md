@@ -1,0 +1,18 @@
+# Repull::SetExpediaSyncRequest
+
+## Properties
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **enabled** | **Boolean** |  |  |
+
+## Example
+
+```ruby
+require 'repull'
+
+instance = Repull::SetExpediaSyncRequest.new(
+  enabled: null
+)
+```
+

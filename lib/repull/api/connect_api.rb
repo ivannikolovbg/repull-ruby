@@ -619,6 +619,77 @@ module Repull
       return data, status_code, headers
     end
 
+    # Expedia sign-in status
+    # Live state of an Expedia sign-in started with `POST /v1/connect/expedia-login/session`. `needsCode: true` means Expedia sent a code: the sign-in code it emails to the login (`codeKind: sign_in`, status `awaiting_otp`), or a step-up verification code by text or email (`codeKind: mfa`, status `awaiting_mfa`, `codeSentTo` / `codeChannel` say where). Send it to `POST /v1/connect/expedia-login/code`. On `active` the session moves to unit mapping (`awaitingMapping: true`), or completes when it was opened with `mapping: api` (`completed: true`); the connection is then `expedia:{accountId}` on `GET /v1/connect`.  Called by the hosted Connect page. No API key — the session ID is the capability token.
+    # @param session_id [String] The Connect session ID (capability token).
+    # @param account_id [Integer] 
+    # @param [Hash] opts the optional parameters
+    # @return [GetExpediaLoginStatus200Response]
+    def get_expedia_login_status(session_id, account_id, opts = {})
+      data, _status_code, _headers = get_expedia_login_status_with_http_info(session_id, account_id, opts)
+      data
+    end
+
+    # Expedia sign-in status
+    # Live state of an Expedia sign-in started with &#x60;POST /v1/connect/expedia-login/session&#x60;. &#x60;needsCode: true&#x60; means Expedia sent a code: the sign-in code it emails to the login (&#x60;codeKind: sign_in&#x60;, status &#x60;awaiting_otp&#x60;), or a step-up verification code by text or email (&#x60;codeKind: mfa&#x60;, status &#x60;awaiting_mfa&#x60;, &#x60;codeSentTo&#x60; / &#x60;codeChannel&#x60; say where). Send it to &#x60;POST /v1/connect/expedia-login/code&#x60;. On &#x60;active&#x60; the session moves to unit mapping (&#x60;awaitingMapping: true&#x60;), or completes when it was opened with &#x60;mapping: api&#x60; (&#x60;completed: true&#x60;); the connection is then &#x60;expedia:{accountId}&#x60; on &#x60;GET /v1/connect&#x60;.  Called by the hosted Connect page. No API key — the session ID is the capability token.
+    # @param session_id [String] The Connect session ID (capability token).
+    # @param account_id [Integer] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(GetExpediaLoginStatus200Response, Integer, Hash)>] GetExpediaLoginStatus200Response data, response status code and response headers
+    def get_expedia_login_status_with_http_info(session_id, account_id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: ConnectApi.get_expedia_login_status ...'
+      end
+      # verify the required parameter 'session_id' is set
+      if @api_client.config.client_side_validation && session_id.nil?
+        fail ArgumentError, "Missing the required parameter 'session_id' when calling ConnectApi.get_expedia_login_status"
+      end
+      # verify the required parameter 'account_id' is set
+      if @api_client.config.client_side_validation && account_id.nil?
+        fail ArgumentError, "Missing the required parameter 'account_id' when calling ConnectApi.get_expedia_login_status"
+      end
+      # resource path
+      local_var_path = '/v1/connect/expedia-login/status'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'sessionId'] = session_id
+      query_params[:'accountId'] = account_id
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetExpediaLoginStatus200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || []
+
+      new_options = opts.merge(
+        :operation => :"ConnectApi.get_expedia_login_status",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: ConnectApi#get_expedia_login_status\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # PriceLabs session status
     # Where a hosted PriceLabs session stands: `pending` (no key issued yet), `waiting` (the key is shown, PriceLabs has not called yet), `connected` (PriceLabs has called with the key; the session is complete) or `expired`. Called by the hosted Connect page while it waits. No API key — the session ID is the capability token.
     # @param session_id [String] 
@@ -1615,6 +1686,74 @@ module Repull
       return data, status_code, headers
     end
 
+    # Sign in with an Expedia Partner Central login
+    # Starts the sign-in with the host's Expedia Partner Central email and password. The login is kept encrypted and Repull signs in to Partner Central; poll `GET /v1/connect/expedia-login/status`. If Expedia emails a code, post it to `POST /v1/connect/expedia-login/code`.  Called by the hosted Connect page. No API key — the session ID is the capability token.
+    # @param start_expedia_login_request [StartExpediaLoginRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [StartExpediaLogin201Response]
+    def start_expedia_login(start_expedia_login_request, opts = {})
+      data, _status_code, _headers = start_expedia_login_with_http_info(start_expedia_login_request, opts)
+      data
+    end
+
+    # Sign in with an Expedia Partner Central login
+    # Starts the sign-in with the host&#39;s Expedia Partner Central email and password. The login is kept encrypted and Repull signs in to Partner Central; poll &#x60;GET /v1/connect/expedia-login/status&#x60;. If Expedia emails a code, post it to &#x60;POST /v1/connect/expedia-login/code&#x60;.  Called by the hosted Connect page. No API key — the session ID is the capability token.
+    # @param start_expedia_login_request [StartExpediaLoginRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(StartExpediaLogin201Response, Integer, Hash)>] StartExpediaLogin201Response data, response status code and response headers
+    def start_expedia_login_with_http_info(start_expedia_login_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: ConnectApi.start_expedia_login ...'
+      end
+      # verify the required parameter 'start_expedia_login_request' is set
+      if @api_client.config.client_side_validation && start_expedia_login_request.nil?
+        fail ArgumentError, "Missing the required parameter 'start_expedia_login_request' when calling ConnectApi.start_expedia_login"
+      end
+      # resource path
+      local_var_path = '/v1/connect/expedia-login/session'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(start_expedia_login_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'StartExpediaLogin201Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || []
+
+      new_options = opts.merge(
+        :operation => :"ConnectApi.start_expedia_login",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: ConnectApi#start_expedia_login\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Submit Beds24 credentials for a Connect session
     # Completes a credentials-pattern connection for Beds24. API key + prop key from Beds24 → Settings → Apps & Integrations.  The credentials are validated against Beds24 before anything is persisted, so an invalid pair returns `invalid_credentials` rather than creating a dead connection. On success the `pms_connections` row is written and the Connect session moves to its terminal state.  No API key required when called with a `sessionId` — the session is the capability token.
     # @param submit_beds24_credentials_request [SubmitBeds24CredentialsRequest] 
@@ -1883,6 +2022,74 @@ module Repull
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: ConnectApi#submit_cloudbeds_credentials\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Submit the code Expedia sent
+    # Partner Central emails a 6-digit code the first time Repull signs in from a new device (status `awaiting_otp`), and can ask for a step-up verification code by text or email (status `awaiting_mfa`; `codeSentTo` on the status says where). Post either here.  Called by the hosted Connect page. No API key — the session ID is the capability token.
+    # @param submit_expedia_login_code_request [SubmitExpediaLoginCodeRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [UpdateListingPricingStrategy200Response]
+    def submit_expedia_login_code(submit_expedia_login_code_request, opts = {})
+      data, _status_code, _headers = submit_expedia_login_code_with_http_info(submit_expedia_login_code_request, opts)
+      data
+    end
+
+    # Submit the code Expedia sent
+    # Partner Central emails a 6-digit code the first time Repull signs in from a new device (status &#x60;awaiting_otp&#x60;), and can ask for a step-up verification code by text or email (status &#x60;awaiting_mfa&#x60;; &#x60;codeSentTo&#x60; on the status says where). Post either here.  Called by the hosted Connect page. No API key — the session ID is the capability token.
+    # @param submit_expedia_login_code_request [SubmitExpediaLoginCodeRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(UpdateListingPricingStrategy200Response, Integer, Hash)>] UpdateListingPricingStrategy200Response data, response status code and response headers
+    def submit_expedia_login_code_with_http_info(submit_expedia_login_code_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: ConnectApi.submit_expedia_login_code ...'
+      end
+      # verify the required parameter 'submit_expedia_login_code_request' is set
+      if @api_client.config.client_side_validation && submit_expedia_login_code_request.nil?
+        fail ArgumentError, "Missing the required parameter 'submit_expedia_login_code_request' when calling ConnectApi.submit_expedia_login_code"
+      end
+      # resource path
+      local_var_path = '/v1/connect/expedia-login/code'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(submit_expedia_login_code_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'UpdateListingPricingStrategy200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || []
+
+      new_options = opts.merge(
+        :operation => :"ConnectApi.submit_expedia_login_code",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: ConnectApi#submit_expedia_login_code\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

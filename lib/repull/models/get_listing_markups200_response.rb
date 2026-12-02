@@ -24,13 +24,17 @@ module Repull
 
     attr_accessor :vrbo
 
+    # Expedia markups (Beta) — one per Expedia property, shared by every listing priced through it (like Booking.com).
+    attr_accessor :expedia
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'id' => :'id',
         :'airbnb' => :'airbnb',
         :'booking' => :'booking',
-        :'vrbo' => :'vrbo'
+        :'vrbo' => :'vrbo',
+        :'expedia' => :'expedia'
       }
     end
 
@@ -50,7 +54,8 @@ module Repull
         :'id' => :'String',
         :'airbnb' => :'Array<GetListingMarkups200ResponseAirbnbInner>',
         :'booking' => :'Array<GetListingMarkups200ResponseBookingInner>',
-        :'vrbo' => :'Array<GetListingMarkups200ResponseVrboInner>'
+        :'vrbo' => :'Array<GetListingMarkups200ResponseVrboInner>',
+        :'expedia' => :'Array<GetListingMarkups200ResponseExpediaInner>'
       }
     end
 
@@ -97,6 +102,12 @@ module Repull
           self.vrbo = value
         end
       end
+
+      if attributes.key?(:'expedia')
+        if (value = attributes[:'expedia']).is_a?(Array)
+          self.expedia = value
+        end
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -122,7 +133,8 @@ module Repull
           id == o.id &&
           airbnb == o.airbnb &&
           booking == o.booking &&
-          vrbo == o.vrbo
+          vrbo == o.vrbo &&
+          expedia == o.expedia
     end
 
     # @see the `==` method
@@ -134,7 +146,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, airbnb, booking, vrbo].hash
+      [id, airbnb, booking, vrbo, expedia].hash
     end
 
     # Builds the object from hash

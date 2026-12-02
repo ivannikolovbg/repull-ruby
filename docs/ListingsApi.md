@@ -13,11 +13,13 @@ All URIs are relative to *https://api.repull.dev*
 | [**get_listing_calendar_sync**](ListingsApi.md#get_listing_calendar_sync) | **GET** /v1/listings/{id}/calendar-sync | Calendar sync status per channel |
 | [**get_listing_ical**](ListingsApi.md#get_listing_ical) | **GET** /v1/listings/{id}/ical | Repull iCal backup feed |
 | [**get_listing_markups**](ListingsApi.md#get_listing_markups) | **GET** /v1/listings/{id}/markups | Get a listing&#39;s channel markups |
+| [**get_listing_publish_expedia**](ListingsApi.md#get_listing_publish_expedia) | **GET** /v1/listings/{id}/publish/expedia | Follow an Expedia publish |
 | [**get_listing_publish_status**](ListingsApi.md#get_listing_publish_status) | **GET** /v1/listings/{id}/publish-status | Per-channel publish status |
 | [**get_vrbo_publish_job**](ListingsApi.md#get_vrbo_publish_job) | **GET** /v1/listings/{id}/publish/vrbo | Progress of a Vrbo listing creation or update |
 | [**list_listing_photos**](ListingsApi.md#list_listing_photos) | **GET** /v1/listings/{id}/photos | List a listing&#39;s stored photos |
 | [**list_listing_units**](ListingsApi.md#list_listing_units) | **GET** /v1/listings/{id}/units | List a listing&#39;s units |
 | [**list_listings**](ListingsApi.md#list_listings) | **GET** /v1/listings | List listings |
+| [**publish_listing_expedia**](ListingsApi.md#publish_listing_expedia) | **POST** /v1/listings/{id}/publish/expedia | Publish a listing&#39;s content to Expedia |
 | [**publish_listing_tiket**](ListingsApi.md#publish_listing_tiket) | **POST** /v1/listings/{id}/publish/tiket | Publish a listing&#39;s content to tiket.com |
 | [**publish_listing_to_airbnb**](ListingsApi.md#publish_listing_to_airbnb) | **POST** /v1/listings/{id}/publish/airbnb | Publish a listing to Airbnb |
 | [**publish_listing_to_booking**](ListingsApi.md#publish_listing_to_booking) | **POST** /v1/listings/{id}/publish/booking | Publish a listing to Booking.com |
@@ -667,6 +669,81 @@ end
 - **Accept**: application/json
 
 
+## get_listing_publish_expedia
+
+> Hash&lt;String, Object&gt; get_listing_publish_expedia(id, publish_id, opts)
+
+Follow an Expedia publish
+
+Each job of a publish (`steps`) and, with `refreshJobId` (a finished `POST /v1/channels/expedia/properties/{propertyId}/refresh`), the field-by-field read-back of what Partner Central holds against what was sent.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ListingsApi.new
+id = 56 # Integer | Repull listing id.
+publish_id = 'publish_id_example' # String | `result.publishId` from the POST.
+opts = {
+  refresh_job_id: 'refresh_job_id_example' # String | A finished property refresh job, for the read-back.
+}
+
+begin
+  # Follow an Expedia publish
+  result = api_instance.get_listing_publish_expedia(id, publish_id, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->get_listing_publish_expedia: #{e}"
+end
+```
+
+#### Using the get_listing_publish_expedia_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(Hash&lt;String, Object&gt;, Integer, Hash)> get_listing_publish_expedia_with_http_info(id, publish_id, opts)
+
+```ruby
+begin
+  # Follow an Expedia publish
+  data, status_code, headers = api_instance.get_listing_publish_expedia_with_http_info(id, publish_id, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => Hash&lt;String, Object&gt;
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->get_listing_publish_expedia_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Repull listing id. |  |
+| **publish_id** | **String** | &#x60;result.publishId&#x60; from the POST. |  |
+| **refresh_job_id** | **String** | A finished property refresh job, for the read-back. | [optional] |
+
+### Return type
+
+**Hash&lt;String, Object&gt;**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
 ## get_listing_publish_status
 
 > <ListingPublishStatusResponse> get_listing_publish_status(id)
@@ -1027,6 +1104,79 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## publish_listing_expedia
+
+> Hash&lt;String, Object&gt; publish_listing_expedia(id, opts)
+
+Publish a listing's content to Expedia
+
+Send the listing's content to Expedia Partner Central (counterpart of `POST /v1/listings/{id}/publish/vrbo`).  With `propertyId` the listing fills that property: a room type is created (or `roomTypeId` updated), check-in/out and policies, photos, and the listing is mapped as one of the room type's units. Without it a property is created (Partner Central takes properties with 2+ units; send `units`, `legalEntity` and `tax`).  `dryRun: true` returns what would be sent and what is `missing`, sending nothing. Otherwise the writes run as Partner Central jobs: `202` with `result.publishId` and `result.jobs`; follow them with `GET` and `?publishId=`.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ListingsApi.new
+id = 56 # Integer | Repull listing id.
+opts = {
+  publish_listing_expedia_request: Repull::PublishListingExpediaRequest.new # PublishListingExpediaRequest | 
+}
+
+begin
+  # Publish a listing's content to Expedia
+  result = api_instance.publish_listing_expedia(id, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->publish_listing_expedia: #{e}"
+end
+```
+
+#### Using the publish_listing_expedia_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(Hash&lt;String, Object&gt;, Integer, Hash)> publish_listing_expedia_with_http_info(id, opts)
+
+```ruby
+begin
+  # Publish a listing's content to Expedia
+  data, status_code, headers = api_instance.publish_listing_expedia_with_http_info(id, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => Hash&lt;String, Object&gt;
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->publish_listing_expedia_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Repull listing id. |  |
+| **publish_listing_expedia_request** | [**PublishListingExpediaRequest**](PublishListingExpediaRequest.md) |  | [optional] |
+
+### Return type
+
+**Hash&lt;String, Object&gt;**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 
