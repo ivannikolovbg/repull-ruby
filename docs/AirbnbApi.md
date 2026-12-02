@@ -3935,11 +3935,11 @@ end
 
 ## update_airbnb_listing_availability
 
-> update_airbnb_listing_availability(id, airbnb_availability_write_request)
+> <AirbnbCalendarWriteResult> update_airbnb_listing_availability(id, airbnb_availability_write_request)
 
 Update Airbnb availability
 
-Push availability + restrictions to Airbnb. `type: \"calendar\"` writes per-date restrictions — min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: \"unavailable\"`) — via a batch of operations that each target either a date range or an explicit date list. `type: \"rules\"` writes listing-level availability rules (default min/max nights, booking lead time, turnover days, seasonal/day-of-week min nights). Restrictions never leak across channels — this endpoint writes only to Airbnb.  `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.  The body is validated before anything reaches Airbnb: a malformed body is `422 invalid_params` naming the `field`. Calendar operations accept only the documented fields.  **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `\"unavailable\"`. If an operation leaves it out, Repull sends `busy_subtype: \"BLOCKED_BY_HOST\"`; send `\"OUTSIDE_RESERVATION\"` for dates held by a booking made on another channel.  **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
+Push availability + restrictions to Airbnb. `type: \"calendar\"` writes per-date restrictions — min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: \"unavailable\"`) — via a batch of operations that each target either a date range or an explicit date list. `type: \"rules\"` writes listing-level availability rules (default min/max nights, booking lead time, turnover days, seasonal/day-of-week min nights). Restrictions never leak across channels — this endpoint writes only to Airbnb.  `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.  The body is validated before anything reaches Airbnb: a malformed body is `422 invalid_params` naming the `field`. Calendar operations accept only the documented fields.  **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `\"unavailable\"`. If an operation leaves it out, Repull sends `busy_subtype: \"BLOCKED_BY_HOST\"`; send `\"OUTSIDE_RESERVATION\"` for dates held by a booking made on another channel.  **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.  **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: \"repull\"` for a channel booking).
 
 ### Examples
 
@@ -3958,7 +3958,8 @@ airbnb_availability_write_request = Repull::AirbnbAvailabilityWriteRequest.new({
 
 begin
   # Update Airbnb availability
-  api_instance.update_airbnb_listing_availability(id, airbnb_availability_write_request)
+  result = api_instance.update_airbnb_listing_availability(id, airbnb_availability_write_request)
+  p result
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->update_airbnb_listing_availability: #{e}"
 end
@@ -3966,9 +3967,9 @@ end
 
 #### Using the update_airbnb_listing_availability_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> update_airbnb_listing_availability_with_http_info(id, airbnb_availability_write_request)
+> <Array(<AirbnbCalendarWriteResult>, Integer, Hash)> update_airbnb_listing_availability_with_http_info(id, airbnb_availability_write_request)
 
 ```ruby
 begin
@@ -3976,7 +3977,7 @@ begin
   data, status_code, headers = api_instance.update_airbnb_listing_availability_with_http_info(id, airbnb_availability_write_request)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <AirbnbCalendarWriteResult>
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->update_airbnb_listing_availability_with_http_info: #{e}"
 end
@@ -3991,7 +3992,7 @@ end
 
 ### Return type
 
-nil (empty response body)
+[**AirbnbCalendarWriteResult**](AirbnbCalendarWriteResult.md)
 
 ### Authorization
 
@@ -4443,11 +4444,11 @@ end
 
 ## update_airbnb_listing_pricing
 
-> update_airbnb_listing_pricing(id, airbnb_pricing_write_request)
+> <AirbnbCalendarWriteResult> update_airbnb_listing_pricing(id, airbnb_pricing_write_request)
 
 Update Airbnb pricing
 
-Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: \"calendar\"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: \"unavailable\"`). For settings sub-resources the full object is replaced — GET first, mutate locally, then PUT the whole object.  `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.  The body is validated before anything reaches Airbnb: a malformed body is `422 invalid_params` naming the `field`. Calendar operations accept only the documented fields.  **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `\"unavailable\"`. If an operation leaves it out, Repull sends `busy_subtype: \"BLOCKED_BY_HOST\"`; send `\"OUTSIDE_RESERVATION\"` for dates held by a booking made on another channel.  **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
+Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: \"calendar\"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: \"unavailable\"`). For settings sub-resources the full object is replaced — GET first, mutate locally, then PUT the whole object.  `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.  The body is validated before anything reaches Airbnb: a malformed body is `422 invalid_params` naming the `field`. Calendar operations accept only the documented fields.  **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `\"unavailable\"`. If an operation leaves it out, Repull sends `busy_subtype: \"BLOCKED_BY_HOST\"`; send `\"OUTSIDE_RESERVATION\"` for dates held by a booking made on another channel.  **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.  **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: \"repull\"` for a channel booking).
 
 ### Examples
 
@@ -4466,7 +4467,8 @@ airbnb_pricing_write_request = Repull::AirbnbPricingWriteRequest.new({type: 'typ
 
 begin
   # Update Airbnb pricing
-  api_instance.update_airbnb_listing_pricing(id, airbnb_pricing_write_request)
+  result = api_instance.update_airbnb_listing_pricing(id, airbnb_pricing_write_request)
+  p result
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->update_airbnb_listing_pricing: #{e}"
 end
@@ -4474,9 +4476,9 @@ end
 
 #### Using the update_airbnb_listing_pricing_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> update_airbnb_listing_pricing_with_http_info(id, airbnb_pricing_write_request)
+> <Array(<AirbnbCalendarWriteResult>, Integer, Hash)> update_airbnb_listing_pricing_with_http_info(id, airbnb_pricing_write_request)
 
 ```ruby
 begin
@@ -4484,7 +4486,7 @@ begin
   data, status_code, headers = api_instance.update_airbnb_listing_pricing_with_http_info(id, airbnb_pricing_write_request)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <AirbnbCalendarWriteResult>
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->update_airbnb_listing_pricing_with_http_info: #{e}"
 end
@@ -4499,7 +4501,7 @@ end
 
 ### Return type
 
-nil (empty response body)
+[**AirbnbCalendarWriteResult**](AirbnbCalendarWriteResult.md)
 
 ### Authorization
 

@@ -22,7 +22,10 @@ module Repull
 
     attr_accessor :synced
 
-    # Present only when one or more channel pushes failed.
+    # Nights this write asked to open but did not apply, because a reservation holds them. Nothing in the write changed those nights; every night not listed was applied as asked. Empty when every night was applied.
+    attr_accessor :kept_closed
+
+    # Present only when something did not go as asked: a night was not applied (see `keptClosed`) or a channel push failed (see `synced.channels`).
     attr_accessor :warning
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -31,6 +34,7 @@ module Repull
         :'listing_ids' => :'listingIds',
         :'dates' => :'dates',
         :'synced' => :'synced',
+        :'kept_closed' => :'keptClosed',
         :'warning' => :'warning'
       }
     end
@@ -51,6 +55,7 @@ module Repull
         :'listing_ids' => :'Array<String>',
         :'dates' => :'Integer',
         :'synced' => :'AvailabilityWriteResultSynced',
+        :'kept_closed' => :'Array<KeptClosedNight>',
         :'warning' => :'String'
       }
     end
@@ -91,6 +96,12 @@ module Repull
         self.synced = attributes[:'synced']
       end
 
+      if attributes.key?(:'kept_closed')
+        if (value = attributes[:'kept_closed']).is_a?(Array)
+          self.kept_closed = value
+        end
+      end
+
       if attributes.key?(:'warning')
         self.warning = attributes[:'warning']
       end
@@ -119,6 +130,7 @@ module Repull
           listing_ids == o.listing_ids &&
           dates == o.dates &&
           synced == o.synced &&
+          kept_closed == o.kept_closed &&
           warning == o.warning
     end
 
@@ -131,7 +143,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_ids, dates, synced, warning].hash
+      [listing_ids, dates, synced, kept_closed, warning].hash
     end
 
     # Builds the object from hash
