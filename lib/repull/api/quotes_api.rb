@@ -20,14 +20,14 @@ module Repull
       @api_client = api_client
     end
     # Price a stay
-    # Returns the full price breakdown for a stay — nightly total, length-of-stay discount, cleaning fee, pet and other fees, taxes, and the total.  A quote is priced against a booking website, because the markup, custom fees and tax overrides that decide what a guest is actually charged live there. A workspace with no booking site receives `422 quote_unavailable` rather than a number computed from different rules than the ones applied at checkout.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Returns the full price breakdown for a stay — nightly total, length-of-stay discount, cleaning fee, pet and other fees, taxes, and the total. Works for every workspace.  `pricingSource` says what the price is based on. `website`: the workspace has a booking website, and the quote is what a guest is charged there, with the site's markup, custom fees and tax overrides. `listing`: the workspace has no booking website (and no `website_id` was sent), so the quote is the host's own price for the listing: its nightly rates, length-of-stay discount, cleaning, pet and other fees, and its taxes. A listing-based quote does not include the guest fees a channel adds on its own side, such as Airbnb's or Booking.com's service fees, so it can be lower than the price a guest sees there.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param property_id [Integer] Repull property id — discover via &#x60;GET /v1/properties&#x60;.
     # @param check_in [Date] 
     # @param check_out [Date] 
     # @param [Hash] opts the optional parameters
-    # @option opts [Integer] :guests  (default to 1)
+    # @option opts [Integer] :guests Party size. When sent, the listing must sleep at least this many; omit it to price the stay without a capacity check.
     # @option opts [Integer] :pets  (default to 0)
-    # @option opts [Integer] :website_id Which booking site to price against. Defaults to the workspace&#39;s only site.
+    # @option opts [Integer] :website_id Which booking website to price against. Defaults to the workspace&#39;s first website; a workspace with no website gets the listing&#39;s own price (&#x60;pricingSource: listing&#x60;).
     # @return [Quote]
     def get_quote(property_id, check_in, check_out, opts = {})
       data, _status_code, _headers = get_quote_with_http_info(property_id, check_in, check_out, opts)
@@ -35,14 +35,14 @@ module Repull
     end
 
     # Price a stay
-    # Returns the full price breakdown for a stay — nightly total, length-of-stay discount, cleaning fee, pet and other fees, taxes, and the total.  A quote is priced against a booking website, because the markup, custom fees and tax overrides that decide what a guest is actually charged live there. A workspace with no booking site receives &#x60;422 quote_unavailable&#x60; rather than a number computed from different rules than the ones applied at checkout.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Returns the full price breakdown for a stay — nightly total, length-of-stay discount, cleaning fee, pet and other fees, taxes, and the total. Works for every workspace.  &#x60;pricingSource&#x60; says what the price is based on. &#x60;website&#x60;: the workspace has a booking website, and the quote is what a guest is charged there, with the site&#39;s markup, custom fees and tax overrides. &#x60;listing&#x60;: the workspace has no booking website (and no &#x60;website_id&#x60; was sent), so the quote is the host&#39;s own price for the listing: its nightly rates, length-of-stay discount, cleaning, pet and other fees, and its taxes. A listing-based quote does not include the guest fees a channel adds on its own side, such as Airbnb&#39;s or Booking.com&#39;s service fees, so it can be lower than the price a guest sees there.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param property_id [Integer] Repull property id — discover via &#x60;GET /v1/properties&#x60;.
     # @param check_in [Date] 
     # @param check_out [Date] 
     # @param [Hash] opts the optional parameters
-    # @option opts [Integer] :guests  (default to 1)
+    # @option opts [Integer] :guests Party size. When sent, the listing must sleep at least this many; omit it to price the stay without a capacity check.
     # @option opts [Integer] :pets  (default to 0)
-    # @option opts [Integer] :website_id Which booking site to price against. Defaults to the workspace&#39;s only site.
+    # @option opts [Integer] :website_id Which booking website to price against. Defaults to the workspace&#39;s first website; a workspace with no website gets the listing&#39;s own price (&#x60;pricingSource: listing&#x60;).
     # @return [Array<(Quote, Integer, Hash)>] Quote data, response status code and response headers
     def get_quote_with_http_info(property_id, check_in, check_out, opts = {})
       if @api_client.config.debugging

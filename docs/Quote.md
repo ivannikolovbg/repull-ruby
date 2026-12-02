@@ -5,7 +5,8 @@
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **listing_id** | **String** |  | [optional] |
-| **website_id** | **String** |  | [optional] |
+| **website_id** | **String** | The booking website the stay was priced against. Null when &#x60;pricingSource&#x60; is &#x60;listing&#x60;. | [optional] |
+| **pricing_source** | **String** | What the price is based on. &#x60;website&#x60;: the workspace&#39;s booking website, with its markup, custom fees and tax overrides. &#x60;listing&#x60;: the host&#39;s own rates, fees and taxes for the listing (the workspace has no booking website). A listing price does not include the guest fees a channel such as Airbnb or Booking.com adds on its side. | [optional] |
 | **check_in** | **Date** |  | [optional] |
 | **check_out** | **Date** |  | [optional] |
 | **guests** | **Integer** |  | [optional] |
@@ -24,6 +25,7 @@ require 'repull'
 instance = Repull::Quote.new(
   listing_id: null,
   website_id: null,
+  pricing_source: null,
   check_in: null,
   check_out: null,
   guests: null,

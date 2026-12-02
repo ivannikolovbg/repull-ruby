@@ -13,7 +13,7 @@ All URIs are relative to *https://api.repull.dev*
 
 Price a stay
 
-Returns the full price breakdown for a stay — nightly total, length-of-stay discount, cleaning fee, pet and other fees, taxes, and the total.  A quote is priced against a booking website, because the markup, custom fees and tax overrides that decide what a guest is actually charged live there. A workspace with no booking site receives `422 quote_unavailable` rather than a number computed from different rules than the ones applied at checkout.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+Returns the full price breakdown for a stay — nightly total, length-of-stay discount, cleaning fee, pet and other fees, taxes, and the total. Works for every workspace.  `pricingSource` says what the price is based on. `website`: the workspace has a booking website, and the quote is what a guest is charged there, with the site's markup, custom fees and tax overrides. `listing`: the workspace has no booking website (and no `website_id` was sent), so the quote is the host's own price for the listing: its nightly rates, length-of-stay discount, cleaning, pet and other fees, and its taxes. A listing-based quote does not include the guest fees a channel adds on its own side, such as Airbnb's or Booking.com's service fees, so it can be lower than the price a guest sees there.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 
 ### Examples
 
@@ -31,9 +31,9 @@ property_id = 56 # Integer | Repull property id — discover via `GET /v1/proper
 check_in = Date.parse('2013-10-20') # Date | 
 check_out = Date.parse('2013-10-20') # Date | 
 opts = {
-  guests: 56, # Integer | 
+  guests: 56, # Integer | Party size. When sent, the listing must sleep at least this many; omit it to price the stay without a capacity check.
   pets: 56, # Integer | 
-  website_id: 56 # Integer | Which booking site to price against. Defaults to the workspace's only site.
+  website_id: 56 # Integer | Which booking website to price against. Defaults to the workspace's first website; a workspace with no website gets the listing's own price (`pricingSource: listing`).
 }
 
 begin
@@ -70,9 +70,9 @@ end
 | **property_id** | **Integer** | Repull property id — discover via &#x60;GET /v1/properties&#x60;. |  |
 | **check_in** | **Date** |  |  |
 | **check_out** | **Date** |  |  |
-| **guests** | **Integer** |  | [optional][default to 1] |
+| **guests** | **Integer** | Party size. When sent, the listing must sleep at least this many; omit it to price the stay without a capacity check. | [optional] |
 | **pets** | **Integer** |  | [optional][default to 0] |
-| **website_id** | **Integer** | Which booking site to price against. Defaults to the workspace&#39;s only site. | [optional] |
+| **website_id** | **Integer** | Which booking website to price against. Defaults to the workspace&#39;s first website; a workspace with no website gets the listing&#39;s own price (&#x60;pricingSource: listing&#x60;). | [optional] |
 
 ### Return type
 

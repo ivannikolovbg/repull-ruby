@@ -4,7 +4,7 @@
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **nightly_total** | **Float** |  | [optional] |
+| **nightly_total** | **Float** | The nights, after the length-of-stay discount. | [optional] |
 | **length_of_stay_discount** | **Float** |  | [optional] |
 | **length_of_stay_discount_percent** | **Float** |  | [optional] |
 | **cleaning_fee** | **Float** |  | [optional] |
