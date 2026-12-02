@@ -14,10 +14,16 @@ require 'date'
 require 'time'
 
 module Repull
-  # Which fields a listing takes depends on whether it is managed in a PMS — see the operation description and `GET /v1/listings/{id}` → `capabilities.reservations`. A field the listing cannot take is refused by name (`422 unsupported_field`), never dropped.
+  # Which fields a listing takes depends on whether it is managed in a PMS — see the operation description and `GET /v1/listings/{id}` → `capabilities.reservations`. A field the listing cannot take is refused by name (`422 unsupported_field`), never dropped. Send `listingId` for one unit, or `units` for several units in one booking.
   class ReservationCreateRequest < ApiModelBase
-    # Internal Repull property id — see `GET /v1/properties`.
+    # Internal Repull property id — see `GET /v1/properties`. Required unless `units` is sent (then optional, and one of its lines).
     attr_accessor :listing_id
+
+    # Several units (rooms) in ONE booking, all in one property — where `capabilities.reservations.multiUnit` is true. Each line is a listing (room type), how many units of it, and the guests in EACH of those units; a line with `unitId` books that one unit. Every unit becomes its own reservation (`reservations` in the response). Changing or cancelling one unit of such a booking is done in the PMS (`409 pms_group_booking`).
+    attr_accessor :units
+
+    # Book against a group hold (`GET /v1/group-holds` → `id`), where `capabilities.reservations.groupHoldBooking` is true.
+    attr_accessor :group_hold_id
 
     attr_accessor :check_in
 
@@ -67,6 +73,8 @@ module Repull
     def self.attribute_map
       {
         :'listing_id' => :'listingId',
+        :'units' => :'units',
+        :'group_hold_id' => :'groupHoldId',
         :'check_in' => :'checkIn',
         :'check_out' => :'checkOut',
         :'guest' => :'guest',
@@ -100,6 +108,8 @@ module Repull
     def self.openapi_types
       {
         :'listing_id' => :'Integer',
+        :'units' => :'Array<ReservationUnitLine>',
+        :'group_hold_id' => :'String',
         :'check_in' => :'Date',
         :'check_out' => :'Date',
         :'guest' => :'ReservationGuestInput',
@@ -143,8 +153,16 @@ module Repull
 
       if attributes.key?(:'listing_id')
         self.listing_id = attributes[:'listing_id']
-      else
-        self.listing_id = nil
+      end
+
+      if attributes.key?(:'units')
+        if (value = attributes[:'units']).is_a?(Array)
+          self.units = value
+        end
+      end
+
+      if attributes.key?(:'group_hold_id')
+        self.group_hold_id = attributes[:'group_hold_id']
       end
 
       if attributes.key?(:'check_in')
@@ -227,8 +245,12 @@ module Repull
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
-      if @listing_id.nil?
-        invalid_properties.push('invalid value for "listing_id", listing_id cannot be nil.')
+      if !@units.nil? && @units.length > 50
+        invalid_properties.push('invalid value for "units", number of items must be less than or equal to 50.')
+      end
+
+      if !@units.nil? && @units.length < 1
+        invalid_properties.push('invalid value for "units", number of items must be greater than or equal to 1.')
       end
 
       if @check_in.nil?
@@ -288,7 +310,8 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
-      return false if @listing_id.nil?
+      return false if !@units.nil? && @units.length > 50
+      return false if !@units.nil? && @units.length < 1
       return false if @check_in.nil?
       return false if @check_out.nil?
       return false if @guest.nil?
@@ -305,13 +328,21 @@ module Repull
     end
 
     # Custom attribute writer method with validation
-    # @param [Object] listing_id Value to be assigned
-    def listing_id=(listing_id)
-      if listing_id.nil?
-        fail ArgumentError, 'listing_id cannot be nil'
+    # @param [Object] units Value to be assigned
+    def units=(units)
+      if units.nil?
+        fail ArgumentError, 'units cannot be nil'
       end
 
-      @listing_id = listing_id
+      if units.length > 50
+        fail ArgumentError, 'invalid value for "units", number of items must be less than or equal to 50.'
+      end
+
+      if units.length < 1
+        fail ArgumentError, 'invalid value for "units", number of items must be greater than or equal to 1.'
+      end
+
+      @units = units
     end
 
     # Custom attribute writer method with validation
@@ -468,6 +499,8 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           listing_id == o.listing_id &&
+          units == o.units &&
+          group_hold_id == o.group_hold_id &&
           check_in == o.check_in &&
           check_out == o.check_out &&
           guest == o.guest &&
@@ -495,7 +528,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_id, check_in, check_out, guest, platform, status, adults, children, guest_count, total_price, notes, unit_id, send_confirmation_email, check_in_time, check_out_time, guest_id, currency].hash
+      [listing_id, units, group_hold_id, check_in, check_out, guest, platform, status, adults, children, guest_count, total_price, notes, unit_id, send_confirmation_email, check_in_time, check_out_time, guest_id, currency].hash
     end
 
     # Builds the object from hash

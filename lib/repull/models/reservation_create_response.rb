@@ -40,6 +40,9 @@ module Repull
 
     attr_accessor :unit
 
+    # Multi-unit bookings (`units`): every unit of the booking, each its own reservation — the first is the one described above. `pms.reservationId` is the one booking in the PMS.
+    attr_accessor :reservations
+
     attr_accessor :pms
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -56,6 +59,7 @@ module Repull
         :'total_price' => :'totalPrice',
         :'currency' => :'currency',
         :'unit' => :'unit',
+        :'reservations' => :'reservations',
         :'pms' => :'pms'
       }
     end
@@ -84,6 +88,7 @@ module Repull
         :'total_price' => :'Float',
         :'currency' => :'String',
         :'unit' => :'ReservationCreateResponseUnit',
+        :'reservations' => :'Array<ReservationCreateResponseReservationsInner>',
         :'pms' => :'ReservationPmsOutcome'
       }
     end
@@ -158,6 +163,12 @@ module Repull
         self.unit = attributes[:'unit']
       end
 
+      if attributes.key?(:'reservations')
+        if (value = attributes[:'reservations']).is_a?(Array)
+          self.reservations = value
+        end
+      end
+
       if attributes.key?(:'pms')
         self.pms = attributes[:'pms']
       end
@@ -194,6 +205,7 @@ module Repull
           total_price == o.total_price &&
           currency == o.currency &&
           unit == o.unit &&
+          reservations == o.reservations &&
           pms == o.pms
     end
 
@@ -206,7 +218,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, confirmation_code, listing_id, platform, status, check_in, check_out, guest_id, total_price, currency, unit, pms].hash
+      [id, confirmation_code, listing_id, platform, status, check_in, check_out, guest_id, total_price, currency, unit, reservations, pms].hash
     end
 
     # Builds the object from hash

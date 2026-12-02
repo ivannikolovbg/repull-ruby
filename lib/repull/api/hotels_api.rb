@@ -19,6 +19,331 @@ module Repull
     def initialize(api_client = ApiClient.default)
       @api_client = api_client
     end
+    # Create a group hold
+    # Holds `quantity` units of each listing (room type) for every night from `startDate` to the night before `endDate` (a line may narrow its own dates), in the property's PMS first, then here. `status`: `confirmed` (contracted), `tentative` (default) or `inquiry` (a lead). Book the group's rooms with `POST /v1/reservations` → `groupHoldId`; release what is left with `DELETE /v1/group-holds/{id}`.  ### Providers  | Provider | Group holds | |---|---| | Cloudbeds | ✓ (allotment blocks). Each hold belongs to a Cloudbeds group: send its `groupCode`, or one is created where the account allows it — otherwise `422 pms_rejected` says to create the group in Cloudbeds. | | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` |  `GET /v1/listings/{id}` → `capabilities.inventory.groupHolds` says what each listing supports.  The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+    # @param group_hold_create_request [GroupHoldCreateRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [GroupHold]
+    def create_group_hold(group_hold_create_request, opts = {})
+      data, _status_code, _headers = create_group_hold_with_http_info(group_hold_create_request, opts)
+      data
+    end
+
+    # Create a group hold
+    # Holds &#x60;quantity&#x60; units of each listing (room type) for every night from &#x60;startDate&#x60; to the night before &#x60;endDate&#x60; (a line may narrow its own dates), in the property&#39;s PMS first, then here. &#x60;status&#x60;: &#x60;confirmed&#x60; (contracted), &#x60;tentative&#x60; (default) or &#x60;inquiry&#x60; (a lead). Book the group&#39;s rooms with &#x60;POST /v1/reservations&#x60; → &#x60;groupHoldId&#x60;; release what is left with &#x60;DELETE /v1/group-holds/{id}&#x60;.  ### Providers  | Provider | Group holds | |---|---| | Cloudbeds | ✓ (allotment blocks). Each hold belongs to a Cloudbeds group: send its &#x60;groupCode&#x60;, or one is created where the account allows it — otherwise &#x60;422 pms_rejected&#x60; says to create the group in Cloudbeds. | | Mews, Booking.com, tiket.com, vacation-rental PMSs | &#x60;422 pms_write_unsupported&#x60; |  &#x60;GET /v1/listings/{id}&#x60; → &#x60;capabilities.inventory.groupHolds&#x60; says what each listing supports.  The connection&#39;s write policy applies: with &#x60;reservations.api&#x60; off, &#x60;409 pms_writes_off&#x60;.
+    # @param group_hold_create_request [GroupHoldCreateRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(GroupHold, Integer, Hash)>] GroupHold data, response status code and response headers
+    def create_group_hold_with_http_info(group_hold_create_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: HotelsApi.create_group_hold ...'
+      end
+      # verify the required parameter 'group_hold_create_request' is set
+      if @api_client.config.client_side_validation && group_hold_create_request.nil?
+        fail ArgumentError, "Missing the required parameter 'group_hold_create_request' when calling HotelsApi.create_group_hold"
+      end
+      # resource path
+      local_var_path = '/v1/group-holds'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(group_hold_create_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GroupHold'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"HotelsApi.create_group_hold",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: HotelsApi#create_group_hold\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Block units
+    # Takes units out of sale in the property's PMS, then records the block here. One block may cover units of several room types of one property.  - `blocked` — out of sale (owner stay, event). - `out_of_service` — out of order (maintenance). - `hold` — kept for a guest (`guest`) for `holdHours`; when it lapses the PMS releases the units.  `endDate` is exclusive, like a checkout date. Units come from `GET /v1/listings/{id}/units`.  ### Providers  | Provider | `blocked` / `out_of_service` | `hold` | |---|---|---| | Cloudbeds | ✓ (room blocks) | ✓ (courtesy hold; needs `guest.email` and `guest.phone`, up to 8,760 hours) | | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` | `422 pms_write_unsupported` |  `GET /v1/listings/{id}` → `capabilities.inventory` says what each listing supports.  The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+    # @param unit_block_create_request [UnitBlockCreateRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [UnitBlock]
+    def create_unit_block(unit_block_create_request, opts = {})
+      data, _status_code, _headers = create_unit_block_with_http_info(unit_block_create_request, opts)
+      data
+    end
+
+    # Block units
+    # Takes units out of sale in the property&#39;s PMS, then records the block here. One block may cover units of several room types of one property.  - &#x60;blocked&#x60; — out of sale (owner stay, event). - &#x60;out_of_service&#x60; — out of order (maintenance). - &#x60;hold&#x60; — kept for a guest (&#x60;guest&#x60;) for &#x60;holdHours&#x60;; when it lapses the PMS releases the units.  &#x60;endDate&#x60; is exclusive, like a checkout date. Units come from &#x60;GET /v1/listings/{id}/units&#x60;.  ### Providers  | Provider | &#x60;blocked&#x60; / &#x60;out_of_service&#x60; | &#x60;hold&#x60; | |---|---|---| | Cloudbeds | ✓ (room blocks) | ✓ (courtesy hold; needs &#x60;guest.email&#x60; and &#x60;guest.phone&#x60;, up to 8,760 hours) | | Mews, Booking.com, tiket.com, vacation-rental PMSs | &#x60;422 pms_write_unsupported&#x60; | &#x60;422 pms_write_unsupported&#x60; |  &#x60;GET /v1/listings/{id}&#x60; → &#x60;capabilities.inventory&#x60; says what each listing supports.  The connection&#39;s write policy applies: with &#x60;reservations.api&#x60; off, &#x60;409 pms_writes_off&#x60;.
+    # @param unit_block_create_request [UnitBlockCreateRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(UnitBlock, Integer, Hash)>] UnitBlock data, response status code and response headers
+    def create_unit_block_with_http_info(unit_block_create_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: HotelsApi.create_unit_block ...'
+      end
+      # verify the required parameter 'unit_block_create_request' is set
+      if @api_client.config.client_side_validation && unit_block_create_request.nil?
+        fail ArgumentError, "Missing the required parameter 'unit_block_create_request' when calling HotelsApi.create_unit_block"
+      end
+      # resource path
+      local_var_path = '/v1/unit-blocks'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(unit_block_create_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'UnitBlock'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"HotelsApi.create_unit_block",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: HotelsApi#create_unit_block\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Release a group hold
+    # Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+    # @param id [String] 
+    # @param [Hash] opts the optional parameters
+    # @return [InventoryDeleted]
+    def delete_group_hold(id, opts = {})
+      data, _status_code, _headers = delete_group_hold_with_http_info(id, opts)
+      data
+    end
+
+    # Release a group hold
+    # Releases the hold&#39;s unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with &#x60;422 pms_write_unsupported&#x60; where the provider cannot, and &#x60;409 pms_writes_off&#x60; when the connection&#39;s write policy turns API writes off.
+    # @param id [String] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(InventoryDeleted, Integer, Hash)>] InventoryDeleted data, response status code and response headers
+    def delete_group_hold_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: HotelsApi.delete_group_hold ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling HotelsApi.delete_group_hold"
+      end
+      # resource path
+      local_var_path = '/v1/group-holds/{id}'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'InventoryDeleted'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"HotelsApi.delete_group_hold",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: HotelsApi#delete_group_hold\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Remove a unit block
+    # Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+    # @param id [String] 
+    # @param [Hash] opts the optional parameters
+    # @return [InventoryDeleted]
+    def delete_unit_block(id, opts = {})
+      data, _status_code, _headers = delete_unit_block_with_http_info(id, opts)
+      data
+    end
+
+    # Remove a unit block
+    # Puts the block&#39;s units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with &#x60;422 pms_write_unsupported&#x60; where the provider cannot remove blocks, and &#x60;409 pms_writes_off&#x60; when the connection&#39;s write policy turns API writes off.
+    # @param id [String] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(InventoryDeleted, Integer, Hash)>] InventoryDeleted data, response status code and response headers
+    def delete_unit_block_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: HotelsApi.delete_unit_block ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling HotelsApi.delete_unit_block"
+      end
+      # resource path
+      local_var_path = '/v1/unit-blocks/{id}'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'InventoryDeleted'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"HotelsApi.delete_unit_block",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: HotelsApi#delete_unit_block\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Get a group hold
+    # One hold with units held and booked per listing and night.
+    # @param id [String] The hold id — the code bookings reference (&#x60;groupHoldId&#x60;).
+    # @param [Hash] opts the optional parameters
+    # @return [GroupHold]
+    def get_group_hold(id, opts = {})
+      data, _status_code, _headers = get_group_hold_with_http_info(id, opts)
+      data
+    end
+
+    # Get a group hold
+    # One hold with units held and booked per listing and night.
+    # @param id [String] The hold id — the code bookings reference (&#x60;groupHoldId&#x60;).
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(GroupHold, Integer, Hash)>] GroupHold data, response status code and response headers
+    def get_group_hold_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: HotelsApi.get_group_hold ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling HotelsApi.get_group_hold"
+      end
+      # resource path
+      local_var_path = '/v1/group-holds/{id}'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GroupHold'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"HotelsApi.get_group_hold",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: HotelsApi#get_group_hold\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Get a hotel
     # One hotel with its room types. `id` is from `GET /v1/hotels`, or a listing's `hotel.id`.
     # @param id [String] 
@@ -82,6 +407,155 @@ module Repull
       return data, status_code, headers
     end
 
+    # Get a unit block
+    # One block with every unit it covers.
+    # @param id [String] The block id (the PMS&#39;s id, e.g. a Cloudbeds room block id).
+    # @param [Hash] opts the optional parameters
+    # @return [UnitBlock]
+    def get_unit_block(id, opts = {})
+      data, _status_code, _headers = get_unit_block_with_http_info(id, opts)
+      data
+    end
+
+    # Get a unit block
+    # One block with every unit it covers.
+    # @param id [String] The block id (the PMS&#39;s id, e.g. a Cloudbeds room block id).
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(UnitBlock, Integer, Hash)>] UnitBlock data, response status code and response headers
+    def get_unit_block_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: HotelsApi.get_unit_block ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling HotelsApi.get_unit_block"
+      end
+      # resource path
+      local_var_path = '/v1/unit-blocks/{id}'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'UnitBlock'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"HotelsApi.get_unit_block",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: HotelsApi#get_unit_block\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # List group holds
+    # Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide.
+    # @param [Hash] opts the optional parameters
+    # @option opts [Integer] :listing_id Only holds on this listing (room type).
+    # @option opts [String] :hotel_id Only holds on this hotel&#39;s room types (&#x60;GET /v1/hotels&#x60;).
+    # @option opts [Date] :start_date Holds that end after this date.
+    # @option opts [Date] :end_date Holds that start before this date.
+    # @option opts [String] :status 
+    # @option opts [Integer] :limit Max items per page (cap is 100; over-cap returns 422). (default to 25)
+    # @option opts [String] :cursor Opaque base64 cursor returned in the previous response&#39;s &#x60;pagination.nextCursor&#x60;. Omit to fetch the first page.
+    # @return [ListGroupHolds200Response]
+    def list_group_holds(opts = {})
+      data, _status_code, _headers = list_group_holds_with_http_info(opts)
+      data
+    end
+
+    # List group holds
+    # Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with &#x60;POST /v1/reservations&#x60; → &#x60;groupHoldId&#x60;. See the Multi-unit bookings, blocks &amp; holds guide.
+    # @param [Hash] opts the optional parameters
+    # @option opts [Integer] :listing_id Only holds on this listing (room type).
+    # @option opts [String] :hotel_id Only holds on this hotel&#39;s room types (&#x60;GET /v1/hotels&#x60;).
+    # @option opts [Date] :start_date Holds that end after this date.
+    # @option opts [Date] :end_date Holds that start before this date.
+    # @option opts [String] :status 
+    # @option opts [Integer] :limit Max items per page (cap is 100; over-cap returns 422). (default to 25)
+    # @option opts [String] :cursor Opaque base64 cursor returned in the previous response&#39;s &#x60;pagination.nextCursor&#x60;. Omit to fetch the first page.
+    # @return [Array<(ListGroupHolds200Response, Integer, Hash)>] ListGroupHolds200Response data, response status code and response headers
+    def list_group_holds_with_http_info(opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: HotelsApi.list_group_holds ...'
+      end
+      allowable_values = ["confirmed", "tentative", "inquiry"]
+      if @api_client.config.client_side_validation && opts[:'status'] && !allowable_values.include?(opts[:'status'])
+        fail ArgumentError, "invalid value for \"status\", must be one of #{allowable_values}"
+      end
+      if @api_client.config.client_side_validation && !opts[:'limit'].nil? && opts[:'limit'] > 100
+        fail ArgumentError, 'invalid value for "opts[:"limit"]" when calling HotelsApi.list_group_holds, must be smaller than or equal to 100.'
+      end
+
+      # resource path
+      local_var_path = '/v1/group-holds'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'listingId'] = opts[:'listing_id'] if !opts[:'listing_id'].nil?
+      query_params[:'hotelId'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+      query_params[:'startDate'] = opts[:'start_date'] if !opts[:'start_date'].nil?
+      query_params[:'endDate'] = opts[:'end_date'] if !opts[:'end_date'].nil?
+      query_params[:'status'] = opts[:'status'] if !opts[:'status'].nil?
+      query_params[:'limit'] = opts[:'limit'] if !opts[:'limit'].nil?
+      query_params[:'cursor'] = opts[:'cursor'] if !opts[:'cursor'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ListGroupHolds200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"HotelsApi.list_group_holds",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: HotelsApi#list_group_holds\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # List hotels
     # Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews) and Booking.com properties with several room types or rooms. Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
     # @param [Hash] opts the optional parameters
@@ -135,6 +609,92 @@ module Repull
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: HotelsApi#list_hotels\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # List unit blocks
+    # Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide.
+    # @param [Hash] opts the optional parameters
+    # @option opts [Integer] :listing_id Only blocks on this listing (room type).
+    # @option opts [String] :hotel_id Only blocks on this hotel&#39;s room types (&#x60;GET /v1/hotels&#x60;).
+    # @option opts [Date] :start_date Blocks that end after this date.
+    # @option opts [Date] :end_date Blocks that start before this date.
+    # @option opts [String] :type 
+    # @option opts [Integer] :limit Max items per page (cap is 100; over-cap returns 422). (default to 25)
+    # @option opts [String] :cursor Opaque base64 cursor returned in the previous response&#39;s &#x60;pagination.nextCursor&#x60;. Omit to fetch the first page.
+    # @return [ListUnitBlocks200Response]
+    def list_unit_blocks(opts = {})
+      data, _status_code, _headers = list_unit_blocks_with_http_info(opts)
+      data
+    end
+
+    # List unit blocks
+    # Units taken out of sale for a date range: &#x60;blocked&#x60; (owner stays, events, house use), &#x60;out_of_service&#x60; (maintenance) and &#x60;hold&#x60; (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: &#x60;startDate&#x60;/&#x60;endDate&#x60; return blocks that touch the range. Blocked units count as taken in &#x60;GET /v1/availability/{propertyId}&#x60; → &#x60;units&#x60;. See the Multi-unit bookings, blocks &amp; holds guide.
+    # @param [Hash] opts the optional parameters
+    # @option opts [Integer] :listing_id Only blocks on this listing (room type).
+    # @option opts [String] :hotel_id Only blocks on this hotel&#39;s room types (&#x60;GET /v1/hotels&#x60;).
+    # @option opts [Date] :start_date Blocks that end after this date.
+    # @option opts [Date] :end_date Blocks that start before this date.
+    # @option opts [String] :type 
+    # @option opts [Integer] :limit Max items per page (cap is 100; over-cap returns 422). (default to 25)
+    # @option opts [String] :cursor Opaque base64 cursor returned in the previous response&#39;s &#x60;pagination.nextCursor&#x60;. Omit to fetch the first page.
+    # @return [Array<(ListUnitBlocks200Response, Integer, Hash)>] ListUnitBlocks200Response data, response status code and response headers
+    def list_unit_blocks_with_http_info(opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: HotelsApi.list_unit_blocks ...'
+      end
+      allowable_values = ["blocked", "out_of_service", "hold"]
+      if @api_client.config.client_side_validation && opts[:'type'] && !allowable_values.include?(opts[:'type'])
+        fail ArgumentError, "invalid value for \"type\", must be one of #{allowable_values}"
+      end
+      if @api_client.config.client_side_validation && !opts[:'limit'].nil? && opts[:'limit'] > 100
+        fail ArgumentError, 'invalid value for "opts[:"limit"]" when calling HotelsApi.list_unit_blocks, must be smaller than or equal to 100.'
+      end
+
+      # resource path
+      local_var_path = '/v1/unit-blocks'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'listingId'] = opts[:'listing_id'] if !opts[:'listing_id'].nil?
+      query_params[:'hotelId'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+      query_params[:'startDate'] = opts[:'start_date'] if !opts[:'start_date'].nil?
+      query_params[:'endDate'] = opts[:'end_date'] if !opts[:'end_date'].nil?
+      query_params[:'type'] = opts[:'type'] if !opts[:'type'].nil?
+      query_params[:'limit'] = opts[:'limit'] if !opts[:'limit'].nil?
+      query_params[:'cursor'] = opts[:'cursor'] if !opts[:'cursor'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ListUnitBlocks200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"HotelsApi.list_unit_blocks",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: HotelsApi#list_unit_blocks\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

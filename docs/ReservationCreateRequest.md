@@ -4,7 +4,9 @@
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **listing_id** | **Integer** | Internal Repull property id — see &#x60;GET /v1/properties&#x60;. |  |
+| **listing_id** | **Integer** | Internal Repull property id — see &#x60;GET /v1/properties&#x60;. Required unless &#x60;units&#x60; is sent (then optional, and one of its lines). | [optional] |
+| **units** | [**Array&lt;ReservationUnitLine&gt;**](ReservationUnitLine.md) | Several units (rooms) in ONE booking, all in one property — where &#x60;capabilities.reservations.multiUnit&#x60; is true. Each line is a listing (room type), how many units of it, and the guests in EACH of those units; a line with &#x60;unitId&#x60; books that one unit. Every unit becomes its own reservation (&#x60;reservations&#x60; in the response). Changing or cancelling one unit of such a booking is done in the PMS (&#x60;409 pms_group_booking&#x60;). | [optional] |
+| **group_hold_id** | **String** | Book against a group hold (&#x60;GET /v1/group-holds&#x60; → &#x60;id&#x60;), where &#x60;capabilities.reservations.groupHoldBooking&#x60; is true. | [optional] |
 | **check_in** | **Date** |  |  |
 | **check_out** | **Date** | Must be after &#x60;checkIn&#x60;. |  |
 | **guest** | [**ReservationGuestInput**](ReservationGuestInput.md) |  |  |
@@ -29,6 +31,8 @@ require 'repull'
 
 instance = Repull::ReservationCreateRequest.new(
   listing_id: 4118,
+  units: null,
+  group_hold_id: AB12CD,
   check_in: Thu Oct 01 00:00:00 UTC 2026,
   check_out: Mon Oct 05 00:00:00 UTC 2026,
   guest: null,
