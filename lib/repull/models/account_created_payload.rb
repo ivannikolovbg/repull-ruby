@@ -16,8 +16,6 @@ require 'time'
 module Repull
   # Payload for `account.created`. An OAuth or API credential connection was completed by an end user.
   class AccountCreatedPayload < ApiModelBase
-    attr_accessor :workspace_id
-
     attr_accessor :account_id
 
     # PMS or channel provider id (e.g. airbnb, booking, hostaway).
@@ -30,7 +28,6 @@ module Repull
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
-        :'workspace_id' => :'workspaceId',
         :'account_id' => :'accountId',
         :'provider' => :'provider',
         :'access_type' => :'accessType',
@@ -51,7 +48,6 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'workspace_id' => :'String',
         :'account_id' => :'String',
         :'provider' => :'String',
         :'access_type' => :'String',
@@ -80,10 +76,6 @@ module Repull
         end
         h[k.to_sym] = v
       }
-
-      if attributes.key?(:'workspace_id')
-        self.workspace_id = attributes[:'workspace_id']
-      end
 
       if attributes.key?(:'account_id')
         self.account_id = attributes[:'account_id']
@@ -122,7 +114,6 @@ module Repull
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
-          workspace_id == o.workspace_id &&
           account_id == o.account_id &&
           provider == o.provider &&
           access_type == o.access_type &&
@@ -138,7 +129,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [workspace_id, account_id, provider, access_type, created_at].hash
+      [account_id, provider, access_type, created_at].hash
     end
 
     # Builds the object from hash

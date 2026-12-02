@@ -16,6 +16,7 @@ require 'time'
 module Repull
   # Payload for `account.disconnected`. A PMS or channel connection was revoked, expired, or rejected by the upstream provider. Sent for Airbnb, Booking.com Extranet logins, Vrbo logins and PMS connections (Hostaway, Guesty, Smoobu, Lodgify, Beds24, Hospitable, OwnerRez, iGMS, BookingSync, Track, Mews, Cloudbeds, Zeevou, RentalReady, CiiRUS, Tokeet, …). A PMS connection is reported when the PMS refuses its credentials (API key revoked or invalid, 401/403, token refresh refused); timeouts, rate limits and 5xx errors are retried and never reported. Sent once per disconnect, not on every failed sync. When the connection works again — credentials fixed in the PMS, or reconnected — Repull re-imports the changes made while it was down and sends their `reservation.*` events, so nothing missed has to be fetched by hand.
   class AccountDisconnectedPayload < ApiModelBase
+    # PriceLabs only: the workspace the revoked key belonged to, as a JSON number. Other providers do not send it — read the sub-workspace from the event's top-level `workspaceId`.
     attr_accessor :workspace_id
 
     # The disconnected account's `externalAccountId` — the platform's own account id: Airbnb host id; Booking.com hotel id (`booking`); the Booking.com account id behind the Extranet login (`booking_extranet`); Vrbo's account id (`vrbo`); the PMS's own account or company id. `null` when the platform id is not known yet (a Vrbo sign-in before its account id is captured, a PMS that does not expose one); never a Repull id.
@@ -61,7 +62,7 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'workspace_id' => :'String',
+        :'workspace_id' => :'Integer',
         :'account_id' => :'String',
         :'connection_id' => :'String',
         :'provider' => :'String',
