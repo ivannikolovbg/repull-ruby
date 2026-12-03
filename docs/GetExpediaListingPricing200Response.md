@@ -4,7 +4,7 @@
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **listing_id** | **Integer** |  | [optional] |
+| **listing_id** | **String** |  | [optional] |
 | **channel** | **String** |  | [optional] |
 | **expedia** | [**GetExpediaListingAvailability200ResponseExpedia**](GetExpediaListingAvailability200ResponseExpedia.md) |  | [optional] |
 | **currency** | **String** |  | [optional] |

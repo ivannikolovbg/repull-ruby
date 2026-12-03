@@ -68,8 +68,8 @@ module Repull
         :'max_occupancy' => :'Integer',
         :'rate_plan_id' => :'String',
         :'package_rate_plan_id' => :'String',
-        :'listing_ids' => :'Array<Integer>',
-        :'rate_source_listing_id' => :'Integer'
+        :'listing_ids' => :'Array<String>',
+        :'rate_source_listing_id' => :'String'
       }
     end
 

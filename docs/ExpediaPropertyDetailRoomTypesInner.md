@@ -10,8 +10,8 @@
 | **max_occupancy** | **Integer** |  | [optional] |
 | **rate_plan_id** | **String** | The standalone rate plan rates are pushed to. | [optional] |
 | **package_rate_plan_id** | **String** |  | [optional] |
-| **listing_ids** | **Array&lt;Integer&gt;** | Listings mapped as this room type&#39;s units. | [optional] |
-| **rate_source_listing_id** | **Integer** | The listing whose price the room type sells at; null &#x3D; the lowest-priced free unit each night. | [optional] |
+| **listing_ids** | **Array&lt;String&gt;** | Listings mapped as this room type&#39;s units. | [optional] |
+| **rate_source_listing_id** | **String** | The listing whose price the room type sells at; null &#x3D; the lowest-priced free unit each night. | [optional] |
 
 ## Example
 
