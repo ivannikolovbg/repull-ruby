@@ -64,15 +64,15 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'listing_id' => :'Integer',
+        :'listing_id' => :'String',
         :'property_id' => :'String',
         :'room_type_id' => :'String',
         :'room_type_name' => :'String',
         :'connection_id' => :'String',
         :'currency' => :'String',
         :'sync_enabled' => :'Boolean',
-        :'rate_source_listing_id' => :'Integer',
-        :'unit_listing_ids' => :'Array<Integer>'
+        :'rate_source_listing_id' => :'String',
+        :'unit_listing_ids' => :'Array<String>'
       }
     end
 

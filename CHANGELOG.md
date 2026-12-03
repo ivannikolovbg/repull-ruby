@@ -2,6 +2,11 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.74 — 2026-12-03
+
+- Fixed: Expedia listing ids are strings, matching the API (`listing_id`, `unit_listing_ids`, `rate_source_listing_id` on the Expedia listing responses; `listing_ids`, `rate_source_listing_id` on Expedia property room types).
+- Regenerated from the live spec.
+
 ## 0.2.73 — 2026-12-02
 
 - New: **Expedia (beta)** — `ExpediaApi`: the Partner Central connection and Connect sign-in, properties and room types, listing sections (photos, amenities, policies, fees, rate plans), rates and availability, reservations, guest messages, reviews and payments, and publishing a listing to Expedia.

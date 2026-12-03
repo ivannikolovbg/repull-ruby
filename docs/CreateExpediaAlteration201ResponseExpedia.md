@@ -4,7 +4,7 @@
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **listing_id** | **Integer** |  | [optional] |
+| **listing_id** | **String** |  | [optional] |
 | **property_id** | **String** |  | [optional] |
 | **room_type_id** | **String** |  | [optional] |
 | **connection_id** | **String** |  | [optional] |

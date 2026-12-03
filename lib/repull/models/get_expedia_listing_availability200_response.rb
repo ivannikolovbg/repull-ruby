@@ -58,7 +58,7 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'listing_id' => :'Integer',
+        :'listing_id' => :'String',
         :'channel' => :'String',
         :'expedia' => :'GetExpediaListingAvailability200ResponseExpedia',
         :'currency' => :'String',
