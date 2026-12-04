@@ -14,21 +14,15 @@ require 'date'
 require 'time'
 
 module Repull
-  class StartConnectionImport202ResponseData < ApiModelBase
-    # The connection handle, e.g. `airbnb:1234567`.
-    attr_accessor :connection
-
-    attr_accessor :scope
-
+  class SubmitGuestReview202Response < ApiModelBase
     attr_accessor :status
 
-    attr_accessor :queued_at
+    attr_accessor :job_id
 
-    # The import's id on `GET /v1/connections/{id}/imports` and in the `account.import.*` webhooks.
-    attr_accessor :import_id
+    # The path to poll for the job's outcome.
+    attr_accessor :poll
 
-    # `full` only: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one.
-    attr_accessor :replaced_import_id
+    attr_accessor :message
 
     class EnumAttributeValidator
       attr_reader :datatype
@@ -55,12 +49,10 @@ module Repull
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
-        :'connection' => :'connection',
-        :'scope' => :'scope',
         :'status' => :'status',
-        :'queued_at' => :'queuedAt',
-        :'import_id' => :'importId',
-        :'replaced_import_id' => :'replacedImportId'
+        :'job_id' => :'jobId',
+        :'poll' => :'poll',
+        :'message' => :'message'
       }
     end
 
@@ -77,20 +69,16 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'connection' => :'String',
-        :'scope' => :'String',
         :'status' => :'String',
-        :'queued_at' => :'Time',
-        :'import_id' => :'String',
-        :'replaced_import_id' => :'String'
+        :'job_id' => :'String',
+        :'poll' => :'String',
+        :'message' => :'String'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
-        :'import_id',
-        :'replaced_import_id'
       ])
     end
 
@@ -98,52 +86,32 @@ module Repull
     # @param [Hash] attributes Model attributes in the form of hash
     def initialize(attributes = {})
       if (!attributes.is_a?(Hash))
-        fail ArgumentError, "The input argument (attributes) must be a hash in `Repull::StartConnectionImport202ResponseData` initialize method"
+        fail ArgumentError, "The input argument (attributes) must be a hash in `Repull::SubmitGuestReview202Response` initialize method"
       end
 
       # check to see if the attribute exists and convert string to symbol for hash key
       acceptable_attribute_map = self.class.acceptable_attribute_map
       attributes = attributes.each_with_object({}) { |(k, v), h|
         if (!acceptable_attribute_map.key?(k.to_sym))
-          fail ArgumentError, "`#{k}` is not a valid attribute in `Repull::StartConnectionImport202ResponseData`. Please check the name to make sure it's valid. List of attributes: " + acceptable_attribute_map.keys.inspect
+          fail ArgumentError, "`#{k}` is not a valid attribute in `Repull::SubmitGuestReview202Response`. Please check the name to make sure it's valid. List of attributes: " + acceptable_attribute_map.keys.inspect
         end
         h[k.to_sym] = v
       }
 
-      if attributes.key?(:'connection')
-        self.connection = attributes[:'connection']
-      else
-        self.connection = nil
-      end
-
-      if attributes.key?(:'scope')
-        self.scope = attributes[:'scope']
-      else
-        self.scope = nil
-      end
-
       if attributes.key?(:'status')
         self.status = attributes[:'status']
-      else
-        self.status = nil
       end
 
-      if attributes.key?(:'queued_at')
-        self.queued_at = attributes[:'queued_at']
-      else
-        self.queued_at = nil
+      if attributes.key?(:'job_id')
+        self.job_id = attributes[:'job_id']
       end
 
-      if attributes.key?(:'import_id')
-        self.import_id = attributes[:'import_id']
-      else
-        self.import_id = nil
+      if attributes.key?(:'poll')
+        self.poll = attributes[:'poll']
       end
 
-      if attributes.key?(:'replaced_import_id')
-        self.replaced_import_id = attributes[:'replaced_import_id']
-      else
-        self.replaced_import_id = nil
+      if attributes.key?(:'message')
+        self.message = attributes[:'message']
       end
     end
 
@@ -152,22 +120,6 @@ module Repull
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
-      if @connection.nil?
-        invalid_properties.push('invalid value for "connection", connection cannot be nil.')
-      end
-
-      if @scope.nil?
-        invalid_properties.push('invalid value for "scope", scope cannot be nil.')
-      end
-
-      if @status.nil?
-        invalid_properties.push('invalid value for "status", status cannot be nil.')
-      end
-
-      if @queued_at.nil?
-        invalid_properties.push('invalid value for "queued_at", queued_at cannot be nil.')
-      end
-
       invalid_properties
     end
 
@@ -175,55 +127,19 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
-      return false if @connection.nil?
-      return false if @scope.nil?
-      scope_validator = EnumAttributeValidator.new('String', ["listings", "full"])
-      return false unless scope_validator.valid?(@scope)
-      return false if @status.nil?
-      status_validator = EnumAttributeValidator.new('String', ["queued"])
+      status_validator = EnumAttributeValidator.new('String', ["running"])
       return false unless status_validator.valid?(@status)
-      return false if @queued_at.nil?
       true
-    end
-
-    # Custom attribute writer method with validation
-    # @param [Object] connection Value to be assigned
-    def connection=(connection)
-      if connection.nil?
-        fail ArgumentError, 'connection cannot be nil'
-      end
-
-      @connection = connection
-    end
-
-    # Custom attribute writer method checking allowed values (enum).
-    # @param [Object] scope Object to be assigned
-    def scope=(scope)
-      validator = EnumAttributeValidator.new('String', ["listings", "full"])
-      unless validator.valid?(scope)
-        fail ArgumentError, "invalid value for \"scope\", must be one of #{validator.allowable_values}."
-      end
-      @scope = scope
     end
 
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] status Object to be assigned
     def status=(status)
-      validator = EnumAttributeValidator.new('String', ["queued"])
+      validator = EnumAttributeValidator.new('String', ["running"])
       unless validator.valid?(status)
         fail ArgumentError, "invalid value for \"status\", must be one of #{validator.allowable_values}."
       end
       @status = status
-    end
-
-    # Custom attribute writer method with validation
-    # @param [Object] queued_at Value to be assigned
-    def queued_at=(queued_at)
-      if queued_at.nil?
-        fail ArgumentError, 'queued_at cannot be nil'
-      end
-
-      @queued_at = queued_at
     end
 
     # Checks equality by comparing each attribute.
@@ -231,12 +147,10 @@ module Repull
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
-          connection == o.connection &&
-          scope == o.scope &&
           status == o.status &&
-          queued_at == o.queued_at &&
-          import_id == o.import_id &&
-          replaced_import_id == o.replaced_import_id
+          job_id == o.job_id &&
+          poll == o.poll &&
+          message == o.message
     end
 
     # @see the `==` method
@@ -248,7 +162,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [connection, scope, status, queued_at, import_id, replaced_import_id].hash
+      [status, job_id, poll, message].hash
     end
 
     # Builds the object from hash

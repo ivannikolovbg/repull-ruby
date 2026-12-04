@@ -24,13 +24,21 @@ module Repull
 
     attr_accessor :response
 
+    # Expedia: the Partner Central job posting the reply.
+    attr_accessor :job_id
+
+    # Expedia: `queued` — the reply is being posted through Partner Central.
+    attr_accessor :status
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'id' => :'id',
         :'platform' => :'platform',
         :'pms' => :'pms',
-        :'response' => :'response'
+        :'response' => :'response',
+        :'job_id' => :'jobId',
+        :'status' => :'status'
       }
     end
 
@@ -50,7 +58,9 @@ module Repull
         :'id' => :'String',
         :'platform' => :'String',
         :'pms' => :'String',
-        :'response' => :'String'
+        :'response' => :'String',
+        :'job_id' => :'String',
+        :'status' => :'String'
       }
     end
 
@@ -58,6 +68,7 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'pms',
+        :'job_id',
       ])
     end
 
@@ -92,6 +103,14 @@ module Repull
       if attributes.key?(:'response')
         self.response = attributes[:'response']
       end
+
+      if attributes.key?(:'job_id')
+        self.job_id = attributes[:'job_id']
+      end
+
+      if attributes.key?(:'status')
+        self.status = attributes[:'status']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -117,7 +136,9 @@ module Repull
           id == o.id &&
           platform == o.platform &&
           pms == o.pms &&
-          response == o.response
+          response == o.response &&
+          job_id == o.job_id &&
+          status == o.status
     end
 
     # @see the `==` method
@@ -129,7 +150,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, platform, pms, response].hash
+      [id, platform, pms, response, job_id, status].hash
     end
 
     # Builds the object from hash

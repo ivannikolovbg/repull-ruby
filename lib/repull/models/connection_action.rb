@@ -19,7 +19,7 @@ module Repull
     # Whether a host action is pending.
     attr_accessor :required
 
-    # Machine-readable reason, stable for programmatic handling.
+    # Machine-readable reason, stable for programmatic handling: `needs_permissions`, `needs_mapping`, `reauth_required`, `reconnecting`, `reconnect_required`, `sign_in_required`, `import_incomplete`.
     attr_accessor :reason
 
     # Host-facing one-liner describing what to do.

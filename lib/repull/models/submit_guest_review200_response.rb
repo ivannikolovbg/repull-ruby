@@ -24,10 +24,10 @@ module Repull
     # Airbnb: the review as stored after the submission — the same object `GET /v1/reviews/{id}` returns, with `publicReview`, `rating`, `categories` and `submittedAt` set. It can stay `hidden` until the guest reviews too.
     attr_accessor :review
 
-    # `vrbo` for a Vrbo rating.
+    # `vrbo` for a Vrbo rating, `expedia` for an Expedia one.
     attr_accessor :platform
 
-    # Vrbo: the rating as sent to Vrbo.
+    # Vrbo and Expedia: the rating as sent to the channel.
     attr_accessor :rating
 
     # Attribute mapping from ruby-style variable name to JSON key.

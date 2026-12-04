@@ -9,7 +9,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**list_connection_imports**](ConnectionsApi.md#list_connection_imports) | **GET** /v1/connections/{id}/imports | List a connection&#39;s imports |
 | [**list_connection_units**](ConnectionsApi.md#list_connection_units) | **GET** /v1/connections/{id}/units | List a connection&#39;s mappable units |
 | [**search_connection_listing_options**](ConnectionsApi.md#search_connection_listing_options) | **GET** /v1/connections/{id}/listing-options | Search listings a unit can be mapped to |
-| [**start_connection_import**](ConnectionsApi.md#start_connection_import) | **POST** /v1/connections/{id}/imports | Start an import of a connection |
+| [**start_connection_import**](ConnectionsApi.md#start_connection_import) | **POST** /v1/connections/{id}/imports | Start or resume an import of a connection |
 
 
 ## apply_connection_mappings
@@ -383,11 +383,11 @@ end
 
 ## start_connection_import
 
-> <StartConnectionImport202Response> start_connection_import(id, opts)
+> <StartConnectionImport200Response> start_connection_import(id, opts)
 
-Start an import of a connection
+Start or resume an import of a connection
 
-Start an import of a connected Airbnb account now. Two scopes:  **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).  **`listings`** — picks up listings you've added on Airbnb since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On a full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb account, and when the host reconnects.  With no body, Repull chooses: `full` for an account that has never fully imported, `listings` otherwise.  New listings obey your plan's active-listing limit: past it, and when the property is unlisted on Airbnb, they arrive inactive. Existing listings keep their status.  Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).  Airbnb connections only for now. Returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+Start an import of a connected account now. Airbnb takes two scopes:  **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).  **`listings`** — picks up listings you've added on Airbnb since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On a full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb account, and when the host reconnects.  With no body, Repull chooses: `full` for an account that has never fully imported, `listings` otherwise.  New listings obey your plan's active-listing limit: past it, and when the property is unlisted on Airbnb, they arrive inactive. Existing listings keep their status.  Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).  Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.  **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:  - `202`, `status: \"queued\"`: the last import stopped (it completed `partial`, `failed`, or made no progress for an hour) or none ran, and the import is running again. `importId` is the run (the same id as the stalled run when it was resumed in place), and `replacedImportId` is the earlier run it takes over from. - `200`, `status: \"running\"`: an import is running and progressing. Nothing new was started; `importId` is that run. - `200`, `status: \"up_to_date\"`: the latest import finished in full. There is nothing to resume. - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.  `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 
 ### Examples
 
@@ -401,13 +401,13 @@ Repull.configure do |config|
 end
 
 api_instance = Repull::ConnectionsApi.new
-id = 'id_example' # String | Airbnb connection handle `airbnb:{hostId}` — the `provider` and `externalAccountId` of an Airbnb connection on `GET /v1/connect`, or the account of an `account.*` webhook.
+id = 'id_example' # String | Connection handle `{provider}:{externalAccountId}`: `airbnb:{hostId}`, `booking_extranet:{accountId}`, `vrbo:{accountId}` or `expedia:{accountId}`. Use the `provider` and `externalAccountId` of a connection on `GET /v1/connect`, or the account of an `account.*` webhook.
 opts = {
   start_connection_import_request: Repull::StartConnectionImportRequest.new # StartConnectionImportRequest | 
 }
 
 begin
-  # Start an import of a connection
+  # Start or resume an import of a connection
   result = api_instance.start_connection_import(id, opts)
   p result
 rescue Repull::ApiError => e
@@ -419,15 +419,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<StartConnectionImport202Response>, Integer, Hash)> start_connection_import_with_http_info(id, opts)
+> <Array(<StartConnectionImport200Response>, Integer, Hash)> start_connection_import_with_http_info(id, opts)
 
 ```ruby
 begin
-  # Start an import of a connection
+  # Start or resume an import of a connection
   data, status_code, headers = api_instance.start_connection_import_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <StartConnectionImport202Response>
+  p data # => <StartConnectionImport200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ConnectionsApi->start_connection_import_with_http_info: #{e}"
 end
@@ -437,12 +437,12 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **id** | **String** | Airbnb connection handle &#x60;airbnb:{hostId}&#x60; — the &#x60;provider&#x60; and &#x60;externalAccountId&#x60; of an Airbnb connection on &#x60;GET /v1/connect&#x60;, or the account of an &#x60;account.*&#x60; webhook. |  |
+| **id** | **String** | Connection handle &#x60;{provider}:{externalAccountId}&#x60;: &#x60;airbnb:{hostId}&#x60;, &#x60;booking_extranet:{accountId}&#x60;, &#x60;vrbo:{accountId}&#x60; or &#x60;expedia:{accountId}&#x60;. Use the &#x60;provider&#x60; and &#x60;externalAccountId&#x60; of a connection on &#x60;GET /v1/connect&#x60;, or the account of an &#x60;account.*&#x60; webhook. |  |
 | **start_connection_import_request** | [**StartConnectionImportRequest**](StartConnectionImportRequest.md) |  | [optional] |
 
 ### Return type
 
-[**StartConnectionImport202Response**](StartConnectionImport202Response.md)
+[**StartConnectionImport200Response**](StartConnectionImport200Response.md)
 
 ### Authorization
 
