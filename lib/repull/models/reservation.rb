@@ -16,7 +16,7 @@ require 'time'
 module Repull
   # A booking/reservation from a connected PMS. Identical shape between list-row (`GET /v1/reservations`) and detail (`GET /v1/reservations/{id}`) — SDK consumers can use the same type for both.  The canonical (post-2026-05) shape uses nested `primaryGuest`, `occupancy`, `financials` blocks. The legacy flat fields (`guestId`, `totalPrice`, `currency`, `guestDetails`) remain populated for back-compat and are marked `deprecated` here. New consumers should read from the nested blocks; existing consumers continue to work unchanged.
   class Reservation < ApiModelBase
-    # The connected account this reservation belongs to. List endpoint.
+    # The connected account this reservation belongs to. On the list and on `GET /v1/reservations/{id}`, resolved the same way for every platform. Null when it cannot be resolved.
     attr_accessor :account
 
     # Internal Repull reservation ID

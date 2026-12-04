@@ -4,7 +4,7 @@
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **account** | [**RecordAccount**](RecordAccount.md) | The connected account this reservation belongs to. List endpoint. | [optional] |
+| **account** | [**RecordAccount**](RecordAccount.md) | The connected account this reservation belongs to. On the list and on &#x60;GET /v1/reservations/{id}&#x60;, resolved the same way for every platform. Null when it cannot be resolved. | [optional] |
 | **id** | **String** | Internal Repull reservation ID |  |
 | **listing_id** | **String** | Internal Repull listing ID this reservation is on. |  |
 | **listing_name** | **String** | Name of the listing this reservation is on, so a report or message can name it without a second lookup. | [optional] |

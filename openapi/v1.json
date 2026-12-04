@@ -802,7 +802,8 @@
                 "$ref": "#/components/schemas/RecordAccount"
               }
             ],
-            "description": "The connected account this reservation belongs to. List endpoint."
+            "nullable": true,
+            "description": "The connected account this reservation belongs to. On the list and on `GET /v1/reservations/{id}`, resolved the same way for every platform. Null when it cannot be resolved."
           },
           "id": {
             "type": "string",
