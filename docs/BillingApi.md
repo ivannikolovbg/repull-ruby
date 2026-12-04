@@ -9,6 +9,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**get_usage_logs**](BillingApi.md#get_usage_logs) | **GET** /v1/usage/logs | List API request logs |
 | [**get_usage_summary**](BillingApi.md#get_usage_summary) | **GET** /v1/usage/summary | Get usage summary |
 | [**get_usage_tier**](BillingApi.md#get_usage_tier) | **GET** /v1/usage/tier | Get tier and quota |
+| [**set_usage_spend_cap**](BillingApi.md#set_usage_spend_cap) | **PUT** /v1/usage/spend-cap | Set the monthly spend cap |
 
 
 ## create_billing_checkout
@@ -239,7 +240,7 @@ end
 
 Get usage summary
 
-Aggregated usage over the requested `range` — tier + plan limits, quota used/remaining, next reset, a per-operation breakdown (request/error counts, error rate, avg latency), a daily timeline, status-class distribution, and range totals. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). `null` limits mean unlimited on that dimension.
+Aggregated usage over the requested `range` — tier + plan limits, quota used/remaining, next reset, a per-operation breakdown (request/error counts, error rate, avg latency), a daily timeline, status-class distribution, and range totals. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). `null` limits mean unlimited on that dimension. `spendCap` reports the monthly cap on spend beyond the quota (set it with `PUT /v1/usage/spend-cap`).
 
 ### Examples
 
@@ -367,5 +368,74 @@ This endpoint does not need any parameter.
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## set_usage_spend_cap
+
+> <SpendCap> set_usage_spend_cap(set_usage_spend_cap_request)
+
+Set the monthly spend cap
+
+Set, change or remove (`null`) the hard monthly cap on what the account spends on requests beyond its plan's included quota (billed from credits at $1 per 1,000 requests). Once this month's overage spend reaches the cap, requests past the quota get `402 spend_cap_reached` until the cap is raised or removed, or the month resets (UTC). Usage, billing, Connect and webhook deliveries are never blocked, so this call always works, even with the cap reached. A new cap applies within a minute. The cap covers the account and all its sub-workspaces; the account owner is emailed at 80% and 100% of it. `0` allows no spend beyond the quota. Also settable in Dashboard → Billing.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::BillingApi.new
+set_usage_spend_cap_request = Repull::SetUsageSpendCapRequest.new({monthly_cap_usd: 50}) # SetUsageSpendCapRequest | 
+
+begin
+  # Set the monthly spend cap
+  result = api_instance.set_usage_spend_cap(set_usage_spend_cap_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling BillingApi->set_usage_spend_cap: #{e}"
+end
+```
+
+#### Using the set_usage_spend_cap_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<SpendCap>, Integer, Hash)> set_usage_spend_cap_with_http_info(set_usage_spend_cap_request)
+
+```ruby
+begin
+  # Set the monthly spend cap
+  data, status_code, headers = api_instance.set_usage_spend_cap_with_http_info(set_usage_spend_cap_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <SpendCap>
+rescue Repull::ApiError => e
+  puts "Error when calling BillingApi->set_usage_spend_cap_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **set_usage_spend_cap_request** | [**SetUsageSpendCapRequest**](SetUsageSpendCapRequest.md) |  |  |
+
+### Return type
+
+[**SpendCap**](SpendCap.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 

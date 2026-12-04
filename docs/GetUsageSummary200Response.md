@@ -9,6 +9,7 @@
 | **used** | [**GetUsageSummary200ResponseUsed**](GetUsageSummary200ResponseUsed.md) |  | [optional] |
 | **remaining** | [**GetUsageSummary200ResponseRemaining**](GetUsageSummary200ResponseRemaining.md) |  | [optional] |
 | **credits** | [**GetUsageSummary200ResponseCredits**](GetUsageSummary200ResponseCredits.md) |  | [optional] |
+| **spend_cap** | [**SpendCap**](SpendCap.md) |  | [optional] |
 | **daily_resets_at** | **Time** |  | [optional] |
 | **resets_at** | **Time** |  | [optional] |
 | **breakdown** | [**Array&lt;GetUsageSummary200ResponseBreakdownInner&gt;**](GetUsageSummary200ResponseBreakdownInner.md) |  | [optional] |
@@ -30,6 +31,7 @@ instance = Repull::GetUsageSummary200Response.new(
   used: null,
   remaining: null,
   credits: null,
+  spend_cap: null,
   daily_resets_at: null,
   resets_at: null,
   breakdown: null,

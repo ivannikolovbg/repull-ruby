@@ -27,6 +27,8 @@
 | **limit** | **Integer** | The limit that was reached. Present on quota refusals. | [optional] |
 | **used** | **Integer** | How much of &#x60;limit&#x60; is used. Present on quota refusals. | [optional] |
 | **resets_at** | **Time** | When the refused quota resets. Present on quota refusals. | [optional] |
+| **spend_cap_usd** | **Float** | Your monthly spend cap in USD. Present on &#x60;spend_cap_reached&#x60;. | [optional] |
+| **spent_usd** | **Float** | Spent this month on requests beyond your plan&#39;s quota, in USD. Present on &#x60;spend_cap_reached&#x60;. | [optional] |
 | **projected_monthly_requests** | **Integer** | This month&#39;s requests extrapolated to the whole month — the usage &#x60;upgrade&#x60; was sized for. Present with &#x60;upgrade&#x60;. | [optional] |
 | **upgrade** | [**ErrorErrorUpgrade**](ErrorErrorUpgrade.md) |  | [optional] |
 | **credits** | [**ErrorErrorCredits**](ErrorErrorCredits.md) |  | [optional] |
@@ -61,6 +63,8 @@ instance = Repull::ErrorError.new(
   limit: 1000,
   used: 1000,
   resets_at: 2026-12-01T00:00Z,
+  spend_cap_usd: 50,
+  spent_usd: 50,
   projected_monthly_requests: 2858,
   upgrade: null,
   credits: null,
