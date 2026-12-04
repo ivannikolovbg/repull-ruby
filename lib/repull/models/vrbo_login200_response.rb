@@ -25,6 +25,9 @@ module Repull
 
     attr_accessor :destination
 
+    # `phone_choice_required` — the masked phone numbers Vrbo offers for the code.
+    attr_accessor :phone_options
+
     attr_accessor :notification_email
 
     attr_accessor :awaiting_mapping
@@ -59,6 +62,7 @@ module Repull
         :'reason' => :'reason',
         :'error' => :'error',
         :'destination' => :'destination',
+        :'phone_options' => :'phoneOptions',
         :'notification_email' => :'notificationEmail',
         :'awaiting_mapping' => :'awaitingMapping'
       }
@@ -82,6 +86,7 @@ module Repull
         :'reason' => :'String',
         :'error' => :'String',
         :'destination' => :'String',
+        :'phone_options' => :'Array<VrboLogin200ResponsePhoneOptionsInner>',
         :'notification_email' => :'String',
         :'awaiting_mapping' => :'Boolean'
       }
@@ -129,6 +134,12 @@ module Repull
         self.destination = attributes[:'destination']
       end
 
+      if attributes.key?(:'phone_options')
+        if (value = attributes[:'phone_options']).is_a?(Array)
+          self.phone_options = value
+        end
+      end
+
       if attributes.key?(:'notification_email')
         self.notification_email = attributes[:'notification_email']
       end
@@ -150,7 +161,7 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
-      status_validator = EnumAttributeValidator.new('String', ["connected", "otp_required", "phone_required", "pending", "failed"])
+      status_validator = EnumAttributeValidator.new('String', ["connected", "otp_required", "phone_required", "phone_choice_required", "pending", "failed"])
       return false unless status_validator.valid?(@status)
       true
     end
@@ -158,7 +169,7 @@ module Repull
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] status Object to be assigned
     def status=(status)
-      validator = EnumAttributeValidator.new('String', ["connected", "otp_required", "phone_required", "pending", "failed"])
+      validator = EnumAttributeValidator.new('String', ["connected", "otp_required", "phone_required", "phone_choice_required", "pending", "failed"])
       unless validator.valid?(status)
         fail ArgumentError, "invalid value for \"status\", must be one of #{validator.allowable_values}."
       end
@@ -175,6 +186,7 @@ module Repull
           reason == o.reason &&
           error == o.error &&
           destination == o.destination &&
+          phone_options == o.phone_options &&
           notification_email == o.notification_email &&
           awaiting_mapping == o.awaiting_mapping
     end
@@ -188,7 +200,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [account_id, status, reason, error, destination, notification_email, awaiting_mapping].hash
+      [account_id, status, reason, error, destination, phone_options, notification_email, awaiting_mapping].hash
     end
 
     # Builds the object from hash
