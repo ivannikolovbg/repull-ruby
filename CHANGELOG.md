@@ -2,6 +2,14 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.76 — 2026-12-05
+
+- New: transaction rows (Airbnb, Vrbo and `/v1/transactions`) carry `collapsedLineCount` — on a `type: "inactive_listings"` row, how many lines on listings that are not billed it stands for.
+- New: `payout.statementUnavailableReason` on transactions (`covers_inactive_listings`) says why a payout has no statement.
+- New: `403 ListingInactive` on `GET /v1/transactions/{id}/statement`, `GET /v1/channels/airbnb/resolutions/{id}`, and `GET`/`DELETE` on `/v1/unit-blocks/{id}` and `/v1/group-holds/{id}` when the record belongs to an inactive listing.
+- New: `PUT /v1/usage/spend-cap`
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.75 — 2026-12-04
 
 - Regenerated from the live spec (automated spec refresh).
