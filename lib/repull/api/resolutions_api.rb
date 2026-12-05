@@ -20,7 +20,7 @@ module Repull
       @api_client = api_client
     end
     # Get an Airbnb Resolution Center case
-    # One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first).
+    # One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull.
     # @param id [String] The Airbnb resolution id.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :x_schema Apply a custom or built-in schema to transform the response. Built-in: &#x60;native&#x60; (default), &#x60;calry&#x60;, &#x60;calry-v1&#x60;. Custom: any schema name created via &#x60;POST /v1/schema/custom&#x60;. Unknown / inactive schema names fall back to &#x60;native&#x60;.
@@ -31,7 +31,7 @@ module Repull
     end
 
     # Get an Airbnb Resolution Center case
-    # One Airbnb Resolution Center case. &#x60;{id}&#x60; is the Airbnb resolution id (the &#x60;resolutionId&#x60; from the list, also a transaction&#39;s &#x60;reference&#x60;). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join &#x60;resolutionId&#x60; to a transaction&#39;s &#x60;reference&#x60;. 404 when it isn&#39;t in this workspace (POST the list endpoint to refresh first).
+    # One Airbnb Resolution Center case. &#x60;{id}&#x60; is the Airbnb resolution id (the &#x60;resolutionId&#x60; from the list, also a transaction&#39;s &#x60;reference&#x60;). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join &#x60;resolutionId&#x60; to a transaction&#39;s &#x60;reference&#x60;. 404 when it isn&#39;t in this workspace (POST the list endpoint to refresh first). Returns &#x60;403 listing_inactive&#x60; when the case&#39;s stay is on a listing that is inactive in Repull.
     # @param id [String] The Airbnb resolution id.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :x_schema Apply a custom or built-in schema to transform the response. Built-in: &#x60;native&#x60; (default), &#x60;calry&#x60;, &#x60;calry-v1&#x60;. Custom: any schema name created via &#x60;POST /v1/schema/custom&#x60;. Unknown / inactive schema names fall back to &#x60;native&#x60;.
@@ -86,7 +86,7 @@ module Repull
     end
 
     # List Airbnb Resolution Center cases
-    # The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first.
+    # The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :x_schema Apply a custom or built-in schema to transform the response. Built-in: &#x60;native&#x60; (default), &#x60;calry&#x60;, &#x60;calry-v1&#x60;. Custom: any schema name created via &#x60;POST /v1/schema/custom&#x60;. Unknown / inactive schema names fall back to &#x60;native&#x60;.
     # @option opts [String] :status Filter by lifecycle: &#x60;open&#x60; (still needs action) or &#x60;closed&#x60; (settled). Omit for all.
@@ -99,7 +99,7 @@ module Repull
     end
 
     # List Airbnb Resolution Center cases
-    # The host&#39;s Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; &#x60;POST&#x60; this path to refresh from Airbnb. READ-ONLY upstream — Airbnb&#39;s Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb&#39;s Resolution Center UI, not via API. Use this for visibility and action tracking (&#x60;suggestedActionText&#x60;). The money a resolution moved is in the transactions ledger as &#x60;Resolution Payout&#x60; / &#x60;Resolution Adjustment&#x60; rows sharing the same reference — join on &#x60;resolutionId&#x60;. Cursor-paginated, newest first.
+    # The host&#39;s Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; &#x60;POST&#x60; this path to refresh from Airbnb. READ-ONLY upstream — Airbnb&#39;s Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb&#39;s Resolution Center UI, not via API. Use this for visibility and action tracking (&#x60;suggestedActionText&#x60;). The money a resolution moved is in the transactions ledger as &#x60;Resolution Payout&#x60; / &#x60;Resolution Adjustment&#x60; rows sharing the same reference — join on &#x60;resolutionId&#x60;. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :x_schema Apply a custom or built-in schema to transform the response. Built-in: &#x60;native&#x60; (default), &#x60;calry&#x60;, &#x60;calry-v1&#x60;. Custom: any schema name created via &#x60;POST /v1/schema/custom&#x60;. Unknown / inactive schema names fall back to &#x60;native&#x60;.
     # @option opts [String] :status Filter by lifecycle: &#x60;open&#x60; (still needs action) or &#x60;closed&#x60; (settled). Omit for all.

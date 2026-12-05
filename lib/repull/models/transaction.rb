@@ -22,7 +22,7 @@ module Repull
     # Normalized channel: `airbnb`, `booking` (Booking.com, however connected — never `booking_extranet`), or `vrbo`.
     attr_accessor :platform
 
-    # Transaction type: `Payout`, `Reservation`, `Refund`, …
+    # Transaction type: `Payout`, `Reservation`, `Refund`, … — or `inactive_listings`: the one row that stands for a payout's rows on listings inactive in Repull (see `onInactiveListing`).
     attr_accessor :type
 
     # `true` when this is money that reached the host (a payout).
@@ -52,6 +52,12 @@ module Repull
 
     attr_accessor :listing_id
 
+    # `true` only on a `type: \"inactive_listings\"` row. Rows on listings inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `inactive_listings` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation, listing or Booking.com breakdown, so a payout's rows still sum to it. Rows on inactive listings that belong to no payout are left out. Activate the listings to see each row.
+    attr_accessor :on_inactive_listing
+
+    # On a `type: \"inactive_listings\"` row: how many rows on inactive listings it stands for. `null` on every other row.
+    attr_accessor :collapsed_line_count
+
     attr_accessor :synced_at
 
     attr_accessor :booking_payments_api
@@ -73,6 +79,8 @@ module Repull
         :'confirmation_code' => :'confirmationCode',
         :'reservation_id' => :'reservationId',
         :'listing_id' => :'listingId',
+        :'on_inactive_listing' => :'onInactiveListing',
+        :'collapsed_line_count' => :'collapsedLineCount',
         :'synced_at' => :'syncedAt',
         :'booking_payments_api' => :'bookingPaymentsApi'
       }
@@ -105,6 +113,8 @@ module Repull
         :'confirmation_code' => :'String',
         :'reservation_id' => :'Integer',
         :'listing_id' => :'Integer',
+        :'on_inactive_listing' => :'Boolean',
+        :'collapsed_line_count' => :'Integer',
         :'synced_at' => :'Time',
         :'booking_payments_api' => :'TransactionBookingPaymentsApi'
       }
@@ -124,6 +134,7 @@ module Repull
         :'confirmation_code',
         :'reservation_id',
         :'listing_id',
+        :'collapsed_line_count',
         :'synced_at',
         :'booking_payments_api'
       ])
@@ -209,6 +220,14 @@ module Repull
 
       if attributes.key?(:'listing_id')
         self.listing_id = attributes[:'listing_id']
+      end
+
+      if attributes.key?(:'on_inactive_listing')
+        self.on_inactive_listing = attributes[:'on_inactive_listing']
+      end
+
+      if attributes.key?(:'collapsed_line_count')
+        self.collapsed_line_count = attributes[:'collapsed_line_count']
       end
 
       if attributes.key?(:'synced_at')
@@ -299,6 +318,8 @@ module Repull
           confirmation_code == o.confirmation_code &&
           reservation_id == o.reservation_id &&
           listing_id == o.listing_id &&
+          on_inactive_listing == o.on_inactive_listing &&
+          collapsed_line_count == o.collapsed_line_count &&
           synced_at == o.synced_at &&
           booking_payments_api == o.booking_payments_api
     end
@@ -312,7 +333,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [transaction_id, platform, type, is_payout, status, date, currency, amount, gross_amount, fees, payout, confirmation_code, reservation_id, listing_id, synced_at, booking_payments_api].hash
+      [transaction_id, platform, type, is_payout, status, date, currency, amount, gross_amount, fees, payout, confirmation_code, reservation_id, listing_id, on_inactive_listing, collapsed_line_count, synced_at, booking_payments_api].hash
     end
 
     # Builds the object from hash

@@ -160,7 +160,7 @@ end
 
 Release a group hold
 
-Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off. Refused with `403 listing_inactive` while the hold covers a listing that is inactive in Repull.
 
 ### Examples
 
@@ -229,7 +229,7 @@ end
 
 Remove a unit block
 
-Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off. Refused with `403 listing_inactive` while the block covers a listing that is inactive in Repull.
 
 ### Examples
 
@@ -298,7 +298,7 @@ end
 
 Get a group hold
 
-One hold with units held and booked per listing and night.
+One hold with units held and booked per listing and night. Units on listings that are inactive in Repull are left out; a hold only on inactive listings answers `403 listing_inactive`.
 
 ### Examples
 
@@ -436,7 +436,7 @@ end
 
 Get a unit block
 
-One block with every unit it covers.
+One block with every unit it covers. Units on listings that are inactive in Repull are left out; a block only on inactive listings answers `403 listing_inactive`.
 
 ### Examples
 
@@ -505,7 +505,7 @@ end
 
 List group holds
 
-Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide.
+Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide. Units on listings that are inactive in Repull are left out, and a hold only on inactive listings is not listed.
 
 ### Examples
 
@@ -654,7 +654,7 @@ This endpoint does not need any parameter.
 
 List unit blocks
 
-Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide.
+Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide. Units on listings that are inactive in Repull are left out, and a block only on inactive listings is not listed.
 
 ### Examples
 

@@ -32,6 +32,31 @@ module Repull
     # The channel's own numeric statement id (Booking.com, e.g. \"010747030095\"). Null when none.
     attr_accessor :statement_id
 
+    # Why `statementUrl` is null although a statement is stored: `covers_inactive_listings` — the statement lists bookings on listings inactive in Repull, and a statement cannot be redacted (`GET /v1/transactions/{id}/statement` answers `403 listing_inactive`). Activate those listings to download it. Null otherwise.
+    attr_accessor :statement_unavailable_reason
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -40,7 +65,8 @@ module Repull
         :'paid_out_amount' => :'paidOutAmount',
         :'bank_destination' => :'bankDestination',
         :'statement_url' => :'statementUrl',
-        :'statement_id' => :'statementId'
+        :'statement_id' => :'statementId',
+        :'statement_unavailable_reason' => :'statementUnavailableReason'
       }
     end
 
@@ -62,7 +88,8 @@ module Repull
         :'paid_out_amount' => :'Float',
         :'bank_destination' => :'String',
         :'statement_url' => :'String',
-        :'statement_id' => :'String'
+        :'statement_id' => :'String',
+        :'statement_unavailable_reason' => :'String'
       }
     end
 
@@ -74,7 +101,8 @@ module Repull
         :'paid_out_amount',
         :'bank_destination',
         :'statement_url',
-        :'statement_id'
+        :'statement_id',
+        :'statement_unavailable_reason'
       ])
     end
 
@@ -123,6 +151,10 @@ module Repull
       if attributes.key?(:'statement_id')
         self.statement_id = attributes[:'statement_id']
       end
+
+      if attributes.key?(:'statement_unavailable_reason')
+        self.statement_unavailable_reason = attributes[:'statement_unavailable_reason']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -137,7 +169,19 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      statement_unavailable_reason_validator = EnumAttributeValidator.new('String', ["covers_inactive_listings"])
+      return false unless statement_unavailable_reason_validator.valid?(@statement_unavailable_reason)
       true
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] statement_unavailable_reason Object to be assigned
+    def statement_unavailable_reason=(statement_unavailable_reason)
+      validator = EnumAttributeValidator.new('String', ["covers_inactive_listings"])
+      unless validator.valid?(statement_unavailable_reason)
+        fail ArgumentError, "invalid value for \"statement_unavailable_reason\", must be one of #{validator.allowable_values}."
+      end
+      @statement_unavailable_reason = statement_unavailable_reason
     end
 
     # Checks equality by comparing each attribute.
@@ -150,7 +194,8 @@ module Repull
           paid_out_amount == o.paid_out_amount &&
           bank_destination == o.bank_destination &&
           statement_url == o.statement_url &&
-          statement_id == o.statement_id
+          statement_id == o.statement_id &&
+          statement_unavailable_reason == o.statement_unavailable_reason
     end
 
     # @see the `==` method
@@ -162,7 +207,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [payout_id, payout_date, paid_out_amount, bank_destination, statement_url, statement_id].hash
+      [payout_id, payout_date, paid_out_amount, bank_destination, statement_url, statement_id, statement_unavailable_reason].hash
     end
 
     # Builds the object from hash

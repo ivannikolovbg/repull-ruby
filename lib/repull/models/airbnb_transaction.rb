@@ -27,7 +27,7 @@ module Repull
     # `COMPLETED`: settled in a payout. `RELEASED`: Airbnb released it (its date has passed) but has not paid it out yet — the payout is held, or accumulating toward the host's next one; it becomes `COMPLETED` under its payout when paid. `UPCOMING`: expected, not released yet.
     attr_accessor :status
 
-    # Airbnb's line type, verbatim: `Payout`, `Reservation`, `Adjustment`, `Resolution Payout`, `Resolution Adjustment`, `Cancellation Fee`, `Pass Through Tot`, …
+    # Airbnb's line type, verbatim: `Payout`, `Reservation`, `Adjustment`, `Resolution Payout`, `Resolution Adjustment`, `Cancellation Fee`, `Pass Through Tot`, … — or `inactive_listings`: the one line that stands for a payout's lines on listings inactive in Repull (see `onInactiveListing`).
     attr_accessor :type
 
     # `true` on the Payout row itself.
@@ -58,8 +58,11 @@ module Repull
 
     attr_accessor :listing_name
 
-    # `true` when the line is on a listing that is inactive in Repull. Still returned, so the payout reconciles.
+    # `true` only on a `type: \"inactive_listings\"` line. Lines on listings that are inactive in Repull (not billed) are not served: each payout's lines on them collapse into ONE `inactive_listings` line carrying their count (`collapsedLineCount`) and summed `amount`, with no confirmation code, reservation, guest or listing. The payout keeps its `paidOutAmount` and its lines still sum to it. Unpaid lines on inactive listings are left out. Activate the listings to see each line. `false` on every other line.
     attr_accessor :on_inactive_listing
+
+    # On a `type: \"inactive_listings\"` line: how many lines on inactive listings it stands for. `null` on every other line.
+    attr_accessor :collapsed_line_count
 
     attr_accessor :guest_name
 
@@ -98,6 +101,7 @@ module Repull
         :'listing_id' => :'listingId',
         :'listing_name' => :'listingName',
         :'on_inactive_listing' => :'onInactiveListing',
+        :'collapsed_line_count' => :'collapsedLineCount',
         :'guest_name' => :'guestName',
         :'nights' => :'nights',
         :'reservation_start_date' => :'reservationStartDate',
@@ -138,6 +142,7 @@ module Repull
         :'listing_id' => :'String',
         :'listing_name' => :'String',
         :'on_inactive_listing' => :'Boolean',
+        :'collapsed_line_count' => :'Integer',
         :'guest_name' => :'String',
         :'nights' => :'Integer',
         :'reservation_start_date' => :'Date',
@@ -161,6 +166,7 @@ module Repull
         :'reservation_id',
         :'listing_id',
         :'listing_name',
+        :'collapsed_line_count',
         :'guest_name',
         :'nights',
         :'reservation_start_date',
@@ -266,6 +272,10 @@ module Repull
         self.on_inactive_listing = attributes[:'on_inactive_listing']
       else
         self.on_inactive_listing = nil
+      end
+
+      if attributes.key?(:'collapsed_line_count')
+        self.collapsed_line_count = attributes[:'collapsed_line_count']
       end
 
       if attributes.key?(:'guest_name')
@@ -458,6 +468,7 @@ module Repull
           listing_id == o.listing_id &&
           listing_name == o.listing_name &&
           on_inactive_listing == o.on_inactive_listing &&
+          collapsed_line_count == o.collapsed_line_count &&
           guest_name == o.guest_name &&
           nights == o.nights &&
           reservation_start_date == o.reservation_start_date &&
@@ -476,7 +487,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [transaction_id, account_id, account_name, status, type, is_payout, date, currency, amount, gross_amount, fees, payout, confirmation_code, reservation_id, listing_id, listing_name, on_inactive_listing, guest_name, nights, reservation_start_date, description, reference, unavailable_fields, synced_at].hash
+      [transaction_id, account_id, account_name, status, type, is_payout, date, currency, amount, gross_amount, fees, payout, confirmation_code, reservation_id, listing_id, listing_name, on_inactive_listing, collapsed_line_count, guest_name, nights, reservation_start_date, description, reference, unavailable_fields, synced_at].hash
     end
 
     # Builds the object from hash

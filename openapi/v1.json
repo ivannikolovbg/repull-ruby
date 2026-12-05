@@ -10354,7 +10354,7 @@
           },
           "type": {
             "type": "string",
-            "description": "Airbnb's line type, verbatim: `Payout`, `Reservation`, `Adjustment`, `Resolution Payout`, `Resolution Adjustment`, `Cancellation Fee`, `Pass Through Tot`, \u2026",
+            "description": "Airbnb's line type, verbatim: `Payout`, `Reservation`, `Adjustment`, `Resolution Payout`, `Resolution Adjustment`, `Cancellation Fee`, `Pass Through Tot`, \u2026 \u2014 or `inactive_listings`: the one line that stands for a payout's lines on listings inactive in Repull (see `onInactiveListing`).",
             "example": "Reservation"
           },
           "isPayout": {
@@ -10463,7 +10463,13 @@
           },
           "onInactiveListing": {
             "type": "boolean",
-            "description": "`true` when the line is on a listing that is inactive in Repull. Still returned, so the payout reconciles."
+            "description": "`true` only on a `type: \"inactive_listings\"` line. Lines on listings that are inactive in Repull (not billed) are not served: each payout's lines on them collapse into ONE `inactive_listings` line carrying their count (`collapsedLineCount`) and summed `amount`, with no confirmation code, reservation, guest or listing. The payout keeps its `paidOutAmount` and its lines still sum to it. Unpaid lines on inactive listings are left out. Activate the listings to see each line. `false` on every other line."
+          },
+          "collapsedLineCount": {
+            "type": "integer",
+            "nullable": true,
+            "description": "On a `type: \"inactive_listings\"` line: how many lines on inactive listings it stands for. `null` on every other line.",
+            "example": null
           },
           "guestName": {
             "type": "string",
@@ -10529,7 +10535,7 @@
           "type": {
             "type": "string",
             "nullable": true,
-            "description": "Transaction type: `Payout`, `Reservation`, `Refund`, \u2026",
+            "description": "Transaction type: `Payout`, `Reservation`, `Refund`, \u2026 \u2014 or `inactive_listings`: the one row that stands for a payout's rows on listings inactive in Repull (see `onInactiveListing`).",
             "example": "Payout"
           },
           "isPayout": {
@@ -10631,6 +10637,16 @@
                 "nullable": true,
                 "description": "The channel's own numeric statement id (Booking.com, e.g. \"010747030095\"). Null when none.",
                 "example": "010747030095"
+              },
+              "statementUnavailableReason": {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  "covers_inactive_listings",
+                  null
+                ],
+                "description": "Why `statementUrl` is null although a statement is stored: `covers_inactive_listings` \u2014 the statement lists bookings on listings inactive in Repull, and a statement cannot be redacted (`GET /v1/transactions/{id}/statement` answers `403 listing_inactive`). Activate those listings to download it. Null otherwise.",
+                "example": null
               }
             }
           },
@@ -10646,6 +10662,16 @@
           "listingId": {
             "type": "integer",
             "nullable": true
+          },
+          "onInactiveListing": {
+            "type": "boolean",
+            "description": "`true` only on a `type: \"inactive_listings\"` row. Rows on listings inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `inactive_listings` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation, listing or Booking.com breakdown, so a payout's rows still sum to it. Rows on inactive listings that belong to no payout are left out. Activate the listings to see each row."
+          },
+          "collapsedLineCount": {
+            "type": "integer",
+            "nullable": true,
+            "description": "On a `type: \"inactive_listings\"` row: how many rows on inactive listings it stands for. `null` on every other row.",
+            "example": null
           },
           "syncedAt": {
             "type": "string",
@@ -29489,7 +29515,7 @@
       "get": {
         "operationId": "list_airbnb_transactions",
         "summary": "List Airbnb transactions (settlement ledger)",
-        "description": "The Airbnb settlement ledger for this workspace: every payout Airbnb sent to the host, each followed by the lines it paid \u2014 reservations and their installments, adjustments, resolution payouts and adjustments, cancellation fees. A payout's lines' signed `amount`s sum to its `payout.paidOutAmount` exactly, negative lines included (an adjustment offset against a later payout appears under that payout). Lines not paid out yet belong to no payout: `status: RELEASED` lines were released by Airbnb (their date has passed) and are waiting for a payout \u2014 a held payout, or one accumulating toward the host's payout threshold or schedule; `status: UPCOMING` lines are not released yet. When a line is paid it appears as `COMPLETED` under its payout and its unpaid line goes away.\n\n**Ids are stable.** Airbnb sends no line id and no payout id on lines, so Repull derives them deterministically: a Payout row's id is Airbnb's payout id; a line's is `<payoutId>:<type>:<confirmationCode>:<n>`. The same line has the same id on every refresh and every page, so you can upsert on `transactionId`. A payout that nets to $0.00 has no Airbnb id; it gets a derived `Z-<date>-<hash>` id with `payout.payoutIdSynthetic: true`.\n\n**Order:** newest first by the payout's date; each Payout row is followed by its lines in Airbnb's order (`payout.lineIndex`).\n\n**Dates:** `start_date` / `end_date` match the payout's date for settled lines (a line can be dated the day before its payout, and is still returned with it) and the line's own date for UPCOMING lines.\n\n**Pure DB read** \u2014 never calls Airbnb. Refresh with `POST` on this path. `dataFreshness` reports when each account's ledger was last refreshed.\n\nLines on listings that are inactive in Repull are included and flagged `onInactiveListing: true`, so every payout reconciles. Lines Repull cannot match to a reservation keep `reservationId: null`.\n\n**Not in Airbnb's transaction history** (listed in `unavailableFields`): taxes Airbnb collects and remits itself, and the guest-paid total (see the reservation's financial breakdown); pass-through occupancy tax paid to the host does appear, as its own `Pass Through Tot` lines, the original line a refund or reversal reverses (it names the stay and the resolution), and currency-conversion amounts (only the payout currency is reported).",
+        "description": "The Airbnb settlement ledger for this workspace: every payout Airbnb sent to the host, each followed by the lines it paid \u2014 reservations and their installments, adjustments, resolution payouts and adjustments, cancellation fees. A payout's lines' signed `amount`s sum to its `payout.paidOutAmount` exactly, negative lines included (an adjustment offset against a later payout appears under that payout). Lines not paid out yet belong to no payout: `status: RELEASED` lines were released by Airbnb (their date has passed) and are waiting for a payout \u2014 a held payout, or one accumulating toward the host's payout threshold or schedule; `status: UPCOMING` lines are not released yet. When a line is paid it appears as `COMPLETED` under its payout and its unpaid line goes away.\n\n**Ids are stable.** Airbnb sends no line id and no payout id on lines, so Repull derives them deterministically: a Payout row's id is Airbnb's payout id; a line's is `<payoutId>:<type>:<confirmationCode>:<n>`. The same line has the same id on every refresh and every page, so you can upsert on `transactionId`. A payout that nets to $0.00 has no Airbnb id; it gets a derived `Z-<date>-<hash>` id with `payout.payoutIdSynthetic: true`.\n\n**Order:** newest first by the payout's date; each Payout row is followed by its lines in Airbnb's order (`payout.lineIndex`).\n\n**Dates:** `start_date` / `end_date` match the payout's date for settled lines (a line can be dated the day before its payout, and is still returned with it) and the line's own date for UPCOMING lines.\n\n**Pure DB read** \u2014 never calls Airbnb. Refresh with `POST` on this path. `dataFreshness` reports when each account's ledger was last refreshed.\n\nLines on listings that are inactive in Repull (not billed) are not served: each payout's lines on them collapse into ONE `type: \"inactive_listings\"` line with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation, guest or listing \u2014 so the payout keeps its `paidOutAmount` and its lines still sum to it. Unpaid lines on inactive listings are left out. Activate the listings to see each line. Lines Repull cannot match to a reservation keep `reservationId: null`.\n\n**Not in Airbnb's transaction history** (listed in `unavailableFields`): taxes Airbnb collects and remits itself, and the guest-paid total (see the reservation's financial breakdown); pass-through occupancy tax paid to the host does appear, as its own `Pass Through Tot` lines, the original line a refund or reversal reverses (it names the stay and the resolution), and currency-conversion amounts (only the payout currency is reported).",
         "tags": [
           "Airbnb"
         ],
@@ -45592,7 +45618,7 @@
       "get": {
         "operationId": "list_booking_transactions",
         "summary": "List Booking.com transactions (settlement ledger)",
-        "description": "The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com \u2192 bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com \u2014 there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.)",
+        "description": "The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com \u2192 bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com \u2014 there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: \"inactive_listings\"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing \u2014 so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: \"covers_inactive_listings\"`). Activate the listings to see each row.",
         "tags": [
           "Booking.com"
         ],
@@ -45674,7 +45700,7 @@
       "get": {
         "operationId": "list_transactions",
         "summary": "List transactions & payments (unified ledger)",
-        "description": "Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` \u2014 `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first.",
+        "description": "Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` \u2014 `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: \"inactive_listings\"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing \u2014 so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: \"covers_inactive_listings\"`). Activate the listings to see each row.",
         "tags": [
           "Transactions"
         ],
@@ -45770,7 +45796,7 @@
       "get": {
         "operationId": "get_transaction_statement",
         "summary": "Download the original payout statement",
-        "description": "Downloads the channel's ORIGINAL payout statement \u2014 the authoritative settlement record a host reconciles against \u2014 for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none).",
+        "description": "Downloads the channel's ORIGINAL payout statement \u2014 the authoritative settlement record a host reconciles against \u2014 for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). Returns `403 listing_inactive` (with `reason: \"statement_covers_inactive_listings\"`) when the payout paid a booking on a listing that is inactive in Repull: a statement is the channel's original document and cannot be redacted, so it is served only when every listing it covers is active. The ledger shows that payout with its lines on inactive listings summed into one line.",
         "tags": [
           "Transactions"
         ],
@@ -45825,6 +45851,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/ListingInactive"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -45838,7 +45867,7 @@
       "get": {
         "operationId": "list_airbnb_resolutions",
         "summary": "List Airbnb Resolution Center cases",
-        "description": "The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream \u2014 Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference \u2014 join on `resolutionId`. Cursor-paginated, newest first.",
+        "description": "The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream \u2014 Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference \u2014 join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them.",
         "tags": [
           "Resolutions"
         ],
@@ -46027,7 +46056,7 @@
       "get": {
         "operationId": "get_airbnb_resolution",
         "summary": "Get an Airbnb Resolution Center case",
-        "description": "One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger \u2014 join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first).",
+        "description": "One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger \u2014 join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull.",
         "tags": [
           "Resolutions"
         ],
@@ -46058,6 +46087,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ListingInactive"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -73969,7 +74001,7 @@
       "get": {
         "operationId": "listVrboTransactions",
         "summary": "List Vrbo transactions (payout ledger)",
-        "description": "The Vrbo payout ledger for this workspace \u2014 the counterpart of `GET /v1/channels/airbnb/transactions`: every bank deposit Vrbo made to the host, each followed by the bookings it paid. A deposit's lines' signed `amount`s sum to its `payout.paidOutAmount` exactly; a negative line (`type: Adjustment`) is money taken back from that deposit. `status: UPCOMING` lines are payouts Vrbo has scheduled and not made yet, with Vrbo's `upcomingStatus` (`Scheduled`, `Blocked`).\n\n**Ids are stable**, so you can upsert on `transactionId`: a Payout row's id is Vrbo's deposit reference number; a line's is `<reference>:<confirmationCode>:<n>`.\n\n**Order:** newest deposit first, each followed by its lines in Vrbo's order (`payout.lineIndex`). `start_date` / `end_date` match the deposit's date (a scheduled line's estimated payout date).\n\n**From Repull's copy.** The ledger is read from the Vrbo account (the last 12 months of deposits, and the payouts scheduled for the next 6) and kept: a read answers from it at once. A copy over a day old \u2014 or never filled \u2014 answers and is refreshed in the background (`dataFreshness.reason`: `refreshing` / `never_synced`); `POST` refreshes it now.\n\nLines on listings that are inactive in Repull are included and flagged `onInactiveListing: true`, so every deposit reconciles. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates \u2014 see the reservation for those.",
+        "description": "The Vrbo payout ledger for this workspace \u2014 the counterpart of `GET /v1/channels/airbnb/transactions`: every bank deposit Vrbo made to the host, each followed by the bookings it paid. A deposit's lines' signed `amount`s sum to its `payout.paidOutAmount` exactly; a negative line (`type: Adjustment`) is money taken back from that deposit. `status: UPCOMING` lines are payouts Vrbo has scheduled and not made yet, with Vrbo's `upcomingStatus` (`Scheduled`, `Blocked`).\n\n**Ids are stable**, so you can upsert on `transactionId`: a Payout row's id is Vrbo's deposit reference number; a line's is `<reference>:<confirmationCode>:<n>`.\n\n**Order:** newest deposit first, each followed by its lines in Vrbo's order (`payout.lineIndex`). `start_date` / `end_date` match the deposit's date (a scheduled line's estimated payout date).\n\n**From Repull's copy.** The ledger is read from the Vrbo account (the last 12 months of deposits, and the payouts scheduled for the next 6) and kept: a read answers from it at once. A copy over a day old \u2014 or never filled \u2014 answers and is refreshed in the background (`dataFreshness.reason`: `refreshing` / `never_synced`); `POST` refreshes it now.\n\nLines on listings that are inactive in Repull (not billed) are not served: a deposit's bookings on them collapse into ONE `type: \"inactive_listings\"` line with their count (`collapsedLineCount`) and summed `amount`, and no booking, guest or listing \u2014 so the deposit keeps its `paidOutAmount` and its lines still sum to it. Scheduled payouts on inactive listings are left out. Activate the listings to see each line. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates \u2014 see the reservation for those.",
         "tags": [
           "VRBO"
         ],
@@ -74100,7 +74132,7 @@
                           "type": {
                             "type": "string",
                             "example": "Reservation",
-                            "description": "`Payout` (the bank deposit), `Reservation` (a booking it paid), `Adjustment` (money taken back from it)."
+                            "description": "`Payout` (the bank deposit), `Reservation` (a booking it paid), `Adjustment` (money taken back from it), or `inactive_listings` (its bookings on inactive listings, summed \u2014 see `onInactiveListing`)."
                           },
                           "isPayout": {
                             "type": "boolean"
@@ -74164,7 +74196,13 @@
                             "nullable": true
                           },
                           "onInactiveListing": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "description": "`true` only on a `type: \"inactive_listings\"` line: the one line that stands for a deposit's bookings on listings inactive in Repull (count in `collapsedLineCount`, amounts summed, no booking, guest or listing). `false` on every other line."
+                          },
+                          "collapsedLineCount": {
+                            "type": "integer",
+                            "nullable": true,
+                            "description": "On a `type: \"inactive_listings\"` line: how many lines it stands for. `null` on every other line."
                           },
                           "guestName": {
                             "type": "string",
@@ -89490,7 +89528,7 @@
       "get": {
         "operationId": "listExpediaTransactions",
         "summary": "Payments from Expedia",
-        "description": "Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties.",
+        "description": "Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties. They are Expedia's own documents and cannot be redacted, so the call answers `403 listing_inactive` while the property sells a listing that is inactive in Repull \u2014 activate it to read them.",
         "tags": [
           "Expedia"
         ],
@@ -89976,7 +90014,7 @@
       "get": {
         "operationId": "listGroupHolds",
         "summary": "List group holds",
-        "description": "Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` \u2192 `groupHoldId`. See the Multi-unit bookings, blocks & holds guide.",
+        "description": "Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` \u2192 `groupHoldId`. See the Multi-unit bookings, blocks & holds guide. Units on listings that are inactive in Repull are left out, and a hold only on inactive listings is not listed.",
         "tags": [
           "Hotels"
         ],
@@ -90139,7 +90177,7 @@
       "get": {
         "operationId": "getGroupHold",
         "summary": "Get a group hold",
-        "description": "One hold with units held and booked per listing and night.",
+        "description": "One hold with units held and booked per listing and night. Units on listings that are inactive in Repull are left out; a hold only on inactive listings answers `403 listing_inactive`.",
         "tags": [
           "Hotels"
         ],
@@ -90168,6 +90206,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/ListingInactive"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
@@ -90176,7 +90217,7 @@
       "delete": {
         "operationId": "deleteGroupHold",
         "summary": "Release a group hold",
-        "description": "Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off.",
+        "description": "Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off. Refused with `403 listing_inactive` while the hold covers a listing that is inactive in Repull.",
         "tags": [
           "Hotels"
         ],
@@ -90204,6 +90245,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/ListingInactive"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -90220,7 +90264,7 @@
       "get": {
         "operationId": "listUnitBlocks",
         "summary": "List unit blocks",
-        "description": "Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` \u2192 `units`. See the Multi-unit bookings, blocks & holds guide.",
+        "description": "Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` \u2192 `units`. See the Multi-unit bookings, blocks & holds guide. Units on listings that are inactive in Repull are left out, and a block only on inactive listings is not listed.",
         "tags": [
           "Hotels"
         ],
@@ -90407,7 +90451,7 @@
       "get": {
         "operationId": "getUnitBlock",
         "summary": "Get a unit block",
-        "description": "One block with every unit it covers.",
+        "description": "One block with every unit it covers. Units on listings that are inactive in Repull are left out; a block only on inactive listings answers `403 listing_inactive`.",
         "tags": [
           "Hotels"
         ],
@@ -90436,6 +90480,9 @@
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "403": {
+            "$ref": "#/components/responses/ListingInactive"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
@@ -90444,7 +90491,7 @@
       "delete": {
         "operationId": "deleteUnitBlock",
         "summary": "Remove a unit block",
-        "description": "Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off.",
+        "description": "Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off. Refused with `403 listing_inactive` while the block covers a listing that is inactive in Repull.",
         "tags": [
           "Hotels"
         ],
@@ -90471,6 +90518,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ListingInactive"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"

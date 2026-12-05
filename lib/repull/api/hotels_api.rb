@@ -156,7 +156,7 @@ module Repull
     end
 
     # Release a group hold
-    # Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+    # Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off. Refused with `403 listing_inactive` while the hold covers a listing that is inactive in Repull.
     # @param id [String] 
     # @param [Hash] opts the optional parameters
     # @return [InventoryDeleted]
@@ -166,7 +166,7 @@ module Repull
     end
 
     # Release a group hold
-    # Releases the hold&#39;s unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with &#x60;422 pms_write_unsupported&#x60; where the provider cannot, and &#x60;409 pms_writes_off&#x60; when the connection&#39;s write policy turns API writes off.
+    # Releases the hold&#39;s unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with &#x60;422 pms_write_unsupported&#x60; where the provider cannot, and &#x60;409 pms_writes_off&#x60; when the connection&#39;s write policy turns API writes off. Refused with &#x60;403 listing_inactive&#x60; while the hold covers a listing that is inactive in Repull.
     # @param id [String] 
     # @param [Hash] opts the optional parameters
     # @return [Array<(InventoryDeleted, Integer, Hash)>] InventoryDeleted data, response status code and response headers
@@ -219,7 +219,7 @@ module Repull
     end
 
     # Remove a unit block
-    # Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+    # Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off. Refused with `403 listing_inactive` while the block covers a listing that is inactive in Repull.
     # @param id [String] 
     # @param [Hash] opts the optional parameters
     # @return [InventoryDeleted]
@@ -229,7 +229,7 @@ module Repull
     end
 
     # Remove a unit block
-    # Puts the block&#39;s units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with &#x60;422 pms_write_unsupported&#x60; where the provider cannot remove blocks, and &#x60;409 pms_writes_off&#x60; when the connection&#39;s write policy turns API writes off.
+    # Puts the block&#39;s units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with &#x60;422 pms_write_unsupported&#x60; where the provider cannot remove blocks, and &#x60;409 pms_writes_off&#x60; when the connection&#39;s write policy turns API writes off. Refused with &#x60;403 listing_inactive&#x60; while the block covers a listing that is inactive in Repull.
     # @param id [String] 
     # @param [Hash] opts the optional parameters
     # @return [Array<(InventoryDeleted, Integer, Hash)>] InventoryDeleted data, response status code and response headers
@@ -282,7 +282,7 @@ module Repull
     end
 
     # Get a group hold
-    # One hold with units held and booked per listing and night.
+    # One hold with units held and booked per listing and night. Units on listings that are inactive in Repull are left out; a hold only on inactive listings answers `403 listing_inactive`.
     # @param id [String] The hold id — the code bookings reference (&#x60;groupHoldId&#x60;).
     # @param [Hash] opts the optional parameters
     # @return [GroupHold]
@@ -292,7 +292,7 @@ module Repull
     end
 
     # Get a group hold
-    # One hold with units held and booked per listing and night.
+    # One hold with units held and booked per listing and night. Units on listings that are inactive in Repull are left out; a hold only on inactive listings answers &#x60;403 listing_inactive&#x60;.
     # @param id [String] The hold id — the code bookings reference (&#x60;groupHoldId&#x60;).
     # @param [Hash] opts the optional parameters
     # @return [Array<(GroupHold, Integer, Hash)>] GroupHold data, response status code and response headers
@@ -408,7 +408,7 @@ module Repull
     end
 
     # Get a unit block
-    # One block with every unit it covers.
+    # One block with every unit it covers. Units on listings that are inactive in Repull are left out; a block only on inactive listings answers `403 listing_inactive`.
     # @param id [String] The block id (the PMS&#39;s id, e.g. a Cloudbeds room block id).
     # @param [Hash] opts the optional parameters
     # @return [UnitBlock]
@@ -418,7 +418,7 @@ module Repull
     end
 
     # Get a unit block
-    # One block with every unit it covers.
+    # One block with every unit it covers. Units on listings that are inactive in Repull are left out; a block only on inactive listings answers &#x60;403 listing_inactive&#x60;.
     # @param id [String] The block id (the PMS&#39;s id, e.g. a Cloudbeds room block id).
     # @param [Hash] opts the optional parameters
     # @return [Array<(UnitBlock, Integer, Hash)>] UnitBlock data, response status code and response headers
@@ -471,7 +471,7 @@ module Repull
     end
 
     # List group holds
-    # Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide.
+    # Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide. Units on listings that are inactive in Repull are left out, and a hold only on inactive listings is not listed.
     # @param [Hash] opts the optional parameters
     # @option opts [Integer] :listing_id Only holds on this listing (room type).
     # @option opts [String] :hotel_id Only holds on this hotel&#39;s room types (&#x60;GET /v1/hotels&#x60;).
@@ -487,7 +487,7 @@ module Repull
     end
 
     # List group holds
-    # Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with &#x60;POST /v1/reservations&#x60; → &#x60;groupHoldId&#x60;. See the Multi-unit bookings, blocks &amp; holds guide.
+    # Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with &#x60;POST /v1/reservations&#x60; → &#x60;groupHoldId&#x60;. See the Multi-unit bookings, blocks &amp; holds guide. Units on listings that are inactive in Repull are left out, and a hold only on inactive listings is not listed.
     # @param [Hash] opts the optional parameters
     # @option opts [Integer] :listing_id Only holds on this listing (room type).
     # @option opts [String] :hotel_id Only holds on this hotel&#39;s room types (&#x60;GET /v1/hotels&#x60;).
@@ -614,7 +614,7 @@ module Repull
     end
 
     # List unit blocks
-    # Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide.
+    # Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide. Units on listings that are inactive in Repull are left out, and a block only on inactive listings is not listed.
     # @param [Hash] opts the optional parameters
     # @option opts [Integer] :listing_id Only blocks on this listing (room type).
     # @option opts [String] :hotel_id Only blocks on this hotel&#39;s room types (&#x60;GET /v1/hotels&#x60;).
@@ -630,7 +630,7 @@ module Repull
     end
 
     # List unit blocks
-    # Units taken out of sale for a date range: &#x60;blocked&#x60; (owner stays, events, house use), &#x60;out_of_service&#x60; (maintenance) and &#x60;hold&#x60; (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: &#x60;startDate&#x60;/&#x60;endDate&#x60; return blocks that touch the range. Blocked units count as taken in &#x60;GET /v1/availability/{propertyId}&#x60; → &#x60;units&#x60;. See the Multi-unit bookings, blocks &amp; holds guide.
+    # Units taken out of sale for a date range: &#x60;blocked&#x60; (owner stays, events, house use), &#x60;out_of_service&#x60; (maintenance) and &#x60;hold&#x60; (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: &#x60;startDate&#x60;/&#x60;endDate&#x60; return blocks that touch the range. Blocked units count as taken in &#x60;GET /v1/availability/{propertyId}&#x60; → &#x60;units&#x60;. See the Multi-unit bookings, blocks &amp; holds guide. Units on listings that are inactive in Repull are left out, and a block only on inactive listings is not listed.
     # @param [Hash] opts the optional parameters
     # @option opts [Integer] :listing_id Only blocks on this listing (room type).
     # @option opts [String] :hotel_id Only blocks on this hotel&#39;s room types (&#x60;GET /v1/hotels&#x60;).

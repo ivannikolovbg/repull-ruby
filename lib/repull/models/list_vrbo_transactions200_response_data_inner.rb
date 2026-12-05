@@ -24,7 +24,7 @@ module Repull
 
     attr_accessor :status
 
-    # `Payout` (the bank deposit), `Reservation` (a booking it paid), `Adjustment` (money taken back from it).
+    # `Payout` (the bank deposit), `Reservation` (a booking it paid), `Adjustment` (money taken back from it), or `inactive_listings` (its bookings on inactive listings, summed — see `onInactiveListing`).
     attr_accessor :type
 
     attr_accessor :is_payout
@@ -47,7 +47,11 @@ module Repull
 
     attr_accessor :vrbo_listing_number
 
+    # `true` only on a `type: \"inactive_listings\"` line: the one line that stands for a deposit's bookings on listings inactive in Repull (count in `collapsedLineCount`, amounts summed, no booking, guest or listing). `false` on every other line.
     attr_accessor :on_inactive_listing
+
+    # On a `type: \"inactive_listings\"` line: how many lines it stands for. `null` on every other line.
+    attr_accessor :collapsed_line_count
 
     attr_accessor :guest_name
 
@@ -98,6 +102,7 @@ module Repull
         :'listing_id' => :'listingId',
         :'vrbo_listing_number' => :'vrboListingNumber',
         :'on_inactive_listing' => :'onInactiveListing',
+        :'collapsed_line_count' => :'collapsedLineCount',
         :'guest_name' => :'guestName',
         :'upcoming_status' => :'upcomingStatus',
         :'unavailable_fields' => :'unavailableFields',
@@ -133,6 +138,7 @@ module Repull
         :'listing_id' => :'Integer',
         :'vrbo_listing_number' => :'String',
         :'on_inactive_listing' => :'Boolean',
+        :'collapsed_line_count' => :'Integer',
         :'guest_name' => :'String',
         :'upcoming_status' => :'String',
         :'unavailable_fields' => :'Array<String>',
@@ -152,6 +158,7 @@ module Repull
         :'reservation_id',
         :'listing_id',
         :'vrbo_listing_number',
+        :'collapsed_line_count',
         :'guest_name',
         :'upcoming_status',
         :'synced_at'
@@ -234,6 +241,10 @@ module Repull
         self.on_inactive_listing = attributes[:'on_inactive_listing']
       end
 
+      if attributes.key?(:'collapsed_line_count')
+        self.collapsed_line_count = attributes[:'collapsed_line_count']
+      end
+
       if attributes.key?(:'guest_name')
         self.guest_name = attributes[:'guest_name']
       end
@@ -300,6 +311,7 @@ module Repull
           listing_id == o.listing_id &&
           vrbo_listing_number == o.vrbo_listing_number &&
           on_inactive_listing == o.on_inactive_listing &&
+          collapsed_line_count == o.collapsed_line_count &&
           guest_name == o.guest_name &&
           upcoming_status == o.upcoming_status &&
           unavailable_fields == o.unavailable_fields &&
@@ -315,7 +327,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [transaction_id, account_id, account_name, status, type, is_payout, date, currency, amount, payout, confirmation_code, reservation_id, listing_id, vrbo_listing_number, on_inactive_listing, guest_name, upcoming_status, unavailable_fields, synced_at].hash
+      [transaction_id, account_id, account_name, status, type, is_payout, date, currency, amount, payout, confirmation_code, reservation_id, listing_id, vrbo_listing_number, on_inactive_listing, collapsed_line_count, guest_name, upcoming_status, unavailable_fields, synced_at].hash
     end
 
     # Builds the object from hash
