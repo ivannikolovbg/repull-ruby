@@ -44166,6 +44166,36 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "`vrbo_session_expired` \u2014 Vrbo signed the account out. Reconnect it (`POST /v1/connect`, provider `vrbo-login`), then retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "`vrbo_error` \u2014 Vrbo did not answer. Retry in a few minutes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`vrbo_busy` \u2014 Vrbo is limiting requests from this account. Retry after `retry_after` seconds (also sent as the `Retry-After` header).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -44285,6 +44315,36 @@
                       "description": "How many listings the workspace has to map to."
                     }
                   }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`vrbo_session_expired` \u2014 Vrbo signed the account out. Reconnect it (`POST /v1/connect`, provider `vrbo-login`), then retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "`vrbo_error` \u2014 Vrbo did not answer. Retry in a few minutes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`vrbo_busy` \u2014 Vrbo is limiting requests from this account. Retry after `retry_after` seconds (also sent as the `Retry-After` header).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
