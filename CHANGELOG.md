@@ -2,6 +2,10 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.78 — 2026-12-07
+
+- Regenerated from the live spec: `ConnectionsApi#start_connection_import` (`POST /v1/connections/{id}/imports`) now documents PMS connections (Hostaway, Guesty, Smoobu and the rest): the `full` and `listings` scopes, PMS connection handles for `id`, and `replacedImportId` for PMS imports. The `202` body now has its own model (`StartConnectionImport202Response`). No method signature changes.
+
 ## 0.2.77 — 2026-12-06
 
 - Regenerated from the live spec (automated spec refresh).
