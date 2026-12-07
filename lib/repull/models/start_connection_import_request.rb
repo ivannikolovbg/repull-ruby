@@ -15,7 +15,7 @@ require 'time'
 
 module Repull
   class StartConnectionImportRequest < ApiModelBase
-    # What to import. `full` = the first-connect import again (listings, calendars, reservations, payouts, reviews, conversations), for an account that has never fully imported. `listings` = the account's listings with their calendars. Omit to let Repull choose: `full` for an account that has never fully imported, else `listings`.
+    # What to import. `full` = the first-connect import again (Airbnb: listings, calendars, reservations, payouts, reviews, conversations; PMS: listings, reservations, calendars), for an account that has never fully imported. `listings` = the account's listings with their calendars. Omit to let Repull choose: `full` for an account that has never fully imported, else `listings`.
     attr_accessor :scope
 
     class EnumAttributeValidator
