@@ -25,8 +25,13 @@ module Repull
     # Payment lifecycle status (e.g. `pending`, `paid`, `refunded`).
     attr_accessor :payment_status
 
-    # Channel cancellation policy code, verbatim from the reservation. Airbnb codes look like `strict_14_with_grace_period`, `moderate`, `flexible`, `tiered_pricing_non_refundable`; Booking.com reports a numeric policy id. Omitted when the channel did not supply one.
+    # The cancellation policy the booking was made under, verbatim from the channel. Airbnb codes look like `strict_14_with_grace_period`, `moderate`, `flexible`, `tiered_pricing_non_refundable`. Booking.com reports a numeric policy id on an official connection, and on an Extranet connection the policy exactly as Booking.com shows it on the reservation (e.g. `The guest can cancel free of charge until 7 days before arrival. The guest will be charged 50% of the total price if they cancel in the 7 days before arrival.`). Omitted when the channel did not supply one.
     attr_accessor :cancellation_policy
+
+    # The last moment the guest can cancel free of charge (ISO 8601, UTC), worked out from the policy against the check-in date in the property's own time zone. `null` when cancelling is never free (non-refundable, or charged from the moment of booking) or the channel did not state the policy. Filled for Booking.com Extranet reservations.
+    attr_accessor :free_cancellation_until
+
+    attr_accessor :rate_plan
 
     attr_accessor :host
 
@@ -39,6 +44,8 @@ module Repull
         :'currency' => :'currency',
         :'payment_status' => :'paymentStatus',
         :'cancellation_policy' => :'cancellationPolicy',
+        :'free_cancellation_until' => :'freeCancellationUntil',
+        :'rate_plan' => :'ratePlan',
         :'host' => :'host',
         :'guest' => :'guest'
       }
@@ -61,6 +68,8 @@ module Repull
         :'currency' => :'String',
         :'payment_status' => :'String',
         :'cancellation_policy' => :'String',
+        :'free_cancellation_until' => :'Time',
+        :'rate_plan' => :'ReservationFinancialsRatePlan',
         :'host' => :'ReservationHostFinancials',
         :'guest' => :'ReservationGuestFinancials'
       }
@@ -72,6 +81,8 @@ module Repull
         :'total_price',
         :'currency',
         :'payment_status',
+        :'free_cancellation_until',
+        :'rate_plan',
       ])
     end
 
@@ -107,6 +118,14 @@ module Repull
         self.cancellation_policy = attributes[:'cancellation_policy']
       end
 
+      if attributes.key?(:'free_cancellation_until')
+        self.free_cancellation_until = attributes[:'free_cancellation_until']
+      end
+
+      if attributes.key?(:'rate_plan')
+        self.rate_plan = attributes[:'rate_plan']
+      end
+
       if attributes.key?(:'host')
         self.host = attributes[:'host']
       end
@@ -140,6 +159,8 @@ module Repull
           currency == o.currency &&
           payment_status == o.payment_status &&
           cancellation_policy == o.cancellation_policy &&
+          free_cancellation_until == o.free_cancellation_until &&
+          rate_plan == o.rate_plan &&
           host == o.host &&
           guest == o.guest
     end
@@ -153,7 +174,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [total_price, currency, payment_status, cancellation_policy, host, guest].hash
+      [total_price, currency, payment_status, cancellation_policy, free_cancellation_until, rate_plan, host, guest].hash
     end
 
     # Builds the object from hash

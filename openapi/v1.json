@@ -781,8 +781,38 @@
           },
           "cancellationPolicy": {
             "type": "string",
-            "description": "Channel cancellation policy code, verbatim from the reservation. Airbnb codes look like `strict_14_with_grace_period`, `moderate`, `flexible`, `tiered_pricing_non_refundable`; Booking.com reports a numeric policy id. Omitted when the channel did not supply one.",
+            "description": "The cancellation policy the booking was made under, verbatim from the channel. Airbnb codes look like `strict_14_with_grace_period`, `moderate`, `flexible`, `tiered_pricing_non_refundable`. Booking.com reports a numeric policy id on an official connection, and on an Extranet connection the policy exactly as Booking.com shows it on the reservation (e.g. `The guest can cancel free of charge until 7 days before arrival. The guest will be charged 50% of the total price if they cancel in the 7 days before arrival.`). Omitted when the channel did not supply one.",
             "example": "strict_14_with_grace_period"
+          },
+          "freeCancellationUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The last moment the guest can cancel free of charge (ISO 8601, UTC), worked out from the policy against the check-in date in the property's own time zone. `null` when cancelling is never free (non-refundable, or charged from the moment of booking) or the channel did not state the policy. Filled for Booking.com Extranet reservations.",
+            "example": "2026-12-18T22:00:00.000Z"
+          },
+          "ratePlan": {
+            "type": "object",
+            "nullable": true,
+            "description": "The channel rate plan the booking was sold on. `null` when the channel did not state it. Filled for Booking.com Extranet reservations; `id` is the Booking.com rate id, or `null` when the rate plan no longer exists on the property.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "nullable": true,
+                "description": "Channel rate plan id (Booking.com rate id).",
+                "example": "70403228"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true,
+                "description": "Rate plan name as the channel shows it, without the deals applied to the booking.",
+                "example": "3Nights Rate"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
           },
           "host": {
             "$ref": "#/components/schemas/ReservationHostFinancials"
@@ -8928,6 +8958,22 @@
             "format": "date-time",
             "nullable": true
           },
+          "freeCancellationUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The last moment the guest can cancel free of charge; null when not stated. Same value as `financials.freeCancellationUntil` on `GET /v1/reservations/{id}`."
+          },
+          "ratePlanId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The channel rate plan id the booking was sold on; null when not stated. Same as `financials.ratePlan.id` on `GET /v1/reservations/{id}`."
+          },
+          "ratePlanName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The rate plan's name; null when not stated. Same as `financials.ratePlan.name` on `GET /v1/reservations/{id}`."
+          },
           "hostNotes": {
             "type": "string",
             "nullable": true
@@ -9235,6 +9281,342 @@
             "format": "date-time",
             "nullable": true,
             "description": "When the alteration mirror row was last updated."
+          }
+        },
+        "additionalProperties": true
+      },
+      "BookingContentFacility": {
+        "type": "object",
+        "description": "One Booking.com facility. `facilityId` is Booking.com's own facility id (the same ids `POST /v1/channels/booking/content` with `type: \"facilities\"` takes). With `room_id`, items carry `roomFacilityId` instead of `facilityId`.",
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "description": "Booking.com facility id, e.g. `109` (Air conditioning). Property facilities only."
+          },
+          "roomFacilityId": {
+            "type": "string",
+            "description": "Booking.com room facility id. Room facilities only (`room_id` sent)."
+          },
+          "state": {
+            "type": "string",
+            "description": "`PRESENT` when the property has it. Extranet-connected properties list only facilities that are present."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "English name, as Booking.com shows it. Extranet-connected properties only."
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "description": "Booking.com facility group, e.g. `Safety & security`. Extranet-connected properties only."
+          },
+          "instances": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Booking.com's per-instance details, when it sends them. Official connection only."
+          }
+        }
+      },
+      "BookingContentPolicy": {
+        "type": "object",
+        "description": "One cancellation and prepayment policy of a Booking.com property.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true,
+            "description": "Booking.com policy id \u2014 the `policyId` on `GET /v1/channels/booking/properties/{id}/rooms` rates. Null for an Extranet policy that no rate plan uses."
+          },
+          "policyCode": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Booking.com cancellation-policy code (152 = free cancellation at any time, 1 = non-refundable, \u2026). Null for Extranet-connected properties, where Booking.com shows the policy's terms instead of its code."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "The cancellation terms, in Booking.com's words."
+          },
+          "prepaymentRequired": {
+            "type": "boolean",
+            "description": "Whether the guest pays in advance."
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "The property's general (default) policy."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Policy name, e.g. `Flexible - 7 days`. Extranet-connected properties only."
+          },
+          "prepaymentDescription": {
+            "type": "string",
+            "nullable": true,
+            "description": "When and how much the guest prepays, in Booking.com's words. Extranet-connected properties only."
+          },
+          "nonRefundable": {
+            "type": "boolean",
+            "description": "Extranet-connected properties only."
+          },
+          "ratePlans": {
+            "type": "array",
+            "description": "The rate plans that use this policy. Extranet-connected properties only.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rateId": {
+                  "type": "string",
+                  "description": "Booking.com rate plan id."
+                },
+                "name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "roomIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Booking.com room ids the rate plan is sold on."
+                }
+              }
+            }
+          }
+        }
+      },
+      "BookingContentRules": {
+        "type": "object",
+        "description": "House rules and stay terms as the property's Booking.com policies page states them. Extranet-connected properties only; null until that page has been read.",
+        "properties": {
+          "checkIn": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "nullable": true,
+                "description": "`HH:MM`"
+              },
+              "until": {
+                "type": "string",
+                "nullable": true,
+                "description": "`HH:MM`"
+              }
+            }
+          },
+          "checkOut": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "nullable": true,
+                "description": "`HH:MM`"
+              },
+              "until": {
+                "type": "string",
+                "nullable": true,
+                "description": "`HH:MM`"
+              }
+            }
+          },
+          "houseRules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "e.g. `Pets are not allowed.`"
+          },
+          "children": {
+            "type": "object",
+            "properties": {
+              "allowed": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "minAge": {
+                "type": "integer",
+                "nullable": true
+              },
+              "cribs": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "extraBeds": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "rules": {
+                "type": "array",
+                "description": "Per-age prices for children in existing beds, cribs and extra beds.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "bed": {
+                      "type": "string",
+                      "description": "`existing_bed`, `crib` or `extra_bed`."
+                    },
+                    "fromAge": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "toAge": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "price": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "priceType": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "e.g. `free`."
+                    },
+                    "priceMode": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "e.g. `per_night`."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "ageRestriction": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "minAge": {
+                "type": "integer",
+                "nullable": true
+              },
+              "maxAge": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
+          },
+          "internet": {
+            "type": "string",
+            "nullable": true
+          },
+          "parking": {
+            "type": "string",
+            "nullable": true
+          },
+          "damageDeposit": {
+            "type": "string",
+            "nullable": true
+          },
+          "additionalCharges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "e.g. a city or environment fee not included in the price."
+          },
+          "acceptedCards": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "checkInMethod": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "How guests get in, and what to do if that fails."
+          },
+          "maxLengthOfStay": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Longest stay in nights."
+          }
+        }
+      },
+      "BookingContentResponse": {
+        "type": "object",
+        "description": "`GET /v1/channels/booking/content`. The content sits under a key named for `type`. For a property connected through the Booking.com Extranet login, `facilities` and `policies` come from what Repull reads off the Extranet once a day, in the same shape, with `source: \"extranet\"` and `readAt`; other types answer `422 not_available_on_extranet`.",
+        "required": [
+          "type",
+          "propertyId"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "propertyId": {
+            "type": "string"
+          },
+          "roomId": {
+            "type": "string",
+            "description": "Echoed when `room_id` was sent."
+          },
+          "source": {
+            "type": "string",
+            "description": "Present only for Extranet-connected properties."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the data was read off the Extranet. Extranet-connected properties only."
+          },
+          "facilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookingContentFacility"
+            },
+            "description": "`type=facilities`."
+          },
+          "policies": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/BookingContentPolicy"
+            },
+            "description": "`type=policies`. Null for an Extranet property whose cancellation policies have not been read yet (its `rules` may already be there)."
+          },
+          "rules": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookingContentRules"
+              }
+            ],
+            "nullable": true,
+            "description": "`type=policies`, Extranet-connected properties only."
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "`type=photos`."
+          },
+          "description": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "`type=description`."
+          },
+          "settings": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "`type=settings`."
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "`type=contacts`."
           }
         },
         "additionalProperties": true
@@ -15963,12 +16345,18 @@
           },
           "source": {
             "type": "string",
-            "description": "Where the rooms came from. `booking` \u2014 read live from Booking.com just now. `mirror` \u2014 Booking.com returned nothing usable, so these are the rooms and rate plans recorded at the last import; the ids are Booking.com's own and are safe to write against, but they can be stale and `maxPersons`, `policy`, `policyId`, `pricingType` and `isChildRate` come back `null` because only the live feed states them."
+            "description": "Where the rooms came from. `booking` \u2014 read live from Booking.com just now. `mirror` \u2014 Booking.com returned nothing usable, so these are the rooms and rate plans recorded at the last import; the ids are Booking.com's own and are safe to write against, but they can be stale and `maxPersons`, `policy`, `policyId`, `pricingType` and `isChildRate` come back `null` because only the live feed states them. `extranet` \u2014 the property is connected with the Booking.com Extranet login: rooms and rate plans, with each rate plan's `policy` and `policyId`, as last read off the Extranet (once a day, see `readAt`); `maxPersons` and `pricingType` are `null`."
           },
           "mirrorReason": {
             "type": "string",
             "nullable": true,
-            "description": "Why the live read was not used. Null when `source` is `booking`."
+            "description": "Why the live read was not used. Null when `source` is `booking`. With `source: extranet`, set only while the rate plans have not been read yet."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the rooms and rate plans were read off the Extranet. Present only with `source: extranet`."
           },
           "rooms": {
             "type": "array",
@@ -33083,7 +33471,7 @@
       "get": {
         "operationId": "get_booking_content",
         "summary": "Get Booking.com content",
-        "description": "Read one kind of content for a Booking.com property, straight from Booking.com.\n\n| `type` | What it is |\n|---|---|\n| `photos` | The property's photos. Add `room_id` to read one room's gallery. |\n| `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids \u2014 `GET` returns them). |\n| `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |\n| `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |\n| `policies` | Cancellation and prepayment policies. |\n| `licences` | The region's licence rules and the licence on file. |\n| `checkin_methods` | How guests get in (holiday homes). |\n| `contacts` | Who Booking.com contacts about the property. |\n\n`amenities` is accepted as another name for `facilities`, and `descriptions` for `description`.\n\n`property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id \u2014 including one connected to a different workspace \u2014 returns `404 not_found`, the same answer as an id that does not exist.\n\nReturns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.",
+        "description": "Read one kind of content for a Booking.com property, straight from Booking.com.\n\n| `type` | What it is |\n|---|---|\n| `photos` | The property's photos. Add `room_id` to read one room's gallery. |\n| `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids \u2014 `GET` returns them). |\n| `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |\n| `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |\n| `policies` | Cancellation and prepayment policies. |\n| `licences` | The region's licence rules and the licence on file. |\n| `checkin_methods` | How guests get in (holiday homes). |\n| `contacts` | Who Booking.com contacts about the property. |\n\n`amenities` is accepted as another name for `facilities`, and `descriptions` for `description`.\n\n**Properties connected through the Booking.com Extranet login.** Booking.com's content API does not answer for them, so `facilities` and `policies` come from what Repull reads off the Extranet once a day, in the same shape, with `source: \"extranet\"` and `readAt`. Facilities list only what is present, with each one's `name` and `category`; `room_id` returns that room's amenities. Policies add each policy's `name`, `prepaymentDescription`, `nonRefundable` and the `ratePlans` that use it (`policyCode` is null), and the response adds `rules`: check-in and check-out times, house rules, children, age limit, internet, parking, damage deposit, extra charges, accepted cards and how guests get in. Other types, and every write, answer `422 not_available_on_extranet`; before the first read, `409 content_not_synced`. Neither means the connection needs reconnecting.\n\n`property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id \u2014 including one connected to a different workspace \u2014 returns `404 not_found`, the same answer as an id that does not exist.\n\nReturns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.",
         "tags": [
           "Booking.com"
         ],
@@ -33129,7 +33517,131 @@
         ],
         "responses": {
           "200": {
-            "description": "The content, under a key named for the type (`photos`, `facilities`, `description`, `settings`, `policies`, `rules` + `data`, `methods` + `available`, `contacts`)."
+            "description": "The content, under a key named for the type (`photos`, `facilities`, `description`, `settings`, `policies`, `rules` + `data`, `methods` + `available`, `contacts`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingContentResponse"
+                },
+                "examples": {
+                  "facilities_extranet": {
+                    "summary": "type=facilities, Extranet-connected property",
+                    "value": {
+                      "type": "facilities",
+                      "propertyId": "9811199",
+                      "source": "extranet",
+                      "readAt": "2026-12-07T18:00:00.000Z",
+                      "facilities": [
+                        {
+                          "facilityId": "109",
+                          "state": "PRESENT",
+                          "name": "Air conditioning",
+                          "category": "Top facilities"
+                        },
+                        {
+                          "facilityId": "16",
+                          "state": "PRESENT",
+                          "name": "Non-smoking rooms",
+                          "category": "Top facilities"
+                        },
+                        {
+                          "facilityId": "51",
+                          "state": "PRESENT",
+                          "name": "Safety deposit box",
+                          "category": "Safety & security"
+                        }
+                      ]
+                    }
+                  },
+                  "policies_extranet": {
+                    "summary": "type=policies, Extranet-connected property",
+                    "value": {
+                      "type": "policies",
+                      "propertyId": "9811199",
+                      "source": "extranet",
+                      "readAt": "2026-12-07T18:00:00.000Z",
+                      "policies": [
+                        {
+                          "id": "370391101",
+                          "policyCode": null,
+                          "name": "Flexible - 7 days",
+                          "description": "The guest can cancel free of charge until 7 days before arrival. The guest will be charged 50% of the total price if they cancel in the 7 days before arrival.",
+                          "prepaymentRequired": true,
+                          "prepaymentDescription": "The guest will be charged a prepayment of 50% of the total price after reservation.",
+                          "nonRefundable": false,
+                          "isDefault": true,
+                          "ratePlans": [
+                            {
+                              "rateId": "34423915",
+                              "name": "Flexible Rate",
+                              "roomIds": [
+                                "981119901",
+                                "981119902"
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "rules": {
+                        "checkIn": {
+                          "from": "15:00",
+                          "until": "22:00"
+                        },
+                        "checkOut": {
+                          "from": "07:30",
+                          "until": "10:00"
+                        },
+                        "houseRules": [
+                          "Smoking is not allowed.",
+                          "Pets are not allowed."
+                        ],
+                        "children": {
+                          "allowed": true,
+                          "minAge": 0,
+                          "cribs": false,
+                          "extraBeds": false,
+                          "rules": []
+                        },
+                        "ageRestriction": {
+                          "minAge": 18,
+                          "maxAge": null
+                        },
+                        "internet": "WiFi is available in the hotel rooms and is free of charge.",
+                        "parking": "No parking available.",
+                        "damageDeposit": "Guests are not required to pay a damage deposit.",
+                        "additionalCharges": [
+                          "Environment fee of 2\u20ac/night - not included in price"
+                        ],
+                        "acceptedCards": [
+                          "Visa",
+                          "Euro/Mastercard"
+                        ],
+                        "checkInMethod": [
+                          "The keys are in a lockbox on-site."
+                        ],
+                        "maxLengthOfStay": 90
+                      }
+                    }
+                  },
+                  "policies_official": {
+                    "summary": "type=policies, official connection",
+                    "value": {
+                      "type": "policies",
+                      "propertyId": "10167991",
+                      "policies": [
+                        {
+                          "id": "501",
+                          "policyCode": 152,
+                          "description": "Free cancellation at any time.",
+                          "prepaymentRequired": false,
+                          "isDefault": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -33140,6 +33652,16 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "409": {
+            "description": "`content_not_synced` \u2014 an Extranet-connected property whose facilities or policies have not been read yet. They are read once a day; try again later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "422": {
             "$ref": "#/components/responses/UnprocessableEntity"
           }
@@ -33148,7 +33670,7 @@
       "post": {
         "operationId": "update_booking_content",
         "summary": "Update Booking.com content",
-        "description": "Write one kind of content to a Booking.com property only. Nothing on the canonical listing or on Airbnb changes. To send the listing's own content to every channel instead, use `PUT /v1/listings/{id}/content` and publish.\n\n| `type` | What it is |\n|---|---|\n| `photos` | The property's photos. Add `room_id` to read one room's gallery. |\n| `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids \u2014 `GET` returns them). |\n| `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |\n| `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |\n| `policies` | Cancellation and prepayment policies. |\n| `licences` | The region's licence rules and the licence on file. |\n| `checkin_methods` | How guests get in (holiday homes). |\n| `contacts` | Who Booking.com contacts about the property. |\n\n`amenities` is accepted as another name for `facilities`, and `descriptions` for `description`.\n\nWhat each `type` takes:\n\n- `description`: `text`, optional `language` (default `en`).\n- `facilities`: `facilities: [{ facility_id | room_facility_id, state: \"PRESENT\" | \"MISSING\", instances? }]`. Facilities you do not send stay as they are.\n- `photos`: `photos: [{ url }]`, uploaded in the background. With `room_id`, send `photo_ids` instead to add photos that have finished processing to that room.\n- `settings`: `settings: { <block>: {\u2026} }`, for example `{ \"pets\": { \"pets_allowed\": \"PETS_ALLOWED\" } }`. Each block is written separately and reported in `results`.\n- `policies`: `policyCode` (152 = free cancellation at any time, 1 = non-refundable, \u2026), optional `prepaymentRequired`; add `policyId` to change an existing policy. A property holds at most 7 policies and none can be deleted.\n- `licences`: `variantId` and `contentData: [{ name, value }]`, from the rules `GET ?type=licences` returns; optional `room_id`.\n- `checkin_methods`: `methods: [{ checkin_method }]`, using a name from `GET ?type=checkin_methods` `available`.\n- `contacts`: `contacts: [...]` in Booking.com's contact shape.\n\nIf Booking.com refuses the write, the response is `422 booking_rejected` with Booking.com's reason, even when Booking.com answered HTTP 200. Resending the same body will be refused again.\n\n`property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id \u2014 including one connected to a different workspace \u2014 returns `404 not_found`, the same answer as an id that does not exist.\n\nReturns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.",
+        "description": "Write one kind of content to a Booking.com property only. Nothing on the canonical listing or on Airbnb changes. To send the listing's own content to every channel instead, use `PUT /v1/listings/{id}/content` and publish.\n\n| `type` | What it is |\n|---|---|\n| `photos` | The property's photos. Add `room_id` to read one room's gallery. |\n| `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids \u2014 `GET` returns them). |\n| `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |\n| `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |\n| `policies` | Cancellation and prepayment policies. |\n| `licences` | The region's licence rules and the licence on file. |\n| `checkin_methods` | How guests get in (holiday homes). |\n| `contacts` | Who Booking.com contacts about the property. |\n\n`amenities` is accepted as another name for `facilities`, and `descriptions` for `description`.\n\nWhat each `type` takes:\n\n- `description`: `text`, optional `language` (default `en`).\n- `facilities`: `facilities: [{ facilityId | roomFacilityId, state: \"PRESENT\" | \"MISSING\", instances? }]` \u2014 the ids `GET ?type=facilities` returns. Facilities you do not send stay as they are.\n- `photos`: `photos: [{ url }]`, uploaded in the background. With `room_id`, send `photo_ids` instead to add photos that have finished processing to that room.\n- `settings`: `settings: { <block>: {\u2026} }`, for example `{ \"pets\": { \"pets_allowed\": \"PETS_ALLOWED\" } }`. Each block is written separately and reported in `results`.\n- `policies`: `policyCode` (152 = free cancellation at any time, 1 = non-refundable, \u2026), optional `prepaymentRequired`; add `policyId` to change an existing policy. A property holds at most 7 policies and none can be deleted.\n- `licences`: `variantId` and `contentData: [{ name, value }]`, from the rules `GET ?type=licences` returns; optional `room_id`.\n- `checkin_methods`: `methods: [{ checkin_method }]`, using a name from `GET ?type=checkin_methods` `available`.\n- `contacts`: `contacts: [...]` in Booking.com's contact shape.\n\nIf Booking.com refuses the write, the response is `422 booking_rejected` with Booking.com's reason, even when Booking.com answered HTTP 200. Resending the same body will be refused again.\n\n`property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id \u2014 including one connected to a different workspace \u2014 returns `404 not_found`, the same answer as an id that does not exist.\n\nReturns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.",
         "tags": [
           "Booking.com"
         ],

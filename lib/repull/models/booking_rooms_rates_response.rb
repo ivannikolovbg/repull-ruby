@@ -25,11 +25,14 @@ module Repull
     # Other Booking.com properties this listing is also published under. Empty in the normal case. Pass one as `?hotel_id=` to read its rooms instead.
     attr_accessor :other_hotel_ids
 
-    # Where the rooms came from. `booking` — read live from Booking.com just now. `mirror` — Booking.com returned nothing usable, so these are the rooms and rate plans recorded at the last import; the ids are Booking.com's own and are safe to write against, but they can be stale and `maxPersons`, `policy`, `policyId`, `pricingType` and `isChildRate` come back `null` because only the live feed states them.
+    # Where the rooms came from. `booking` — read live from Booking.com just now. `mirror` — Booking.com returned nothing usable, so these are the rooms and rate plans recorded at the last import; the ids are Booking.com's own and are safe to write against, but they can be stale and `maxPersons`, `policy`, `policyId`, `pricingType` and `isChildRate` come back `null` because only the live feed states them. `extranet` — the property is connected with the Booking.com Extranet login: rooms and rate plans, with each rate plan's `policy` and `policyId`, as last read off the Extranet (once a day, see `readAt`); `maxPersons` and `pricingType` are `null`.
     attr_accessor :source
 
-    # Why the live read was not used. Null when `source` is `booking`.
+    # Why the live read was not used. Null when `source` is `booking`. With `source: extranet`, set only while the rate plans have not been read yet.
     attr_accessor :mirror_reason
+
+    # When the rooms and rate plans were read off the Extranet. Present only with `source: extranet`.
+    attr_accessor :read_at
 
     # Empty only when Booking.com reports no rooms for this property AND nothing was recorded at the last import. A failed read is never an empty list — it is an error.
     attr_accessor :rooms
@@ -42,6 +45,7 @@ module Repull
         :'other_hotel_ids' => :'otherHotelIds',
         :'source' => :'source',
         :'mirror_reason' => :'mirrorReason',
+        :'read_at' => :'readAt',
         :'rooms' => :'rooms'
       }
     end
@@ -64,6 +68,7 @@ module Repull
         :'other_hotel_ids' => :'Array<String>',
         :'source' => :'String',
         :'mirror_reason' => :'String',
+        :'read_at' => :'Time',
         :'rooms' => :'Array<BookingRoomsRatesResponseRoomsInner>'
       }
     end
@@ -72,6 +77,7 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'mirror_reason',
+        :'read_at',
       ])
     end
 
@@ -113,6 +119,10 @@ module Repull
         self.mirror_reason = attributes[:'mirror_reason']
       end
 
+      if attributes.key?(:'read_at')
+        self.read_at = attributes[:'read_at']
+      end
+
       if attributes.key?(:'rooms')
         if (value = attributes[:'rooms']).is_a?(Array)
           self.rooms = value
@@ -145,6 +155,7 @@ module Repull
           other_hotel_ids == o.other_hotel_ids &&
           source == o.source &&
           mirror_reason == o.mirror_reason &&
+          read_at == o.read_at &&
           rooms == o.rooms
     end
 
@@ -157,7 +168,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [hotel_id, listing_id, other_hotel_ids, source, mirror_reason, rooms].hash
+      [hotel_id, listing_id, other_hotel_ids, source, mirror_reason, read_at, rooms].hash
     end
 
     # Builds the object from hash

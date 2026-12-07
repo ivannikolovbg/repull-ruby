@@ -33,6 +33,9 @@
 | **cancellation_policy** | **String** |  | [optional] |
 | **cancellation_reason** | **String** |  | [optional] |
 | **cancellation_date** | **Time** |  | [optional] |
+| **free_cancellation_until** | **Time** | The last moment the guest can cancel free of charge; null when not stated. Same value as &#x60;financials.freeCancellationUntil&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
+| **rate_plan_id** | **String** | The channel rate plan id the booking was sold on; null when not stated. Same as &#x60;financials.ratePlan.id&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
+| **rate_plan_name** | **String** | The rate plan&#39;s name; null when not stated. Same as &#x60;financials.ratePlan.name&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
 | **host_notes** | **String** |  | [optional] |
 | **guest_notes** | **String** |  | [optional] |
 | **internal_notes** | **String** |  | [optional] |
@@ -81,6 +84,9 @@ instance = Repull::AirbnbReservationDetail.new(
   cancellation_policy: null,
   cancellation_reason: null,
   cancellation_date: null,
+  free_cancellation_until: null,
+  rate_plan_id: null,
+  rate_plan_name: null,
   host_notes: null,
   guest_notes: null,
   internal_notes: null,

@@ -84,6 +84,15 @@ module Repull
 
     attr_accessor :cancellation_date
 
+    # The last moment the guest can cancel free of charge; null when not stated. Same value as `financials.freeCancellationUntil` on `GET /v1/reservations/{id}`.
+    attr_accessor :free_cancellation_until
+
+    # The channel rate plan id the booking was sold on; null when not stated. Same as `financials.ratePlan.id` on `GET /v1/reservations/{id}`.
+    attr_accessor :rate_plan_id
+
+    # The rate plan's name; null when not stated. Same as `financials.ratePlan.name` on `GET /v1/reservations/{id}`.
+    attr_accessor :rate_plan_name
+
     attr_accessor :host_notes
 
     attr_accessor :guest_notes
@@ -144,6 +153,9 @@ module Repull
         :'cancellation_policy' => :'cancellationPolicy',
         :'cancellation_reason' => :'cancellationReason',
         :'cancellation_date' => :'cancellationDate',
+        :'free_cancellation_until' => :'freeCancellationUntil',
+        :'rate_plan_id' => :'ratePlanId',
+        :'rate_plan_name' => :'ratePlanName',
         :'host_notes' => :'hostNotes',
         :'guest_notes' => :'guestNotes',
         :'internal_notes' => :'internalNotes',
@@ -201,6 +213,9 @@ module Repull
         :'cancellation_policy' => :'String',
         :'cancellation_reason' => :'String',
         :'cancellation_date' => :'Time',
+        :'free_cancellation_until' => :'Time',
+        :'rate_plan_id' => :'String',
+        :'rate_plan_name' => :'String',
         :'host_notes' => :'String',
         :'guest_notes' => :'String',
         :'internal_notes' => :'String',
@@ -241,6 +256,9 @@ module Repull
         :'cancellation_policy',
         :'cancellation_reason',
         :'cancellation_date',
+        :'free_cancellation_until',
+        :'rate_plan_id',
+        :'rate_plan_name',
         :'host_notes',
         :'guest_notes',
         :'internal_notes',
@@ -422,6 +440,18 @@ module Repull
 
       if attributes.key?(:'cancellation_date')
         self.cancellation_date = attributes[:'cancellation_date']
+      end
+
+      if attributes.key?(:'free_cancellation_until')
+        self.free_cancellation_until = attributes[:'free_cancellation_until']
+      end
+
+      if attributes.key?(:'rate_plan_id')
+        self.rate_plan_id = attributes[:'rate_plan_id']
+      end
+
+      if attributes.key?(:'rate_plan_name')
+        self.rate_plan_name = attributes[:'rate_plan_name']
       end
 
       if attributes.key?(:'host_notes')
@@ -629,6 +659,9 @@ module Repull
           cancellation_policy == o.cancellation_policy &&
           cancellation_reason == o.cancellation_reason &&
           cancellation_date == o.cancellation_date &&
+          free_cancellation_until == o.free_cancellation_until &&
+          rate_plan_id == o.rate_plan_id &&
+          rate_plan_name == o.rate_plan_name &&
           host_notes == o.host_notes &&
           guest_notes == o.guest_notes &&
           internal_notes == o.internal_notes &&
@@ -652,7 +685,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, reservation_id, confirmation_code, listing_id, airbnb_listing_id, account_id, account_name, guest_id, platform, pms_source, booking_reservation_number, unit_external_id, unit_name, status, payment_status, check_in, check_out, guest_details, guest_name, guest_count, total_price, currency, payout, payout_currency, price_breakdown, custom_fields, cancellation_policy, cancellation_reason, cancellation_date, host_notes, guest_notes, internal_notes, time_zone, check_in_time, check_out_time, customer_id, airbnb_host_id, booked_at, created_at, updated_at, airbnb].hash
+      [id, reservation_id, confirmation_code, listing_id, airbnb_listing_id, account_id, account_name, guest_id, platform, pms_source, booking_reservation_number, unit_external_id, unit_name, status, payment_status, check_in, check_out, guest_details, guest_name, guest_count, total_price, currency, payout, payout_currency, price_breakdown, custom_fields, cancellation_policy, cancellation_reason, cancellation_date, free_cancellation_until, rate_plan_id, rate_plan_name, host_notes, guest_notes, internal_notes, time_zone, check_in_time, check_out_time, customer_id, airbnb_host_id, booked_at, created_at, updated_at, airbnb].hash
     end
 
     # Builds the object from hash
