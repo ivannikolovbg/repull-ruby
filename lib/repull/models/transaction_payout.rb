@@ -20,7 +20,7 @@ module Repull
 
     attr_accessor :payout_date
 
-    # On a payout row: the net paid out to the host.
+    # On a payout row: the net paid out to the host. When an Airbnb payout also paid lines on listings inactive in Repull (not served), the sum of the lines served, not the bank transfer.
     attr_accessor :paid_out_amount
 
     # Masked destination bank account the payout was sent to (Booking.com payouts, from the statement PDF). Null on channels/rows without one.
@@ -32,7 +32,7 @@ module Repull
     # The channel's own numeric statement id (Booking.com, e.g. \"010747030095\"). Null when none.
     attr_accessor :statement_id
 
-    # Why `statementUrl` is null although a statement is stored: `covers_inactive_listings` — the statement lists bookings on listings inactive in Repull, and a statement cannot be redacted (`GET /v1/transactions/{id}/statement` answers `403 listing_inactive`). Activate those listings to download it. Null otherwise.
+    # Why `statementUrl` is null although a statement is stored: `covers_inactive_listings` — the statement also lists bookings on listings inactive in Repull, and a statement cannot be redacted (`GET /v1/transactions/{id}/statement` answers `403 listing_inactive`). Activate those listings to download it. Null otherwise.
     attr_accessor :statement_unavailable_reason
 
     class EnumAttributeValidator

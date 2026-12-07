@@ -8,7 +8,7 @@
 | **payout_id_synthetic** | **Boolean** | &#x60;true&#x60; when Airbnb sent no payout id (a payout netting to $0.00) and Repull derived a stable one. |  |
 | **payout_date** | **Date** |  |  |
 | **line_index** | **Integer** | Position within the payout, from 1. &#x60;null&#x60; on the Payout row and on unpaid lines. |  |
-| **paid_out_amount** | **Float** | On the Payout row only: the amount paid out. Its lines sum to it. |  |
+| **paid_out_amount** | **Float** | On the Payout row only: the amount paid out. Its lines sum to it. When the payout also paid lines on listings inactive in Repull (not served), the sum of the lines served, not the bank transfer. |  |
 
 ## Example
 

@@ -47,10 +47,10 @@ module Repull
 
     attr_accessor :vrbo_listing_number
 
-    # `true` only on a `type: \"inactive_listings\"` line: the one line that stands for a deposit's bookings on listings inactive in Repull (count in `collapsedLineCount`, amounts summed, no booking, guest or listing). `false` on every other line.
+    # Deprecated: always `false`. Lines on listings inactive in Repull are never served, so no line is on one.
     attr_accessor :on_inactive_listing
 
-    # On a `type: \"inactive_listings\"` line: how many lines it stands for. `null` on every other line.
+    # Deprecated: always `null`. Lines on inactive listings are no longer summed into one line.
     attr_accessor :collapsed_line_count
 
     attr_accessor :guest_name

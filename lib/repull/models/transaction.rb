@@ -22,7 +22,7 @@ module Repull
     # Normalized channel: `airbnb`, `booking` (Booking.com, however connected — never `booking_extranet`), or `vrbo`.
     attr_accessor :platform
 
-    # Transaction type: `Payout`, `Reservation`, `Refund`, … — or `inactive_listings`: the one row that stands for a payout's rows on listings inactive in Repull (see `onInactiveListing`).
+    # Transaction type: `Payout`, `Reservation`, `Refund`, ….
     attr_accessor :type
 
     # `true` when this is money that reached the host (a payout).
@@ -52,10 +52,10 @@ module Repull
 
     attr_accessor :listing_id
 
-    # `true` only on a `type: \"inactive_listings\"` row. Rows on listings inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `inactive_listings` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation, listing or Booking.com breakdown, so a payout's rows still sum to it. Rows on inactive listings that belong to no payout are left out. Activate the listings to see each row.
+    # Deprecated: always `false`. Rows on listings inactive in Repull (not billed) are never served, so no row is on one. Activate the listings to see their rows.
     attr_accessor :on_inactive_listing
 
-    # On a `type: \"inactive_listings\"` row: how many rows on inactive listings it stands for. `null` on every other row.
+    # Deprecated: always `null`. Rows on inactive listings are no longer summed into one row.
     attr_accessor :collapsed_line_count
 
     attr_accessor :synced_at

@@ -15,7 +15,7 @@ All URIs are relative to *https://api.repull.dev*
 
 Get an Airbnb Resolution Center case
 
-One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull.
+One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull, and `404` for a case tied to no listing in the workspace when its Airbnb account has no active listing.
 
 ### Examples
 
@@ -88,7 +88,7 @@ end
 
 List Airbnb Resolution Center cases
 
-The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them.
+The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them. A case tied to no listing in the workspace is listed only when its Airbnb account has an active listing.
 
 ### Examples
 

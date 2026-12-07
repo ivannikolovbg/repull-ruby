@@ -26,7 +26,7 @@ module Repull
     # Position within the payout, from 1. `null` on the Payout row and on unpaid lines.
     attr_accessor :line_index
 
-    # On the Payout row only: the amount paid out. Its lines sum to it.
+    # On the Payout row only: the amount paid out. Its lines sum to it. When the payout also paid lines on listings inactive in Repull (not served), the sum of the lines served, not the bank transfer.
     attr_accessor :paid_out_amount
 
     # Attribute mapping from ruby-style variable name to JSON key.

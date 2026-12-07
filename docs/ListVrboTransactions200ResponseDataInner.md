@@ -18,8 +18,8 @@
 | **reservation_id** | **Integer** | The Repull reservation, when the booking is in the workspace. | [optional] |
 | **listing_id** | **Integer** |  | [optional] |
 | **vrbo_listing_number** | **String** |  | [optional] |
-| **on_inactive_listing** | **Boolean** | &#x60;true&#x60; only on a &#x60;type: \&quot;inactive_listings\&quot;&#x60; line: the one line that stands for a deposit&#39;s bookings on listings inactive in Repull (count in &#x60;collapsedLineCount&#x60;, amounts summed, no booking, guest or listing). &#x60;false&#x60; on every other line. | [optional] |
-| **collapsed_line_count** | **Integer** | On a &#x60;type: \&quot;inactive_listings\&quot;&#x60; line: how many lines it stands for. &#x60;null&#x60; on every other line. | [optional] |
+| **on_inactive_listing** | **Boolean** | Deprecated: always &#x60;false&#x60;. Lines on listings inactive in Repull are never served, so no line is on one. | [optional] |
+| **collapsed_line_count** | **Integer** | Deprecated: always &#x60;null&#x60;. Lines on inactive listings are no longer summed into one line. | [optional] |
 | **guest_name** | **String** |  | [optional] |
 | **upcoming_status** | **String** | On an UPCOMING line: Vrbo&#39;s status for the payout (&#x60;Scheduled&#x60;, &#x60;Blocked&#x60;, …). | [optional] |
 | **unavailable_fields** | **Array&lt;String&gt;** |  | [optional] |
