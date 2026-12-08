@@ -19825,11 +19825,6 @@
           "hostId": {
             "type": "string",
             "description": "Optional. When present, must match the Airbnb listing's host id \u2014 guards against mapping the wrong host's listing."
-          },
-          "syncEnabled": {
-            "type": "boolean",
-            "default": true,
-            "description": "Whether the resulting platform link has sync enabled."
           }
         }
       },
@@ -19897,11 +19892,6 @@
           "hotelId": {
             "type": "string",
             "description": "Optional. When present, must be the Booking.com property the room belongs to \u2014 guards against mapping a room of the wrong property when looping over several."
-          },
-          "syncEnabled": {
-            "type": "boolean",
-            "default": true,
-            "description": "Whether the resulting channel link has sync enabled."
           }
         }
       },

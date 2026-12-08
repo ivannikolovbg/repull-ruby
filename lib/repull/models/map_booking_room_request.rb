@@ -25,16 +25,12 @@ module Repull
     # Optional. When present, must be the Booking.com property the room belongs to — guards against mapping a room of the wrong property when looping over several.
     attr_accessor :hotel_id
 
-    # Whether the resulting channel link has sync enabled.
-    attr_accessor :sync_enabled
-
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'room_booking_id' => :'roomBookingId',
         :'listing_id' => :'listingId',
-        :'hotel_id' => :'hotelId',
-        :'sync_enabled' => :'syncEnabled'
+        :'hotel_id' => :'hotelId'
       }
     end
 
@@ -53,8 +49,7 @@ module Repull
       {
         :'room_booking_id' => :'String',
         :'listing_id' => :'Integer',
-        :'hotel_id' => :'String',
-        :'sync_enabled' => :'Boolean'
+        :'hotel_id' => :'String'
       }
     end
 
@@ -96,12 +91,6 @@ module Repull
       if attributes.key?(:'hotel_id')
         self.hotel_id = attributes[:'hotel_id']
       end
-
-      if attributes.key?(:'sync_enabled')
-        self.sync_enabled = attributes[:'sync_enabled']
-      else
-        self.sync_enabled = true
-      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -141,8 +130,7 @@ module Repull
       self.class == o.class &&
           room_booking_id == o.room_booking_id &&
           listing_id == o.listing_id &&
-          hotel_id == o.hotel_id &&
-          sync_enabled == o.sync_enabled
+          hotel_id == o.hotel_id
     end
 
     # @see the `==` method
@@ -154,7 +142,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [room_booking_id, listing_id, hotel_id, sync_enabled].hash
+      [room_booking_id, listing_id, hotel_id].hash
     end
 
     # Builds the object from hash

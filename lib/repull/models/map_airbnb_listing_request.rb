@@ -25,16 +25,12 @@ module Repull
     # Optional. When present, must match the Airbnb listing's host id — guards against mapping the wrong host's listing.
     attr_accessor :host_id
 
-    # Whether the resulting platform link has sync enabled.
-    attr_accessor :sync_enabled
-
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'airbnb_id' => :'airbnbId',
         :'listing_id' => :'listingId',
-        :'host_id' => :'hostId',
-        :'sync_enabled' => :'syncEnabled'
+        :'host_id' => :'hostId'
       }
     end
 
@@ -53,8 +49,7 @@ module Repull
       {
         :'airbnb_id' => :'String',
         :'listing_id' => :'Integer',
-        :'host_id' => :'String',
-        :'sync_enabled' => :'Boolean'
+        :'host_id' => :'String'
       }
     end
 
@@ -94,12 +89,6 @@ module Repull
 
       if attributes.key?(:'host_id')
         self.host_id = attributes[:'host_id']
-      end
-
-      if attributes.key?(:'sync_enabled')
-        self.sync_enabled = attributes[:'sync_enabled']
-      else
-        self.sync_enabled = true
       end
     end
 
@@ -155,8 +144,7 @@ module Repull
       self.class == o.class &&
           airbnb_id == o.airbnb_id &&
           listing_id == o.listing_id &&
-          host_id == o.host_id &&
-          sync_enabled == o.sync_enabled
+          host_id == o.host_id
     end
 
     # @see the `==` method
@@ -168,7 +156,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [airbnb_id, listing_id, host_id, sync_enabled].hash
+      [airbnb_id, listing_id, host_id].hash
     end
 
     # Builds the object from hash
