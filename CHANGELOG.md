@@ -2,6 +2,10 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.80 — 2026-12-09
+
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.79 — 2026-12-08
 
 - Regenerated from the live spec: `syncEnabled` removed from the Airbnb and Booking.com listing-map requests (`map_airbnb_listing`, `map_booking_room`); the API ignores it if sent.
