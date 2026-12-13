@@ -903,22 +903,22 @@
           "status": {
             "type": "string",
             "example": "confirmed",
-            "description": "Lifecycle status. The API normalises a multi-decade internal taxonomy down to these four buckets, so the value you receive is always one of the enum constants. `completed` is derived from `checkOut < today`. A `pending` booking request the channel already let lapse \u2014 Airbnb expires an unanswered request 24 hours after the guest asks, and no request can be answered once its check-in has passed \u2014 is reported as `cancelled` with `statusDetail: \"request_expired\"`, even when the channel never told us. Every `cancelled` reservation says how it ended in `statusDetail` when the channel tells us."
+            "description": "Lifecycle status. The API normalises a multi-decade internal taxonomy down to these four buckets, so the value you receive is always one of the enum constants. `completed` is derived from `checkOut < today`. A `pending` booking request the channel already let lapse \u2014 Airbnb, Vrbo and Booking.com expire an unanswered request 24 hours after the guest asks, Booking.com gives the guest 24 hours to book an inquiry the host approved, and no request can be answered once its check-in has passed \u2014 is reported as `cancelled` with `statusDetail: \"request_expired\"`, even when the channel never told us. Every `cancelled` reservation says how it ended in `statusDetail` when the channel tells us."
           },
           "statusDetail": {
             "type": "string",
-            "description": "On a `cancelled` reservation: how it ended. `request_expired` \u2014 a booking request nobody answered in time (Airbnb's 24-hour window passed, or the check-in did), whether the channel reported it or we derived it. `declined` \u2014 the host declined the request. `request_voided` \u2014 the request was withdrawn or voided before anyone answered it. `verification_failed` \u2014 the guest failed Airbnb's identity verification. `hold_voided` \u2014 Airbnb voided a booking it was holding for the guest's payment or verification. `cancelled_by_guest` / `cancelled_by_host` / `cancelled_by_platform` \u2014 a booking cancelled by that party (`platform` is the channel itself, e.g. Airbnb support). Matches what the webhooks report for the same change. Absent on every other status, and on a cancellation whose channel gives no reason.",
+            "description": "On a `cancelled` reservation: how it ended. `request_expired` \u2014 a booking request nobody answered in time (the channel's 24-hour window passed \u2014 Airbnb, Vrbo, Booking.com \u2014 or the check-in did), whether the channel reported it or we derived it. `declined` \u2014 the host declined the request. `request_voided` \u2014 the request was withdrawn or voided before anyone answered it. `verification_failed` \u2014 the guest failed Airbnb's identity verification. `hold_voided` \u2014 Airbnb voided a booking it was holding for the guest's payment or verification. `cancelled_by_guest` / `cancelled_by_host` / `cancelled_by_platform` \u2014 a booking cancelled by that party (`platform` is the channel itself, e.g. Airbnb support). Matches what the webhooks report for the same change. Absent on every other status, and on a cancellation whose channel gives no reason.",
             "example": "declined"
           },
           "pendingReason": {
             "type": "string",
-            "description": "Why a `pending` reservation is pending \u2014 who has to act next. `host_approval`: a booking request the host must accept or decline (see `respondBy`). `guest_payment`: Airbnb is waiting for the guest to pay. `guest_verification`: Airbnb is holding the booking while the guest completes identity verification. The last two need no action from the host, and Airbnb does not publish a deadline for them. Present only while `status` is `pending`; when it changes you receive `reservation.updated` with the previous raw status in `previousAttributes.status`, even if `status` stays `pending`.",
+            "description": "Why a `pending` reservation is pending \u2014 who has to act next. `host_approval`: a booking request the host must accept or decline (see `respondBy`). `guest_payment`: Airbnb is waiting for the guest to pay, or the host approved a Booking.com inquiry and the guest has 24 hours to book (it reads `cancelled` / `request_expired` after that). `guest_verification`: Airbnb is holding the booking while the guest completes identity verification. The last two need no action from the host, and no `respondBy` is reported for them. Present only while `status` is `pending`; when it changes you receive `reservation.updated` with the previous raw status in `previousAttributes.status`, even if `status` stays `pending`.",
             "example": "guest_verification"
           },
           "respondBy": {
             "type": "string",
             "format": "date-time",
-            "description": "On a `pending` Airbnb booking request (`pendingReason: host_approval`) that can still be answered: when it lapses (24 hours after the guest asked). Accept or decline before then with `POST /v1/reservations/{id}/accept` / `/decline`. Absent on every other reservation, including bookings Airbnb is holding for the guest's payment or verification \u2014 those have no deadline we can report.",
+            "description": "On a `pending` Airbnb, Vrbo or Booking.com booking request (`pendingReason: host_approval`) that can still be answered: when it lapses (24 hours after the guest asked; on Booking.com, Booking's own request time). Accept or decline before then with `POST /v1/reservations/{id}/accept` / `/decline`. Absent on every other reservation, including bookings held for the guest's payment or verification \u2014 those have no host deadline.",
             "example": "2026-09-23T09:00:00.000Z"
           },
           "source": {
@@ -1511,7 +1511,7 @@
       },
       "ConversationCapabilities": {
         "type": "object",
-        "description": "What the inquiry actions can do on this conversation right now \u2014 one set of endpoints for every channel, so an app shows the right actions instead of learning from a `422`. All `false` / `null` when nothing applies (a booked or closed inquiry, Booking.com, direct, an Airbnb inquiry relayed by a PMS).",
+        "description": "What the inquiry actions can do on this conversation right now \u2014 one set of endpoints for every channel, so an app shows the right actions instead of learning from a `422`. All `false` / `null` when nothing applies (a booked or closed inquiry, Booking.com, direct, an Airbnb inquiry relayed by a PMS). These are the inquiry actions only: replying works on every conversation that takes messages, Booking.com included, and a Booking.com booking request is answered on its reservation with `POST /v1/reservations/{id}/accept` / `/decline` \u2014 Booking.com has no pre-approvals or special offers.",
         "required": [
           "canPreApprove",
           "canWithdraw",
@@ -4215,7 +4215,7 @@
             "type": "string",
             "format": "date-time",
             "nullable": true,
-            "description": "When the request lapses if nobody answers \u2014 Airbnb gives the host 24 hours from the request. `null` on channels without a request clock.",
+            "description": "When the request lapses if nobody answers \u2014 Airbnb, Vrbo and Booking.com give the host 24 hours from the request. `null` on channels without a request clock.",
             "example": "2026-09-23T09:00:00.000Z"
           },
           "occurredAt": {
@@ -38674,15 +38674,15 @@
                 },
                 "examples": {
                   "channelNotSupported": {
-                    "summary": "Not a direct Airbnb conversation or booking",
+                    "summary": "A channel without this action",
                     "value": {
                       "error": {
                         "code": "channel_not_supported",
-                        "message": "Reservation 233530 came from Booking.com. Booking requests can only be accepted or declined on Airbnb \u2014 other channels confirm instantly or have no request step.",
-                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb. Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Booking.com and direct bookings confirm without a request step.",
+                        "message": "Reservation 233530 came from a direct booking. Booking requests can only be accepted or declined on Airbnb, Vrbo and Booking.com \u2014 other channels confirm instantly or have no request step.",
+                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb, Vrbo and Booking.com (Request to Book, on the official Booking.com connection \u2014 an Extranet login cannot answer requests). Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Direct bookings confirm without a request step.",
                         "docs_url": "https://repull.dev/docs/channels/airbnb/inquiries-and-requests",
                         "request_id": "req_01J5X7Y8Z9ABCDEF12345678",
-                        "channel": "booking"
+                        "channel": "direct"
                       }
                     }
                   },
@@ -38918,15 +38918,15 @@
                 },
                 "examples": {
                   "channelNotSupported": {
-                    "summary": "Not a direct Airbnb conversation or booking",
+                    "summary": "A channel without this action",
                     "value": {
                       "error": {
                         "code": "channel_not_supported",
-                        "message": "Reservation 233530 came from Booking.com. Booking requests can only be accepted or declined on Airbnb \u2014 other channels confirm instantly or have no request step.",
-                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb. Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Booking.com and direct bookings confirm without a request step.",
+                        "message": "Reservation 233530 came from a direct booking. Booking requests can only be accepted or declined on Airbnb, Vrbo and Booking.com \u2014 other channels confirm instantly or have no request step.",
+                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb, Vrbo and Booking.com (Request to Book, on the official Booking.com connection \u2014 an Extranet login cannot answer requests). Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Direct bookings confirm without a request step.",
                         "docs_url": "https://repull.dev/docs/channels/airbnb/inquiries-and-requests",
                         "request_id": "req_01J5X7Y8Z9ABCDEF12345678",
-                        "channel": "booking"
+                        "channel": "direct"
                       }
                     }
                   },
@@ -39627,15 +39627,15 @@
                     }
                   },
                   "channelNotSupported": {
-                    "summary": "Not a direct Airbnb conversation or booking",
+                    "summary": "A channel without this action",
                     "value": {
                       "error": {
                         "code": "channel_not_supported",
-                        "message": "Reservation 233530 came from Booking.com. Booking requests can only be accepted or declined on Airbnb \u2014 other channels confirm instantly or have no request step.",
-                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb. Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Booking.com and direct bookings confirm without a request step.",
+                        "message": "Reservation 233530 came from a direct booking. Booking requests can only be accepted or declined on Airbnb, Vrbo and Booking.com \u2014 other channels confirm instantly or have no request step.",
+                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb, Vrbo and Booking.com (Request to Book, on the official Booking.com connection \u2014 an Extranet login cannot answer requests). Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Direct bookings confirm without a request step.",
                         "docs_url": "https://repull.dev/docs/channels/airbnb/inquiries-and-requests",
                         "request_id": "req_01J5X7Y8Z9ABCDEF12345678",
-                        "channel": "booking"
+                        "channel": "direct"
                       }
                     }
                   },
@@ -40053,15 +40053,15 @@
                     }
                   },
                   "channelNotSupported": {
-                    "summary": "Not a direct Airbnb conversation or booking",
+                    "summary": "A channel without this action",
                     "value": {
                       "error": {
                         "code": "channel_not_supported",
-                        "message": "Reservation 233530 came from Booking.com. Booking requests can only be accepted or declined on Airbnb \u2014 other channels confirm instantly or have no request step.",
-                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb. Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Booking.com and direct bookings confirm without a request step.",
+                        "message": "Reservation 233530 came from a direct booking. Booking requests can only be accepted or declined on Airbnb, Vrbo and Booking.com \u2014 other channels confirm instantly or have no request step.",
+                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb, Vrbo and Booking.com (Request to Book, on the official Booking.com connection \u2014 an Extranet login cannot answer requests). Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Direct bookings confirm without a request step.",
                         "docs_url": "https://repull.dev/docs/channels/airbnb/inquiries-and-requests",
                         "request_id": "req_01J5X7Y8Z9ABCDEF12345678",
-                        "channel": "booking"
+                        "channel": "direct"
                       }
                     }
                   }
@@ -40338,15 +40338,15 @@
                     }
                   },
                   "channelNotSupported": {
-                    "summary": "Not a direct Airbnb conversation or booking",
+                    "summary": "A channel without this action",
                     "value": {
                       "error": {
                         "code": "channel_not_supported",
-                        "message": "Reservation 233530 came from Booking.com. Booking requests can only be accepted or declined on Airbnb \u2014 other channels confirm instantly or have no request step.",
-                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb. Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Booking.com and direct bookings confirm without a request step.",
+                        "message": "Reservation 233530 came from a direct booking. Booking requests can only be accepted or declined on Airbnb, Vrbo and Booking.com \u2014 other channels confirm instantly or have no request step.",
+                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb, Vrbo and Booking.com (Request to Book, on the official Booking.com connection \u2014 an Extranet login cannot answer requests). Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Direct bookings confirm without a request step.",
                         "docs_url": "https://repull.dev/docs/channels/airbnb/inquiries-and-requests",
                         "request_id": "req_01J5X7Y8Z9ABCDEF12345678",
-                        "channel": "booking"
+                        "channel": "direct"
                       }
                     }
                   }
@@ -40700,7 +40700,7 @@
       "post": {
         "operationId": "accept_reservation_request",
         "summary": "Accept a booking request",
-        "description": "Accept a pending Airbnb or Vrbo booking request \u2014 a reservation with status `pending`, made on a listing without Instant Book. Find them with `GET /v1/reservations?status=pending`. Airbnb and Vrbo expire a request the host has not answered within 24 hours.\n\nAirbnb confirms asynchronously: the reservation\u2019s status moves to confirmed, and a `reservation.updated` webhook fires, when Airbnb\u2019s notification lands (usually within seconds). The response reports what Airbnb was asked to do.\n\n**Airbnb**, for listings connected to Airbnb directly, and **Vrbo**, where the request is answered on Vrbo itself (the same as `POST /v1/channels/vrbo/reservations/{code}`); other channels have no request step (`422 channel_not_supported`). **A request relayed by a PMS** (Guesty, Hostaway, \u2026) is answered in that PMS, whatever channel it came from; a PMS whose API cannot answer requests returns `422 pms_write_unsupported` naming it (Hostaway today), and `GET /v1/connect/{provider}` \u2192 `capabilities.pms.reservations.respond` says so beforehand. The response then carries `pms`. A reservation that is not pending is refused before Airbnb is contacted (`409 reservation_not_pending`); one Airbnb says already moved on is `409 request_no_longer_pending`. Neither is worth retrying.\n\nTakes no body.\n\nSend `Idempotency-Key`: a repeat with the same key replays the first response instead of acting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx, a `429 airbnb_rate_limited` or a `403 connection_reauth_required` is not stored \u2014 nothing was done \u2014 so retrying with the same key reaches Airbnb again.",
+        "description": "Accept a pending Airbnb, Vrbo or Booking.com booking request \u2014 a reservation with status `pending` and `pendingReason: host_approval`, made on a listing without Instant Book. Find them with `GET /v1/reservations?status=pending`. Airbnb, Vrbo and Booking.com expire a request the host has not answered within 24 hours (`respondBy`).\n\nThe channel confirms asynchronously: the reservation\u2019s status moves to confirmed, and a `reservation.updated` webhook fires, when the channel\u2019s update lands (usually within seconds). The response reports what the channel was asked to do.\n\n**Airbnb**, for listings connected to Airbnb directly, and **Vrbo**, where the request is answered on Vrbo itself (the same as `POST /v1/channels/vrbo/reservations/{code}`). **Booking.com** (Request to Book), on the official Booking.com connection only \u2014 a Booking.com Extranet login cannot answer requests. A request of type `RTB` is booked the moment it is accepted. One of type `INQUIRY` is not: accepting it gives the guest 24 hours to book, and until then the reservation stays `pending` with `pendingReason: guest_payment` (it reads `cancelled` / `statusDetail: request_expired` if the guest does not book in time). **Booking.com requires the host to see its non-discrimination notice every time they accept or decline a request**, so an app that offers these actions for Booking.com must show it next to the buttons: \u201cBy accepting or declining this request, you acknowledge that you are doing so in accordance with Booking.com\u2019s [non-discrimination policy](https://partner.booking.com/en-gb/help/legal-security/policies-local-laws/non-discrimination-guidelines-when-accepting-or-declining).\u201d (Booking.com Request to Book onboarding: https://developers.booking.com/connectivity/docs/request-to-book/onboarding.) Other channels have no request step (`422 channel_not_supported`).\n\n**A request relayed by a PMS** (Guesty, Hostaway, \u2026) is answered in that PMS, whatever channel it came from; a PMS whose API cannot answer requests returns `422 pms_write_unsupported` naming it (Hostaway today), and `GET /v1/connect/{provider}` \u2192 `capabilities.pms.reservations.respond` says so beforehand. The response then carries `pms`. A reservation that is not pending is refused before the channel is contacted (`409 reservation_not_pending`); one the channel says already moved on is `409 request_no_longer_pending`. Neither is worth retrying.\n\nTakes no body.\n\nSend `Idempotency-Key`: a repeat with the same key replays the first response instead of acting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx, a `429 airbnb_rate_limited` or a `403 connection_reauth_required` is not stored \u2014 nothing was done \u2014 so retrying with the same key reaches Airbnb again.",
         "tags": [
           "Reservations"
         ],
@@ -40720,7 +40720,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Accepted on Airbnb.",
+            "description": "Accepted on the channel.",
             "content": {
               "application/json": {
                 "schema": {
@@ -40744,9 +40744,13 @@
                     },
                     "channel": {
                       "type": "string",
-                      "enum": [
-                        "airbnb"
-                      ]
+                      "example": "airbnb",
+                      "description": "The channel the request came from: `airbnb`, `vrbo` or `booking` (Booking.com) when it was answered on the channel. A request relayed by a PMS (`pms` is set) carries the channel that PMS reported for it, which can be any reservation `platform` value."
+                    },
+                    "pms": {
+                      "type": "string",
+                      "description": "Present only when the request came through a PMS and was answered in it: the PMS (e.g. `guesty`).",
+                      "example": "guesty"
                     },
                     "action": {
                       "type": "string",
@@ -40761,7 +40765,7 @@
                         "accepted",
                         "declined"
                       ],
-                      "description": "What Airbnb was asked to do and did not refuse. The reservation itself moves when Airbnb\u2019s own notification lands, usually within seconds \u2014 that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request."
+                      "description": "What the channel was asked to do and did not refuse. The reservation itself moves when the channel\u2019s own update lands, usually within seconds \u2014 that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request."
                     },
                     "declineReason": {
                       "type": "string",
@@ -40918,7 +40922,7 @@
             }
           },
           "422": {
-            "description": "`channel_not_supported` \u2014 not a direct Airbnb booking; `airbnb_link_missing` \u2014 no Airbnb confirmation code or host on record; `airbnb_rejected` \u2014 Airbnb refused (its reason is in `message`); `invalid_params` \u2014 a body field was sent.",
+            "description": "`channel_not_supported` \u2014 the channel has no request step (not Airbnb connected directly, Vrbo or Booking.com); `airbnb_link_missing` \u2014 no Airbnb confirmation code or host on record; `airbnb_rejected` \u2014 Airbnb refused (its reason is in `message`); `invalid_params` \u2014 a body field was sent.",
             "content": {
               "application/json": {
                 "schema": {
@@ -40926,15 +40930,15 @@
                 },
                 "examples": {
                   "channelNotSupported": {
-                    "summary": "Not a direct Airbnb conversation or booking",
+                    "summary": "A channel without this action",
                     "value": {
                       "error": {
                         "code": "channel_not_supported",
-                        "message": "Reservation 233530 came from Booking.com. Booking requests can only be accepted or declined on Airbnb \u2014 other channels confirm instantly or have no request step.",
-                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb. Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Booking.com and direct bookings confirm without a request step.",
+                        "message": "Reservation 233530 came from a direct booking. Booking requests can only be accepted or declined on Airbnb, Vrbo and Booking.com \u2014 other channels confirm instantly or have no request step.",
+                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb, Vrbo and Booking.com (Request to Book, on the official Booking.com connection \u2014 an Extranet login cannot answer requests). Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Direct bookings confirm without a request step.",
                         "docs_url": "https://repull.dev/docs/channels/airbnb/inquiries-and-requests",
                         "request_id": "req_01J5X7Y8Z9ABCDEF12345678",
-                        "channel": "booking"
+                        "channel": "direct"
                       }
                     }
                   },
@@ -41060,7 +41064,7 @@
       "post": {
         "operationId": "decline_reservation_request",
         "summary": "Decline a booking request",
-        "description": "Decline a pending Airbnb or Vrbo booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).\n\n`reason` must be one of Airbnb\u2019s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250). It is not defaulted \u2014 a canned message would put words in your mouth.\n\n**Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo\u2019s \u201cdates unavailable\u201d (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo\u2019s reasons directly.\n\nAirbnb confirms asynchronously; the reservation\u2019s status moves, and `reservation.updated` fires, when its notification lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.\n\nSend `Idempotency-Key`: a repeat with the same key replays the first response instead of acting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx, a `429 airbnb_rate_limited` or a `403 connection_reauth_required` is not stored \u2014 nothing was done \u2014 so retrying with the same key reaches Airbnb again.",
+        "description": "Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).\n\n`reason` must be one of Airbnb\u2019s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request\u2019s conversation). It is not defaulted \u2014 a canned message would put words in your mouth.\n\n**Booking.com** takes the same reasons, each sent as Booking\u2019s own rejection reason: `dates_not_available` and `different_dates_needed` \u2192 `DATES_NOT_AVAILABLE`; `listing_not_ready` \u2192 `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` \u2192 `NOT_COMFORTABLE`; `other` \u2192 `MISSING_INFORMATION`. Booking.com\u2019s rejection carries no text to the guest, so `message` is posted to the guest in the request\u2019s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com\u2019s non-discrimination notice when declining \u2014 see `POST /v1/reservations/{id}/accept`.\n\n**Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo\u2019s \u201cdates unavailable\u201d (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo\u2019s reasons directly.\n\nThe channel confirms asynchronously; the reservation\u2019s status moves, and `reservation.updated` fires, when its update lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.\n\nSend `Idempotency-Key`: a repeat with the same key replays the first response instead of acting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx, a `429 airbnb_rate_limited` or a `403 connection_reauth_required` is not stored \u2014 nothing was done \u2014 so retrying with the same key reaches Airbnb again.",
         "tags": [
           "Reservations"
         ],
@@ -41100,13 +41104,13 @@
                       "spam",
                       "other"
                     ],
-                    "description": "Airbnb\u2019s decline reason, verbatim. `dates_not_available` \u2014 the dates are taken; `not_comfortable` \u2014 you are not comfortable with the booking; `listing_not_ready` \u2014 the listing cannot be booked right now; `different_dates_needed` \u2014 you want different dates; `spam` \u2014 the request is spam; `other` \u2014 anything else (explain in `message`)."
+                    "description": "Airbnb\u2019s decline reason, verbatim. `dates_not_available` \u2014 the dates are taken; `not_comfortable` \u2014 you are not comfortable with the booking; `listing_not_ready` \u2014 the listing cannot be booked right now; `different_dates_needed` \u2014 you want different dates; `spam` \u2014 the request is spam; `other` \u2014 anything else (explain in `message`).\n\nOn Booking.com each is sent as Booking\u2019s own rejection reason: `dates_not_available` and `different_dates_needed` \u2192 `DATES_NOT_AVAILABLE`; `listing_not_ready` \u2192 `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` \u2192 `NOT_COMFORTABLE`; `other` \u2192 `MISSING_INFORMATION`."
                   },
                   "message": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 500,
-                    "description": "Sent to the guest by Airbnb with the decline.",
+                    "description": "Sent to the guest with the decline (on Booking.com, as a message in the request\u2019s conversation).",
                     "example": "Sorry, those dates are no longer available."
                   }
                 }
@@ -41120,7 +41124,7 @@
         },
         "responses": {
           "200": {
-            "description": "Declined on Airbnb.",
+            "description": "Declined on the channel.",
             "content": {
               "application/json": {
                 "schema": {
@@ -41144,9 +41148,13 @@
                     },
                     "channel": {
                       "type": "string",
-                      "enum": [
-                        "airbnb"
-                      ]
+                      "example": "airbnb",
+                      "description": "The channel the request came from: `airbnb`, `vrbo` or `booking` (Booking.com) when it was answered on the channel. A request relayed by a PMS (`pms` is set) carries the channel that PMS reported for it, which can be any reservation `platform` value."
+                    },
+                    "pms": {
+                      "type": "string",
+                      "description": "Present only when the request came through a PMS and was answered in it: the PMS (e.g. `guesty`).",
+                      "example": "guesty"
                     },
                     "action": {
                       "type": "string",
@@ -41161,7 +41169,7 @@
                         "accepted",
                         "declined"
                       ],
-                      "description": "What Airbnb was asked to do and did not refuse. The reservation itself moves when Airbnb\u2019s own notification lands, usually within seconds \u2014 that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request."
+                      "description": "What the channel was asked to do and did not refuse. The reservation itself moves when the channel\u2019s own update lands, usually within seconds \u2014 that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request."
                     },
                     "declineReason": {
                       "type": "string",
@@ -41318,7 +41326,7 @@
             }
           },
           "422": {
-            "description": "`invalid_params` \u2014 `reason` is not one of Airbnb\u2019s, or `message` is missing or too long (`field` names it); `channel_not_supported` \u2014 not a direct Airbnb booking; `airbnb_rejected` \u2014 Airbnb refused (its reason is in `message`).",
+            "description": "`invalid_params` \u2014 `reason` is not one of Airbnb\u2019s, or `message` is missing or too long (`field` names it); `channel_not_supported` \u2014 the channel has no request step (not Airbnb connected directly, Vrbo or Booking.com); `airbnb_rejected` \u2014 Airbnb refused (its reason is in `message`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -41361,15 +41369,15 @@
                     }
                   },
                   "channelNotSupported": {
-                    "summary": "Not a direct Airbnb conversation or booking",
+                    "summary": "A channel without this action",
                     "value": {
                       "error": {
                         "code": "channel_not_supported",
-                        "message": "Reservation 233530 came from Booking.com. Booking requests can only be accepted or declined on Airbnb \u2014 other channels confirm instantly or have no request step.",
-                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb. Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Booking.com and direct bookings confirm without a request step.",
+                        "message": "Reservation 233530 came from a direct booking. Booking requests can only be accepted or declined on Airbnb, Vrbo and Booking.com \u2014 other channels confirm instantly or have no request step.",
+                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb, Vrbo and Booking.com (Request to Book, on the official Booking.com connection \u2014 an Extranet login cannot answer requests). Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Direct bookings confirm without a request step.",
                         "docs_url": "https://repull.dev/docs/channels/airbnb/inquiries-and-requests",
                         "request_id": "req_01J5X7Y8Z9ABCDEF12345678",
-                        "channel": "booking"
+                        "channel": "direct"
                       }
                     }
                   },
@@ -43742,15 +43750,15 @@
                     }
                   },
                   "channelNotSupported": {
-                    "summary": "Not a direct Airbnb conversation or booking",
+                    "summary": "A channel without this action",
                     "value": {
                       "error": {
                         "code": "channel_not_supported",
-                        "message": "Reservation 233530 came from Booking.com. Booking requests can only be accepted or declined on Airbnb \u2014 other channels confirm instantly or have no request step.",
-                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb. Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Booking.com and direct bookings confirm without a request step.",
+                        "message": "Reservation 233530 came from a direct booking. Booking requests can only be accepted or declined on Airbnb, Vrbo and Booking.com \u2014 other channels confirm instantly or have no request step.",
+                        "fix": "Pre-approvals and special offers work on Airbnb (connected directly) and VRBO; accepting/declining booking requests on Airbnb, Vrbo and Booking.com (Request to Book, on the official Booking.com connection \u2014 an Extranet login cannot answer requests). Requests and inquiries relayed by a PMS are answered in that PMS (`pms_write_unsupported` when its API cannot). `GET /v1/conversations/{id}` \u2192 `capabilities` says what works on a conversation. Direct bookings confirm without a request step.",
                         "docs_url": "https://repull.dev/docs/channels/airbnb/inquiries-and-requests",
                         "request_id": "req_01J5X7Y8Z9ABCDEF12345678",
-                        "channel": "booking"
+                        "channel": "direct"
                       }
                     }
                   },

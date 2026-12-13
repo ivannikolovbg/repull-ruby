@@ -19,11 +19,15 @@ module Repull
 
     attr_accessor :confirmation_code
 
+    # The channel the request came from: `airbnb`, `vrbo` or `booking` (Booking.com) when it was answered on the channel. A request relayed by a PMS (`pms` is set) carries the channel that PMS reported for it, which can be any reservation `platform` value.
     attr_accessor :channel
+
+    # Present only when the request came through a PMS and was answered in it: the PMS (e.g. `guesty`).
+    attr_accessor :pms
 
     attr_accessor :action
 
-    # What Airbnb was asked to do and did not refuse. The reservation itself moves when Airbnb’s own notification lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
+    # What the channel was asked to do and did not refuse. The reservation itself moves when the channel’s own update lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
     attr_accessor :status
 
     attr_accessor :decline_reason
@@ -56,6 +60,7 @@ module Repull
         :'reservation_id' => :'reservationId',
         :'confirmation_code' => :'confirmationCode',
         :'channel' => :'channel',
+        :'pms' => :'pms',
         :'action' => :'action',
         :'status' => :'status',
         :'decline_reason' => :'declineReason'
@@ -78,6 +83,7 @@ module Repull
         :'reservation_id' => :'String',
         :'confirmation_code' => :'String',
         :'channel' => :'String',
+        :'pms' => :'String',
         :'action' => :'String',
         :'status' => :'String',
         :'decline_reason' => :'String'
@@ -123,6 +129,10 @@ module Repull
         self.channel = attributes[:'channel']
       else
         self.channel = nil
+      end
+
+      if attributes.key?(:'pms')
+        self.pms = attributes[:'pms']
       end
 
       if attributes.key?(:'action')
@@ -179,8 +189,6 @@ module Repull
       return false if @reservation_id.nil?
       return false if @confirmation_code.nil?
       return false if @channel.nil?
-      channel_validator = EnumAttributeValidator.new('String', ["airbnb"])
-      return false unless channel_validator.valid?(@channel)
       return false if @action.nil?
       action_validator = EnumAttributeValidator.new('String', ["accept", "decline"])
       return false unless action_validator.valid?(@action)
@@ -212,13 +220,13 @@ module Repull
       @confirmation_code = confirmation_code
     end
 
-    # Custom attribute writer method checking allowed values (enum).
-    # @param [Object] channel Object to be assigned
+    # Custom attribute writer method with validation
+    # @param [Object] channel Value to be assigned
     def channel=(channel)
-      validator = EnumAttributeValidator.new('String', ["airbnb"])
-      unless validator.valid?(channel)
-        fail ArgumentError, "invalid value for \"channel\", must be one of #{validator.allowable_values}."
+      if channel.nil?
+        fail ArgumentError, 'channel cannot be nil'
       end
+
       @channel = channel
     end
 
@@ -260,6 +268,7 @@ module Repull
           reservation_id == o.reservation_id &&
           confirmation_code == o.confirmation_code &&
           channel == o.channel &&
+          pms == o.pms &&
           action == o.action &&
           status == o.status &&
           decline_reason == o.decline_reason
@@ -274,7 +283,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [reservation_id, confirmation_code, channel, action, status, decline_reason].hash
+      [reservation_id, confirmation_code, channel, pms, action, status, decline_reason].hash
     end
 
     # Builds the object from hash

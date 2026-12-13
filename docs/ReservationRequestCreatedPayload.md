@@ -6,7 +6,7 @@
 | ---- | ---- | ----------- | ----- |
 | **object** | [**ReservationWebhookObject**](ReservationWebhookObject.md) |  |  |
 | **request_status** | **String** | Always &#x60;pending&#x60; on this event. |  |
-| **respond_by** | **Time** | When the request lapses if nobody answers — Airbnb gives the host 24 hours from the request. &#x60;null&#x60; on channels without a request clock. | [optional] |
+| **respond_by** | **Time** | When the request lapses if nobody answers — Airbnb, Vrbo and Booking.com give the host 24 hours from the request. &#x60;null&#x60; on channels without a request clock. | [optional] |
 | **occurred_at** | **Time** | When the request was recorded. | [optional] |
 | **revision** | **Time** | The reservation&#39;s &#x60;updatedAt&#x60; — order two deliveries about it without parsing the body. | [optional] |
 

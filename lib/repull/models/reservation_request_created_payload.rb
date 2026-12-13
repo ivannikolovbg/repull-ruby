@@ -21,7 +21,7 @@ module Repull
     # Always `pending` on this event.
     attr_accessor :request_status
 
-    # When the request lapses if nobody answers — Airbnb gives the host 24 hours from the request. `null` on channels without a request clock.
+    # When the request lapses if nobody answers — Airbnb, Vrbo and Booking.com give the host 24 hours from the request. `null` on channels without a request clock.
     attr_accessor :respond_by
 
     # When the request was recorded.
