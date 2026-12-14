@@ -381,7 +381,7 @@ Repull.configure do |config|
 end
 
 api_instance = Repull::HotelsApi.new
-id = 'booking:255832' # String | 
+id = 'booking:255832' # String | A hotel id from `GET /v1/hotels`, or a listing's `hotel.id`: a Repull hotel id (`30910`), `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 
 begin
   # Get a hotel
@@ -414,7 +414,7 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **id** | **String** |  |  |
+| **id** | **String** | A hotel id from &#x60;GET /v1/hotels&#x60;, or a listing&#39;s &#x60;hotel.id&#x60;: a Repull hotel id (&#x60;30910&#x60;), &#x60;booking:&lt;hotelId&gt;&#x60; for a Booking.com property, or &#x60;airbnb:&lt;propertyId&gt;&#x60; for an Airbnb property. |  |
 
 ### Return type
 

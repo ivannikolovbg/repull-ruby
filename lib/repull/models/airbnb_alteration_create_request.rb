@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # A proposed change to an existing Airbnb reservation. `confirmation_code` names the reservation; at least one of `check_in`, `check_out`, `number_of_guests`, `total_price` or `listing_id` must be sent with it, because an alteration that changes nothing is not something Airbnb can act on (it is refused with `422 invalid_params`).  Unknown fields are refused rather than silently dropped. The older connector-native spellings (`start_date`, `end_date`, `total_price_override`, and an Airbnb guest-details object in place of `number_of_guests`) are still accepted for existing integrations; send the canonical names above in new code, and never a canonical field and its older spelling with different values.
+  # A proposed change to an existing Airbnb reservation. `confirmation_code` names the reservation; at least one of `check_in`, `check_out`, `number_of_guests`, `total_price` or `listing_id` must be sent with it, because an alteration that changes nothing is not something Airbnb can act on (it is refused with `422 invalid_params`).  Unknown fields are refused rather than silently dropped. The older connector-native spellings (`start_date`, `end_date`, `total_price_override`) are still accepted for existing integrations; send the canonical names above in new code, and never a canonical field and its older spelling with different values.
   class AirbnbAlterationCreateRequest < ApiModelBase
     # Airbnb confirmation code of the reservation to alter. `GET /v1/channels/airbnb/reservations` lists them.
     attr_accessor :confirmation_code
@@ -37,6 +37,8 @@ module Repull
     # The transfer target as the **Airbnb** listing id, for callers who hold that instead of the Repull id. Prefer `listing_id`. Sending both is allowed only when they name the same listing.
     attr_accessor :airbnb_listing_id
 
+    attr_accessor :guest_details
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -46,7 +48,8 @@ module Repull
         :'number_of_guests' => :'number_of_guests',
         :'total_price' => :'total_price',
         :'listing_id' => :'listing_id',
-        :'airbnb_listing_id' => :'airbnb_listing_id'
+        :'airbnb_listing_id' => :'airbnb_listing_id',
+        :'guest_details' => :'guest_details'
       }
     end
 
@@ -69,7 +72,8 @@ module Repull
         :'number_of_guests' => :'Integer',
         :'total_price' => :'Float',
         :'listing_id' => :'Integer',
-        :'airbnb_listing_id' => :'String'
+        :'airbnb_listing_id' => :'String',
+        :'guest_details' => :'AirbnbAlterationCreateRequestGuestDetails'
       }
     end
 
@@ -123,6 +127,10 @@ module Repull
 
       if attributes.key?(:'airbnb_listing_id')
         self.airbnb_listing_id = attributes[:'airbnb_listing_id']
+      end
+
+      if attributes.key?(:'guest_details')
+        self.guest_details = attributes[:'guest_details']
       end
     end
 
@@ -205,7 +213,8 @@ module Repull
           number_of_guests == o.number_of_guests &&
           total_price == o.total_price &&
           listing_id == o.listing_id &&
-          airbnb_listing_id == o.airbnb_listing_id
+          airbnb_listing_id == o.airbnb_listing_id &&
+          guest_details == o.guest_details
     end
 
     # @see the `==` method
@@ -217,7 +226,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [confirmation_code, check_in, check_out, number_of_guests, total_price, listing_id, airbnb_listing_id].hash
+      [confirmation_code, check_in, check_out, number_of_guests, total_price, listing_id, airbnb_listing_id, guest_details].hash
     end
 
     # Builds the object from hash

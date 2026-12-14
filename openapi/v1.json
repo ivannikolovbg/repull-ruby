@@ -9656,7 +9656,7 @@
       },
       "AirbnbAlterationCreateRequest": {
         "type": "object",
-        "description": "A proposed change to an existing Airbnb reservation. `confirmation_code` names the reservation; at least one of `check_in`, `check_out`, `number_of_guests`, `total_price` or `listing_id` must be sent with it, because an alteration that changes nothing is not something Airbnb can act on (it is refused with `422 invalid_params`).\n\nUnknown fields are refused rather than silently dropped. The older connector-native spellings (`start_date`, `end_date`, `total_price_override`, and an Airbnb guest-details object in place of `number_of_guests`) are still accepted for existing integrations; send the canonical names above in new code, and never a canonical field and its older spelling with different values.",
+        "description": "A proposed change to an existing Airbnb reservation. `confirmation_code` names the reservation; at least one of `check_in`, `check_out`, `number_of_guests`, `total_price` or `listing_id` must be sent with it, because an alteration that changes nothing is not something Airbnb can act on (it is refused with `422 invalid_params`).\n\nUnknown fields are refused rather than silently dropped. The older connector-native spellings (`start_date`, `end_date`, `total_price_override`) are still accepted for existing integrations; send the canonical names above in new code, and never a canonical field and its older spelling with different values.",
         "required": [
           "confirmation_code"
         ],
@@ -9699,6 +9699,55 @@
             "type": "string",
             "description": "The transfer target as the **Airbnb** listing id, for callers who hold that instead of the Repull id. Prefer `listing_id`. Sending both is allowed only when they name the same listing.",
             "example": "18871326"
+          },
+          "guest_details": {
+            "type": "object",
+            "description": "The new guest count broken down by type, for a change that involves children, infants or pets. `number_of_guests` is required inside it and must equal the top-level `number_of_guests` when both are sent. **Children need ages:** Airbnb refuses an alteration that sends `number_of_children` without `child_ages` (`422 airbnb_rejected`), so send one age per child.",
+            "required": [
+              "number_of_guests"
+            ],
+            "properties": {
+              "number_of_guests": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Total guests.",
+                "example": 4
+              },
+              "number_of_adults": {
+                "type": "integer",
+                "minimum": 0,
+                "example": 2
+              },
+              "number_of_children": {
+                "type": "integer",
+                "minimum": 0,
+                "example": 2
+              },
+              "child_ages": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 17
+                },
+                "description": "Age of each child, 0-17. One entry per child: its length must equal `number_of_children`, else `422 invalid_params` on `guest_details.child_ages`.",
+                "example": [
+                  4,
+                  11
+                ]
+              },
+              "number_of_infants": {
+                "type": "integer",
+                "minimum": 0,
+                "example": 0
+              },
+              "number_of_pets": {
+                "type": "integer",
+                "minimum": 0,
+                "example": 0
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
@@ -46970,8 +47019,10 @@
             "name": "id",
             "in": "path",
             "required": true,
+            "description": "A hotel id from `GET /v1/hotels`, or a listing's `hotel.id`: a Repull hotel id (`30910`), `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^(booking:|airbnb:)?\\d+$"
             },
             "example": "booking:255832"
           }

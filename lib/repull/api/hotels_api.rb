@@ -346,7 +346,7 @@ module Repull
 
     # Get a hotel
     # One hotel with its room types. `id` is from `GET /v1/hotels`, or a listing's `hotel.id`.
-    # @param id [String] 
+    # @param id [String] A hotel id from &#x60;GET /v1/hotels&#x60;, or a listing&#39;s &#x60;hotel.id&#x60;: a Repull hotel id (&#x60;30910&#x60;), &#x60;booking:&lt;hotelId&gt;&#x60; for a Booking.com property, or &#x60;airbnb:&lt;propertyId&gt;&#x60; for an Airbnb property.
     # @param [Hash] opts the optional parameters
     # @return [GetHotel200Response]
     def get_hotel(id, opts = {})
@@ -356,7 +356,7 @@ module Repull
 
     # Get a hotel
     # One hotel with its room types. &#x60;id&#x60; is from &#x60;GET /v1/hotels&#x60;, or a listing&#39;s &#x60;hotel.id&#x60;.
-    # @param id [String] 
+    # @param id [String] A hotel id from &#x60;GET /v1/hotels&#x60;, or a listing&#39;s &#x60;hotel.id&#x60;: a Repull hotel id (&#x60;30910&#x60;), &#x60;booking:&lt;hotelId&gt;&#x60; for a Booking.com property, or &#x60;airbnb:&lt;propertyId&gt;&#x60; for an Airbnb property.
     # @param [Hash] opts the optional parameters
     # @return [Array<(GetHotel200Response, Integer, Hash)>] GetHotel200Response data, response status code and response headers
     def get_hotel_with_http_info(id, opts = {})
@@ -367,6 +367,11 @@ module Repull
       if @api_client.config.client_side_validation && id.nil?
         fail ArgumentError, "Missing the required parameter 'id' when calling HotelsApi.get_hotel"
       end
+      pattern = Regexp.new(/^(booking:|airbnb:)?\d+$/)
+      if @api_client.config.client_side_validation && id !~ pattern
+        fail ArgumentError, "invalid value for 'id' when calling HotelsApi.get_hotel, must conform to the pattern #{pattern}."
+      end
+
       # resource path
       local_var_path = '/v1/hotels/{id}'.sub('{id}', CGI.escape(id.to_s))
 
