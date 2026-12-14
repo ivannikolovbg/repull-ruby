@@ -557,7 +557,7 @@ module Repull
     end
 
     # List hotels
-    # Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews) and Booking.com properties with several room types or rooms. Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
+    # Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews), Booking.com properties with several room types or rooms, and Airbnb properties (listings Airbnb grouped by host and address, id `airbnb:<propertyId>`). Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
     # @param [Hash] opts the optional parameters
     # @return [ListHotels200Response]
     def list_hotels(opts = {})
@@ -566,7 +566,7 @@ module Repull
     end
 
     # List hotels
-    # Your workspace&#39;s hotels: hotels from a hotel PMS (Cloudbeds, Mews) and Booking.com properties with several room types or rooms. Each room type is a listing — &#x60;GET /v1/hotels/{id}&#x60; lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels &amp; multi-unit guide.
+    # Your workspace&#39;s hotels: hotels from a hotel PMS (Cloudbeds, Mews), Booking.com properties with several room types or rooms, and Airbnb properties (listings Airbnb grouped by host and address, id &#x60;airbnb:&lt;propertyId&gt;&#x60;). Each room type is a listing — &#x60;GET /v1/hotels/{id}&#x60; lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels &amp; multi-unit guide.
     # @param [Hash] opts the optional parameters
     # @return [Array<(ListHotels200Response, Integer, Hash)>] ListHotels200Response data, response status code and response headers
     def list_hotels_with_http_info(opts = {})

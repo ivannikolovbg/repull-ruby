@@ -25,6 +25,11 @@ module Repull
 
     attr_accessor :blocked_fields
 
+    attr_accessor :applied_to
+
+    # The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`.
+    attr_accessor :airbnb_property_id
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -32,7 +37,9 @@ module Repull
         :'airbnb_listing_id' => :'airbnbListingId',
         :'locale' => :'locale',
         :'written' => :'written',
-        :'blocked_fields' => :'blockedFields'
+        :'blocked_fields' => :'blockedFields',
+        :'applied_to' => :'appliedTo',
+        :'airbnb_property_id' => :'airbnbPropertyId'
       }
     end
 
@@ -53,13 +60,16 @@ module Repull
         :'airbnb_listing_id' => :'String',
         :'locale' => :'String',
         :'written' => :'Array<String>',
-        :'blocked_fields' => :'Array<String>'
+        :'blocked_fields' => :'Array<String>',
+        :'applied_to' => :'UpdateAirbnbListingCancellation200ResponseDataAppliedTo',
+        :'airbnb_property_id' => :'String'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'airbnb_property_id'
       ])
     end
 
@@ -102,6 +112,14 @@ module Repull
           self.blocked_fields = value
         end
       end
+
+      if attributes.key?(:'applied_to')
+        self.applied_to = attributes[:'applied_to']
+      end
+
+      if attributes.key?(:'airbnb_property_id')
+        self.airbnb_property_id = attributes[:'airbnb_property_id']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -128,7 +146,9 @@ module Repull
           airbnb_listing_id == o.airbnb_listing_id &&
           locale == o.locale &&
           written == o.written &&
-          blocked_fields == o.blocked_fields
+          blocked_fields == o.blocked_fields &&
+          applied_to == o.applied_to &&
+          airbnb_property_id == o.airbnb_property_id
     end
 
     # @see the `==` method
@@ -140,7 +160,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_id, airbnb_listing_id, locale, written, blocked_fields].hash
+      [listing_id, airbnb_listing_id, locale, written, blocked_fields, applied_to, airbnb_property_id].hash
     end
 
     # Builds the object from hash

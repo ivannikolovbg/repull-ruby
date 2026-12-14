@@ -48,6 +48,9 @@ module Repull
 
     attr_accessor :notes
 
+    # Airbnb multi-unit listings only: units left to sell on the date(s) (0 closes them). Airbnb never lowers it on a booking. Refused with `409 invalid_state` on a listing that is not multi-unit in Repull (turn it on with `PATCH /v1/listings/{id}` `unitCount`), `422 invalid_params` above its units, `403 forbidden` while multi-unit writes are not open to the workspace.
+    attr_accessor :available_count
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -61,7 +64,8 @@ module Repull
         :'max_nights' => :'max_nights',
         :'closed_to_arrival' => :'closed_to_arrival',
         :'closed_to_departure' => :'closed_to_departure',
-        :'notes' => :'notes'
+        :'notes' => :'notes',
+        :'available_count' => :'available_count'
       }
     end
 
@@ -88,7 +92,8 @@ module Repull
         :'max_nights' => :'Integer',
         :'closed_to_arrival' => :'Boolean',
         :'closed_to_departure' => :'Boolean',
-        :'notes' => :'String'
+        :'notes' => :'String',
+        :'available_count' => :'Integer'
       }
     end
 
@@ -105,7 +110,8 @@ module Repull
         :'max_nights',
         :'closed_to_arrival',
         :'closed_to_departure',
-        :'notes'
+        :'notes',
+        :'available_count'
       ])
     end
 
@@ -170,6 +176,10 @@ module Repull
       if attributes.key?(:'notes')
         self.notes = attributes[:'notes']
       end
+
+      if attributes.key?(:'available_count')
+        self.available_count = attributes[:'available_count']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -201,6 +211,10 @@ module Repull
         invalid_properties.push('invalid value for "max_nights", must be greater than or equal to -1.')
       end
 
+      if !@available_count.nil? && @available_count < 0
+        invalid_properties.push('invalid value for "available_count", must be greater than or equal to 0.')
+      end
+
       invalid_properties
     end
 
@@ -214,6 +228,7 @@ module Repull
       return false if !@min_nights.nil? && @min_nights < -1
       return false if !@max_nights.nil? && @max_nights > 1125
       return false if !@max_nights.nil? && @max_nights < -1
+      return false if !@available_count.nil? && @available_count < 0
       true
     end
 
@@ -265,6 +280,16 @@ module Repull
       @max_nights = max_nights
     end
 
+    # Custom attribute writer method with validation
+    # @param [Object] available_count Value to be assigned
+    def available_count=(available_count)
+      if !available_count.nil? && available_count < 0
+        fail ArgumentError, 'invalid value for "available_count", must be greater than or equal to 0.'
+      end
+
+      @available_count = available_count
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
@@ -280,7 +305,8 @@ module Repull
           max_nights == o.max_nights &&
           closed_to_arrival == o.closed_to_arrival &&
           closed_to_departure == o.closed_to_departure &&
-          notes == o.notes
+          notes == o.notes &&
+          available_count == o.available_count
     end
 
     # @see the `==` method
@@ -292,7 +318,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [start_date, end_date, dates, daily_price, availability, busy_subtype, min_nights, max_nights, closed_to_arrival, closed_to_departure, notes].hash
+      [start_date, end_date, dates, daily_price, availability, busy_subtype, min_nights, max_nights, closed_to_arrival, closed_to_departure, notes, available_count].hash
     end
 
     # Builds the object from hash

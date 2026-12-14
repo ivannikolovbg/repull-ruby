@@ -21,6 +21,14 @@ module Repull
     # The resulting active state after the toggle.
     attr_accessor :active
 
+    # Only with `unitCount` in the request: the units the listing now sells.
+    attr_accessor :unit_count
+
+    # Only with `unitCount`: the listing is now a multi-unit listing.
+    attr_accessor :kind
+
+    attr_accessor :multi_unit
+
     # Only when activating: what happened to the Booking.com properties this listing is mapped to. Activating a listing opens its Booking.com property if Booking.com still has it in a build stage. Empty when the listing has no Booking.com property.
     attr_accessor :booking_properties
 
@@ -29,6 +37,9 @@ module Repull
       {
         :'id' => :'id',
         :'active' => :'active',
+        :'unit_count' => :'unitCount',
+        :'kind' => :'kind',
+        :'multi_unit' => :'multiUnit',
         :'booking_properties' => :'bookingProperties'
       }
     end
@@ -48,6 +59,9 @@ module Repull
       {
         :'id' => :'String',
         :'active' => :'Boolean',
+        :'unit_count' => :'Integer',
+        :'kind' => :'String',
+        :'multi_unit' => :'ListingActiveResponseMultiUnit',
         :'booking_properties' => :'Array<BookingPropertyOpenResult>'
       }
     end
@@ -82,6 +96,18 @@ module Repull
         self.active = attributes[:'active']
       end
 
+      if attributes.key?(:'unit_count')
+        self.unit_count = attributes[:'unit_count']
+      end
+
+      if attributes.key?(:'kind')
+        self.kind = attributes[:'kind']
+      end
+
+      if attributes.key?(:'multi_unit')
+        self.multi_unit = attributes[:'multi_unit']
+      end
+
       if attributes.key?(:'booking_properties')
         if (value = attributes[:'booking_properties']).is_a?(Array)
           self.booking_properties = value
@@ -111,6 +137,9 @@ module Repull
       self.class == o.class &&
           id == o.id &&
           active == o.active &&
+          unit_count == o.unit_count &&
+          kind == o.kind &&
+          multi_unit == o.multi_unit &&
           booking_properties == o.booking_properties
     end
 
@@ -123,7 +152,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, active, booking_properties].hash
+      [id, active, unit_count, kind, multi_unit, booking_properties].hash
     end
 
     # Builds the object from hash

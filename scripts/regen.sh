@@ -68,6 +68,26 @@ for path_tpl, item in spec.get('paths', {}).items():
         print(f'patched missing path param: {method.upper()} {path_tpl}')
 print(f'patched {patched} missing path-parameter declarations')
 
+# RubyGems rejects files whose name is over 100 bytes, and openapi-generator
+# names a deeply nested inline schema after its whole path. Move such schemas
+# into components/schemas under a short name (same shape, just a $ref).
+HOIST = [
+    ('/v1/reservations/guest-misconduct-categories', 'get',
+     ['responses', '200', 'content', 'application/json', 'schema', 'properties', 'data', 'items',
+      'properties', 'additionalFields', 'items', 'properties', 'possibleValues', 'items'],
+     'GuestMisconductFieldPossibleValue'),
+]
+for path_tpl, method, keys, name in HOIST:
+    node = spec.get('paths', {}).get(path_tpl, {}).get(method)
+    for k in keys[:-1]:
+        node = node.get(k) if isinstance(node, dict) else None
+    if not isinstance(node, dict) or not isinstance(node.get(keys[-1]), dict) or '$ref' in node[keys[-1]]:
+        print(f'hoist skipped (shape changed): {name}')
+        continue
+    spec.setdefault('components', {}).setdefault('schemas', {})[name] = node[keys[-1]]
+    node[keys[-1]] = {'$ref': f'#/components/schemas/{name}'}
+    print(f'hoisted inline schema -> {name}')
+
 json.dump(spec, open(path, 'w'), indent=2)
 PY
 
@@ -77,6 +97,17 @@ npx --yes @openapitools/openapi-generator-cli@latest generate \
   -g ruby \
   -o "$GEN_OUT" \
   --additional-properties=gemName=repull,moduleName=Repull,gemVersion="$GEM_VERSION"
+
+# RubyGems' tar writer rejects any file whose basename is over 100 bytes
+# (Gem::Package::TooLongFileName), so `gem build` fails on a deeply nested
+# inline schema. Fail here, with the name, instead of at release time, and add
+# it to HOIST in the normalize step above.
+too_long=$(cd "$GEN_OUT" && find lib spec -type f | awk -F/ 'length($NF) > 100 {print}')
+if [ -n "$too_long" ]; then
+  echo "ERROR: generated file names over 100 bytes (gem build would fail):" >&2
+  echo "$too_long" >&2
+  exit 1
+fi
 
 echo "==> syncing lib/ + docs/"
 rm -rf "$ROOT/lib/repull" "$ROOT/lib/repull.rb" "$ROOT/docs"

@@ -15,6 +15,7 @@
 | **updated_at** | **Time** |  | [optional] |
 | **changed** | **Array&lt;String&gt;** | The fields this request actually changed. | [optional] |
 | **pms** | [**ReservationPmsOutcome**](ReservationPmsOutcome.md) |  | [optional] |
+| **stay_change** | [**ReservationUpdateResponseStayChange**](ReservationUpdateResponseStayChange.md) |  | [optional] |
 
 ## Example
 
@@ -32,7 +33,8 @@ instance = Repull::ReservationUpdateResponse.new(
   status: null,
   updated_at: null,
   changed: [&quot;checkOut&quot;],
-  pms: null
+  pms: null,
+  stay_change: null
 )
 ```
 

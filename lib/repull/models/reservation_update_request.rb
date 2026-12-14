@@ -29,6 +29,9 @@ module Repull
     # Move the reservation to another property in this workspace. Combined with dates, it is applied as ONE move so the access code is re-issued once.
     attr_accessor :listing_id
 
+    # Booking.com stay change only: the new total for the whole stay, in the booking's currency, on a Booking.com booking that has checked in (with or without `checkOut`, and nothing else). Refused by name (`422 unsupported_field`) on any other reservation.
+    attr_accessor :total
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -37,7 +40,8 @@ module Repull
         :'check_in_time' => :'checkInTime',
         :'check_out_time' => :'checkOutTime',
         :'guest_count' => :'guestCount',
-        :'listing_id' => :'listingId'
+        :'listing_id' => :'listingId',
+        :'total' => :'total'
       }
     end
 
@@ -59,7 +63,8 @@ module Repull
         :'check_in_time' => :'String',
         :'check_out_time' => :'String',
         :'guest_count' => :'Integer',
-        :'listing_id' => :'Integer'
+        :'listing_id' => :'Integer',
+        :'total' => :'Float'
       }
     end
 
@@ -108,6 +113,10 @@ module Repull
       if attributes.key?(:'listing_id')
         self.listing_id = attributes[:'listing_id']
       end
+
+      if attributes.key?(:'total')
+        self.total = attributes[:'total']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -129,6 +138,10 @@ module Repull
         invalid_properties.push('invalid value for "guest_count", must be greater than or equal to 1.')
       end
 
+      if !@total.nil? && @total < 0
+        invalid_properties.push('invalid value for "total", must be greater than or equal to 0.')
+      end
+
       invalid_properties
     end
 
@@ -139,6 +152,7 @@ module Repull
       return false if !@check_in_time.nil? && @check_in_time !~ Regexp.new(/^([01]\d|2[0-3]):[0-5]\d$/)
       return false if !@check_out_time.nil? && @check_out_time !~ Regexp.new(/^([01]\d|2[0-3]):[0-5]\d$/)
       return false if !@guest_count.nil? && @guest_count < 1
+      return false if !@total.nil? && @total < 0
       true
     end
 
@@ -186,6 +200,20 @@ module Repull
       @guest_count = guest_count
     end
 
+    # Custom attribute writer method with validation
+    # @param [Object] total Value to be assigned
+    def total=(total)
+      if total.nil?
+        fail ArgumentError, 'total cannot be nil'
+      end
+
+      if total < 0
+        fail ArgumentError, 'invalid value for "total", must be greater than or equal to 0.'
+      end
+
+      @total = total
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
@@ -196,7 +224,8 @@ module Repull
           check_in_time == o.check_in_time &&
           check_out_time == o.check_out_time &&
           guest_count == o.guest_count &&
-          listing_id == o.listing_id
+          listing_id == o.listing_id &&
+          total == o.total
     end
 
     # @see the `==` method
@@ -208,7 +237,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [check_in, check_out, check_in_time, check_out_time, guest_count, listing_id].hash
+      [check_in, check_out, check_in_time, check_out_time, guest_count, listing_id, total].hash
     end
 
     # Builds the object from hash

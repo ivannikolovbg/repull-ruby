@@ -15,12 +15,12 @@ require 'time'
 
 module Repull
   class ListHotels200ResponseDataInner < ApiModelBase
-    # A Repull hotel id, or `booking:<hotelId>` for a Booking.com property.
+    # A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
     attr_accessor :id
 
     attr_accessor :name
 
-    # `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com.
+    # `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com. `airbnb`: listings Airbnb grouped into one property (B&B and serviced apartments sharing a host and an address); the property's shared settings (check-in/out, house rules, Instant Book, cancellation, location) are the same for every room.
     attr_accessor :source
 
     attr_accessor :provider
@@ -156,7 +156,7 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
-      source_validator = EnumAttributeValidator.new('String', ["pms", "booking"])
+      source_validator = EnumAttributeValidator.new('String', ["pms", "booking", "airbnb"])
       return false unless source_validator.valid?(@source)
       true
     end
@@ -164,7 +164,7 @@ module Repull
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] source Object to be assigned
     def source=(source)
-      validator = EnumAttributeValidator.new('String', ["pms", "booking"])
+      validator = EnumAttributeValidator.new('String', ["pms", "booking", "airbnb"])
       unless validator.valid?(source)
         fail ArgumentError, "invalid value for \"source\", must be one of #{validator.allowable_values}."
       end

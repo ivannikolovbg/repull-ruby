@@ -11,8 +11,12 @@ All URIs are relative to *https://api.repull.dev*
 | [**decline_reservation_request**](ReservationsApi.md#decline_reservation_request) | **POST** /v1/reservations/{id}/decline | Decline a booking request |
 | [**get_reservation**](ReservationsApi.md#get_reservation) | **GET** /v1/reservations/{id} | Get reservation details |
 | [**get_reservation_summary**](ReservationsApi.md#get_reservation_summary) | **GET** /v1/reservations/summary | Summarize reservations for a period |
+| [**list_guest_misconduct_categories**](ReservationsApi.md#list_guest_misconduct_categories) | **GET** /v1/reservations/guest-misconduct-categories | List guest misconduct categories |
 | [**list_reservations**](ReservationsApi.md#list_reservations) | **GET** /v1/reservations | List reservations |
 | [**quote_reservation**](ReservationsApi.md#quote_reservation) | **POST** /v1/reservations/quote | Quote a reservation in the PMS |
+| [**report_guest_misconduct**](ReservationsApi.md#report_guest_misconduct) | **POST** /v1/reservations/{id}/guest-misconduct | Report guest misconduct |
+| [**report_invalid_card**](ReservationsApi.md#report_invalid_card) | **POST** /v1/reservations/{id}/invalid-card | Report an invalid card |
+| [**report_no_show**](ReservationsApi.md#report_no_show) | **POST** /v1/reservations/{id}/no-show | Report a no-show |
 | [**update_reservation**](ReservationsApi.md#update_reservation) | **PATCH** /v1/reservations/{id} | Update a reservation |
 
 
@@ -399,7 +403,7 @@ end
 
 Get reservation details
 
-Returns the full record for a single reservation, scoped to the authenticated workspace. Response shape is identical to a single row in `GET /v1/reservations` so SDK consumers can use the same type for both. Returns **404** if the id does not exist OR belongs to a different workspace — the API never differentiates the two so caller can't enumerate other workspaces' ids.  Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+Returns the full record for a single reservation, scoped to the authenticated workspace. Response shape is identical to a single row in `GET /v1/reservations` so SDK consumers can use the same type for both, plus `capabilities`: which reservation actions (accept, decline, cancel, report a no-show or an invalid card, change the stay, report misconduct) work on it right now, and the channel's time window for the window-bound ones. Returns **404** if the id does not exist OR belongs to a different workspace — the API never differentiates the two so caller can't enumerate other workspaces' ids.  Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 
 ### Examples
 
@@ -540,6 +544,72 @@ end
 ### Return type
 
 [**GetReservationSummary200Response**](GetReservationSummary200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## list_guest_misconduct_categories
+
+> <ListGuestMisconductCategories200Response> list_guest_misconduct_categories
+
+List guest misconduct categories
+
+Booking.com's guest misconduct categories, with their subcategories and the extra fields a category takes (the property-damage category takes `damage` on `POST /v1/reservations/{id}/guest-misconduct`). The list is Booking.com's and the same for every property; Repull reads it from Booking.com at most once a day (`fetchedAt`).
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ReservationsApi.new
+
+begin
+  # List guest misconduct categories
+  result = api_instance.list_guest_misconduct_categories
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ReservationsApi->list_guest_misconduct_categories: #{e}"
+end
+```
+
+#### Using the list_guest_misconduct_categories_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<ListGuestMisconductCategories200Response>, Integer, Hash)> list_guest_misconduct_categories_with_http_info
+
+```ruby
+begin
+  # List guest misconduct categories
+  data, status_code, headers = api_instance.list_guest_misconduct_categories_with_http_info
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <ListGuestMisconductCategories200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ReservationsApi->list_guest_misconduct_categories_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ListGuestMisconductCategories200Response**](ListGuestMisconductCategories200Response.md)
 
 ### Authorization
 
@@ -733,13 +803,244 @@ end
 - **Accept**: application/json
 
 
+## report_guest_misconduct
+
+> <ReportGuestMisconduct200Response> report_guest_misconduct(id, report_guest_misconduct_request, opts)
+
+Report guest misconduct
+
+Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.  Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.  Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ReservationsApi.new
+id = 56 # Integer | Repull reservation id (`GET /v1/reservations` → `id`) — not the channel confirmation code.
+report_guest_misconduct_request = Repull::ReportGuestMisconductRequest.new({category_id: '3', details: 'Broke the coffee table and left the balcony door open during a storm.', escalate: false, allow_rebooking: false}) # ReportGuestMisconductRequest | 
+opts = {
+  idempotency_key: '9f1c2f7e-4a3b-4f2e-9c8d-1b6a0e5d7c31', # String | Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged `Idempotency-Status: cached` — without running the operation again, so no duplicate reservation, guest or guest message is created.  - Same key while the first request is still in flight → `409 idempotency_key_in_use`. - Same key with a DIFFERENT payload → `422 idempotency_key_reused`. Generate a new key per distinct request; reuse one only when retrying that exact request. - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status >= 500, `408`, `425` and `429`, and the refusals that happen before anything is done and tell you to fix something outside the request first — `connection_reauth_required`, `listing_inactive`, and the rate/daily limits. Every other answer, including a final refusal such as `422 airbnb_rejected`, is stored and replayed.
+  x_account_id: '126' # String | Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` → `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide.
+}
+
+begin
+  # Report guest misconduct
+  result = api_instance.report_guest_misconduct(id, report_guest_misconduct_request, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ReservationsApi->report_guest_misconduct: #{e}"
+end
+```
+
+#### Using the report_guest_misconduct_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<ReportGuestMisconduct200Response>, Integer, Hash)> report_guest_misconduct_with_http_info(id, report_guest_misconduct_request, opts)
+
+```ruby
+begin
+  # Report guest misconduct
+  data, status_code, headers = api_instance.report_guest_misconduct_with_http_info(id, report_guest_misconduct_request, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <ReportGuestMisconduct200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ReservationsApi->report_guest_misconduct_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Repull reservation id (&#x60;GET /v1/reservations&#x60; → &#x60;id&#x60;) — not the channel confirmation code. |  |
+| **report_guest_misconduct_request** | [**ReportGuestMisconductRequest**](ReportGuestMisconductRequest.md) |  |  |
+| **idempotency_key** | **String** | Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged &#x60;Idempotency-Status: cached&#x60; — without running the operation again, so no duplicate reservation, guest or guest message is created.  - Same key while the first request is still in flight → &#x60;409 idempotency_key_in_use&#x60;. - Same key with a DIFFERENT payload → &#x60;422 idempotency_key_reused&#x60;. Generate a new key per distinct request; reuse one only when retrying that exact request. - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status &gt;&#x3D; 500, &#x60;408&#x60;, &#x60;425&#x60; and &#x60;429&#x60;, and the refusals that happen before anything is done and tell you to fix something outside the request first — &#x60;connection_reauth_required&#x60;, &#x60;listing_inactive&#x60;, and the rate/daily limits. Every other answer, including a final refusal such as &#x60;422 airbnb_rejected&#x60;, is stored and replayed. | [optional] |
+| **x_account_id** | **String** | Restrict the request to one connected account (a Repull connection id, &#x60;GET /v1/connect&#x60; → &#x60;id&#x60;). A listing or reservation outside that account answers &#x60;404 not_found&#x60;. Omit it to act workspace-wide. | [optional] |
+
+### Return type
+
+[**ReportGuestMisconduct200Response**](ReportGuestMisconduct200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## report_invalid_card
+
+> <ReportGuestMisconduct200Response> report_invalid_card(id, opts)
+
+Report an invalid card
+
+Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.  - **`{}`** (or `\"cancel\": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next. - **`\"cancel\": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: \"channel\"`.  Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.  Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ReservationsApi.new
+id = 56 # Integer | Repull reservation id (`GET /v1/reservations` → `id`) — not the channel confirmation code.
+opts = {
+  idempotency_key: '9f1c2f7e-4a3b-4f2e-9c8d-1b6a0e5d7c31', # String | Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged `Idempotency-Status: cached` — without running the operation again, so no duplicate reservation, guest or guest message is created.  - Same key while the first request is still in flight → `409 idempotency_key_in_use`. - Same key with a DIFFERENT payload → `422 idempotency_key_reused`. Generate a new key per distinct request; reuse one only when retrying that exact request. - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status >= 500, `408`, `425` and `429`, and the refusals that happen before anything is done and tell you to fix something outside the request first — `connection_reauth_required`, `listing_inactive`, and the rate/daily limits. Every other answer, including a final refusal such as `422 airbnb_rejected`, is stored and replayed.
+  x_account_id: '126', # String | Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` → `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide.
+  report_invalid_card_request: Repull::ReportInvalidCardRequest.new # ReportInvalidCardRequest | 
+}
+
+begin
+  # Report an invalid card
+  result = api_instance.report_invalid_card(id, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ReservationsApi->report_invalid_card: #{e}"
+end
+```
+
+#### Using the report_invalid_card_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<ReportGuestMisconduct200Response>, Integer, Hash)> report_invalid_card_with_http_info(id, opts)
+
+```ruby
+begin
+  # Report an invalid card
+  data, status_code, headers = api_instance.report_invalid_card_with_http_info(id, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <ReportGuestMisconduct200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ReservationsApi->report_invalid_card_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Repull reservation id (&#x60;GET /v1/reservations&#x60; → &#x60;id&#x60;) — not the channel confirmation code. |  |
+| **idempotency_key** | **String** | Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged &#x60;Idempotency-Status: cached&#x60; — without running the operation again, so no duplicate reservation, guest or guest message is created.  - Same key while the first request is still in flight → &#x60;409 idempotency_key_in_use&#x60;. - Same key with a DIFFERENT payload → &#x60;422 idempotency_key_reused&#x60;. Generate a new key per distinct request; reuse one only when retrying that exact request. - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status &gt;&#x3D; 500, &#x60;408&#x60;, &#x60;425&#x60; and &#x60;429&#x60;, and the refusals that happen before anything is done and tell you to fix something outside the request first — &#x60;connection_reauth_required&#x60;, &#x60;listing_inactive&#x60;, and the rate/daily limits. Every other answer, including a final refusal such as &#x60;422 airbnb_rejected&#x60;, is stored and replayed. | [optional] |
+| **x_account_id** | **String** | Restrict the request to one connected account (a Repull connection id, &#x60;GET /v1/connect&#x60; → &#x60;id&#x60;). A listing or reservation outside that account answers &#x60;404 not_found&#x60;. Omit it to act workspace-wide. | [optional] |
+| **report_invalid_card_request** | [**ReportInvalidCardRequest**](ReportInvalidCardRequest.md) |  | [optional] |
+
+### Return type
+
+[**ReportGuestMisconduct200Response**](ReportGuestMisconduct200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## report_no_show
+
+> <ReportGuestMisconduct200Response> report_no_show(id, opts)
+
+Report a no-show
+
+Report that the guest did not show up.  **Booking.com** (official Booking.com connection): sent to Booking.com as a no-show, for the whole reservation or for some of its rooms (`rooms`), optionally waiving the no-show fee (`waiveFees` — Booking.com then charges no commission for the booking). Booking.com takes it from 00:00 on the check-in date (property time) until 48 hours after the check-out date. **A no-show is final:** Booking.com releases the room and the booking cannot change any more, so the reservation becomes `status: cancelled` with `statusDetail: no_show`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: \"channel\"`.  **Expedia**: Partner Central's no-show, the same as `POST /v1/channels/expedia/reservations/{code}` with `{\"action\":\"no_show\"}` (from check-in day). Send no body. While Partner Central is still working the answer is `202` with a `jobId` to read at `GET /v1/channels/expedia/jobs/{jobId}`.  Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportNoShow` says beforehand whether it applies, and `capabilities.windows.canReportNoShow` when.  Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ReservationsApi.new
+id = 56 # Integer | Repull reservation id (`GET /v1/reservations` → `id`) — not the channel confirmation code.
+opts = {
+  idempotency_key: '9f1c2f7e-4a3b-4f2e-9c8d-1b6a0e5d7c31', # String | Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged `Idempotency-Status: cached` — without running the operation again, so no duplicate reservation, guest or guest message is created.  - Same key while the first request is still in flight → `409 idempotency_key_in_use`. - Same key with a DIFFERENT payload → `422 idempotency_key_reused`. Generate a new key per distinct request; reuse one only when retrying that exact request. - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status >= 500, `408`, `425` and `429`, and the refusals that happen before anything is done and tell you to fix something outside the request first — `connection_reauth_required`, `listing_inactive`, and the rate/daily limits. Every other answer, including a final refusal such as `422 airbnb_rejected`, is stored and replayed.
+  x_account_id: '126', # String | Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` → `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide.
+  report_no_show_request: Repull::ReportNoShowRequest.new # ReportNoShowRequest | 
+}
+
+begin
+  # Report a no-show
+  result = api_instance.report_no_show(id, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ReservationsApi->report_no_show: #{e}"
+end
+```
+
+#### Using the report_no_show_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<ReportGuestMisconduct200Response>, Integer, Hash)> report_no_show_with_http_info(id, opts)
+
+```ruby
+begin
+  # Report a no-show
+  data, status_code, headers = api_instance.report_no_show_with_http_info(id, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <ReportGuestMisconduct200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ReservationsApi->report_no_show_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Repull reservation id (&#x60;GET /v1/reservations&#x60; → &#x60;id&#x60;) — not the channel confirmation code. |  |
+| **idempotency_key** | **String** | Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged &#x60;Idempotency-Status: cached&#x60; — without running the operation again, so no duplicate reservation, guest or guest message is created.  - Same key while the first request is still in flight → &#x60;409 idempotency_key_in_use&#x60;. - Same key with a DIFFERENT payload → &#x60;422 idempotency_key_reused&#x60;. Generate a new key per distinct request; reuse one only when retrying that exact request. - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status &gt;&#x3D; 500, &#x60;408&#x60;, &#x60;425&#x60; and &#x60;429&#x60;, and the refusals that happen before anything is done and tell you to fix something outside the request first — &#x60;connection_reauth_required&#x60;, &#x60;listing_inactive&#x60;, and the rate/daily limits. Every other answer, including a final refusal such as &#x60;422 airbnb_rejected&#x60;, is stored and replayed. | [optional] |
+| **x_account_id** | **String** | Restrict the request to one connected account (a Repull connection id, &#x60;GET /v1/connect&#x60; → &#x60;id&#x60;). A listing or reservation outside that account answers &#x60;404 not_found&#x60;. Omit it to act workspace-wide. | [optional] |
+| **report_no_show_request** | [**ReportNoShowRequest**](ReportNoShowRequest.md) |  | [optional] |
+
+### Return type
+
+[**ReportGuestMisconduct200Response**](ReportGuestMisconduct200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
 ## update_reservation
 
 > <ReservationUpdateResponse> update_reservation(id, reservation_update_request, opts)
 
 Update a reservation
 
-Changes the dates, the occupancy, or the unit.  **A stay managed in a connected PMS is changed in the PMS first**, then Repull's copy is refreshed from the PMS's record — changing only Repull's copy would be reverted by the next sync. On such a stay, `checkIn`, `checkOut` and `guestCount` are changed; moving it to another listing and changing its check-in/check-out times are done in the PMS (`422 pms_write_unsupported`), as is anything the PMS's API cannot change (for example dates on Smoobu). A channel booking that came in through the PMS (Airbnb, Booking.com, …) is changed on the channel (`409 reservation_owned_by_channel`). The PMS checks availability: taken dates answer `409 pms_unavailable`. The PMS's outcome comes back as `pms`. `GET /v1/listings/{id}` → `capabilities.reservations.modify` says whether a listing's PMS supports changes.  **Any other stay** drives the same command path the dashboard does, so the side effects come with it: the change audit is appended, bound task due dates re-sync, the old calendar dates unblock and the new ones block, the conversation's cached listing is invalidated, and `reservation.updated` fires — which is what revokes and re-issues the door code.  Supply at least one field; an empty body returns 422 rather than a 200 that changed nothing.  **Moving and re-dating in one call is one operation.** Send `listingId` together with `checkIn`/`checkOut` and it is applied as a single move, so the access code is re-issued once rather than twice.  ### Fields this endpoint deliberately does NOT accept  Each is rejected by name with the reason, never accepted and ignored:  | Field | Why | |---|---| | `guest` / `guestDetails` | Guest name, email and phone live on the guest record. The underlying command has no branch for them, so accepting them would return a success that changed nothing. | | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. | | `status` | Not a field. Cancelling, confirming and checking out are separate operations with materially different side effects — cancellation issues a credit refund and revokes access codes. | | `platform` | Immutable: it records where the booking actually originated. | | `notes` | `internal_notes` is an append-only audit trail the system writes on every change. |  **Availability is NOT checked for stays outside a PMS.** A date change that overlaps another booking will be written. Call `GET /v1/availability/{propertyId}` first if that matters.  `X-Account-Id` restricts the reservation (and a listing it is moved to) to one connected account. Returns `403 listing_inactive` when the reservation is on an inactive listing, or when a `listingId` move targets one; nothing is changed.
+Changes the dates, the occupancy, or the unit.  **A stay managed in a connected PMS is changed in the PMS first**, then Repull's copy is refreshed from the PMS's record — changing only Repull's copy would be reverted by the next sync. On such a stay, `checkIn`, `checkOut` and `guestCount` are changed; moving it to another listing and changing its check-in/check-out times are done in the PMS (`422 pms_write_unsupported`), as is anything the PMS's API cannot change (for example dates on Smoobu). A channel booking that came in through the PMS (Airbnb, Booking.com, …) is changed on the channel (`409 reservation_owned_by_channel`). The PMS checks availability: taken dates answer `409 pms_unavailable`. The PMS's outcome comes back as `pms`. `GET /v1/listings/{id}` → `capabilities.reservations.modify` says whether a listing's PMS supports changes.  **Any other stay** drives the same command path the dashboard does, so the side effects come with it: the change audit is appended, bound task due dates re-sync, the old calendar dates unblock and the new ones block, the conversation's cached listing is invalidated, and `reservation.updated` fires — which is what revokes and re-issues the door code.  **A Booking.com booking after check-in** (connected directly on the official Booking.com connection, confirmed, check-in date today or earlier in the property's time zone): `checkOut` and/or `total` — and nothing else — change the stay **on Booking.com** (a stay change: the guest leaves earlier or later, at a new total for the whole stay). Booking.com does not recount availability for it, so Repull reprices and recounts the nights and pushes them to your channels; the response carries `stayChange` with Booking.com's answer. Booking.com refuses it for properties on Booking.com payments (Repull cannot see which those are): that comes back as `422 channel_rejected` with Booking.com's text, as does any other refusal. A property connected only through the Booking.com Extranet login answers `422 not_available_on_extranet`. Any other change to a Booking.com booking, and every change before check-in, is the channel's (`409 reservation_owned_by_channel`). `total` on any other reservation is refused by name (`422 unsupported_field`). `GET /v1/reservations/{id}` → `capabilities.canChangeStay` says whether it applies.  Supply at least one field; an empty body returns 422 rather than a 200 that changed nothing.  **Moving and re-dating in one call is one operation.** Send `listingId` together with `checkIn`/`checkOut` and it is applied as a single move, so the access code is re-issued once rather than twice.  ### Fields this endpoint deliberately does NOT accept  Each is rejected by name with the reason, never accepted and ignored:  | Field | Why | |---|---| | `guest` / `guestDetails` | Guest name, email and phone live on the guest record. The underlying command has no branch for them, so accepting them would return a success that changed nothing. | | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. (The one exception is `total` in a Booking.com stay change, above.) | | `status` | Not a field. Cancelling, confirming and checking out are separate operations with materially different side effects — cancellation issues a credit refund and revokes access codes. | | `platform` | Immutable: it records where the booking actually originated. | | `notes` | `internal_notes` is an append-only audit trail the system writes on every change. |  **Availability is NOT checked for stays outside a PMS.** A date change that overlaps another booking will be written. Call `GET /v1/availability/{propertyId}` first if that matters.  `X-Account-Id` restricts the reservation (and a listing it is moved to) to one connected account. Returns `403 listing_inactive` when the reservation is on an inactive listing, or when a `listingId` move targets one; nothing is changed.
 
 ### Examples
 

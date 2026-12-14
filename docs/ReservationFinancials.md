@@ -12,6 +12,7 @@
 | **rate_plan** | [**ReservationFinancialsRatePlan**](ReservationFinancialsRatePlan.md) |  | [optional] |
 | **host** | [**ReservationHostFinancials**](ReservationHostFinancials.md) |  | [optional] |
 | **guest** | [**ReservationGuestFinancials**](ReservationGuestFinancials.md) |  | [optional] |
+| **card_status** | **String** | Booking.com bookings (Smart Pay at Property): Booking.com&#39;s view of the guest&#39;s card. &#x60;verified&#x60; — the card checked out; &#x60;check_failed&#x60; — Booking.com&#39;s first card check failed; &#x60;invalid&#x60; — the card was reported or found invalid; &#x60;pending_update&#x60; — the guest was asked for a new card and has not given one; &#x60;unknown&#x60; — Booking.com could not tell. &#x60;null&#x60; on every other channel, and on a Booking.com booking until Booking.com reports one. When it changes, &#x60;reservation.card.status_changed&#x60; fires. | [optional] |
 
 ## Example
 
@@ -26,7 +27,8 @@ instance = Repull::ReservationFinancials.new(
   free_cancellation_until: 2026-12-18T22:00Z,
   rate_plan: null,
   host: null,
-  guest: null
+  guest: null,
+  card_status: verified
 )
 ```
 

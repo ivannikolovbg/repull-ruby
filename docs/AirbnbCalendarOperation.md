@@ -15,6 +15,7 @@
 | **closed_to_arrival** | **Boolean** | Closed-to-arrival — no check-ins on the affected date(s). | [optional] |
 | **closed_to_departure** | **Boolean** | Closed-to-departure — no check-outs on the affected date(s). | [optional] |
 | **notes** | **String** |  | [optional] |
+| **available_count** | **Integer** | Airbnb multi-unit listings only: units left to sell on the date(s) (0 closes them). Airbnb never lowers it on a booking. Refused with &#x60;409 invalid_state&#x60; on a listing that is not multi-unit in Repull (turn it on with &#x60;PATCH /v1/listings/{id}&#x60; &#x60;unitCount&#x60;), &#x60;422 invalid_params&#x60; above its units, &#x60;403 forbidden&#x60; while multi-unit writes are not open to the workspace. | [optional] |
 
 ## Example
 
@@ -32,7 +33,8 @@ instance = Repull::AirbnbCalendarOperation.new(
   max_nights: null,
   closed_to_arrival: null,
   closed_to_departure: null,
-  notes: null
+  notes: null,
+  available_count: null
 )
 ```
 

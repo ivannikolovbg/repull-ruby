@@ -32,6 +32,12 @@ module Repull
 
     attr_accessor :cancellation
 
+    # The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`. For a grouped listing the property owns check-in/out, Instant Book and the cancellation policy, and they are the same for every room.
+    attr_accessor :airbnb_property_id
+
+    # The fields read live from the Airbnb property (grouped listings only), e.g. `checkIn`, `instantBook`, `cancellation.shortStayPolicy`. Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
+    attr_accessor :property_fields
+
     class EnumAttributeValidator
       attr_reader :datatype
       attr_reader :allowable_values
@@ -64,7 +70,9 @@ module Repull
         :'advance_notice' => :'advanceNotice',
         :'preparation_time' => :'preparationTime',
         :'booking_window' => :'bookingWindow',
-        :'cancellation' => :'cancellation'
+        :'cancellation' => :'cancellation',
+        :'airbnb_property_id' => :'airbnbPropertyId',
+        :'property_fields' => :'propertyFields'
       }
     end
 
@@ -88,7 +96,9 @@ module Repull
         :'advance_notice' => :'GetAirbnbBookingSettings200ResponseDataAdvanceNotice',
         :'preparation_time' => :'GetAirbnbBookingSettings200ResponseDataPreparationTime',
         :'booking_window' => :'GetAirbnbBookingSettings200ResponseDataBookingWindow',
-        :'cancellation' => :'GetAirbnbBookingSettings200ResponseDataCancellation'
+        :'cancellation' => :'GetAirbnbBookingSettings200ResponseDataCancellation',
+        :'airbnb_property_id' => :'String',
+        :'property_fields' => :'Array<String>'
       }
     end
 
@@ -96,6 +106,7 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'booking_mode',
+        :'airbnb_property_id',
       ])
     end
 
@@ -146,6 +157,16 @@ module Repull
       if attributes.key?(:'cancellation')
         self.cancellation = attributes[:'cancellation']
       end
+
+      if attributes.key?(:'airbnb_property_id')
+        self.airbnb_property_id = attributes[:'airbnb_property_id']
+      end
+
+      if attributes.key?(:'property_fields')
+        if (value = attributes[:'property_fields']).is_a?(Array)
+          self.property_fields = value
+        end
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -187,7 +208,9 @@ module Repull
           advance_notice == o.advance_notice &&
           preparation_time == o.preparation_time &&
           booking_window == o.booking_window &&
-          cancellation == o.cancellation
+          cancellation == o.cancellation &&
+          airbnb_property_id == o.airbnb_property_id &&
+          property_fields == o.property_fields
     end
 
     # @see the `==` method
@@ -199,7 +222,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [booking_mode, instant_book, check_in, check_out, advance_notice, preparation_time, booking_window, cancellation].hash
+      [booking_mode, instant_book, check_in, check_out, advance_notice, preparation_time, booking_window, cancellation, airbnb_property_id, property_fields].hash
     end
 
     # Builds the object from hash

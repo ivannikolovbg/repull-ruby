@@ -14,14 +14,19 @@ require 'date'
 require 'time'
 
 module Repull
+  # Send `active`, `unitCount`, or both.
   class ListingActiveRequest < ApiModelBase
     # Target active state. `false` deactivates the listing and removes it from your billable listing count; `true` reactivates it. Free-tier workspaces are still subject to their listing cap.
     attr_accessor :active
 
+    # Airbnb multi-unit: the identical units this listing sells. On a listing linked to Airbnb through a Full access connection, Repull sets the total on Airbnb, tags it with the Repull hotel id, and in the same step pushes the recount of the whole calendar window (units − bookings − units out of service; closed nights stay closed) to every channel in one batch, so nights holding reservations never reopen. After that every booking, change or cancellation sends the units left to Airbnb and Booking.com. Never turned on by Airbnb's or Booking.com's own counts. Refused with `422 airbnb_rejected` for an Airbnb `house` property type, `409 managed_by_pms` when a PMS owns the count, `403 listing_not_api_connected` without Full access.
+    attr_accessor :unit_count
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
-        :'active' => :'active'
+        :'active' => :'active',
+        :'unit_count' => :'unitCount'
       }
     end
 
@@ -38,7 +43,8 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'active' => :'Boolean'
+        :'active' => :'Boolean',
+        :'unit_count' => :'Integer'
       }
     end
 
@@ -66,8 +72,10 @@ module Repull
 
       if attributes.key?(:'active')
         self.active = attributes[:'active']
-      else
-        self.active = nil
+      end
+
+      if attributes.key?(:'unit_count')
+        self.unit_count = attributes[:'unit_count']
       end
     end
 
@@ -76,8 +84,8 @@ module Repull
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
-      if @active.nil?
-        invalid_properties.push('invalid value for "active", active cannot be nil.')
+      if !@unit_count.nil? && @unit_count < 2
+        invalid_properties.push('invalid value for "unit_count", must be greater than or equal to 2.')
       end
 
       invalid_properties
@@ -87,18 +95,22 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
-      return false if @active.nil?
+      return false if !@unit_count.nil? && @unit_count < 2
       true
     end
 
     # Custom attribute writer method with validation
-    # @param [Object] active Value to be assigned
-    def active=(active)
-      if active.nil?
-        fail ArgumentError, 'active cannot be nil'
+    # @param [Object] unit_count Value to be assigned
+    def unit_count=(unit_count)
+      if unit_count.nil?
+        fail ArgumentError, 'unit_count cannot be nil'
       end
 
-      @active = active
+      if unit_count < 2
+        fail ArgumentError, 'invalid value for "unit_count", must be greater than or equal to 2.'
+      end
+
+      @unit_count = unit_count
     end
 
     # Checks equality by comparing each attribute.
@@ -106,7 +118,8 @@ module Repull
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
-          active == o.active
+          active == o.active &&
+          unit_count == o.unit_count
     end
 
     # @see the `==` method
@@ -118,7 +131,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [active].hash
+      [active, unit_count].hash
     end
 
     # Builds the object from hash

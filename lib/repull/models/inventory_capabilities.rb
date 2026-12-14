@@ -27,6 +27,9 @@ module Repull
     # `POST /v1/group-holds`, `DELETE /v1/group-holds/{id}`.
     attr_accessor :group_holds
 
+    # On `GET /v1/listings/{id}`: Repull writes units to sell for this listing — `PUT /v1/availability/{propertyId}` `availableUnits` above 1. True for a multi-unit listing no PMS owns (a Booking.com room with several rooms, a room type created through Repull, an Airbnb multi-unit listing turned on with `PATCH /v1/listings/{id}` `unitCount`). False for a hotel PMS room type (`409 managed_by_pms`) and for a listing whose units only Airbnb counts.
+    attr_accessor :units_to_sell
+
     attr_accessor :notes
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -36,6 +39,7 @@ module Repull
         :'unit_blocks' => :'unitBlocks',
         :'unit_block_holds' => :'unitBlockHolds',
         :'group_holds' => :'groupHolds',
+        :'units_to_sell' => :'unitsToSell',
         :'notes' => :'notes'
       }
     end
@@ -57,6 +61,7 @@ module Repull
         :'unit_blocks' => :'Boolean',
         :'unit_block_holds' => :'Boolean',
         :'group_holds' => :'Boolean',
+        :'units_to_sell' => :'Boolean',
         :'notes' => :'String'
       }
     end
@@ -100,6 +105,10 @@ module Repull
         self.group_holds = attributes[:'group_holds']
       end
 
+      if attributes.key?(:'units_to_sell')
+        self.units_to_sell = attributes[:'units_to_sell']
+      end
+
       if attributes.key?(:'notes')
         self.notes = attributes[:'notes']
       end
@@ -129,6 +138,7 @@ module Repull
           unit_blocks == o.unit_blocks &&
           unit_block_holds == o.unit_block_holds &&
           group_holds == o.group_holds &&
+          units_to_sell == o.units_to_sell &&
           notes == o.notes
     end
 
@@ -141,7 +151,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [provider, unit_blocks, unit_block_holds, group_holds, notes].hash
+      [provider, unit_blocks, unit_block_holds, group_holds, units_to_sell, notes].hash
     end
 
     # Builds the object from hash

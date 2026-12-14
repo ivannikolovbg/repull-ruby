@@ -17,12 +17,19 @@ module Repull
   class UpdateAirbnbListingCancellation200ResponseData < ApiModelBase
     attr_accessor :applied
 
+    attr_accessor :applied_to
+
+    # The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`.
+    attr_accessor :airbnb_property_id
+
     attr_accessor :cancellation
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'applied' => :'applied',
+        :'applied_to' => :'appliedTo',
+        :'airbnb_property_id' => :'airbnbPropertyId',
         :'cancellation' => :'cancellation'
       }
     end
@@ -41,6 +48,8 @@ module Repull
     def self.openapi_types
       {
         :'applied' => :'Array<String>',
+        :'applied_to' => :'UpdateAirbnbListingCancellation200ResponseDataAppliedTo',
+        :'airbnb_property_id' => :'String',
         :'cancellation' => :'GetAirbnbListingCancellation200ResponseData'
       }
     end
@@ -48,6 +57,7 @@ module Repull
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'airbnb_property_id',
       ])
     end
 
@@ -71,6 +81,14 @@ module Repull
         if (value = attributes[:'applied']).is_a?(Array)
           self.applied = value
         end
+      end
+
+      if attributes.key?(:'applied_to')
+        self.applied_to = attributes[:'applied_to']
+      end
+
+      if attributes.key?(:'airbnb_property_id')
+        self.airbnb_property_id = attributes[:'airbnb_property_id']
       end
 
       if attributes.key?(:'cancellation')
@@ -99,6 +117,8 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           applied == o.applied &&
+          applied_to == o.applied_to &&
+          airbnb_property_id == o.airbnb_property_id &&
           cancellation == o.cancellation
     end
 
@@ -111,7 +131,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [applied, cancellation].hash
+      [applied, applied_to, airbnb_property_id, cancellation].hash
     end
 
     # Builds the object from hash

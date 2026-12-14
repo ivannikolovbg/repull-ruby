@@ -56,7 +56,7 @@ module Repull
     # Lifecycle status. The API normalises a multi-decade internal taxonomy down to these four buckets, so the value you receive is always one of the enum constants. `completed` is derived from `checkOut < today`. A `pending` booking request the channel already let lapse — Airbnb, Vrbo and Booking.com expire an unanswered request 24 hours after the guest asks, Booking.com gives the guest 24 hours to book an inquiry the host approved, and no request can be answered once its check-in has passed — is reported as `cancelled` with `statusDetail: \"request_expired\"`, even when the channel never told us. Every `cancelled` reservation says how it ended in `statusDetail` when the channel tells us.
     attr_accessor :status
 
-    # On a `cancelled` reservation: how it ended. `request_expired` — a booking request nobody answered in time (the channel's 24-hour window passed — Airbnb, Vrbo, Booking.com — or the check-in did), whether the channel reported it or we derived it. `declined` — the host declined the request. `request_voided` — the request was withdrawn or voided before anyone answered it. `verification_failed` — the guest failed Airbnb's identity verification. `hold_voided` — Airbnb voided a booking it was holding for the guest's payment or verification. `cancelled_by_guest` / `cancelled_by_host` / `cancelled_by_platform` — a booking cancelled by that party (`platform` is the channel itself, e.g. Airbnb support). Matches what the webhooks report for the same change. Absent on every other status, and on a cancellation whose channel gives no reason.
+    # On a `cancelled` reservation: how it ended. `no_show` — the host reported a no-show (`POST /v1/reservations/{id}/no-show`); Booking.com released the room and the booking cannot change any more. `cancelled_invalid_card` — the booking was cancelled because the guest's card was invalid (`POST /v1/reservations/{id}/invalid-card` with `cancel: true`). `request_expired` — a booking request nobody answered in time (the channel's 24-hour window passed — Airbnb, Vrbo, Booking.com — or the check-in did), whether the channel reported it or we derived it. `declined` — the host declined the request. `request_voided` — the request was withdrawn or voided before anyone answered it. `verification_failed` — the guest failed Airbnb's identity verification. `hold_voided` — Airbnb voided a booking it was holding for the guest's payment or verification. `cancelled_by_guest` / `cancelled_by_host` / `cancelled_by_platform` — a booking cancelled by that party (`platform` is the channel itself, e.g. Airbnb support). Matches what the webhooks report for the same change. Absent on every other status, and on a cancellation whose channel gives no reason.
     attr_accessor :status_detail
 
     # Why a `pending` reservation is pending — who has to act next. `host_approval`: a booking request the host must accept or decline (see `respondBy`). `guest_payment`: Airbnb is waiting for the guest to pay, or the host approved a Booking.com inquiry and the guest has 24 hours to book (it reads `cancelled` / `request_expired` after that). `guest_verification`: Airbnb is holding the booking while the guest completes identity verification. The last two need no action from the host, and no `respondBy` is reported for them. Present only while `status` is `pending`; when it changes you receive `reservation.updated` with the previous raw status in `previousAttributes.status`, even if `status` stays `pending`.
@@ -133,6 +133,9 @@ module Repull
     # Who collects the guest's payment, and the virtual card the channel pays with. Filled for Booking.com reservations (Payments by Booking.com or a virtual card → `channel`; paid to the property → `property`; Booking.com does not share the card's details, so a virtual card's fields are `null`). `null` when the channel did not state it.
     attr_accessor :payment_collection
 
+    # Only on `GET /v1/reservations/{id}` (absent on list rows and webhooks): which reservation actions work on it right now, and when the window-bound ones open and close.
+    attr_accessor :capabilities
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -175,7 +178,8 @@ module Repull
         :'promotions' => :'promotions',
         :'extra_beds' => :'extraBeds',
         :'special_requests' => :'specialRequests',
-        :'payment_collection' => :'paymentCollection'
+        :'payment_collection' => :'paymentCollection',
+        :'capabilities' => :'capabilities'
       }
     end
 
@@ -231,7 +235,8 @@ module Repull
         :'promotions' => :'Array<ReservationPromotion>',
         :'extra_beds' => :'ReservationExtraBeds',
         :'special_requests' => :'Array<String>',
-        :'payment_collection' => :'ReservationPaymentCollection'
+        :'payment_collection' => :'ReservationPaymentCollection',
+        :'capabilities' => :'ReservationActionCapabilities'
       }
     end
 
@@ -256,7 +261,7 @@ module Repull
         :'rate_plan',
         :'sales_channel',
         :'extra_beds',
-        :'payment_collection'
+        :'payment_collection',
       ])
     end
 
@@ -459,6 +464,10 @@ module Repull
       if attributes.key?(:'payment_collection')
         self.payment_collection = attributes[:'payment_collection']
       end
+
+      if attributes.key?(:'capabilities')
+        self.capabilities = attributes[:'capabilities']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -640,7 +649,8 @@ module Repull
           promotions == o.promotions &&
           extra_beds == o.extra_beds &&
           special_requests == o.special_requests &&
-          payment_collection == o.payment_collection
+          payment_collection == o.payment_collection &&
+          capabilities == o.capabilities
     end
 
     # @see the `==` method
@@ -652,7 +662,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [account, id, listing_id, listing_name, guest_id, check_in, check_out, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, status, status_detail, pending_reason, respond_by, source, platform, confirmation_code, unit, pms_reservation_id, access_codes, suggested_door_code, primary_guest, occupancy, financials, total_price, currency, guest_details, created_at, updated_at, booked_at, guest_name, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection].hash
+      [account, id, listing_id, listing_name, guest_id, check_in, check_out, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, status, status_detail, pending_reason, respond_by, source, platform, confirmation_code, unit, pms_reservation_id, access_codes, suggested_door_code, primary_guest, occupancy, financials, total_price, currency, guest_details, created_at, updated_at, booked_at, guest_name, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection, capabilities].hash
     end
 
     # Builds the object from hash

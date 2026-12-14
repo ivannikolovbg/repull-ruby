@@ -15,8 +15,13 @@ require 'time'
 
 module Repull
   class UpdateAirbnbBookingSettings200ResponseData < ApiModelBase
-    # Which upstream groups this request wrote.
+    # Which upstream groups this request wrote. `propertyAttributes` is the Airbnb property of a grouped listing.
     attr_accessor :applied
+
+    attr_accessor :applied_to
+
+    # The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`. For a grouped listing the property owns check-in/out, Instant Book and the cancellation policy, and they are the same for every room.
+    attr_accessor :airbnb_property_id
 
     attr_accessor :settings
 
@@ -46,6 +51,8 @@ module Repull
     def self.attribute_map
       {
         :'applied' => :'applied',
+        :'applied_to' => :'appliedTo',
+        :'airbnb_property_id' => :'airbnbPropertyId',
         :'settings' => :'settings'
       }
     end
@@ -64,13 +71,16 @@ module Repull
     def self.openapi_types
       {
         :'applied' => :'Array<String>',
-        :'settings' => :'GetAirbnbBookingSettings200ResponseData'
+        :'applied_to' => :'UpdateAirbnbBookingSettings200ResponseDataAppliedTo',
+        :'airbnb_property_id' => :'String',
+        :'settings' => :'UpdateAirbnbBookingSettings200ResponseDataSettings'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'airbnb_property_id',
       ])
     end
 
@@ -96,6 +106,14 @@ module Repull
         end
       else
         self.applied = nil
+      end
+
+      if attributes.key?(:'applied_to')
+        self.applied_to = attributes[:'applied_to']
+      end
+
+      if attributes.key?(:'airbnb_property_id')
+        self.airbnb_property_id = attributes[:'airbnb_property_id']
       end
 
       if attributes.key?(:'settings')
@@ -146,6 +164,8 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           applied == o.applied &&
+          applied_to == o.applied_to &&
+          airbnb_property_id == o.airbnb_property_id &&
           settings == o.settings
     end
 
@@ -158,7 +178,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [applied, settings].hash
+      [applied, applied_to, airbnb_property_id, settings].hash
     end
 
     # Builds the object from hash

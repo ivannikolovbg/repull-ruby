@@ -14,9 +14,9 @@ require 'date'
 require 'time'
 
 module Repull
-  # The hotel the listing belongs to: a hotel PMS hotel (Cloudbeds, Mews) or a Booking.com property with several room types or rooms. `null` for a standalone home. `GET /v1/hotels/{id}` lists its room types.
+  # The hotel the listing belongs to: a hotel PMS hotel (Cloudbeds, Mews), a Booking.com property with several room types or rooms, or an Airbnb property the listing is grouped into. `null` for a standalone home. `GET /v1/hotels/{id}` lists its room types.
   class ListingHotel < ApiModelBase
-    # A Repull hotel id, or `booking:<hotelId>` for a Booking.com property.
+    # A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property (listings Airbnb grouped by host and address).
     attr_accessor :id
 
     attr_accessor :name
@@ -121,7 +121,7 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
-      source_validator = EnumAttributeValidator.new('String', ["pms", "booking"])
+      source_validator = EnumAttributeValidator.new('String', ["pms", "booking", "airbnb"])
       return false unless source_validator.valid?(@source)
       true
     end
@@ -129,7 +129,7 @@ module Repull
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] source Object to be assigned
     def source=(source)
-      validator = EnumAttributeValidator.new('String', ["pms", "booking"])
+      validator = EnumAttributeValidator.new('String', ["pms", "booking", "airbnb"])
       unless validator.valid?(source)
         fail ArgumentError, "invalid value for \"source\", must be one of #{validator.allowable_values}."
       end

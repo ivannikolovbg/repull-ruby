@@ -40,6 +40,9 @@ module Repull
     # Lifecycle status — typically `confirmed`, `cancelled`, `pending`, `inquiry`.
     attr_accessor :status
 
+    # On a `cancelled` reservation: how it ended, as `Reservation.statusDetail` — including `no_show` (a reported no-show) and `cancelled_invalid_card` (cancelled because the card was invalid). Absent otherwise.
+    attr_accessor :status_detail
+
     # Cancellation policy the booking was made under, **verbatim from the source channel** — not normalised, because the codes do not mean the same thing across channels.  - Airbnb, Vrbo, direct and owner bookings carry a named code: `flexible`, `moderate`, `firm_14`, `strict_14_with_grace_period`, `better_strict_with_grace_period`, `super_strict_30`, `super_strict_60`, `tiered_pricing_non_refundable`, `long_term_flexible`, `flexible_new`. - **Booking.com carries its numeric policy id as a string** (`\"1\"`, `\"74\"`, `\"121\"`). It is not self-describing — resolve it against the property's policy set on Booking.com.  `null` when the channel supplied none (iCal-imported bookings, some legacy direct rows).
     attr_accessor :cancellation_policy
 
@@ -90,6 +93,7 @@ module Repull
         :'checkin_date' => :'checkinDate',
         :'checkout_date' => :'checkoutDate',
         :'status' => :'status',
+        :'status_detail' => :'statusDetail',
         :'cancellation_policy' => :'cancellationPolicy',
         :'check_in_time' => :'checkInTime',
         :'check_out_time' => :'checkOutTime',
@@ -127,6 +131,7 @@ module Repull
         :'checkin_date' => :'Date',
         :'checkout_date' => :'Date',
         :'status' => :'String',
+        :'status_detail' => :'String',
         :'cancellation_policy' => :'String',
         :'check_in_time' => :'String',
         :'check_out_time' => :'String',
@@ -222,6 +227,10 @@ module Repull
         self.status = attributes[:'status']
       else
         self.status = nil
+      end
+
+      if attributes.key?(:'status_detail')
+        self.status_detail = attributes[:'status_detail']
       end
 
       if attributes.key?(:'cancellation_policy')
@@ -429,6 +438,7 @@ module Repull
           checkin_date == o.checkin_date &&
           checkout_date == o.checkout_date &&
           status == o.status &&
+          status_detail == o.status_detail &&
           cancellation_policy == o.cancellation_policy &&
           check_in_time == o.check_in_time &&
           check_out_time == o.check_out_time &&
@@ -453,7 +463,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, uid, channel, listing_id, customer_id, checkin_date, checkout_date, status, cancellation_policy, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection].hash
+      [id, uid, channel, listing_id, customer_id, checkin_date, checkout_date, status, status_detail, cancellation_policy, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection].hash
     end
 
     # Builds the object from hash

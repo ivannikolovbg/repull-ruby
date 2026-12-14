@@ -40,6 +40,8 @@ module Repull
 
     attr_accessor :pms
 
+    attr_accessor :stay_change
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -53,7 +55,8 @@ module Repull
         :'status' => :'status',
         :'updated_at' => :'updatedAt',
         :'changed' => :'changed',
-        :'pms' => :'pms'
+        :'pms' => :'pms',
+        :'stay_change' => :'stayChange'
       }
     end
 
@@ -80,7 +83,8 @@ module Repull
         :'status' => :'String',
         :'updated_at' => :'Time',
         :'changed' => :'Array<String>',
-        :'pms' => :'ReservationPmsOutcome'
+        :'pms' => :'ReservationPmsOutcome',
+        :'stay_change' => :'ReservationUpdateResponseStayChange'
       }
     end
 
@@ -159,6 +163,10 @@ module Repull
       if attributes.key?(:'pms')
         self.pms = attributes[:'pms']
       end
+
+      if attributes.key?(:'stay_change')
+        self.stay_change = attributes[:'stay_change']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -191,7 +199,8 @@ module Repull
           status == o.status &&
           updated_at == o.updated_at &&
           changed == o.changed &&
-          pms == o.pms
+          pms == o.pms &&
+          stay_change == o.stay_change
     end
 
     # @see the `==` method
@@ -203,7 +212,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, confirmation_code, listing_id, check_in, check_out, check_in_time, check_out_time, status, updated_at, changed, pms].hash
+      [id, confirmation_code, listing_id, check_in, check_out, check_in_time, check_out_time, status, updated_at, changed, pms, stay_change].hash
     end
 
     # Builds the object from hash

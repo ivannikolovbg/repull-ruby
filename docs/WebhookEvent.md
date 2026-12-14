@@ -47,6 +47,7 @@ Repull::WebhookEvent.openapi_one_of
 #   :'ReservationAlterationCreatedEvent',
 #   :'ReservationAlterationRespondedEvent',
 #   :'ReservationCancelledEvent',
+#   :'ReservationCardStatusChangedEvent',
 #   :'ReservationCreatedEvent',
 #   :'ReservationMessageReactionEvent',
 #   :'ReservationMessageReadEvent',
@@ -121,6 +122,7 @@ Repull::WebhookEvent.openapi_discriminator_mapping
 #   :'reservation.alteration.created' => :'ReservationAlterationCreatedEvent',
 #   :'reservation.alteration.responded' => :'ReservationAlterationRespondedEvent',
 #   :'reservation.cancelled' => :'ReservationCancelledEvent',
+#   :'reservation.card.status_changed' => :'ReservationCardStatusChangedEvent',
 #   :'reservation.created' => :'ReservationCreatedEvent',
 #   :'reservation.message.reaction' => :'ReservationMessageReactionEvent',
 #   :'reservation.message.read' => :'ReservationMessageReadEvent',
@@ -194,6 +196,7 @@ Repull::WebhookEvent.build(data_that_doesnt_match)
 - `ReservationAlterationCreatedEvent`
 - `ReservationAlterationRespondedEvent`
 - `ReservationCancelledEvent`
+- `ReservationCardStatusChangedEvent`
 - `ReservationCreatedEvent`
 - `ReservationMessageReactionEvent`
 - `ReservationMessageReadEvent`

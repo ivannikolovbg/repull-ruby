@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # Payload for `reservation.cancelled`. A reservation was cancelled by the guest, host, or platform. `data.object` reflects the post-cancel snapshot (status will be `cancelled`); top-level fields capture cancellation metadata.
+  # Payload for `reservation.cancelled`. A reservation was cancelled by the guest, host, or platform. `data.object` reflects the post-cancel snapshot (status will be `cancelled`, `statusDetail` how it ended); top-level fields capture cancellation metadata. A reported no-show or a cancel for an invalid card arrives with `cancelledIn: \"channel\"` and `object.statusDetail` `no_show` / `cancelled_invalid_card`.
   class ReservationCancelledPayload < ApiModelBase
     attr_accessor :object
 

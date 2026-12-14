@@ -27,6 +27,12 @@ module Repull
 
     attr_accessor :directions
 
+    # The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`.
+    attr_accessor :airbnb_property_id
+
+    # The fields read live from the Airbnb property (grouped listings only). Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
+    attr_accessor :property_fields
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -35,7 +41,9 @@ module Repull
         :'lat' => :'lat',
         :'lng' => :'lng',
         :'show_exact_location' => :'showExactLocation',
-        :'directions' => :'directions'
+        :'directions' => :'directions',
+        :'airbnb_property_id' => :'airbnbPropertyId',
+        :'property_fields' => :'propertyFields'
       }
     end
 
@@ -57,7 +65,9 @@ module Repull
         :'lat' => :'Float',
         :'lng' => :'Float',
         :'show_exact_location' => :'Boolean',
-        :'directions' => :'String'
+        :'directions' => :'String',
+        :'airbnb_property_id' => :'String',
+        :'property_fields' => :'Array<String>'
       }
     end
 
@@ -68,7 +78,8 @@ module Repull
         :'lat',
         :'lng',
         :'show_exact_location',
-        :'directions'
+        :'directions',
+        :'airbnb_property_id',
       ])
     end
 
@@ -111,6 +122,16 @@ module Repull
       if attributes.key?(:'directions')
         self.directions = attributes[:'directions']
       end
+
+      if attributes.key?(:'airbnb_property_id')
+        self.airbnb_property_id = attributes[:'airbnb_property_id']
+      end
+
+      if attributes.key?(:'property_fields')
+        if (value = attributes[:'property_fields']).is_a?(Array)
+          self.property_fields = value
+        end
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -138,7 +159,9 @@ module Repull
           lat == o.lat &&
           lng == o.lng &&
           show_exact_location == o.show_exact_location &&
-          directions == o.directions
+          directions == o.directions &&
+          airbnb_property_id == o.airbnb_property_id &&
+          property_fields == o.property_fields
     end
 
     # @see the `==` method
@@ -150,7 +173,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [address, address_editable, lat, lng, show_exact_location, directions].hash
+      [address, address_editable, lat, lng, show_exact_location, directions, airbnb_property_id, property_fields].hash
     end
 
     # Builds the object from hash

@@ -37,6 +37,9 @@ module Repull
 
     attr_accessor :guest
 
+    # Booking.com bookings (Smart Pay at Property): Booking.com's view of the guest's card. `verified` — the card checked out; `check_failed` — Booking.com's first card check failed; `invalid` — the card was reported or found invalid; `pending_update` — the guest was asked for a new card and has not given one; `unknown` — Booking.com could not tell. `null` on every other channel, and on a Booking.com booking until Booking.com reports one. When it changes, `reservation.card.status_changed` fires.
+    attr_accessor :card_status
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -47,7 +50,8 @@ module Repull
         :'free_cancellation_until' => :'freeCancellationUntil',
         :'rate_plan' => :'ratePlan',
         :'host' => :'host',
-        :'guest' => :'guest'
+        :'guest' => :'guest',
+        :'card_status' => :'cardStatus'
       }
     end
 
@@ -71,7 +75,8 @@ module Repull
         :'free_cancellation_until' => :'Time',
         :'rate_plan' => :'ReservationFinancialsRatePlan',
         :'host' => :'ReservationHostFinancials',
-        :'guest' => :'ReservationGuestFinancials'
+        :'guest' => :'ReservationGuestFinancials',
+        :'card_status' => :'String'
       }
     end
 
@@ -83,6 +88,7 @@ module Repull
         :'payment_status',
         :'free_cancellation_until',
         :'rate_plan',
+        :'card_status'
       ])
     end
 
@@ -133,6 +139,10 @@ module Repull
       if attributes.key?(:'guest')
         self.guest = attributes[:'guest']
       end
+
+      if attributes.key?(:'card_status')
+        self.card_status = attributes[:'card_status']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -162,7 +172,8 @@ module Repull
           free_cancellation_until == o.free_cancellation_until &&
           rate_plan == o.rate_plan &&
           host == o.host &&
-          guest == o.guest
+          guest == o.guest &&
+          card_status == o.card_status
     end
 
     # @see the `==` method
@@ -174,7 +185,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [total_price, currency, payment_status, cancellation_policy, free_cancellation_until, rate_plan, host, guest].hash
+      [total_price, currency, payment_status, cancellation_policy, free_cancellation_until, rate_plan, host, guest, card_status].hash
     end
 
     # Builds the object from hash

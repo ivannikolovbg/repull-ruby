@@ -24,11 +24,16 @@ module Repull
     # Descriptions only — the locale written.
     attr_accessor :locale
 
-    # Fields that were applied.
+    # Fields that were applied — on the listing or, for a grouped listing, on its property (see `appliedTo`).
     attr_accessor :written
 
     # Fields you sent that Airbnb refused to change. Not retryable — the content is managed on Airbnb.
     attr_accessor :blocked_fields
+
+    attr_accessor :applied_to
+
+    # The Airbnb property the listing is grouped into, else `null`.
+    attr_accessor :airbnb_property_id
 
     # Present only when `blockedFields` is non-empty: what was not applied.
     attr_accessor :message
@@ -47,6 +52,8 @@ module Repull
         :'locale' => :'locale',
         :'written' => :'written',
         :'blocked_fields' => :'blockedFields',
+        :'applied_to' => :'appliedTo',
+        :'airbnb_property_id' => :'airbnbPropertyId',
         :'message' => :'message',
         :'fix' => :'fix',
         :'result' => :'result'
@@ -71,6 +78,8 @@ module Repull
         :'locale' => :'String',
         :'written' => :'Array<String>',
         :'blocked_fields' => :'Array<String>',
+        :'applied_to' => :'AirbnbContentWriteResponseAppliedTo',
+        :'airbnb_property_id' => :'String',
         :'message' => :'String',
         :'fix' => :'String',
         :'result' => :'Hash<String, Object>'
@@ -80,6 +89,7 @@ module Repull
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'airbnb_property_id',
       ])
     end
 
@@ -127,6 +137,14 @@ module Repull
         end
       else
         self.blocked_fields = nil
+      end
+
+      if attributes.key?(:'applied_to')
+        self.applied_to = attributes[:'applied_to']
+      end
+
+      if attributes.key?(:'airbnb_property_id')
+        self.airbnb_property_id = attributes[:'airbnb_property_id']
       end
 
       if attributes.key?(:'message')
@@ -214,6 +232,8 @@ module Repull
           locale == o.locale &&
           written == o.written &&
           blocked_fields == o.blocked_fields &&
+          applied_to == o.applied_to &&
+          airbnb_property_id == o.airbnb_property_id &&
           message == o.message &&
           fix == o.fix &&
           result == o.result
@@ -228,7 +248,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_id, airbnb_listing_id, locale, written, blocked_fields, message, fix, result].hash
+      [listing_id, airbnb_listing_id, locale, written, blocked_fields, applied_to, airbnb_property_id, message, fix, result].hash
     end
 
     # Builds the object from hash
