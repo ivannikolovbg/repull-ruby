@@ -822,6 +822,184 @@
           }
         }
       },
+      "ReservationBookingRatePlan": {
+        "type": "object",
+        "description": "The rate plan the booking was sold on, with the inclusions the channel lists for it.",
+        "required": [
+          "id",
+          "name",
+          "benefits"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The channel's rate plan id.",
+            "example": "9589912"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Rate plan name as the channel shows it.",
+            "example": "Breakfast"
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the rate includes, as the channel names it (e.g. `Breakfast`, `Free WiFi`). `[]` when the channel lists none.",
+            "example": [
+              "Breakfast",
+              "Free WiFi"
+            ]
+          }
+        }
+      },
+      "ReservationSalesChannel": {
+        "type": "object",
+        "description": "The channel's own sales sub-channel the booking came through \u2014 for example its mobile app, or a member-only or wholesale rate channel. This is not the platform: the platform is `source`.",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The channel's id for the sales sub-channel.",
+            "example": "2"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Its name as the channel shows it.",
+            "example": "Mobile"
+          }
+        }
+      },
+      "ReservationPromotion": {
+        "type": "object",
+        "description": "A promotion the channel applied to the booking.",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The channel's promotion id.",
+            "example": "555123"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Promotion name as the channel shows it.",
+            "example": "Early Bird 20%"
+          }
+        }
+      },
+      "ReservationExtraBeds": {
+        "type": "object",
+        "description": "Extra beds booked with the stay.",
+        "required": [
+          "count",
+          "charge"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of extra beds booked.",
+            "example": 1
+          },
+          "charge": {
+            "type": "object",
+            "nullable": true,
+            "description": "What the extra beds cost for the whole stay. `null` when the channel did not state a charge.",
+            "required": [
+              "amount",
+              "currency"
+            ],
+            "properties": {
+              "amount": {
+                "type": "number",
+                "description": "Total for the stay.",
+                "example": 20
+              },
+              "currency": {
+                "type": "string",
+                "nullable": true,
+                "description": "ISO 4217 currency code.",
+                "example": "EUR"
+              }
+            }
+          }
+        }
+      },
+      "ReservationVirtualCard": {
+        "type": "object",
+        "description": "Summary of the virtual card the channel issued to pay the property. The full card number and security code are never returned. A field is `null` when the channel did not share it \u2014 a card can be known to exist while its details are not.",
+        "required": [
+          "last4",
+          "brand",
+          "activatesOn",
+          "expiresOn"
+        ],
+        "properties": {
+          "last4": {
+            "type": "string",
+            "nullable": true,
+            "description": "Last 4 digits of the card number.",
+            "example": "4444"
+          },
+          "brand": {
+            "type": "string",
+            "nullable": true,
+            "description": "Card brand as the channel reports it.",
+            "example": "Mastercard"
+          },
+          "activatesOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "First day the card can be charged (YYYY-MM-DD).",
+            "example": "2027-02-12"
+          },
+          "expiresOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Last day the card can be charged (YYYY-MM-DD).",
+            "example": "2027-02-28"
+          }
+        }
+      },
+      "ReservationPaymentCollection": {
+        "type": "object",
+        "description": "Who collects the guest's payment for this booking.",
+        "required": [
+          "collectedBy",
+          "virtualCard"
+        ],
+        "properties": {
+          "collectedBy": {
+            "type": "string",
+            "description": "`channel`: the channel takes the guest's money and pays the property (by bank transfer or a virtual card). `property`: the guest pays the property directly.",
+            "example": "channel"
+          },
+          "virtualCard": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReservationVirtualCard"
+              }
+            ],
+            "nullable": true,
+            "description": "The virtual card the channel pays the property with. `null` when payment is not by virtual card."
+          }
+        }
+      },
       "Reservation": {
         "type": "object",
         "description": "A booking/reservation from a connected PMS. Identical shape between list-row (`GET /v1/reservations`) and detail (`GET /v1/reservations/{id}`) \u2014 SDK consumers can use the same type for both.\n\nThe canonical (post-2026-05) shape uses nested `primaryGuest`, `occupancy`, `financials` blocks. The legacy flat fields (`guestId`, `totalPrice`, `currency`, `guestDetails`) remain populated for back-compat and are marked `deprecated` here. New consumers should read from the nested blocks; existing consumers continue to work unchanged.",
@@ -1036,6 +1214,60 @@
             "type": "string",
             "nullable": true,
             "description": "Pre-resolved display name (`firstName lastName`) from the joined guest row. Undefined when no first name is available."
+          },
+          "ratePlan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReservationBookingRatePlan"
+              }
+            ],
+            "nullable": true,
+            "description": "The rate plan the booking was sold on, with what it includes. `null` when the channel did not state it. Filled for Booking.com reservations that carry their rate plan (`benefits` is then `[]`). `financials.ratePlan` keeps serving the id and name."
+          },
+          "salesChannel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReservationSalesChannel"
+              }
+            ],
+            "nullable": true,
+            "description": "The channel's own sales sub-channel the booking came through (e.g. its mobile app). Not the platform \u2014 that is `source`. `null` when the channel does not report one."
+          },
+          "promotions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReservationPromotion"
+            },
+            "description": "Promotions the channel applied to the booking. `[]` when none were applied or the channel does not report them. For the discount amounts see `financials.host.discounts`."
+          },
+          "extraBeds": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReservationExtraBeds"
+              }
+            ],
+            "nullable": true,
+            "description": "Extra beds booked with the stay, and their charge. `null` when none were booked or the channel does not report them."
+          },
+          "specialRequests": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The guest's special requests as separate items (e.g. `Non-smoking room`, `Late check-in`), when the channel sends them as a list. `[]` otherwise. Free-text remarks stay in `guestNotes`.",
+            "example": [
+              "Non-smoking room",
+              "Late check-in"
+            ]
+          },
+          "paymentCollection": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReservationPaymentCollection"
+              }
+            ],
+            "nullable": true,
+            "description": "Who collects the guest's payment, and the virtual card the channel pays with. Filled for Booking.com reservations (Payments by Booking.com or a virtual card \u2192 `channel`; paid to the property \u2192 `property`; Booking.com does not share the card's details, so a virtual card's fields are `null`). `null` when the channel did not state it."
           }
         },
         "required": [
@@ -1933,7 +2165,7 @@
                 "$ref": "#/components/schemas/ConnectionAction"
               }
             ],
-            "description": "Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` \u2014 Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. Booking.com Extranet and Vrbo: `reason: import_incomplete` when the login is signed in but its latest import stopped (completed `partial`, `failed`, or no progress for an hour). Resume it with `POST /v1/connections/{id}/imports` or send the host to `fixUrl`; no new sign-in is needed. `null` when no action is pending."
+            "description": "Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` \u2014 Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. Booking.com Extranet: `reason: reconnect_required` while Booking.com refuses the user's sign-in; `fixUrl` opens a screen with the user's login to sign in once at Booking.com, or to invite a new user. Booking.com Extranet and Vrbo: `reason: import_incomplete` when the login is signed in but its latest import stopped (completed `partial`, `failed`, or no progress for an hour). Resume it with `POST /v1/connections/{id}/imports` or send the host to `fixUrl`; no new sign-in is needed. `null` when no action is pending."
           },
           "fixUrl": {
             "type": "string",
@@ -3522,6 +3754,56 @@
             "nullable": true,
             "description": "The inquiry this booking came from (`GET /v1/inquiries`), when the guest asked before booking. When an inquiry turns into a booking, `inquiry.updated` fires with `status: \"booked\"` and this reservation's id. `null` for bookings with no inquiry.",
             "example": "25173"
+          },
+          "ratePlan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReservationBookingRatePlan"
+              }
+            ],
+            "nullable": true,
+            "description": "Same as `ratePlan` on `GET /v1/reservations/{id}`."
+          },
+          "salesChannel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReservationSalesChannel"
+              }
+            ],
+            "nullable": true,
+            "description": "Same as `salesChannel` on `GET /v1/reservations/{id}`."
+          },
+          "promotions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReservationPromotion"
+            },
+            "description": "Same as `promotions` on `GET /v1/reservations/{id}`."
+          },
+          "extraBeds": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReservationExtraBeds"
+              }
+            ],
+            "nullable": true,
+            "description": "Same as `extraBeds` on `GET /v1/reservations/{id}`."
+          },
+          "specialRequests": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Same as `specialRequests` on `GET /v1/reservations/{id}`."
+          },
+          "paymentCollection": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReservationPaymentCollection"
+              }
+            ],
+            "nullable": true,
+            "description": "Same as `paymentCollection` on `GET /v1/reservations/{id}`."
           }
         }
       },
@@ -25501,7 +25783,7 @@
       "get": {
         "operationId": "list_connections",
         "summary": "List PMS/OTA connections",
-        "description": "Returns every PMS and OTA connection in the workspace, each with its `status`.\n\n**Account ids.** `externalAccountId` is the platform's own account id (Airbnb host id, Booking.com hotel id, the Booking.com account id behind an Extranet login, the PMS account id; `null` when the platform does not give us one) and `id` is our connection record, the `X-Account-Id`.\n\n**Access level.** Every connection carries `accessType`: `read_only`, `messaging` or `full_access`, or `null` when unknown. Airbnb: the tier the host's token was granted with. Vrbo: bookings and messages only (`messaging`) or with the calendar push (`full_access`). Booking.com: always `full_access`. Booking.com Extranet: always `messaging` (reads reservations, messages and reviews and replies; never writes rates or availability). PMS: `read_only` when every write-policy switch is off, else `full_access`. See the `ConnectionAccessType` schema.\n\n**One entry per Booking.com Extranet login.** Each Booking.com account that invites the Repull user connects as its own login, with its own `externalAccountId` \u2014 the Booking.com account id (handle `booking_extranet:{externalAccountId}`). A new login adds an entry next to the existing ones and never replaces them. Each login is its own connection with its own `id` (the `X-Account-Id`, and `account.id` in webhooks), and each login's listings, reservations, conversations and reviews stay under its own account (filter them with `?account=booking_extranet:{externalAccountId}`).\n\n**Spot connections that need attention.** A connection whose `status` is not `active` may need the host to do something before it works \u2014 most commonly a Booking.com Extranet connection where the invited user was granted only partial access (`status: \"needs_permissions\"`). A Smoobu connection still on a legacy single API key carries `action.reason: \"reauth_required\"` while its `status` is `active`: Smoobu stops accepting those keys on October 31, 2026, and `fixUrl` opens the form for a new API key + secret (the connection id stays the same). A Booking.com Extranet login whose rooms are imported but none matched to a listing carries `action.reason: \"needs_mapping\"` while its `status` is `active`: nothing syncs until the host maps the rooms, and `fixUrl` opens the room-mapping step. A Booking.com Extranet or Vrbo login that is signed in but whose latest import stopped (completed `partial`, `failed`, or no progress for an hour) carries `action.reason: \"import_incomplete\"`: resume it with `POST /v1/connections/{id}/imports`, or send the host to `fixUrl`, which opens a Resume import screen. Neither needs a new sign-in or invite. These connections carry two extra fields:\n\n- `action` \u2014 `{ required: true, reason, message }`. `reason` is a stable machine code (`needs_permissions`, `needs_mapping`, `reauth_required`, `import_incomplete`); `message` is a host-facing one-liner describing what to do.\n- `fixUrl` \u2014 a durable link that reopens the hosted Connect flow **bound to that account, on the fix screen** (e.g. \"grant full access\" + a Re-check button). It is safe to store and show in your own dashboard.\n\n**Self-serve repair:** when `action.required` is true, surface a \"Fix\" button that opens `fixUrl` in a new tab (or embed it). The host resolves the issue (e.g. grants the user full access in Booking.com) and clicks Re-check; the import finishes on its own and the connection flips back to `active` \u2014 no re-invite, no support ticket. Poll this endpoint (or read it after the host returns) to confirm `action` has cleared.",
+        "description": "Returns every PMS and OTA connection in the workspace, each with its `status`.\n\n**Account ids.** `externalAccountId` is the platform's own account id (Airbnb host id, Booking.com hotel id, the Booking.com account id behind an Extranet login, the PMS account id; `null` when the platform does not give us one) and `id` is our connection record, the `X-Account-Id`.\n\n**Access level.** Every connection carries `accessType`: `read_only`, `messaging` or `full_access`, or `null` when unknown. Airbnb: the tier the host's token was granted with. Vrbo: bookings and messages only (`messaging`) or with the calendar push (`full_access`). Booking.com: always `full_access`. Booking.com Extranet: always `messaging` (reads reservations, messages and reviews and replies; never writes rates or availability). PMS: `read_only` when every write-policy switch is off, else `full_access`. See the `ConnectionAccessType` schema.\n\n**One entry per Booking.com Extranet login.** Each Booking.com account that invites the Repull user connects as its own login, with its own `externalAccountId` \u2014 the Booking.com account id (handle `booking_extranet:{externalAccountId}`). A new login adds an entry next to the existing ones and never replaces them. Each login is its own connection with its own `id` (the `X-Account-Id`, and `account.id` in webhooks), and each login's listings, reservations, conversations and reviews stay under its own account (filter them with `?account=booking_extranet:{externalAccountId}`).\n\n**Spot connections that need attention.** A connection whose `status` is not `active` may need the host to do something before it works \u2014 most commonly a Booking.com Extranet connection where the invited user was granted only partial access (`status: \"needs_permissions\"`). A Smoobu connection still on a legacy single API key carries `action.reason: \"reauth_required\"` while its `status` is `active`: Smoobu stops accepting those keys on October 31, 2026, and `fixUrl` opens the form for a new API key + secret (the connection id stays the same). A Booking.com Extranet login whose rooms are imported but none matched to a listing carries `action.reason: \"needs_mapping\"` while its `status` is `active`: nothing syncs until the host maps the rooms, and `fixUrl` opens the room-mapping step. A Booking.com Extranet or Vrbo login that is signed in but whose latest import stopped (completed `partial`, `failed`, or no progress for an hour) carries `action.reason: \"import_incomplete\"`: resume it with `POST /v1/connections/{id}/imports`, or send the host to `fixUrl`, which opens a Resume import screen. Neither needs a new sign-in or invite. A Booking.com Extranet login whose sign-in Booking.com refuses (\"Sign in failed, please try again later\") carries `action.reason: \"reconnect_required\"`: `fixUrl` opens a screen with the user's login, where the host signs in once at Booking.com (this often unblocks it, and then the connection continues on its own) or invites a new user if Booking.com refuses them too. These connections carry two extra fields:\n\n- `action` \u2014 `{ required: true, reason, message }`. `reason` is a stable machine code (`needs_permissions`, `needs_mapping`, `reauth_required`, `reconnect_required`, `import_incomplete`); `message` is a host-facing one-liner describing what to do.\n- `fixUrl` \u2014 a durable link that reopens the hosted Connect flow **bound to that account, on the fix screen** (e.g. \"grant full access\" + a Re-check button). It is safe to store and show in your own dashboard.\n\n**Self-serve repair:** when `action.required` is true, surface a \"Fix\" button that opens `fixUrl` in a new tab (or embed it). The host resolves the issue (e.g. grants the user full access in Booking.com) and clicks Re-check; the import finishes on its own and the connection flips back to `active` \u2014 no re-invite, no support ticket. Poll this endpoint (or read it after the host returns) to confirm `action` has cleared.",
         "tags": [
           "Connect"
         ],
@@ -46804,7 +47086,7 @@
       "post": {
         "operationId": "startConnectionImport",
         "summary": "Start or resume an import of a connection",
-        "description": "Start an import of a connected account now. Airbnb and PMS connections (Hostaway, Guesty, Smoobu, Tokeet, Cloudbeds, Mews, Lodgify, OwnerRez, Hospitable and the other PMSs Repull connects) take two scopes:\n\n**`full`** \u2014 the import that runs when an account is first connected, again. Airbnb: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. PMS: listings, reservations and calendars. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).\n\n**`listings`** \u2014 picks up listings you've added on Airbnb or in your PMS since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On an Airbnb full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. On a PMS connection, when new properties come in, their reservations are imported too. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb and PMS account (on a PMS, new properties only), and when an Airbnb host reconnects. A booking on a PMS property Repull has not imported yet also brings that property in at once.\n\nWith no body, Repull chooses: `full` for an account that has never fully imported, `listings` otherwise.\n\nNew listings obey your plan's active-listing limit: past it they arrive inactive (not billed) and you can activate them with `PATCH /v1/listings/{id}`; on Airbnb an unlisted property also arrives inactive. Existing listings keep their status.\n\nEvery scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A new request also replaces such an import itself (`replacedImportId`).\n\nAirbnb and PMS: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.\n\n**Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:\n\n- `202`, `status: \"queued\"`: the last import stopped (it completed `partial`, `failed`, or made no progress for an hour) or none ran, and the import is running again. `importId` is the run (the same id as the stalled run when it was resumed in place), and `replacedImportId` is the earlier run it takes over from.\n- `200`, `status: \"running\"`: an import is running and progressing. Nothing new was started; `importId` is that run.\n- `200`, `status: \"up_to_date\"`: the latest import finished in full. There is nothing to resume.\n- `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.\n\n`scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).",
+        "description": "Start an import of a connected account now. Airbnb and PMS connections (Hostaway, Guesty, Smoobu, Tokeet, Cloudbeds, Mews, Lodgify, OwnerRez, Hospitable and the other PMSs Repull connects) take two scopes:\n\n**`full`** \u2014 the import that runs when an account is first connected, again. Airbnb: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. PMS: listings, reservations and calendars. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).\n\n**`listings`** \u2014 picks up listings you've added on Airbnb or in your PMS since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On an Airbnb full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. On a PMS connection, when new properties come in, their reservations are imported too. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb and PMS account (on a PMS, new properties only), and when an Airbnb host reconnects. A booking on a PMS property Repull has not imported yet also brings that property in at once.\n\nWith no body, Repull chooses: `full` for an account that has never fully imported, `listings` otherwise.\n\nNew listings obey your plan's active-listing limit: past it they arrive inactive (not billed) and you can activate them with `PATCH /v1/listings/{id}`; on Airbnb an unlisted property also arrives inactive. Existing listings keep their status.\n\nEvery scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A new request also replaces such an import itself (`replacedImportId`).\n\nAirbnb and PMS: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.\n\n**Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:\n\n- `202`, `status: \"queued\"`: the last import stopped (it completed `partial`, `failed`, or made no progress for an hour) or none ran, and the import is running again. `importId` is the run (the same id as the stalled run when it was resumed in place), and `replacedImportId` is the earlier run it takes over from.\n- `200`, `status: \"running\"`: an import is running and progressing. Nothing new was started; `importId` is that run.\n- `200`, `status: \"up_to_date\"`: the latest import finished in full. There is nothing to resume.\n- `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`. When Booking.com refuses the Extranet user's sign-in, the error also carries that link as `fixUrl`, and the connection's `action` (`reason: \"reconnect_required\"`).\n\n`scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).",
         "tags": [
           "Connections"
         ],

@@ -115,6 +115,24 @@ module Repull
     # Pre-resolved display name (`firstName lastName`) from the joined guest row. Undefined when no first name is available.
     attr_accessor :guest_name
 
+    # The rate plan the booking was sold on, with what it includes. `null` when the channel did not state it. Filled for Booking.com reservations that carry their rate plan (`benefits` is then `[]`). `financials.ratePlan` keeps serving the id and name.
+    attr_accessor :rate_plan
+
+    # The channel's own sales sub-channel the booking came through (e.g. its mobile app). Not the platform — that is `source`. `null` when the channel does not report one.
+    attr_accessor :sales_channel
+
+    # Promotions the channel applied to the booking. `[]` when none were applied or the channel does not report them. For the discount amounts see `financials.host.discounts`.
+    attr_accessor :promotions
+
+    # Extra beds booked with the stay, and their charge. `null` when none were booked or the channel does not report them.
+    attr_accessor :extra_beds
+
+    # The guest's special requests as separate items (e.g. `Non-smoking room`, `Late check-in`), when the channel sends them as a list. `[]` otherwise. Free-text remarks stay in `guestNotes`.
+    attr_accessor :special_requests
+
+    # Who collects the guest's payment, and the virtual card the channel pays with. Filled for Booking.com reservations (Payments by Booking.com or a virtual card → `channel`; paid to the property → `property`; Booking.com does not share the card's details, so a virtual card's fields are `null`). `null` when the channel did not state it.
+    attr_accessor :payment_collection
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -151,7 +169,13 @@ module Repull
         :'created_at' => :'createdAt',
         :'updated_at' => :'updatedAt',
         :'booked_at' => :'bookedAt',
-        :'guest_name' => :'guestName'
+        :'guest_name' => :'guestName',
+        :'rate_plan' => :'ratePlan',
+        :'sales_channel' => :'salesChannel',
+        :'promotions' => :'promotions',
+        :'extra_beds' => :'extraBeds',
+        :'special_requests' => :'specialRequests',
+        :'payment_collection' => :'paymentCollection'
       }
     end
 
@@ -201,7 +225,13 @@ module Repull
         :'created_at' => :'Time',
         :'updated_at' => :'Time',
         :'booked_at' => :'Time',
-        :'guest_name' => :'String'
+        :'guest_name' => :'String',
+        :'rate_plan' => :'ReservationBookingRatePlan',
+        :'sales_channel' => :'ReservationSalesChannel',
+        :'promotions' => :'Array<ReservationPromotion>',
+        :'extra_beds' => :'ReservationExtraBeds',
+        :'special_requests' => :'Array<String>',
+        :'payment_collection' => :'ReservationPaymentCollection'
       }
     end
 
@@ -222,7 +252,11 @@ module Repull
         :'pms_reservation_id',
         :'access_codes',
         :'booked_at',
-        :'guest_name'
+        :'guest_name',
+        :'rate_plan',
+        :'sales_channel',
+        :'extra_beds',
+        :'payment_collection'
       ])
     end
 
@@ -396,6 +430,34 @@ module Repull
 
       if attributes.key?(:'guest_name')
         self.guest_name = attributes[:'guest_name']
+      end
+
+      if attributes.key?(:'rate_plan')
+        self.rate_plan = attributes[:'rate_plan']
+      end
+
+      if attributes.key?(:'sales_channel')
+        self.sales_channel = attributes[:'sales_channel']
+      end
+
+      if attributes.key?(:'promotions')
+        if (value = attributes[:'promotions']).is_a?(Array)
+          self.promotions = value
+        end
+      end
+
+      if attributes.key?(:'extra_beds')
+        self.extra_beds = attributes[:'extra_beds']
+      end
+
+      if attributes.key?(:'special_requests')
+        if (value = attributes[:'special_requests']).is_a?(Array)
+          self.special_requests = value
+        end
+      end
+
+      if attributes.key?(:'payment_collection')
+        self.payment_collection = attributes[:'payment_collection']
       end
     end
 
@@ -572,7 +634,13 @@ module Repull
           created_at == o.created_at &&
           updated_at == o.updated_at &&
           booked_at == o.booked_at &&
-          guest_name == o.guest_name
+          guest_name == o.guest_name &&
+          rate_plan == o.rate_plan &&
+          sales_channel == o.sales_channel &&
+          promotions == o.promotions &&
+          extra_beds == o.extra_beds &&
+          special_requests == o.special_requests &&
+          payment_collection == o.payment_collection
     end
 
     # @see the `==` method
@@ -584,7 +652,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [account, id, listing_id, listing_name, guest_id, check_in, check_out, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, status, status_detail, pending_reason, respond_by, source, platform, confirmation_code, unit, pms_reservation_id, access_codes, suggested_door_code, primary_guest, occupancy, financials, total_price, currency, guest_details, created_at, updated_at, booked_at, guest_name].hash
+      [account, id, listing_id, listing_name, guest_id, check_in, check_out, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, status, status_detail, pending_reason, respond_by, source, platform, confirmation_code, unit, pms_reservation_id, access_codes, suggested_door_code, primary_guest, occupancy, financials, total_price, currency, guest_details, created_at, updated_at, booked_at, guest_name, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection].hash
     end
 
     # Builds the object from hash

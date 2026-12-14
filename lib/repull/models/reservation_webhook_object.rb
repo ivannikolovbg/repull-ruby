@@ -61,6 +61,24 @@ module Repull
     # The inquiry this booking came from (`GET /v1/inquiries`), when the guest asked before booking. When an inquiry turns into a booking, `inquiry.updated` fires with `status: \"booked\"` and this reservation's id. `null` for bookings with no inquiry.
     attr_accessor :inquiry_id
 
+    # Same as `ratePlan` on `GET /v1/reservations/{id}`.
+    attr_accessor :rate_plan
+
+    # Same as `salesChannel` on `GET /v1/reservations/{id}`.
+    attr_accessor :sales_channel
+
+    # Same as `promotions` on `GET /v1/reservations/{id}`.
+    attr_accessor :promotions
+
+    # Same as `extraBeds` on `GET /v1/reservations/{id}`.
+    attr_accessor :extra_beds
+
+    # Same as `specialRequests` on `GET /v1/reservations/{id}`.
+    attr_accessor :special_requests
+
+    # Same as `paymentCollection` on `GET /v1/reservations/{id}`.
+    attr_accessor :payment_collection
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -78,7 +96,13 @@ module Repull
         :'guest_notes' => :'guestNotes',
         :'conversation_id' => :'conversationId',
         :'external_thread_id' => :'externalThreadId',
-        :'inquiry_id' => :'inquiryId'
+        :'inquiry_id' => :'inquiryId',
+        :'rate_plan' => :'ratePlan',
+        :'sales_channel' => :'salesChannel',
+        :'promotions' => :'promotions',
+        :'extra_beds' => :'extraBeds',
+        :'special_requests' => :'specialRequests',
+        :'payment_collection' => :'paymentCollection'
       }
     end
 
@@ -109,7 +133,13 @@ module Repull
         :'guest_notes' => :'String',
         :'conversation_id' => :'String',
         :'external_thread_id' => :'String',
-        :'inquiry_id' => :'String'
+        :'inquiry_id' => :'String',
+        :'rate_plan' => :'ReservationBookingRatePlan',
+        :'sales_channel' => :'ReservationSalesChannel',
+        :'promotions' => :'Array<ReservationPromotion>',
+        :'extra_beds' => :'ReservationExtraBeds',
+        :'special_requests' => :'Array<String>',
+        :'payment_collection' => :'ReservationPaymentCollection'
       }
     end
 
@@ -122,7 +152,11 @@ module Repull
         :'guest_notes',
         :'conversation_id',
         :'external_thread_id',
-        :'inquiry_id'
+        :'inquiry_id',
+        :'rate_plan',
+        :'sales_channel',
+        :'extra_beds',
+        :'payment_collection'
       ])
     end
 
@@ -216,6 +250,34 @@ module Repull
 
       if attributes.key?(:'inquiry_id')
         self.inquiry_id = attributes[:'inquiry_id']
+      end
+
+      if attributes.key?(:'rate_plan')
+        self.rate_plan = attributes[:'rate_plan']
+      end
+
+      if attributes.key?(:'sales_channel')
+        self.sales_channel = attributes[:'sales_channel']
+      end
+
+      if attributes.key?(:'promotions')
+        if (value = attributes[:'promotions']).is_a?(Array)
+          self.promotions = value
+        end
+      end
+
+      if attributes.key?(:'extra_beds')
+        self.extra_beds = attributes[:'extra_beds']
+      end
+
+      if attributes.key?(:'special_requests')
+        if (value = attributes[:'special_requests']).is_a?(Array)
+          self.special_requests = value
+        end
+      end
+
+      if attributes.key?(:'payment_collection')
+        self.payment_collection = attributes[:'payment_collection']
       end
     end
 
@@ -373,7 +435,13 @@ module Repull
           guest_notes == o.guest_notes &&
           conversation_id == o.conversation_id &&
           external_thread_id == o.external_thread_id &&
-          inquiry_id == o.inquiry_id
+          inquiry_id == o.inquiry_id &&
+          rate_plan == o.rate_plan &&
+          sales_channel == o.sales_channel &&
+          promotions == o.promotions &&
+          extra_beds == o.extra_beds &&
+          special_requests == o.special_requests &&
+          payment_collection == o.payment_collection
     end
 
     # @see the `==` method
@@ -385,7 +453,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, uid, channel, listing_id, customer_id, checkin_date, checkout_date, status, cancellation_policy, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id].hash
+      [id, uid, channel, listing_id, customer_id, checkin_date, checkout_date, status, cancellation_policy, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection].hash
     end
 
     # Builds the object from hash

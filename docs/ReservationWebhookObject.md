@@ -19,6 +19,12 @@
 | **conversation_id** | **String** | The conversation with this guest — pass it to &#x60;GET /v1/conversations/{id}&#x60; and &#x60;/v1/conversations/{id}/messages&#x60;. It is the same conversation from inquiry through pre-approval to the confirmed booking, and the same id the message webhooks carry, so a booking links straight to the messages that led to it. &#x60;null&#x60; when the channel has no conversation for this booking. | [optional] |
 | **external_thread_id** | **String** | The channel&#39;s own id for that conversation (Airbnb thread id, Booking.com conversation id, …). &#x60;null&#x60; when there is none. | [optional] |
 | **inquiry_id** | **String** | The inquiry this booking came from (&#x60;GET /v1/inquiries&#x60;), when the guest asked before booking. When an inquiry turns into a booking, &#x60;inquiry.updated&#x60; fires with &#x60;status: \&quot;booked\&quot;&#x60; and this reservation&#39;s id. &#x60;null&#x60; for bookings with no inquiry. | [optional] |
+| **rate_plan** | [**ReservationBookingRatePlan**](ReservationBookingRatePlan.md) | Same as &#x60;ratePlan&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
+| **sales_channel** | [**ReservationSalesChannel**](ReservationSalesChannel.md) | Same as &#x60;salesChannel&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
+| **promotions** | [**Array&lt;ReservationPromotion&gt;**](ReservationPromotion.md) | Same as &#x60;promotions&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
+| **extra_beds** | [**ReservationExtraBeds**](ReservationExtraBeds.md) | Same as &#x60;extraBeds&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
+| **special_requests** | **Array&lt;String&gt;** | Same as &#x60;specialRequests&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
+| **payment_collection** | [**ReservationPaymentCollection**](ReservationPaymentCollection.md) | Same as &#x60;paymentCollection&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
 
 ## Example
 
@@ -40,7 +46,13 @@ instance = Repull::ReservationWebhookObject.new(
   guest_notes: Approximate time of arrival: between 15:00 and 16:00,
   conversation_id: 164743,
   external_thread_id: 2680544213,
-  inquiry_id: 25173
+  inquiry_id: 25173,
+  rate_plan: null,
+  sales_channel: null,
+  promotions: null,
+  extra_beds: null,
+  special_requests: null,
+  payment_collection: null
 )
 ```
 

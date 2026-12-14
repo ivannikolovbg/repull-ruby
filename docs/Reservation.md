@@ -38,6 +38,12 @@
 | **updated_at** | **Time** | Last time this reservation was modified (dates, status, price, or guest details). Advances on every amendment or cancellation — poll or compare this value to reconcile changes instead of fingerprinting individual fields. |  |
 | **booked_at** | **Time** | When the booking was made on the source channel (when reported by the channel). | [optional] |
 | **guest_name** | **String** | Pre-resolved display name (&#x60;firstName lastName&#x60;) from the joined guest row. Undefined when no first name is available. | [optional] |
+| **rate_plan** | [**ReservationBookingRatePlan**](ReservationBookingRatePlan.md) | The rate plan the booking was sold on, with what it includes. &#x60;null&#x60; when the channel did not state it. Filled for Booking.com reservations that carry their rate plan (&#x60;benefits&#x60; is then &#x60;[]&#x60;). &#x60;financials.ratePlan&#x60; keeps serving the id and name. | [optional] |
+| **sales_channel** | [**ReservationSalesChannel**](ReservationSalesChannel.md) | The channel&#39;s own sales sub-channel the booking came through (e.g. its mobile app). Not the platform — that is &#x60;source&#x60;. &#x60;null&#x60; when the channel does not report one. | [optional] |
+| **promotions** | [**Array&lt;ReservationPromotion&gt;**](ReservationPromotion.md) | Promotions the channel applied to the booking. &#x60;[]&#x60; when none were applied or the channel does not report them. For the discount amounts see &#x60;financials.host.discounts&#x60;. | [optional] |
+| **extra_beds** | [**ReservationExtraBeds**](ReservationExtraBeds.md) | Extra beds booked with the stay, and their charge. &#x60;null&#x60; when none were booked or the channel does not report them. | [optional] |
+| **special_requests** | **Array&lt;String&gt;** | The guest&#39;s special requests as separate items (e.g. &#x60;Non-smoking room&#x60;, &#x60;Late check-in&#x60;), when the channel sends them as a list. &#x60;[]&#x60; otherwise. Free-text remarks stay in &#x60;guestNotes&#x60;. | [optional] |
+| **payment_collection** | [**ReservationPaymentCollection**](ReservationPaymentCollection.md) | Who collects the guest&#39;s payment, and the virtual card the channel pays with. Filled for Booking.com reservations (Payments by Booking.com or a virtual card → &#x60;channel&#x60;; paid to the property → &#x60;property&#x60;; Booking.com does not share the card&#39;s details, so a virtual card&#39;s fields are &#x60;null&#x60;). &#x60;null&#x60; when the channel did not state it. | [optional] |
 
 ## Example
 
@@ -78,7 +84,13 @@ instance = Repull::Reservation.new(
   created_at: null,
   updated_at: null,
   booked_at: null,
-  guest_name: null
+  guest_name: null,
+  rate_plan: null,
+  sales_channel: null,
+  promotions: null,
+  extra_beds: null,
+  special_requests: [&quot;Non-smoking room&quot;,&quot;Late check-in&quot;],
+  payment_collection: null
 )
 ```
 
