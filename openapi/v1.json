@@ -686,6 +686,38 @@
           "promotionType": {
             "type": "string",
             "description": "Discount lines only: the listing promotion that produced the discount, named as in `GET /v1/listings/{id}/promotions` (Airbnb reports each applied promotion as its own line). `custom` is an Airbnb Custom promotion."
+          },
+          "promotionId": {
+            "type": "string",
+            "description": "Discount lines only: the channel\u2019s id of the promotion behind it, when the channel names it (Airbnb) \u2014 the promotion\u2019s `externalId` in `GET /v1/listings/{id}/promotions`."
+          }
+        }
+      },
+      "ReservationPromotionLine": {
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "description": "One channel promotion applied to the stay (Airbnb). `promotionId` is the promotion\u2019s `externalId` in `GET /v1/listings/{id}/promotions`, so a booking can be traced to the exact promotion.",
+        "properties": {
+          "promotionId": {
+            "type": "string",
+            "description": "The channel\u2019s promotion id. Omitted when the channel did not send one.",
+            "example": "1725584553616326207"
+          },
+          "type": {
+            "type": "string",
+            "description": "The channel\u2019s promotion type, verbatim.",
+            "example": "HIGH_RATED_GUEST_DISCOUNT"
+          },
+          "promotionType": {
+            "type": "string",
+            "description": "The promotion type as `GET /v1/listings/{id}/promotions` names it."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Discount it gave, a positive amount in the reservation `currency`.",
+            "example": 45.6
           }
         }
       },
@@ -704,6 +736,13 @@
               "$ref": "#/components/schemas/ReservationMoneyLine"
             },
             "description": "Discounts applied to the stay (length-of-stay, non-refundable, promotional). Amounts are positive magnitudes of the reduction."
+          },
+          "promotions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReservationPromotionLine"
+            },
+            "description": "Each channel promotion applied to the stay, by its id (Airbnb bookings made since December 2026). Informational: the same money is already in `discounts`."
           },
           "guestFees": {
             "type": "array",
@@ -15572,7 +15611,7 @@
               "lastAppliedAt": {
                 "type": "string",
                 "format": "date-time",
-                "description": "Airbnb Custom promotion: when it was last applied to a booking."
+                "description": "Airbnb: when the latest booking (last 180 days) that names this promotion was made."
               },
               "lastAppliedAmount": {
                 "type": "object",
@@ -15595,6 +15634,32 @@
           "syncedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "blackoutDates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Airbnb top-rated guests and mobile-only discounts only: the dates the discount skips, sorted. Change them with `PATCH` and `blackoutDates: { add, remove }`."
+          },
+          "blackoutQuota": {
+            "type": "array",
+            "description": "With `blackoutDates`: Airbnb\u2019s quota of 30 dates per calendar year, for this year and the next two.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer"
+                },
+                "used": {
+                  "type": "integer"
+                },
+                "available": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         }
       },
@@ -15726,10 +15791,11 @@
               "type": "string",
               "format": "date"
             },
-            "description": "Airbnb \u2014 not yet available."
+            "description": "Airbnb top-rated guests and mobile-only discounts, as read (prefer the promotion\u2019s top-level `blackoutDates`). Not taken on create \u2014 set them with `PATCH` and `blackoutDates: { add, remove }`."
           },
           "blackoutDatesQuota": {
             "type": "object",
+            "description": "Airbnb\u2019s own quota answer. Prefer the promotion\u2019s `blackoutQuota`, per year.",
             "properties": {
               "used": {
                 "type": "integer"
@@ -15798,6 +15864,29 @@
           "confirmShared": {
             "type": "boolean",
             "description": "Required when the promotion also covers other listings\u2019 rooms \u2014 the change applies to them too."
+          },
+          "blackoutDates": {
+            "$ref": "#/components/schemas/PromotionBlackoutDatesChange"
+          }
+        }
+      },
+      "PromotionBlackoutDatesChange": {
+        "type": "object",
+        "description": "Airbnb top-rated guests and mobile-only discounts: blackout dates to add and remove, YYYY-MM-DD. Send alone. 30 per calendar year; from today, up to 2 years ahead.",
+        "properties": {
+          "add": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "remove": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
           }
         }
       },
@@ -16019,10 +16108,14 @@
             "maxItems": 100
           },
           "action": {
-            "type": "string"
+            "type": "string",
+            "description": "`update`: set `blackoutDates` on each listing\u2019s running promotion of that channel and type (Airbnb top-rated guests or mobile-only)."
           },
           "promotion": {
             "$ref": "#/components/schemas/PromotionInput"
+          },
+          "blackoutDates": {
+            "$ref": "#/components/schemas/PromotionBlackoutDatesChange"
           }
         }
       },
@@ -48365,7 +48458,7 @@
       "post": {
         "operationId": "bulk_listing_promotions",
         "summary": "Add or remove a promotion on many listings",
-        "description": "Applies one promotion to up to 100 listings \u2014 `add` it, or `remove` the listing's running promotion of that channel and type. Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.",
+        "description": "Applies one promotion to up to 100 listings \u2014 `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.",
         "tags": [
           "Promotions"
         ],
@@ -48406,7 +48499,7 @@
       "get": {
         "operationId": "list_listing_promotions",
         "summary": "List a listing's promotions",
-        "description": "Airbnb and Booking.com promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions seen on bookings (read-only \u2014 they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones.\n\nPass `refresh=true` to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb's notifications and a sync every 30 minutes).\n\nReturns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.",
+        "description": "Airbnb and Booking.com promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions (read-only \u2014 they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones. Airbnb promotions you removed are disabled, not deleted: list them with `status=disabled`. Each Airbnb promotion's `usage.lastAppliedAt` / `lastAppliedAmount` come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry `blackoutDates` and `blackoutQuota`.\n\nPass `refresh=true` to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb's notifications and a sync every 30 minutes).\n\nReturns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.",
         "tags": [
           "Promotions"
         ],
@@ -48428,6 +48521,20 @@
               "type": "boolean"
             },
             "description": "Re-read Airbnb and Booking.com before answering."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "enabled",
+                "disabled",
+                "all"
+              ]
+            },
+            "description": "`enabled` (default): every promotion except Airbnb promotions you disabled (Booking.com deactivated ones are listed as before, with `status: inactive`). `disabled`: only the switched-off ones \u2014 Airbnb promotions a `DELETE` disabled (read from Airbnb, including ones disabled before Repull saw them), and deactivated Booking.com promotions. `all`: both."
           }
         ],
         "responses": {
@@ -48664,7 +48771,7 @@
       "patch": {
         "operationId": "update_listing_promotion",
         "summary": "Change a promotion",
-        "description": "Booking.com promotions only \u2014 Airbnb's have nothing to change. `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.\n\nA request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).\n\nReturns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.",
+        "description": "Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.\n\n**Booking.com:** `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.\n\nA request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).\n\nReturns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.",
         "tags": [
           "Promotions"
         ],
@@ -48735,7 +48842,7 @@
       "delete": {
         "operationId": "delete_listing_promotion",
         "summary": "Remove a promotion from a listing",
-        "description": "Airbnb: ends the listing's enrolment. Booking.com: takes the listing's room off the promotion \u2014 it keeps running for any other rooms it covers, and is deactivated when none are left. Airbnb Custom promotions can only be ended in Airbnb.\n\nA request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).\n\nReturns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.",
+        "description": "Airbnb: ends the listing's enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with `GET \u2026/promotions?status=disabled`, and adding the same type again turns the same promotion (same `id`) back on. Booking.com: takes the listing's room off the promotion \u2014 it keeps running for any other rooms it covers, and is deactivated when none are left. Airbnb Custom promotions can only be ended in Airbnb.\n\nA request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).\n\nReturns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.",
         "tags": [
           "Promotions"
         ],

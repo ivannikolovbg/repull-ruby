@@ -17,16 +17,20 @@ module Repull
   class PromotionBulkRequest < ApiModelBase
     attr_accessor :listing_ids
 
+    # `update`: set `blackoutDates` on each listing’s running promotion of that channel and type (Airbnb top-rated guests or mobile-only).
     attr_accessor :action
 
     attr_accessor :promotion
+
+    attr_accessor :blackout_dates
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'listing_ids' => :'listingIds',
         :'action' => :'action',
-        :'promotion' => :'promotion'
+        :'promotion' => :'promotion',
+        :'blackout_dates' => :'blackoutDates'
       }
     end
 
@@ -45,7 +49,8 @@ module Repull
       {
         :'listing_ids' => :'Array<Integer>',
         :'action' => :'String',
-        :'promotion' => :'PromotionInput'
+        :'promotion' => :'PromotionInput',
+        :'blackout_dates' => :'PromotionBlackoutDatesChange'
       }
     end
 
@@ -89,6 +94,10 @@ module Repull
         self.promotion = attributes[:'promotion']
       else
         self.promotion = nil
+      end
+
+      if attributes.key?(:'blackout_dates')
+        self.blackout_dates = attributes[:'blackout_dates']
       end
     end
 
@@ -177,7 +186,8 @@ module Repull
       self.class == o.class &&
           listing_ids == o.listing_ids &&
           action == o.action &&
-          promotion == o.promotion
+          promotion == o.promotion &&
+          blackout_dates == o.blackout_dates
     end
 
     # @see the `==` method
@@ -189,7 +199,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_ids, action, promotion].hash
+      [listing_ids, action, promotion, blackout_dates].hash
     end
 
     # Builds the object from hash

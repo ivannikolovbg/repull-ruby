@@ -23,7 +23,7 @@ module Repull
 
     attr_accessor :revenue
 
-    # Airbnb Custom promotion: when it was last applied to a booking.
+    # Airbnb: when the latest booking (last 180 days) that names this promotion was made.
     attr_accessor :last_applied_at
 
     attr_accessor :last_applied_amount

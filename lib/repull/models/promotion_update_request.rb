@@ -24,13 +24,16 @@ module Repull
     # Required when the promotion also covers other listings’ rooms — the change applies to them too.
     attr_accessor :confirm_shared
 
+    attr_accessor :blackout_dates
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'name' => :'name',
         :'discount_percent' => :'discountPercent',
         :'rules' => :'rules',
-        :'confirm_shared' => :'confirmShared'
+        :'confirm_shared' => :'confirmShared',
+        :'blackout_dates' => :'blackoutDates'
       }
     end
 
@@ -50,7 +53,8 @@ module Repull
         :'name' => :'String',
         :'discount_percent' => :'Integer',
         :'rules' => :'PromotionRules',
-        :'confirm_shared' => :'Boolean'
+        :'confirm_shared' => :'Boolean',
+        :'blackout_dates' => :'PromotionBlackoutDatesChange'
       }
     end
 
@@ -91,6 +95,10 @@ module Repull
       if attributes.key?(:'confirm_shared')
         self.confirm_shared = attributes[:'confirm_shared']
       end
+
+      if attributes.key?(:'blackout_dates')
+        self.blackout_dates = attributes[:'blackout_dates']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -116,7 +124,8 @@ module Repull
           name == o.name &&
           discount_percent == o.discount_percent &&
           rules == o.rules &&
-          confirm_shared == o.confirm_shared
+          confirm_shared == o.confirm_shared &&
+          blackout_dates == o.blackout_dates
     end
 
     # @see the `==` method
@@ -128,7 +137,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [name, discount_percent, rules, confirm_shared].hash
+      [name, discount_percent, rules, confirm_shared, blackout_dates].hash
     end
 
     # Builds the object from hash

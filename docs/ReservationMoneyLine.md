@@ -11,6 +11,7 @@
 | **quantity** | **Float** | Units billed, when the channel reports a quantity (Booking.com add-ons). | [optional] |
 | **vat** | **Float** | VAT charged on top of this line, when the channel splits it out separately. | [optional] |
 | **promotion_type** | **String** | Discount lines only: the listing promotion that produced the discount, named as in &#x60;GET /v1/listings/{id}/promotions&#x60; (Airbnb reports each applied promotion as its own line). &#x60;custom&#x60; is an Airbnb Custom promotion. | [optional] |
+| **promotion_id** | **String** | Discount lines only: the channel’s id of the promotion behind it, when the channel names it (Airbnb) — the promotion’s &#x60;externalId&#x60; in &#x60;GET /v1/listings/{id}/promotions&#x60;. | [optional] |
 
 ## Example
 
@@ -24,7 +25,8 @@ instance = Repull::ReservationMoneyLine.new(
   description: Extra guest fee for 1 additional guest(s),
   quantity: 1,
   vat: 0,
-  promotion_type: null
+  promotion_type: null,
+  promotion_id: null
 )
 ```
 
