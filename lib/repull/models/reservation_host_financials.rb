@@ -22,6 +22,9 @@ module Repull
     # Discounts applied to the stay (length-of-stay, non-refundable, promotional). Amounts are positive magnitudes of the reduction.
     attr_accessor :discounts
 
+    # Each channel promotion applied to the stay, by its id (Airbnb bookings made since December 2026). Informational: the same money is already in `discounts`.
+    attr_accessor :promotions
+
     # The guest-side platform service fee as it appears on the host statement. Present only on channels that report it (Airbnb).
     attr_accessor :guest_fees
 
@@ -39,6 +42,7 @@ module Repull
       {
         :'accommodation' => :'accommodation',
         :'discounts' => :'discounts',
+        :'promotions' => :'promotions',
         :'guest_fees' => :'guestFees',
         :'host_fees' => :'hostFees',
         :'taxes' => :'taxes',
@@ -61,6 +65,7 @@ module Repull
       {
         :'accommodation' => :'Float',
         :'discounts' => :'Array<ReservationMoneyLine>',
+        :'promotions' => :'Array<ReservationPromotionLine>',
         :'guest_fees' => :'Array<ReservationMoneyLine>',
         :'host_fees' => :'Array<ReservationMoneyLine>',
         :'taxes' => :'Array<ReservationMoneyLine>',
@@ -97,6 +102,12 @@ module Repull
       if attributes.key?(:'discounts')
         if (value = attributes[:'discounts']).is_a?(Array)
           self.discounts = value
+        end
+      end
+
+      if attributes.key?(:'promotions')
+        if (value = attributes[:'promotions']).is_a?(Array)
+          self.promotions = value
         end
       end
 
@@ -145,6 +156,7 @@ module Repull
       self.class == o.class &&
           accommodation == o.accommodation &&
           discounts == o.discounts &&
+          promotions == o.promotions &&
           guest_fees == o.guest_fees &&
           host_fees == o.host_fees &&
           taxes == o.taxes &&
@@ -160,7 +172,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [accommodation, discounts, guest_fees, host_fees, taxes, revenue].hash
+      [accommodation, discounts, promotions, guest_fees, host_fees, taxes, revenue].hash
     end
 
     # Builds the object from hash

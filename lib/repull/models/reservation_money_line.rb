@@ -37,6 +37,9 @@ module Repull
     # Discount lines only: the listing promotion that produced the discount, named as in `GET /v1/listings/{id}/promotions` (Airbnb reports each applied promotion as its own line). `custom` is an Airbnb Custom promotion.
     attr_accessor :promotion_type
 
+    # Discount lines only: the channel’s id of the promotion behind it, when the channel names it (Airbnb) — the promotion’s `externalId` in `GET /v1/listings/{id}/promotions`.
+    attr_accessor :promotion_id
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -46,7 +49,8 @@ module Repull
         :'description' => :'description',
         :'quantity' => :'quantity',
         :'vat' => :'vat',
-        :'promotion_type' => :'promotionType'
+        :'promotion_type' => :'promotionType',
+        :'promotion_id' => :'promotionId'
       }
     end
 
@@ -69,7 +73,8 @@ module Repull
         :'description' => :'String',
         :'quantity' => :'Float',
         :'vat' => :'Float',
-        :'promotion_type' => :'String'
+        :'promotion_type' => :'String',
+        :'promotion_id' => :'String'
       }
     end
 
@@ -124,6 +129,10 @@ module Repull
       if attributes.key?(:'promotion_type')
         self.promotion_type = attributes[:'promotion_type']
       end
+
+      if attributes.key?(:'promotion_id')
+        self.promotion_id = attributes[:'promotion_id']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -167,7 +176,8 @@ module Repull
           description == o.description &&
           quantity == o.quantity &&
           vat == o.vat &&
-          promotion_type == o.promotion_type
+          promotion_type == o.promotion_type &&
+          promotion_id == o.promotion_id
     end
 
     # @see the `==` method
@@ -179,7 +189,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [name, type, amount, description, quantity, vat, promotion_type].hash
+      [name, type, amount, description, quantity, vat, promotion_type, promotion_id].hash
     end
 
     # Builds the object from hash

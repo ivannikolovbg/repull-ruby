@@ -8,7 +8,7 @@
 | **room_nights** | **Integer** |  | [optional] |
 | **cancellations** | **Integer** |  | [optional] |
 | **revenue** | [**PromotionUsageRevenue**](PromotionUsageRevenue.md) |  | [optional] |
-| **last_applied_at** | **Time** | Airbnb Custom promotion: when it was last applied to a booking. | [optional] |
+| **last_applied_at** | **Time** | Airbnb: when the latest booking (last 180 days) that names this promotion was made. | [optional] |
 | **last_applied_amount** | [**PromotionUsageRevenue**](PromotionUsageRevenue.md) |  | [optional] |
 
 ## Example

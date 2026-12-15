@@ -34,7 +34,7 @@ module Repull
 
     attr_accessor :non_refundable
 
-    # Airbnb — not yet available.
+    # Airbnb top-rated guests and mobile-only discounts, as read (prefer the promotion’s top-level `blackoutDates`). Not taken on create — set them with `PATCH` and `blackoutDates: { add, remove }`.
     attr_accessor :blackout_dates
 
     attr_accessor :blackout_dates_quota

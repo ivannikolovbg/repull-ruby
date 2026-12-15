@@ -61,6 +61,12 @@ module Repull
 
     attr_accessor :synced_at
 
+    # Airbnb top-rated guests and mobile-only discounts only: the dates the discount skips, sorted. Change them with `PATCH` and `blackoutDates: { add, remove }`.
+    attr_accessor :blackout_dates
+
+    # With `blackoutDates`: Airbnb’s quota of 30 dates per calendar year, for this year and the next two.
+    attr_accessor :blackout_quota
+
     class EnumAttributeValidator
       attr_reader :datatype
       attr_reader :allowable_values
@@ -104,7 +110,9 @@ module Repull
         :'applies_to' => :'appliesTo',
         :'usage' => :'usage',
         :'expires_at' => :'expiresAt',
-        :'synced_at' => :'syncedAt'
+        :'synced_at' => :'syncedAt',
+        :'blackout_dates' => :'blackoutDates',
+        :'blackout_quota' => :'blackoutQuota'
       }
     end
 
@@ -139,7 +147,9 @@ module Repull
         :'applies_to' => :'PromotionAppliesTo',
         :'usage' => :'PromotionUsage',
         :'expires_at' => :'Time',
-        :'synced_at' => :'Time'
+        :'synced_at' => :'Time',
+        :'blackout_dates' => :'Array<Date>',
+        :'blackout_quota' => :'Array<PromotionBlackoutQuotaInner>'
       }
     end
 
@@ -245,6 +255,18 @@ module Repull
       if attributes.key?(:'synced_at')
         self.synced_at = attributes[:'synced_at']
       end
+
+      if attributes.key?(:'blackout_dates')
+        if (value = attributes[:'blackout_dates']).is_a?(Array)
+          self.blackout_dates = value
+        end
+      end
+
+      if attributes.key?(:'blackout_quota')
+        if (value = attributes[:'blackout_quota']).is_a?(Array)
+          self.blackout_quota = value
+        end
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -285,7 +307,9 @@ module Repull
           applies_to == o.applies_to &&
           usage == o.usage &&
           expires_at == o.expires_at &&
-          synced_at == o.synced_at
+          synced_at == o.synced_at &&
+          blackout_dates == o.blackout_dates &&
+          blackout_quota == o.blackout_quota
     end
 
     # @see the `==` method
@@ -297,7 +321,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, listing_id, channel, type, channel_type, external_id, channel_property_id, name, status, managed_by, managed_key, editable, removable, discount, rules, applies_to, usage, expires_at, synced_at].hash
+      [id, listing_id, channel, type, channel_type, external_id, channel_property_id, name, status, managed_by, managed_key, editable, removable, discount, rules, applies_to, usage, expires_at, synced_at, blackout_dates, blackout_quota].hash
     end
 
     # Builds the object from hash

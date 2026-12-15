@@ -12,7 +12,7 @@
 | **early_booker_days** | **Integer** |  | [optional] |
 | **min_nights** | **Integer** |  | [optional] |
 | **non_refundable** | **Boolean** |  | [optional] |
-| **blackout_dates** | **Array&lt;Date&gt;** | Airbnb — not yet available. | [optional] |
+| **blackout_dates** | **Array&lt;Date&gt;** | Airbnb top-rated guests and mobile-only discounts, as read (prefer the promotion’s top-level &#x60;blackoutDates&#x60;). Not taken on create — set them with &#x60;PATCH&#x60; and &#x60;blackoutDates: { add, remove }&#x60;. | [optional] |
 | **blackout_dates_quota** | [**PromotionRulesBlackoutDatesQuota**](PromotionRulesBlackoutDatesQuota.md) |  | [optional] |
 
 ## Example

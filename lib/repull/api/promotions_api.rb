@@ -20,7 +20,7 @@ module Repull
       @api_client = api_client
     end
     # Add or remove a promotion on many listings
-    # Applies one promotion to up to 100 listings — `add` it, or `remove` the listing's running promotion of that channel and type. Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
+    # Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
     # @param promotion_bulk_request [PromotionBulkRequest] 
     # @param [Hash] opts the optional parameters
     # @return [PromotionBulkResponse]
@@ -30,7 +30,7 @@ module Repull
     end
 
     # Add or remove a promotion on many listings
-    # Applies one promotion to up to 100 listings — &#x60;add&#x60; it, or &#x60;remove&#x60; the listing&#39;s running promotion of that channel and type. Each listing gets its own result with the channel&#39;s reason when refused, so one refusal doesn&#39;t stop the rest. Returns &#x60;403 listing_inactive&#x60; before doing anything when any listing is inactive.
+    # Applies one promotion to up to 100 listings — &#x60;add&#x60; it, &#x60;remove&#x60; the listing&#39;s running promotion of that channel and type, or &#x60;update&#x60; it: with &#x60;blackoutDates: { add, remove }&#x60;, set the same Airbnb blackout dates on each listing&#39;s top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel&#39;s reason when refused, so one refusal doesn&#39;t stop the rest. Returns &#x60;403 listing_inactive&#x60; before doing anything when any listing is inactive.
     # @param promotion_bulk_request [PromotionBulkRequest] 
     # @param [Hash] opts the optional parameters
     # @return [Array<(PromotionBulkResponse, Integer, Hash)>] PromotionBulkResponse data, response status code and response headers
@@ -162,7 +162,7 @@ module Repull
     end
 
     # Remove a promotion from a listing
-    # Airbnb: ends the listing's enrolment. Booking.com: takes the listing's room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Airbnb Custom promotions can only be ended in Airbnb.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Airbnb: ends the listing's enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with `GET …/promotions?status=disabled`, and adding the same type again turns the same promotion (same `id`) back on. Booking.com: takes the listing's room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Airbnb Custom promotions can only be ended in Airbnb.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [Integer] Listing ID
     # @param promotion_id [Integer] Promotion ID (from the list)
     # @param [Hash] opts the optional parameters
@@ -173,7 +173,7 @@ module Repull
     end
 
     # Remove a promotion from a listing
-    # Airbnb: ends the listing&#39;s enrolment. Booking.com: takes the listing&#39;s room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Airbnb Custom promotions can only be ended in Airbnb.  A request a channel can&#39;t take is refused with &#x60;422&#x60; and a &#x60;promotion_*&#x60; code; the message names the channel and the field and says what to do, and &#x60;channel&#x60; / &#x60;field&#x60; are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Airbnb: ends the listing&#39;s enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with &#x60;GET …/promotions?status&#x3D;disabled&#x60;, and adding the same type again turns the same promotion (same &#x60;id&#x60;) back on. Booking.com: takes the listing&#39;s room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Airbnb Custom promotions can only be ended in Airbnb.  A request a channel can&#39;t take is refused with &#x60;422&#x60; and a &#x60;promotion_*&#x60; code; the message names the channel and the field and says what to do, and &#x60;channel&#x60; / &#x60;field&#x60; are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [Integer] Listing ID
     # @param promotion_id [Integer] Promotion ID (from the list)
     # @param [Hash] opts the optional parameters
@@ -363,10 +363,11 @@ module Repull
     end
 
     # List a listing's promotions
-    # Airbnb and Booking.com promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions seen on bookings (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones.  Pass `refresh=true` to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb's notifications and a sync every 30 minutes).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Airbnb and Booking.com promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones. Airbnb promotions you removed are disabled, not deleted: list them with `status=disabled`. Each Airbnb promotion's `usage.lastAppliedAt` / `lastAppliedAmount` come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry `blackoutDates` and `blackoutQuota`.  Pass `refresh=true` to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb's notifications and a sync every 30 minutes).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [Integer] Listing ID
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :refresh Re-read Airbnb and Booking.com before answering.
+    # @option opts [String] :status &#x60;enabled&#x60; (default): every promotion except Airbnb promotions you disabled (Booking.com deactivated ones are listed as before, with &#x60;status: inactive&#x60;). &#x60;disabled&#x60;: only the switched-off ones — Airbnb promotions a &#x60;DELETE&#x60; disabled (read from Airbnb, including ones disabled before Repull saw them), and deactivated Booking.com promotions. &#x60;all&#x60;: both.
     # @return [PromotionListResponse]
     def list_listing_promotions(id, opts = {})
       data, _status_code, _headers = list_listing_promotions_with_http_info(id, opts)
@@ -374,10 +375,11 @@ module Repull
     end
 
     # List a listing&#39;s promotions
-    # Airbnb and Booking.com promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as &#x60;eligible&#x60; when the listing qualifies), Airbnb Custom promotions seen on bookings (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing&#39;s room, including deactivated ones.  Pass &#x60;refresh&#x3D;true&#x60; to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb&#39;s notifications and a sync every 30 minutes).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Airbnb and Booking.com promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as &#x60;eligible&#x60; when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing&#39;s room, including deactivated ones. Airbnb promotions you removed are disabled, not deleted: list them with &#x60;status&#x3D;disabled&#x60;. Each Airbnb promotion&#39;s &#x60;usage.lastAppliedAt&#x60; / &#x60;lastAppliedAmount&#x60; come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry &#x60;blackoutDates&#x60; and &#x60;blackoutQuota&#x60;.  Pass &#x60;refresh&#x3D;true&#x60; to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb&#39;s notifications and a sync every 30 minutes).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [Integer] Listing ID
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :refresh Re-read Airbnb and Booking.com before answering.
+    # @option opts [String] :status &#x60;enabled&#x60; (default): every promotion except Airbnb promotions you disabled (Booking.com deactivated ones are listed as before, with &#x60;status: inactive&#x60;). &#x60;disabled&#x60;: only the switched-off ones — Airbnb promotions a &#x60;DELETE&#x60; disabled (read from Airbnb, including ones disabled before Repull saw them), and deactivated Booking.com promotions. &#x60;all&#x60;: both.
     # @return [Array<(PromotionListResponse, Integer, Hash)>] PromotionListResponse data, response status code and response headers
     def list_listing_promotions_with_http_info(id, opts = {})
       if @api_client.config.debugging
@@ -387,12 +389,17 @@ module Repull
       if @api_client.config.client_side_validation && id.nil?
         fail ArgumentError, "Missing the required parameter 'id' when calling PromotionsApi.list_listing_promotions"
       end
+      allowable_values = ["enabled", "disabled", "all"]
+      if @api_client.config.client_side_validation && opts[:'status'] && !allowable_values.include?(opts[:'status'])
+        fail ArgumentError, "invalid value for \"status\", must be one of #{allowable_values}"
+      end
       # resource path
       local_var_path = '/v1/listings/{id}/promotions'.sub('{id}', CGI.escape(id.to_s))
 
       # query parameters
       query_params = opts[:query_params] || {}
       query_params[:'refresh'] = opts[:'refresh'] if !opts[:'refresh'].nil?
+      query_params[:'status'] = opts[:'status'] if !opts[:'status'].nil?
 
       # header parameters
       header_params = opts[:header_params] || {}
@@ -492,7 +499,7 @@ module Repull
     end
 
     # Change a promotion
-    # Booking.com promotions only — Airbnb's have nothing to change. `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.  **Booking.com:** `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [Integer] Listing ID
     # @param promotion_id [Integer] Promotion ID (from the list)
     # @param promotion_update_request [PromotionUpdateRequest] 
@@ -504,7 +511,7 @@ module Repull
     end
 
     # Change a promotion
-    # Booking.com promotions only — Airbnb&#39;s have nothing to change. &#x60;rules&#x60;, when sent, replaces the promotion&#39;s rules whole. A promotion that also covers other listings&#39; rooms changes for them too, so it needs &#x60;confirmShared: true&#x60; (otherwise &#x60;409 promotion_shared_promotion&#x60;). Promotions that come from the listing&#39;s weekly or monthly discount are changed in its pricing settings.  A request a channel can&#39;t take is refused with &#x60;422&#x60; and a &#x60;promotion_*&#x60; code; the message names the channel and the field and says what to do, and &#x60;channel&#x60; / &#x60;field&#x60; are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send &#x60;blackoutDates: { add: [...], remove: [...] }&#x60; (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with &#x60;blackoutDates&#x60; and &#x60;blackoutQuota&#x60; per year. Over the quota: &#x60;422 promotion_blackout_quota_exceeded&#x60; with &#x60;remaining&#x60; per year, and nothing is changed; a past date: &#x60;422 promotion_blackout_date_in_past&#x60;; over 2 years ahead: &#x60;422 promotion_blackout_date_too_far&#x60;. Airbnb Custom promotions are refused with &#x60;422 promotion_channel_managed&#x60;. Other Airbnb promotions have nothing to change.  **Booking.com:** &#x60;rules&#x60;, when sent, replaces the promotion&#39;s rules whole. A promotion that also covers other listings&#39; rooms changes for them too, so it needs &#x60;confirmShared: true&#x60; (otherwise &#x60;409 promotion_shared_promotion&#x60;). Promotions that come from the listing&#39;s weekly or monthly discount are changed in its pricing settings.  A request a channel can&#39;t take is refused with &#x60;422&#x60; and a &#x60;promotion_*&#x60; code; the message names the channel and the field and says what to do, and &#x60;channel&#x60; / &#x60;field&#x60; are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [Integer] Listing ID
     # @param promotion_id [Integer] Promotion ID (from the list)
     # @param promotion_update_request [PromotionUpdateRequest] 

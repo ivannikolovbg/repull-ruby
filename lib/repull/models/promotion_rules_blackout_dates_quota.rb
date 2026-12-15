@@ -14,6 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
+  # Airbnb’s own quota answer. Prefer the promotion’s `blackoutQuota`, per year.
   class PromotionRulesBlackoutDatesQuota < ApiModelBase
     attr_accessor :used
 

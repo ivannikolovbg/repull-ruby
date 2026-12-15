@@ -23,6 +23,8 @@
 | **usage** | [**PromotionUsage**](PromotionUsage.md) |  | [optional] |
 | **expires_at** | **Time** |  | [optional] |
 | **synced_at** | **Time** |  | [optional] |
+| **blackout_dates** | **Array&lt;Date&gt;** | Airbnb top-rated guests and mobile-only discounts only: the dates the discount skips, sorted. Change them with &#x60;PATCH&#x60; and &#x60;blackoutDates: { add, remove }&#x60;. | [optional] |
+| **blackout_quota** | [**Array&lt;PromotionBlackoutQuotaInner&gt;**](PromotionBlackoutQuotaInner.md) | With &#x60;blackoutDates&#x60;: Airbnb’s quota of 30 dates per calendar year, for this year and the next two. | [optional] |
 
 ## Example
 
@@ -48,7 +50,9 @@ instance = Repull::Promotion.new(
   applies_to: null,
   usage: null,
   expires_at: null,
-  synced_at: null
+  synced_at: null,
+  blackout_dates: null,
+  blackout_quota: null
 )
 ```
 
