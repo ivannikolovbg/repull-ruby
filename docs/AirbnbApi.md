@@ -5,8 +5,10 @@ All URIs are relative to *https://api.repull.dev*
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
 | [**accept_airbnb_alteration**](AirbnbApi.md#accept_airbnb_alteration) | **POST** /v1/channels/airbnb/alterations/{id}/accept | Accept Airbnb alteration |
+| [**add_airbnb_property_photos**](AirbnbApi.md#add_airbnb_property_photos) | **POST** /v1/channels/airbnb/properties/{id}/photos | Add photos to an Airbnb property |
 | [**airbnb_listing_action**](AirbnbApi.md#airbnb_listing_action) | **POST** /v1/channels/airbnb/listings/{id} | Listing action (delete/push/publish/unlist/relist) |
 | [**airbnb_reservation_action**](AirbnbApi.md#airbnb_reservation_action) | **POST** /v1/channels/airbnb/reservations/{code} | Accept, decline or cancel an Airbnb reservation |
+| [**airbnb_setup**](AirbnbApi.md#airbnb_setup) | **POST** /v1/channels/airbnb/setup | Airbnb multi-unit property setup actions |
 | [**cancel_airbnb_alteration**](AirbnbApi.md#cancel_airbnb_alteration) | **POST** /v1/channels/airbnb/alterations/{id}/cancel | Cancel Airbnb alteration |
 | [**create_airbnb_alteration**](AirbnbApi.md#create_airbnb_alteration) | **POST** /v1/channels/airbnb/alterations | Create Airbnb alteration |
 | [**create_airbnb_listing_room**](AirbnbApi.md#create_airbnb_listing_room) | **POST** /v1/channels/airbnb/listings/{id}/rooms | Create an Airbnb room |
@@ -14,6 +16,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**decline_airbnb_alteration**](AirbnbApi.md#decline_airbnb_alteration) | **POST** /v1/channels/airbnb/alterations/{id}/decline | Decline Airbnb alteration |
 | [**delete_airbnb_listing_photo**](AirbnbApi.md#delete_airbnb_listing_photo) | **DELETE** /v1/channels/airbnb/listings/{id}/photos | Delete an Airbnb photo |
 | [**delete_airbnb_listing_room**](AirbnbApi.md#delete_airbnb_listing_room) | **DELETE** /v1/channels/airbnb/listings/{id}/rooms | Delete an Airbnb room |
+| [**delete_airbnb_property_photo**](AirbnbApi.md#delete_airbnb_property_photo) | **DELETE** /v1/channels/airbnb/properties/{id}/photos | Delete an Airbnb property photo |
 | [**edit_airbnb_review**](AirbnbApi.md#edit_airbnb_review) | **PUT** /v1/channels/airbnb/reviews/{id} | Submit your review of a guest (publishes, final) |
 | [**get_airbnb_alteration**](AirbnbApi.md#get_airbnb_alteration) | **GET** /v1/channels/airbnb/alterations/{id} | Get Airbnb alteration |
 | [**get_airbnb_booking_settings**](AirbnbApi.md#get_airbnb_booking_settings) | **GET** /v1/channels/airbnb/listings/{id}/booking-settings | Get Airbnb booking settings |
@@ -32,6 +35,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**get_airbnb_listing_taxes**](AirbnbApi.md#get_airbnb_listing_taxes) | **GET** /v1/channels/airbnb/listings/{id}/taxes | Get Airbnb taxes |
 | [**get_airbnb_location**](AirbnbApi.md#get_airbnb_location) | **GET** /v1/channels/airbnb/listings/{id}/location | Get the Airbnb location |
 | [**get_airbnb_offer**](AirbnbApi.md#get_airbnb_offer) | **GET** /v1/channels/airbnb/offers | Get Airbnb special offer |
+| [**get_airbnb_property**](AirbnbApi.md#get_airbnb_property) | **GET** /v1/channels/airbnb/properties/{id} | Get an Airbnb multi-unit property |
 | [**get_airbnb_reservation**](AirbnbApi.md#get_airbnb_reservation) | **GET** /v1/channels/airbnb/reservations/{code} | Get Airbnb reservation |
 | [**get_airbnb_thread**](AirbnbApi.md#get_airbnb_thread) | **GET** /v1/channels/airbnb/messaging/{threadId} | Get Airbnb thread |
 | [**list_airbnb_alterations**](AirbnbApi.md#list_airbnb_alterations) | **GET** /v1/channels/airbnb/alterations | List Airbnb alterations |
@@ -42,6 +46,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**list_airbnb_listing_rooms**](AirbnbApi.md#list_airbnb_listing_rooms) | **GET** /v1/channels/airbnb/listings/{id}/rooms | List Airbnb rooms |
 | [**list_airbnb_listing_safety_disclosures**](AirbnbApi.md#list_airbnb_listing_safety_disclosures) | **GET** /v1/channels/airbnb/listings/{id}/safety-disclosures | List guest-safety disclosures |
 | [**list_airbnb_listings**](AirbnbApi.md#list_airbnb_listings) | **GET** /v1/channels/airbnb/listings | List Airbnb listings |
+| [**list_airbnb_property_photos**](AirbnbApi.md#list_airbnb_property_photos) | **GET** /v1/channels/airbnb/properties/{id}/photos | List an Airbnb property&#39;s photos |
 | [**list_airbnb_reservations**](AirbnbApi.md#list_airbnb_reservations) | **GET** /v1/channels/airbnb/reservations | List Airbnb reservations |
 | [**list_airbnb_reviews**](AirbnbApi.md#list_airbnb_reviews) | **GET** /v1/channels/airbnb/reviews | List Airbnb reviews |
 | [**list_airbnb_thread_messages**](AirbnbApi.md#list_airbnb_thread_messages) | **GET** /v1/channels/airbnb/messaging/{threadId}/messages | Get Airbnb messages |
@@ -69,6 +74,8 @@ All URIs are relative to *https://api.repull.dev*
 | [**update_airbnb_listing_room**](AirbnbApi.md#update_airbnb_listing_room) | **PUT** /v1/channels/airbnb/listings/{id}/rooms | Update an Airbnb room |
 | [**update_airbnb_listing_safety_disclosures**](AirbnbApi.md#update_airbnb_listing_safety_disclosures) | **PUT** /v1/channels/airbnb/listings/{id}/safety-disclosures | Update guest-safety disclosures |
 | [**update_airbnb_message**](AirbnbApi.md#update_airbnb_message) | **PATCH** /v1/channels/airbnb/messaging/{threadId}/messages/{messageId} | Edit / react to / mark an Airbnb message |
+| [**update_airbnb_property**](AirbnbApi.md#update_airbnb_property) | **PUT** /v1/channels/airbnb/properties/{id} | Update an Airbnb multi-unit property |
+| [**update_airbnb_property_photo**](AirbnbApi.md#update_airbnb_property_photo) | **PATCH** /v1/channels/airbnb/properties/{id}/photos | Update an Airbnb property photo |
 | [**upload_airbnb_listing_photos**](AirbnbApi.md#upload_airbnb_listing_photos) | **POST** /v1/channels/airbnb/listings/{id}/photos | Upload photos to Airbnb |
 | [**withdraw_airbnb_offer**](AirbnbApi.md#withdraw_airbnb_offer) | **DELETE** /v1/channels/airbnb/offers | Withdraw Airbnb special offer |
 
@@ -134,6 +141,77 @@ end
 ### Return type
 
 nil (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## add_airbnb_property_photos
+
+> <ListAirbnbPropertyPhotos200Response> add_airbnb_property_photos(id, add_airbnb_property_photos_request)
+
+Add photos to an Airbnb property
+
+The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.  Add photos by public `https://` url (Airbnb fetches them). Each goes to the end of its `collection` (`additional` unless you name `overview`). Up to 20 per request. Returns every photo of the property afterwards. Needs Full access.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = '1516536547027629608' # String | The Airbnb property id, or `airbnb:<propertyId>`.
+add_airbnb_property_photos_request = Repull::AddAirbnbPropertyPhotosRequest.new({photos: [Repull::AddAirbnbPropertyPhotosRequestPhotosInner.new({url: 'url_example'})]}) # AddAirbnbPropertyPhotosRequest | 
+
+begin
+  # Add photos to an Airbnb property
+  result = api_instance.add_airbnb_property_photos(id, add_airbnb_property_photos_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->add_airbnb_property_photos: #{e}"
+end
+```
+
+#### Using the add_airbnb_property_photos_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<ListAirbnbPropertyPhotos200Response>, Integer, Hash)> add_airbnb_property_photos_with_http_info(id, add_airbnb_property_photos_request)
+
+```ruby
+begin
+  # Add photos to an Airbnb property
+  data, status_code, headers = api_instance.add_airbnb_property_photos_with_http_info(id, add_airbnb_property_photos_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <ListAirbnbPropertyPhotos200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->add_airbnb_property_photos_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | The Airbnb property id, or &#x60;airbnb:&lt;propertyId&gt;&#x60;. |  |
+| **add_airbnb_property_photos_request** | [**AddAirbnbPropertyPhotosRequest**](AddAirbnbPropertyPhotosRequest.md) |  |  |
+
+### Return type
+
+[**ListAirbnbPropertyPhotos200Response**](ListAirbnbPropertyPhotos200Response.md)
 
 ### Authorization
 
@@ -284,6 +362,79 @@ end
 ### Return type
 
 [**AirbnbReservationAction200Response**](AirbnbReservationAction200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## airbnb_setup
+
+> Hash&lt;String, Object&gt; airbnb_setup(airbnb_setup_request, opts)
+
+Airbnb multi-unit property setup actions
+
+Build and manage an Airbnb **multi-unit property**: one building (a B&B, a serviced-apartment block) whose bookable rooms are listings. The property owns the settings every room shares — address, check-in/out, house rules (pets, events, commercial photography, lock-up), Instant Book, the cancellation policy, directions and the house manual — and its own photos and spaces. Each room keeps its name, texts, photos, amenities, price, calendar and units. A property is listed in `GET /v1/hotels` as `airbnb:<propertyId>`; `GET /v1/channels/airbnb/properties/{id}` shows it in full.  Select the step with `action`. Every action needs a **Full access** Airbnb connection (`403 forbidden` otherwise; nothing is changed).  ## Building a property  - `create-property` — create a property (`type`: `BNB` or `SERVICED_APARTMENT`; optional `name`). When the workspace has several Airbnb accounts, send `host_id`. Send `listing_id` to copy that Airbnb listing's address, check-in/out, pets/events rules and cancellation policy to the new property (`seeded` names what was copied). The property starts `in_progress`, not visible to guests. Send an `Idempotency-Key`: a retry with the same key returns the same property instead of creating a second one. Returns 201. - `add-room` — create a Repull listing on Airbnb as a NEW room inside the property (`property_id`, `listing_id`). The room takes the property's shared settings, so the listing needs no address of its own. Returns 201 with `pricingReadyAfter`: Airbnb can refuse prices for a new room for up to 24 hours; prices it refused are sent again after that, automatically. - `link-listing` — move an EXISTING Airbnb listing into the property (`property_id`, `listing_id`). **Linking replaces the listing's shared settings with the property's**, and its name and summary become the room's; send `replace_settings: true` to accept that (`422 confirmation_required` otherwise). `replacedFromProperty` names what the property now sets. Repull pulls the room again; each change arrives as a `listing.updated` webhook. - `unlink-listing` — take a linked listing out of the property (`property_id`, `listing_id`). Airbnb restores only its title, not the settings linking replaced. A room created inside the property cannot be unlinked (`409 airbnb_room_cannot_unlink`). - `activate` — activate the property (`property_id`). **One-way.** The property turns `published` by itself once one of its rooms is published. - `delete-property` — delete the property AND every room in it (`property_id`, plus `confirm` equal to the property id). Refused with `409 property_has_upcoming_reservations` while any room has an upcoming stay. Cannot be undone.  ## Limits  A property holds at most **30 rooms**, or **5** for a B&B in France. `add-room` and `link-listing` check Airbnb's live count first and answer `409 airbnb_property_full`. Property ids are 19 digits: always send and store them as **strings**.  ## Instant Book  Instant Book is the property's setting. A property with rooms connected through an API can stay on Instant Book even when asked to turn it off, unless the connection is allowed Request to Book by Airbnb; Repull reads it back and says so in `warnings` (`instant_book_required_for_api_rooms`).
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+airbnb_setup_request = Repull::AirbnbSetupRequest.new({action: 'create-property'}) # AirbnbSetupRequest | 
+opts = {
+  idempotency_key: '9f1c2f7e-4a3b-4f2e-9c8d-1b6a0e5d7c31' # String | Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged `Idempotency-Status: cached` — without running the operation again, so no duplicate reservation, guest or guest message is created.  - Same key while the first request is still in flight → `409 idempotency_key_in_use`. - Same key with a DIFFERENT payload → `422 idempotency_key_reused`. Generate a new key per distinct request; reuse one only when retrying that exact request. - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status >= 500, `408`, `425` and `429`, and the refusals that happen before anything is done and tell you to fix something outside the request first — `connection_reauth_required`, `listing_inactive`, and the rate/daily limits. Every other answer, including a final refusal such as `422 airbnb_rejected`, is stored and replayed.
+}
+
+begin
+  # Airbnb multi-unit property setup actions
+  result = api_instance.airbnb_setup(airbnb_setup_request, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->airbnb_setup: #{e}"
+end
+```
+
+#### Using the airbnb_setup_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(Hash&lt;String, Object&gt;, Integer, Hash)> airbnb_setup_with_http_info(airbnb_setup_request, opts)
+
+```ruby
+begin
+  # Airbnb multi-unit property setup actions
+  data, status_code, headers = api_instance.airbnb_setup_with_http_info(airbnb_setup_request, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => Hash&lt;String, Object&gt;
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->airbnb_setup_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **airbnb_setup_request** | [**AirbnbSetupRequest**](AirbnbSetupRequest.md) |  |  |
+| **idempotency_key** | **String** | Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged &#x60;Idempotency-Status: cached&#x60; — without running the operation again, so no duplicate reservation, guest or guest message is created.  - Same key while the first request is still in flight → &#x60;409 idempotency_key_in_use&#x60;. - Same key with a DIFFERENT payload → &#x60;422 idempotency_key_reused&#x60;. Generate a new key per distinct request; reuse one only when retrying that exact request. - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status &gt;&#x3D; 500, &#x60;408&#x60;, &#x60;425&#x60; and &#x60;429&#x60;, and the refusals that happen before anything is done and tell you to fix something outside the request first — &#x60;connection_reauth_required&#x60;, &#x60;listing_inactive&#x60;, and the rate/daily limits. Every other answer, including a final refusal such as &#x60;422 airbnb_rejected&#x60;, is stored and replayed. | [optional] |
+
+### Return type
+
+**Hash&lt;String, Object&gt;**
 
 ### Authorization
 
@@ -782,6 +933,79 @@ end
 ### Return type
 
 [**DeleteAirbnbListingRoom200Response**](DeleteAirbnbListingRoom200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## delete_airbnb_property_photo
+
+> <ListAirbnbPropertyPhotos200Response> delete_airbnb_property_photo(id, opts)
+
+Delete an Airbnb property photo
+
+The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.  Remove one photo (`?photo_id=`, or `{\"photo_id\": \"…\"}` in the body). Returns every photo left. Needs Full access.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = '1516536547027629608' # String | The Airbnb property id, or `airbnb:<propertyId>`.
+opts = {
+  photo_id: 'photo_id_example' # String | `photoId` from `GET /photos`.
+}
+
+begin
+  # Delete an Airbnb property photo
+  result = api_instance.delete_airbnb_property_photo(id, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->delete_airbnb_property_photo: #{e}"
+end
+```
+
+#### Using the delete_airbnb_property_photo_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<ListAirbnbPropertyPhotos200Response>, Integer, Hash)> delete_airbnb_property_photo_with_http_info(id, opts)
+
+```ruby
+begin
+  # Delete an Airbnb property photo
+  data, status_code, headers = api_instance.delete_airbnb_property_photo_with_http_info(id, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <ListAirbnbPropertyPhotos200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->delete_airbnb_property_photo_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | The Airbnb property id, or &#x60;airbnb:&lt;propertyId&gt;&#x60;. |  |
+| **photo_id** | **String** | &#x60;photoId&#x60; from &#x60;GET /photos&#x60;. | [optional] |
+
+### Return type
+
+[**ListAirbnbPropertyPhotos200Response**](ListAirbnbPropertyPhotos200Response.md)
 
 ### Authorization
 
@@ -2048,6 +2272,75 @@ end
 - **Accept**: application/json
 
 
+## get_airbnb_property
+
+> <GetAirbnbProperty200Response> get_airbnb_property(id)
+
+Get an Airbnb multi-unit property
+
+One Airbnb multi-unit property, read live from Airbnb: its rooms (with their Repull listing ids), `status`, the room limit (`unitLimit`, 30 or 5 for a French B&B) and `unitsUsed`, the settings every room shares (`attributes`), the shared texts (`descriptions`) and `spaces`. Photos: `GET /v1/channels/airbnb/properties/{id}/photos`.  A property is in this workspace when it was created here or when one of the workspace's listings is grouped into it; any other id is `404 not_found`.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = '1516536547027629608' # String | The Airbnb property id (`propertyId` from `create-property`), or the hotel id `airbnb:<propertyId>` from `GET /v1/hotels`.
+
+begin
+  # Get an Airbnb multi-unit property
+  result = api_instance.get_airbnb_property(id)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->get_airbnb_property: #{e}"
+end
+```
+
+#### Using the get_airbnb_property_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<GetAirbnbProperty200Response>, Integer, Hash)> get_airbnb_property_with_http_info(id)
+
+```ruby
+begin
+  # Get an Airbnb multi-unit property
+  data, status_code, headers = api_instance.get_airbnb_property_with_http_info(id)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <GetAirbnbProperty200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->get_airbnb_property_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | The Airbnb property id (&#x60;propertyId&#x60; from &#x60;create-property&#x60;), or the hotel id &#x60;airbnb:&lt;propertyId&gt;&#x60; from &#x60;GET /v1/hotels&#x60;. |  |
+
+### Return type
+
+[**GetAirbnbProperty200Response**](GetAirbnbProperty200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
 ## get_airbnb_reservation
 
 > <AirbnbReservationDetailResponse> get_airbnb_reservation(code)
@@ -2748,6 +3041,75 @@ end
 ### Return type
 
 [**AirbnbListingListResponse**](AirbnbListingListResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## list_airbnb_property_photos
+
+> <ListAirbnbPropertyPhotos200Response> list_airbnb_property_photos(id)
+
+List an Airbnb property's photos
+
+The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set. The `overview` collection comes first; its first photo is the property's cover.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = '1516536547027629608' # String | The Airbnb property id, or `airbnb:<propertyId>`.
+
+begin
+  # List an Airbnb property's photos
+  result = api_instance.list_airbnb_property_photos(id)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->list_airbnb_property_photos: #{e}"
+end
+```
+
+#### Using the list_airbnb_property_photos_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<ListAirbnbPropertyPhotos200Response>, Integer, Hash)> list_airbnb_property_photos_with_http_info(id)
+
+```ruby
+begin
+  # List an Airbnb property's photos
+  data, status_code, headers = api_instance.list_airbnb_property_photos_with_http_info(id)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <ListAirbnbPropertyPhotos200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->list_airbnb_property_photos_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | The Airbnb property id, or &#x60;airbnb:&lt;propertyId&gt;&#x60;. |  |
+
+### Return type
+
+[**ListAirbnbPropertyPhotos200Response**](ListAirbnbPropertyPhotos200Response.md)
 
 ### Authorization
 
@@ -4722,6 +5084,148 @@ end
 ### Return type
 
 nil (empty response body)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## update_airbnb_property
+
+> <UpdateAirbnbProperty200Response> update_airbnb_property(id, update_airbnb_property_request)
+
+Update an Airbnb multi-unit property
+
+Partial update: only the fields you send change, and every room of the property takes the change. Fields: `name`, `checkIn`, `checkOut`, `instantBook`, `cancellation` (the same shapes as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`), `houseRules`, `location`, `descriptions` and `spaces` (the whole list as it should be). The response carries `appliedTo.property` and the property read back.  A cancellation policy the property may not use is `422 invalid_params` with `valid_values` (see `attributes.cancellation.eligibleShortStayPolicies`); nothing is written.  **Room amenities are refused** (`422 room_amenity_on_property`): Airbnb stores amenities sent to a property as the building's. Set a room's amenities on the listing.  **Instant Book:** a property with rooms connected through an API can stay on Instant Book even when you turn it off, unless the connection is allowed Request to Book by Airbnb. Repull reads it back and adds `instant_book_required_for_api_rooms` to `warnings` when Airbnb kept it on.  Needs a Full access Airbnb connection.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = '1516536547027629608' # String | The Airbnb property id (`propertyId` from `create-property`), or the hotel id `airbnb:<propertyId>` from `GET /v1/hotels`.
+update_airbnb_property_request = Repull::UpdateAirbnbPropertyRequest.new # UpdateAirbnbPropertyRequest | 
+
+begin
+  # Update an Airbnb multi-unit property
+  result = api_instance.update_airbnb_property(id, update_airbnb_property_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->update_airbnb_property: #{e}"
+end
+```
+
+#### Using the update_airbnb_property_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<UpdateAirbnbProperty200Response>, Integer, Hash)> update_airbnb_property_with_http_info(id, update_airbnb_property_request)
+
+```ruby
+begin
+  # Update an Airbnb multi-unit property
+  data, status_code, headers = api_instance.update_airbnb_property_with_http_info(id, update_airbnb_property_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <UpdateAirbnbProperty200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->update_airbnb_property_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | The Airbnb property id (&#x60;propertyId&#x60; from &#x60;create-property&#x60;), or the hotel id &#x60;airbnb:&lt;propertyId&gt;&#x60; from &#x60;GET /v1/hotels&#x60;. |  |
+| **update_airbnb_property_request** | [**UpdateAirbnbPropertyRequest**](UpdateAirbnbPropertyRequest.md) |  |  |
+
+### Return type
+
+[**UpdateAirbnbProperty200Response**](UpdateAirbnbProperty200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## update_airbnb_property_photo
+
+> <ListAirbnbPropertyPhotos200Response> update_airbnb_property_photo(id, update_airbnb_property_photo_request)
+
+Update an Airbnb property photo
+
+The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.  Change one photo's `caption`, `collection` or `position` (1 = first; position 1 of `overview` is the cover). Returns every photo afterwards. Needs Full access.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = '1516536547027629608' # String | The Airbnb property id, or `airbnb:<propertyId>`.
+update_airbnb_property_photo_request = Repull::UpdateAirbnbPropertyPhotoRequest.new({photo_id: 'photo_id_example'}) # UpdateAirbnbPropertyPhotoRequest | 
+
+begin
+  # Update an Airbnb property photo
+  result = api_instance.update_airbnb_property_photo(id, update_airbnb_property_photo_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->update_airbnb_property_photo: #{e}"
+end
+```
+
+#### Using the update_airbnb_property_photo_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<ListAirbnbPropertyPhotos200Response>, Integer, Hash)> update_airbnb_property_photo_with_http_info(id, update_airbnb_property_photo_request)
+
+```ruby
+begin
+  # Update an Airbnb property photo
+  data, status_code, headers = api_instance.update_airbnb_property_photo_with_http_info(id, update_airbnb_property_photo_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <ListAirbnbPropertyPhotos200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->update_airbnb_property_photo_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | The Airbnb property id, or &#x60;airbnb:&lt;propertyId&gt;&#x60;. |  |
+| **update_airbnb_property_photo_request** | [**UpdateAirbnbPropertyPhotoRequest**](UpdateAirbnbPropertyPhotoRequest.md) |  |  |
+
+### Return type
+
+[**ListAirbnbPropertyPhotos200Response**](ListAirbnbPropertyPhotos200Response.md)
 
 ### Authorization
 

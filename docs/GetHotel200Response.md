@@ -11,6 +11,8 @@
 | **city** | **String** |  | [optional] |
 | **room_type_count** | **Integer** |  | [optional] |
 | **unit_count** | **Integer** | Rooms across all room types. | [optional] |
+| **status** | **String** | Airbnb properties: &#x60;in_progress&#x60;, &#x60;activated&#x60; or &#x60;published&#x60;. Null for PMS and Booking.com hotels. | [optional] |
+| **host_id** | **String** | Airbnb properties: the Airbnb account that owns it. Null otherwise. Full detail (rooms, limit, shared settings): &#x60;GET /v1/channels/airbnb/properties/{id}&#x60;. | [optional] |
 | **room_types** | [**Array&lt;GetHotel200ResponseRoomTypesInner&gt;**](GetHotel200ResponseRoomTypesInner.md) |  | [optional] |
 
 ## Example
@@ -26,6 +28,8 @@ instance = Repull::GetHotel200Response.new(
   city: null,
   room_type_count: null,
   unit_count: null,
+  status: in_progress,
+  host_id: null,
   room_types: null
 )
 ```

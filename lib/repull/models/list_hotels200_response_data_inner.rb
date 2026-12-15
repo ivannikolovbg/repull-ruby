@@ -32,6 +32,12 @@ module Repull
     # Rooms across all room types.
     attr_accessor :unit_count
 
+    # Airbnb properties: `in_progress` (being set up, not visible to guests), `activated`, or `published` (a room is published). Null for PMS and Booking.com hotels.
+    attr_accessor :status
+
+    # Airbnb properties: the Airbnb account that owns it. Null otherwise.
+    attr_accessor :host_id
+
     class EnumAttributeValidator
       attr_reader :datatype
       attr_reader :allowable_values
@@ -63,7 +69,9 @@ module Repull
         :'provider' => :'provider',
         :'city' => :'city',
         :'room_type_count' => :'roomTypeCount',
-        :'unit_count' => :'unitCount'
+        :'unit_count' => :'unitCount',
+        :'status' => :'status',
+        :'host_id' => :'hostId'
       }
     end
 
@@ -86,7 +94,9 @@ module Repull
         :'provider' => :'String',
         :'city' => :'String',
         :'room_type_count' => :'Integer',
-        :'unit_count' => :'Integer'
+        :'unit_count' => :'Integer',
+        :'status' => :'String',
+        :'host_id' => :'String'
       }
     end
 
@@ -96,6 +106,8 @@ module Repull
         :'name',
         :'provider',
         :'city',
+        :'status',
+        :'host_id'
       ])
     end
 
@@ -142,6 +154,14 @@ module Repull
       if attributes.key?(:'unit_count')
         self.unit_count = attributes[:'unit_count']
       end
+
+      if attributes.key?(:'status')
+        self.status = attributes[:'status']
+      end
+
+      if attributes.key?(:'host_id')
+        self.host_id = attributes[:'host_id']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -182,7 +202,9 @@ module Repull
           provider == o.provider &&
           city == o.city &&
           room_type_count == o.room_type_count &&
-          unit_count == o.unit_count
+          unit_count == o.unit_count &&
+          status == o.status &&
+          host_id == o.host_id
     end
 
     # @see the `==` method
@@ -194,7 +216,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, name, source, provider, city, room_type_count, unit_count].hash
+      [id, name, source, provider, city, room_type_count, unit_count, status, host_id].hash
     end
 
     # Builds the object from hash

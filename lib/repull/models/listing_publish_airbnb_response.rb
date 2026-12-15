@@ -21,12 +21,24 @@ module Repull
 
     attr_accessor :result
 
+    # Only when the request sent `airbnbPropertyId`: the Airbnb multi-unit property the new room was created in.
+    attr_accessor :airbnb_property_id
+
+    # Only for a room created in a property: from when Airbnb takes prices for it (24 hours after creation). Prices it refused before then are sent again automatically; `result.warnings` carries `pricing_deferred` when that happened.
+    attr_accessor :pricing_ready_after
+
+    # Only for a room created in a property: settings the listing had that belong to the property (e.g. `checkIn`, `cancellation`, `houseManual`) and were not pushed. Set them with `PUT /v1/channels/airbnb/properties/{id}`.
+    attr_accessor :property_owned_left_out
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'listing_id' => :'listingId',
         :'channel' => :'channel',
-        :'result' => :'result'
+        :'result' => :'result',
+        :'airbnb_property_id' => :'airbnbPropertyId',
+        :'pricing_ready_after' => :'pricingReadyAfter',
+        :'property_owned_left_out' => :'propertyOwnedLeftOut'
       }
     end
 
@@ -45,13 +57,17 @@ module Repull
       {
         :'listing_id' => :'String',
         :'channel' => :'String',
-        :'result' => :'AirbnbPublishResult'
+        :'result' => :'AirbnbPublishResult',
+        :'airbnb_property_id' => :'String',
+        :'pricing_ready_after' => :'Time',
+        :'property_owned_left_out' => :'Array<String>'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'pricing_ready_after',
       ])
     end
 
@@ -82,6 +98,20 @@ module Repull
       if attributes.key?(:'result')
         self.result = attributes[:'result']
       end
+
+      if attributes.key?(:'airbnb_property_id')
+        self.airbnb_property_id = attributes[:'airbnb_property_id']
+      end
+
+      if attributes.key?(:'pricing_ready_after')
+        self.pricing_ready_after = attributes[:'pricing_ready_after']
+      end
+
+      if attributes.key?(:'property_owned_left_out')
+        if (value = attributes[:'property_owned_left_out']).is_a?(Array)
+          self.property_owned_left_out = value
+        end
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -106,7 +136,10 @@ module Repull
       self.class == o.class &&
           listing_id == o.listing_id &&
           channel == o.channel &&
-          result == o.result
+          result == o.result &&
+          airbnb_property_id == o.airbnb_property_id &&
+          pricing_ready_after == o.pricing_ready_after &&
+          property_owned_left_out == o.property_owned_left_out
     end
 
     # @see the `==` method
@@ -118,7 +151,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_id, channel, result].hash
+      [listing_id, channel, result, airbnb_property_id, pricing_ready_after, property_owned_left_out].hash
     end
 
     # Builds the object from hash

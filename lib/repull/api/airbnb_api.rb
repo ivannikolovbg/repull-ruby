@@ -89,6 +89,85 @@ module Repull
       return data, status_code, headers
     end
 
+    # Add photos to an Airbnb property
+    # The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.  Add photos by public `https://` url (Airbnb fetches them). Each goes to the end of its `collection` (`additional` unless you name `overview`). Up to 20 per request. Returns every photo of the property afterwards. Needs Full access.
+    # @param id [String] The Airbnb property id, or &#x60;airbnb:&lt;propertyId&gt;&#x60;.
+    # @param add_airbnb_property_photos_request [AddAirbnbPropertyPhotosRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [ListAirbnbPropertyPhotos200Response]
+    def add_airbnb_property_photos(id, add_airbnb_property_photos_request, opts = {})
+      data, _status_code, _headers = add_airbnb_property_photos_with_http_info(id, add_airbnb_property_photos_request, opts)
+      data
+    end
+
+    # Add photos to an Airbnb property
+    # The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (&#x60;/v1/channels/airbnb/listings/{id}/photos&#x60;), and a room needs its own photos even when the property has a full set.  Add photos by public &#x60;https://&#x60; url (Airbnb fetches them). Each goes to the end of its &#x60;collection&#x60; (&#x60;additional&#x60; unless you name &#x60;overview&#x60;). Up to 20 per request. Returns every photo of the property afterwards. Needs Full access.
+    # @param id [String] The Airbnb property id, or &#x60;airbnb:&lt;propertyId&gt;&#x60;.
+    # @param add_airbnb_property_photos_request [AddAirbnbPropertyPhotosRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(ListAirbnbPropertyPhotos200Response, Integer, Hash)>] ListAirbnbPropertyPhotos200Response data, response status code and response headers
+    def add_airbnb_property_photos_with_http_info(id, add_airbnb_property_photos_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.add_airbnb_property_photos ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.add_airbnb_property_photos"
+      end
+      pattern = Regexp.new(/^(airbnb:)?\d+$/)
+      if @api_client.config.client_side_validation && id !~ pattern
+        fail ArgumentError, "invalid value for 'id' when calling AirbnbApi.add_airbnb_property_photos, must conform to the pattern #{pattern}."
+      end
+
+      # verify the required parameter 'add_airbnb_property_photos_request' is set
+      if @api_client.config.client_side_validation && add_airbnb_property_photos_request.nil?
+        fail ArgumentError, "Missing the required parameter 'add_airbnb_property_photos_request' when calling AirbnbApi.add_airbnb_property_photos"
+      end
+      # resource path
+      local_var_path = '/v1/channels/airbnb/properties/{id}/photos'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(add_airbnb_property_photos_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ListAirbnbPropertyPhotos200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.add_airbnb_property_photos",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#add_airbnb_property_photos\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Listing action (delete/push/publish/unlist/relist)
     # Apply a state action to a listing by id. The path `id` is the canonical Repull listing id.  **`delete` here never touches Airbnb. Read this before you call it.**  | | `action: \"delete\"` (this endpoint) | `action: \"unlist\"` (this endpoint) | |---|---|---| | What it changes | The Repull record | The live Airbnb listing | | Calls Airbnb | **No. Never.** | Yes | | The guest-facing listing | Stays live and keeps taking bookings | **Goes down** and stops taking bookings | | Billing and plan limits | No longer billed, no longer counts toward the cap | Unchanged | | API access to the listing | `403 listing_inactive` until reactivated | Unchanged — you can still read and write it | | Reverse it with | `PATCH /v1/listings/{id}` `{ \"active\": true }` | `action: \"relist\"` | | Data kept | Yes, and it keeps syncing | Yes |  Neither one deletes anything on Airbnb. **There is no endpoint on this API that deletes an Airbnb listing** — the word `delete` on this route means \"deactivate the Repull record\" and nothing else.  `delete` is idempotent. To take a listing off the market on every channel at once — Airbnb and Booking.com together — use `POST /v1/listings/{id}/offline`.  `unlist` calls Airbnb and **takes the live listing down**: it is deactivated with a valid deactivation reason and then READ BACK, so \"Airbnb accepted the call but the listing is still live\" is reported as a failure rather than a success. Requires `airbnbConnectionId` — a listing can be connected to more than one Airbnb listing, and taking down the wrong one is not undoable through this API. `relist` puts it back up (re-enables sync and makes the listing available again); it does not push content.  `relist` goes through the channel-publish billing gate and `unlist` does not, so on a workspace whose subscription has lapsed a listing can be taken down and not put back until billing is sorted out. That refusal comes back as `402` with the action that fixes it — never as an Airbnb error, because retrying and reconnecting Airbnb do nothing for it.  `push` / `publish` push the listing's content to Airbnb via the same host-side sync orchestrator as `POST /v1/listings/{id}/publish/airbnb` — pass `airbnbConnectionId` to update an already-mapped Airbnb listing, or `hostId` to create + publish a new one under that host. `force` re-pushes every field, ignoring dirty-field tracking. The result is per-section: see `AirbnbPublishResult`.  Any other action (e.g. `pull`) returns a structured 422 naming the supported actions.  Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist` when the listing is inactive. `delete` (deactivation) is always accepted.
     # @param id [String] 
@@ -243,6 +322,81 @@ module Repull
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: AirbnbApi#airbnb_reservation_action\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Airbnb multi-unit property setup actions
+    # Build and manage an Airbnb **multi-unit property**: one building (a B&B, a serviced-apartment block) whose bookable rooms are listings. The property owns the settings every room shares — address, check-in/out, house rules (pets, events, commercial photography, lock-up), Instant Book, the cancellation policy, directions and the house manual — and its own photos and spaces. Each room keeps its name, texts, photos, amenities, price, calendar and units. A property is listed in `GET /v1/hotels` as `airbnb:<propertyId>`; `GET /v1/channels/airbnb/properties/{id}` shows it in full.  Select the step with `action`. Every action needs a **Full access** Airbnb connection (`403 forbidden` otherwise; nothing is changed).  ## Building a property  - `create-property` — create a property (`type`: `BNB` or `SERVICED_APARTMENT`; optional `name`). When the workspace has several Airbnb accounts, send `host_id`. Send `listing_id` to copy that Airbnb listing's address, check-in/out, pets/events rules and cancellation policy to the new property (`seeded` names what was copied). The property starts `in_progress`, not visible to guests. Send an `Idempotency-Key`: a retry with the same key returns the same property instead of creating a second one. Returns 201. - `add-room` — create a Repull listing on Airbnb as a NEW room inside the property (`property_id`, `listing_id`). The room takes the property's shared settings, so the listing needs no address of its own. Returns 201 with `pricingReadyAfter`: Airbnb can refuse prices for a new room for up to 24 hours; prices it refused are sent again after that, automatically. - `link-listing` — move an EXISTING Airbnb listing into the property (`property_id`, `listing_id`). **Linking replaces the listing's shared settings with the property's**, and its name and summary become the room's; send `replace_settings: true` to accept that (`422 confirmation_required` otherwise). `replacedFromProperty` names what the property now sets. Repull pulls the room again; each change arrives as a `listing.updated` webhook. - `unlink-listing` — take a linked listing out of the property (`property_id`, `listing_id`). Airbnb restores only its title, not the settings linking replaced. A room created inside the property cannot be unlinked (`409 airbnb_room_cannot_unlink`). - `activate` — activate the property (`property_id`). **One-way.** The property turns `published` by itself once one of its rooms is published. - `delete-property` — delete the property AND every room in it (`property_id`, plus `confirm` equal to the property id). Refused with `409 property_has_upcoming_reservations` while any room has an upcoming stay. Cannot be undone.  ## Limits  A property holds at most **30 rooms**, or **5** for a B&B in France. `add-room` and `link-listing` check Airbnb's live count first and answer `409 airbnb_property_full`. Property ids are 19 digits: always send and store them as **strings**.  ## Instant Book  Instant Book is the property's setting. A property with rooms connected through an API can stay on Instant Book even when asked to turn it off, unless the connection is allowed Request to Book by Airbnb; Repull reads it back and says so in `warnings` (`instant_book_required_for_api_rooms`).
+    # @param airbnb_setup_request [AirbnbSetupRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :idempotency_key Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged &#x60;Idempotency-Status: cached&#x60; — without running the operation again, so no duplicate reservation, guest or guest message is created.  - Same key while the first request is still in flight → &#x60;409 idempotency_key_in_use&#x60;. - Same key with a DIFFERENT payload → &#x60;422 idempotency_key_reused&#x60;. Generate a new key per distinct request; reuse one only when retrying that exact request. - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status &gt;&#x3D; 500, &#x60;408&#x60;, &#x60;425&#x60; and &#x60;429&#x60;, and the refusals that happen before anything is done and tell you to fix something outside the request first — &#x60;connection_reauth_required&#x60;, &#x60;listing_inactive&#x60;, and the rate/daily limits. Every other answer, including a final refusal such as &#x60;422 airbnb_rejected&#x60;, is stored and replayed.
+    # @return [Hash<String, Object>]
+    def airbnb_setup(airbnb_setup_request, opts = {})
+      data, _status_code, _headers = airbnb_setup_with_http_info(airbnb_setup_request, opts)
+      data
+    end
+
+    # Airbnb multi-unit property setup actions
+    # Build and manage an Airbnb **multi-unit property**: one building (a B&amp;B, a serviced-apartment block) whose bookable rooms are listings. The property owns the settings every room shares — address, check-in/out, house rules (pets, events, commercial photography, lock-up), Instant Book, the cancellation policy, directions and the house manual — and its own photos and spaces. Each room keeps its name, texts, photos, amenities, price, calendar and units. A property is listed in &#x60;GET /v1/hotels&#x60; as &#x60;airbnb:&lt;propertyId&gt;&#x60;; &#x60;GET /v1/channels/airbnb/properties/{id}&#x60; shows it in full.  Select the step with &#x60;action&#x60;. Every action needs a **Full access** Airbnb connection (&#x60;403 forbidden&#x60; otherwise; nothing is changed).  ## Building a property  - &#x60;create-property&#x60; — create a property (&#x60;type&#x60;: &#x60;BNB&#x60; or &#x60;SERVICED_APARTMENT&#x60;; optional &#x60;name&#x60;). When the workspace has several Airbnb accounts, send &#x60;host_id&#x60;. Send &#x60;listing_id&#x60; to copy that Airbnb listing&#39;s address, check-in/out, pets/events rules and cancellation policy to the new property (&#x60;seeded&#x60; names what was copied). The property starts &#x60;in_progress&#x60;, not visible to guests. Send an &#x60;Idempotency-Key&#x60;: a retry with the same key returns the same property instead of creating a second one. Returns 201. - &#x60;add-room&#x60; — create a Repull listing on Airbnb as a NEW room inside the property (&#x60;property_id&#x60;, &#x60;listing_id&#x60;). The room takes the property&#39;s shared settings, so the listing needs no address of its own. Returns 201 with &#x60;pricingReadyAfter&#x60;: Airbnb can refuse prices for a new room for up to 24 hours; prices it refused are sent again after that, automatically. - &#x60;link-listing&#x60; — move an EXISTING Airbnb listing into the property (&#x60;property_id&#x60;, &#x60;listing_id&#x60;). **Linking replaces the listing&#39;s shared settings with the property&#39;s**, and its name and summary become the room&#39;s; send &#x60;replace_settings: true&#x60; to accept that (&#x60;422 confirmation_required&#x60; otherwise). &#x60;replacedFromProperty&#x60; names what the property now sets. Repull pulls the room again; each change arrives as a &#x60;listing.updated&#x60; webhook. - &#x60;unlink-listing&#x60; — take a linked listing out of the property (&#x60;property_id&#x60;, &#x60;listing_id&#x60;). Airbnb restores only its title, not the settings linking replaced. A room created inside the property cannot be unlinked (&#x60;409 airbnb_room_cannot_unlink&#x60;). - &#x60;activate&#x60; — activate the property (&#x60;property_id&#x60;). **One-way.** The property turns &#x60;published&#x60; by itself once one of its rooms is published. - &#x60;delete-property&#x60; — delete the property AND every room in it (&#x60;property_id&#x60;, plus &#x60;confirm&#x60; equal to the property id). Refused with &#x60;409 property_has_upcoming_reservations&#x60; while any room has an upcoming stay. Cannot be undone.  ## Limits  A property holds at most **30 rooms**, or **5** for a B&amp;B in France. &#x60;add-room&#x60; and &#x60;link-listing&#x60; check Airbnb&#39;s live count first and answer &#x60;409 airbnb_property_full&#x60;. Property ids are 19 digits: always send and store them as **strings**.  ## Instant Book  Instant Book is the property&#39;s setting. A property with rooms connected through an API can stay on Instant Book even when asked to turn it off, unless the connection is allowed Request to Book by Airbnb; Repull reads it back and says so in &#x60;warnings&#x60; (&#x60;instant_book_required_for_api_rooms&#x60;).
+    # @param airbnb_setup_request [AirbnbSetupRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :idempotency_key Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged &#x60;Idempotency-Status: cached&#x60; — without running the operation again, so no duplicate reservation, guest or guest message is created.  - Same key while the first request is still in flight → &#x60;409 idempotency_key_in_use&#x60;. - Same key with a DIFFERENT payload → &#x60;422 idempotency_key_reused&#x60;. Generate a new key per distinct request; reuse one only when retrying that exact request. - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status &gt;&#x3D; 500, &#x60;408&#x60;, &#x60;425&#x60; and &#x60;429&#x60;, and the refusals that happen before anything is done and tell you to fix something outside the request first — &#x60;connection_reauth_required&#x60;, &#x60;listing_inactive&#x60;, and the rate/daily limits. Every other answer, including a final refusal such as &#x60;422 airbnb_rejected&#x60;, is stored and replayed.
+    # @return [Array<(Hash<String, Object>, Integer, Hash)>] Hash<String, Object> data, response status code and response headers
+    def airbnb_setup_with_http_info(airbnb_setup_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.airbnb_setup ...'
+      end
+      # verify the required parameter 'airbnb_setup_request' is set
+      if @api_client.config.client_side_validation && airbnb_setup_request.nil?
+        fail ArgumentError, "Missing the required parameter 'airbnb_setup_request' when calling AirbnbApi.airbnb_setup"
+      end
+      if @api_client.config.client_side_validation && !opts[:'idempotency_key'].nil? && opts[:'idempotency_key'].to_s.length > 255
+        fail ArgumentError, 'invalid value for "opts[:"idempotency_key"]" when calling AirbnbApi.airbnb_setup, the character length must be smaller than or equal to 255.'
+      end
+
+      # resource path
+      local_var_path = '/v1/channels/airbnb/setup'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+      header_params[:'Idempotency-Key'] = opts[:'idempotency_key'] if !opts[:'idempotency_key'].nil?
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(airbnb_setup_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'Hash<String, Object>'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.airbnb_setup",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#airbnb_setup\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -740,6 +894,77 @@ module Repull
       data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: AirbnbApi#delete_airbnb_listing_room\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Delete an Airbnb property photo
+    # The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.  Remove one photo (`?photo_id=`, or `{\"photo_id\": \"…\"}` in the body). Returns every photo left. Needs Full access.
+    # @param id [String] The Airbnb property id, or &#x60;airbnb:&lt;propertyId&gt;&#x60;.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :photo_id &#x60;photoId&#x60; from &#x60;GET /photos&#x60;.
+    # @return [ListAirbnbPropertyPhotos200Response]
+    def delete_airbnb_property_photo(id, opts = {})
+      data, _status_code, _headers = delete_airbnb_property_photo_with_http_info(id, opts)
+      data
+    end
+
+    # Delete an Airbnb property photo
+    # The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (&#x60;/v1/channels/airbnb/listings/{id}/photos&#x60;), and a room needs its own photos even when the property has a full set.  Remove one photo (&#x60;?photo_id&#x3D;&#x60;, or &#x60;{\&quot;photo_id\&quot;: \&quot;…\&quot;}&#x60; in the body). Returns every photo left. Needs Full access.
+    # @param id [String] The Airbnb property id, or &#x60;airbnb:&lt;propertyId&gt;&#x60;.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :photo_id &#x60;photoId&#x60; from &#x60;GET /photos&#x60;.
+    # @return [Array<(ListAirbnbPropertyPhotos200Response, Integer, Hash)>] ListAirbnbPropertyPhotos200Response data, response status code and response headers
+    def delete_airbnb_property_photo_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.delete_airbnb_property_photo ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.delete_airbnb_property_photo"
+      end
+      pattern = Regexp.new(/^(airbnb:)?\d+$/)
+      if @api_client.config.client_side_validation && id !~ pattern
+        fail ArgumentError, "invalid value for 'id' when calling AirbnbApi.delete_airbnb_property_photo, must conform to the pattern #{pattern}."
+      end
+
+      # resource path
+      local_var_path = '/v1/channels/airbnb/properties/{id}/photos'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'photo_id'] = opts[:'photo_id'] if !opts[:'photo_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ListAirbnbPropertyPhotos200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.delete_airbnb_property_photo",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#delete_airbnb_property_photo\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -1904,6 +2129,74 @@ module Repull
       return data, status_code, headers
     end
 
+    # Get an Airbnb multi-unit property
+    # One Airbnb multi-unit property, read live from Airbnb: its rooms (with their Repull listing ids), `status`, the room limit (`unitLimit`, 30 or 5 for a French B&B) and `unitsUsed`, the settings every room shares (`attributes`), the shared texts (`descriptions`) and `spaces`. Photos: `GET /v1/channels/airbnb/properties/{id}/photos`.  A property is in this workspace when it was created here or when one of the workspace's listings is grouped into it; any other id is `404 not_found`.
+    # @param id [String] The Airbnb property id (&#x60;propertyId&#x60; from &#x60;create-property&#x60;), or the hotel id &#x60;airbnb:&lt;propertyId&gt;&#x60; from &#x60;GET /v1/hotels&#x60;.
+    # @param [Hash] opts the optional parameters
+    # @return [GetAirbnbProperty200Response]
+    def get_airbnb_property(id, opts = {})
+      data, _status_code, _headers = get_airbnb_property_with_http_info(id, opts)
+      data
+    end
+
+    # Get an Airbnb multi-unit property
+    # One Airbnb multi-unit property, read live from Airbnb: its rooms (with their Repull listing ids), &#x60;status&#x60;, the room limit (&#x60;unitLimit&#x60;, 30 or 5 for a French B&amp;B) and &#x60;unitsUsed&#x60;, the settings every room shares (&#x60;attributes&#x60;), the shared texts (&#x60;descriptions&#x60;) and &#x60;spaces&#x60;. Photos: &#x60;GET /v1/channels/airbnb/properties/{id}/photos&#x60;.  A property is in this workspace when it was created here or when one of the workspace&#39;s listings is grouped into it; any other id is &#x60;404 not_found&#x60;.
+    # @param id [String] The Airbnb property id (&#x60;propertyId&#x60; from &#x60;create-property&#x60;), or the hotel id &#x60;airbnb:&lt;propertyId&gt;&#x60; from &#x60;GET /v1/hotels&#x60;.
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(GetAirbnbProperty200Response, Integer, Hash)>] GetAirbnbProperty200Response data, response status code and response headers
+    def get_airbnb_property_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.get_airbnb_property ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.get_airbnb_property"
+      end
+      pattern = Regexp.new(/^(airbnb:)?\d+$/)
+      if @api_client.config.client_side_validation && id !~ pattern
+        fail ArgumentError, "invalid value for 'id' when calling AirbnbApi.get_airbnb_property, must conform to the pattern #{pattern}."
+      end
+
+      # resource path
+      local_var_path = '/v1/channels/airbnb/properties/{id}'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetAirbnbProperty200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.get_airbnb_property",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#get_airbnb_property\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Get Airbnb reservation
     # Fetch a single Airbnb reservation by Airbnb confirmation code (e.g. `HMABCDEF12`).  Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param code [String] 
@@ -2557,6 +2850,74 @@ module Repull
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: AirbnbApi#list_airbnb_listings\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # List an Airbnb property's photos
+    # The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set. The `overview` collection comes first; its first photo is the property's cover.
+    # @param id [String] The Airbnb property id, or &#x60;airbnb:&lt;propertyId&gt;&#x60;.
+    # @param [Hash] opts the optional parameters
+    # @return [ListAirbnbPropertyPhotos200Response]
+    def list_airbnb_property_photos(id, opts = {})
+      data, _status_code, _headers = list_airbnb_property_photos_with_http_info(id, opts)
+      data
+    end
+
+    # List an Airbnb property&#39;s photos
+    # The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (&#x60;/v1/channels/airbnb/listings/{id}/photos&#x60;), and a room needs its own photos even when the property has a full set. The &#x60;overview&#x60; collection comes first; its first photo is the property&#39;s cover.
+    # @param id [String] The Airbnb property id, or &#x60;airbnb:&lt;propertyId&gt;&#x60;.
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(ListAirbnbPropertyPhotos200Response, Integer, Hash)>] ListAirbnbPropertyPhotos200Response data, response status code and response headers
+    def list_airbnb_property_photos_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.list_airbnb_property_photos ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.list_airbnb_property_photos"
+      end
+      pattern = Regexp.new(/^(airbnb:)?\d+$/)
+      if @api_client.config.client_side_validation && id !~ pattern
+        fail ArgumentError, "invalid value for 'id' when calling AirbnbApi.list_airbnb_property_photos, must conform to the pattern #{pattern}."
+      end
+
+      # resource path
+      local_var_path = '/v1/channels/airbnb/properties/{id}/photos'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ListAirbnbPropertyPhotos200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.list_airbnb_property_photos",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#list_airbnb_property_photos\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -4609,6 +4970,164 @@ module Repull
       data, status_code, headers = @api_client.call_api(:PATCH, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: AirbnbApi#update_airbnb_message\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Update an Airbnb multi-unit property
+    # Partial update: only the fields you send change, and every room of the property takes the change. Fields: `name`, `checkIn`, `checkOut`, `instantBook`, `cancellation` (the same shapes as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`), `houseRules`, `location`, `descriptions` and `spaces` (the whole list as it should be). The response carries `appliedTo.property` and the property read back.  A cancellation policy the property may not use is `422 invalid_params` with `valid_values` (see `attributes.cancellation.eligibleShortStayPolicies`); nothing is written.  **Room amenities are refused** (`422 room_amenity_on_property`): Airbnb stores amenities sent to a property as the building's. Set a room's amenities on the listing.  **Instant Book:** a property with rooms connected through an API can stay on Instant Book even when you turn it off, unless the connection is allowed Request to Book by Airbnb. Repull reads it back and adds `instant_book_required_for_api_rooms` to `warnings` when Airbnb kept it on.  Needs a Full access Airbnb connection.
+    # @param id [String] The Airbnb property id (&#x60;propertyId&#x60; from &#x60;create-property&#x60;), or the hotel id &#x60;airbnb:&lt;propertyId&gt;&#x60; from &#x60;GET /v1/hotels&#x60;.
+    # @param update_airbnb_property_request [UpdateAirbnbPropertyRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [UpdateAirbnbProperty200Response]
+    def update_airbnb_property(id, update_airbnb_property_request, opts = {})
+      data, _status_code, _headers = update_airbnb_property_with_http_info(id, update_airbnb_property_request, opts)
+      data
+    end
+
+    # Update an Airbnb multi-unit property
+    # Partial update: only the fields you send change, and every room of the property takes the change. Fields: &#x60;name&#x60;, &#x60;checkIn&#x60;, &#x60;checkOut&#x60;, &#x60;instantBook&#x60;, &#x60;cancellation&#x60; (the same shapes as &#x60;PUT /v1/channels/airbnb/listings/{id}/booking-settings&#x60;), &#x60;houseRules&#x60;, &#x60;location&#x60;, &#x60;descriptions&#x60; and &#x60;spaces&#x60; (the whole list as it should be). The response carries &#x60;appliedTo.property&#x60; and the property read back.  A cancellation policy the property may not use is &#x60;422 invalid_params&#x60; with &#x60;valid_values&#x60; (see &#x60;attributes.cancellation.eligibleShortStayPolicies&#x60;); nothing is written.  **Room amenities are refused** (&#x60;422 room_amenity_on_property&#x60;): Airbnb stores amenities sent to a property as the building&#39;s. Set a room&#39;s amenities on the listing.  **Instant Book:** a property with rooms connected through an API can stay on Instant Book even when you turn it off, unless the connection is allowed Request to Book by Airbnb. Repull reads it back and adds &#x60;instant_book_required_for_api_rooms&#x60; to &#x60;warnings&#x60; when Airbnb kept it on.  Needs a Full access Airbnb connection.
+    # @param id [String] The Airbnb property id (&#x60;propertyId&#x60; from &#x60;create-property&#x60;), or the hotel id &#x60;airbnb:&lt;propertyId&gt;&#x60; from &#x60;GET /v1/hotels&#x60;.
+    # @param update_airbnb_property_request [UpdateAirbnbPropertyRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(UpdateAirbnbProperty200Response, Integer, Hash)>] UpdateAirbnbProperty200Response data, response status code and response headers
+    def update_airbnb_property_with_http_info(id, update_airbnb_property_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.update_airbnb_property ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.update_airbnb_property"
+      end
+      pattern = Regexp.new(/^(airbnb:)?\d+$/)
+      if @api_client.config.client_side_validation && id !~ pattern
+        fail ArgumentError, "invalid value for 'id' when calling AirbnbApi.update_airbnb_property, must conform to the pattern #{pattern}."
+      end
+
+      # verify the required parameter 'update_airbnb_property_request' is set
+      if @api_client.config.client_side_validation && update_airbnb_property_request.nil?
+        fail ArgumentError, "Missing the required parameter 'update_airbnb_property_request' when calling AirbnbApi.update_airbnb_property"
+      end
+      # resource path
+      local_var_path = '/v1/channels/airbnb/properties/{id}'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(update_airbnb_property_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'UpdateAirbnbProperty200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.update_airbnb_property",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#update_airbnb_property\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Update an Airbnb property photo
+    # The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.  Change one photo's `caption`, `collection` or `position` (1 = first; position 1 of `overview` is the cover). Returns every photo afterwards. Needs Full access.
+    # @param id [String] The Airbnb property id, or &#x60;airbnb:&lt;propertyId&gt;&#x60;.
+    # @param update_airbnb_property_photo_request [UpdateAirbnbPropertyPhotoRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [ListAirbnbPropertyPhotos200Response]
+    def update_airbnb_property_photo(id, update_airbnb_property_photo_request, opts = {})
+      data, _status_code, _headers = update_airbnb_property_photo_with_http_info(id, update_airbnb_property_photo_request, opts)
+      data
+    end
+
+    # Update an Airbnb property photo
+    # The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (&#x60;/v1/channels/airbnb/listings/{id}/photos&#x60;), and a room needs its own photos even when the property has a full set.  Change one photo&#39;s &#x60;caption&#x60;, &#x60;collection&#x60; or &#x60;position&#x60; (1 &#x3D; first; position 1 of &#x60;overview&#x60; is the cover). Returns every photo afterwards. Needs Full access.
+    # @param id [String] The Airbnb property id, or &#x60;airbnb:&lt;propertyId&gt;&#x60;.
+    # @param update_airbnb_property_photo_request [UpdateAirbnbPropertyPhotoRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(ListAirbnbPropertyPhotos200Response, Integer, Hash)>] ListAirbnbPropertyPhotos200Response data, response status code and response headers
+    def update_airbnb_property_photo_with_http_info(id, update_airbnb_property_photo_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.update_airbnb_property_photo ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.update_airbnb_property_photo"
+      end
+      pattern = Regexp.new(/^(airbnb:)?\d+$/)
+      if @api_client.config.client_side_validation && id !~ pattern
+        fail ArgumentError, "invalid value for 'id' when calling AirbnbApi.update_airbnb_property_photo, must conform to the pattern #{pattern}."
+      end
+
+      # verify the required parameter 'update_airbnb_property_photo_request' is set
+      if @api_client.config.client_side_validation && update_airbnb_property_photo_request.nil?
+        fail ArgumentError, "Missing the required parameter 'update_airbnb_property_photo_request' when calling AirbnbApi.update_airbnb_property_photo"
+      end
+      # resource path
+      local_var_path = '/v1/channels/airbnb/properties/{id}/photos'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(update_airbnb_property_photo_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ListAirbnbPropertyPhotos200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.update_airbnb_property_photo",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PATCH, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#update_airbnb_property_photo\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

@@ -32,6 +32,12 @@ module Repull
     # Rooms across all room types.
     attr_accessor :unit_count
 
+    # Airbnb properties: `in_progress`, `activated` or `published`. Null for PMS and Booking.com hotels.
+    attr_accessor :status
+
+    # Airbnb properties: the Airbnb account that owns it. Null otherwise. Full detail (rooms, limit, shared settings): `GET /v1/channels/airbnb/properties/{id}`.
+    attr_accessor :host_id
+
     attr_accessor :room_types
 
     class EnumAttributeValidator
@@ -66,6 +72,8 @@ module Repull
         :'city' => :'city',
         :'room_type_count' => :'roomTypeCount',
         :'unit_count' => :'unitCount',
+        :'status' => :'status',
+        :'host_id' => :'hostId',
         :'room_types' => :'roomTypes'
       }
     end
@@ -90,6 +98,8 @@ module Repull
         :'city' => :'String',
         :'room_type_count' => :'Integer',
         :'unit_count' => :'Integer',
+        :'status' => :'String',
+        :'host_id' => :'String',
         :'room_types' => :'Array<GetHotel200ResponseRoomTypesInner>'
       }
     end
@@ -100,6 +110,8 @@ module Repull
         :'name',
         :'provider',
         :'city',
+        :'status',
+        :'host_id',
       ])
     end
 
@@ -145,6 +157,14 @@ module Repull
 
       if attributes.key?(:'unit_count')
         self.unit_count = attributes[:'unit_count']
+      end
+
+      if attributes.key?(:'status')
+        self.status = attributes[:'status']
+      end
+
+      if attributes.key?(:'host_id')
+        self.host_id = attributes[:'host_id']
       end
 
       if attributes.key?(:'room_types')
@@ -193,6 +213,8 @@ module Repull
           city == o.city &&
           room_type_count == o.room_type_count &&
           unit_count == o.unit_count &&
+          status == o.status &&
+          host_id == o.host_id &&
           room_types == o.room_types
     end
 
@@ -205,7 +227,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, name, source, provider, city, room_type_count, unit_count, room_types].hash
+      [id, name, source, provider, city, room_type_count, unit_count, status, host_id, room_types].hash
     end
 
     # Builds the object from hash

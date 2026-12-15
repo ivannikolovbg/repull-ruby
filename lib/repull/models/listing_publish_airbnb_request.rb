@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # Pass either `airbnbConnectionId` (update an already-mapped listing) or `hostId` (create a brand-new Airbnb listing under that host).
+  # Pass either `airbnbConnectionId` (update an already-mapped listing) or `hostId` (create a brand-new Airbnb listing under that host). Add `airbnbPropertyId` to create it as a room inside an Airbnb multi-unit property.
   class ListingPublishAirbnbRequest < ApiModelBase
     # Existing Airbnb connection row id
     attr_accessor :airbnb_connection_id
@@ -25,12 +25,16 @@ module Repull
     # Re-push every section, ignoring dirty-fields tracking
     attr_accessor :force
 
+    # Create the listing as a ROOM inside this Airbnb multi-unit property (a string: property ids are 19 digits). The property's account is used, so `hostId` may be left out. The room takes the property's address, check-in/out, house rules, Instant Book and cancellation: they are not pushed, and `propertyOwnedLeftOut` names any the listing had. A new room can refuse prices for up to 24 hours (`pricingReadyAfter`); Repull sends them again after that. Cannot be combined with `airbnbConnectionId`. Errors: `409 airbnb_property_full`, `422 airbnb_host_mismatch`. See https://repull.dev/docs/channels/airbnb/properties
+    attr_accessor :airbnb_property_id
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'airbnb_connection_id' => :'airbnbConnectionId',
         :'host_id' => :'hostId',
-        :'force' => :'force'
+        :'force' => :'force',
+        :'airbnb_property_id' => :'airbnbPropertyId'
       }
     end
 
@@ -49,7 +53,8 @@ module Repull
       {
         :'airbnb_connection_id' => :'String',
         :'host_id' => :'String',
-        :'force' => :'Boolean'
+        :'force' => :'Boolean',
+        :'airbnb_property_id' => :'String'
       }
     end
 
@@ -88,6 +93,10 @@ module Repull
       else
         self.force = false
       end
+
+      if attributes.key?(:'airbnb_property_id')
+        self.airbnb_property_id = attributes[:'airbnb_property_id']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -112,7 +121,8 @@ module Repull
       self.class == o.class &&
           airbnb_connection_id == o.airbnb_connection_id &&
           host_id == o.host_id &&
-          force == o.force
+          force == o.force &&
+          airbnb_property_id == o.airbnb_property_id
     end
 
     # @see the `==` method
@@ -124,7 +134,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [airbnb_connection_id, host_id, force].hash
+      [airbnb_connection_id, host_id, force, airbnb_property_id].hash
     end
 
     # Builds the object from hash

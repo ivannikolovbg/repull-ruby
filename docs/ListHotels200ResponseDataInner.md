@@ -11,6 +11,8 @@
 | **city** | **String** |  | [optional] |
 | **room_type_count** | **Integer** |  | [optional] |
 | **unit_count** | **Integer** | Rooms across all room types. | [optional] |
+| **status** | **String** | Airbnb properties: &#x60;in_progress&#x60; (being set up, not visible to guests), &#x60;activated&#x60;, or &#x60;published&#x60; (a room is published). Null for PMS and Booking.com hotels. | [optional] |
+| **host_id** | **String** | Airbnb properties: the Airbnb account that owns it. Null otherwise. | [optional] |
 
 ## Example
 
@@ -24,7 +26,9 @@ instance = Repull::ListHotels200ResponseDataInner.new(
   provider: cloudbeds,
   city: null,
   room_type_count: null,
-  unit_count: null
+  unit_count: null,
+  status: published,
+  host_id: 22756813
 )
 ```
 
