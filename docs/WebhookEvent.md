@@ -32,6 +32,7 @@ Repull::WebhookEvent.openapi_one_of
 #   :'ConversationMessageStatusChangedEvent',
 #   :'InquiryCreatedEvent',
 #   :'InquiryUpdatedEvent',
+#   :'ListingContentReviewStatusChangedEvent',
 #   :'ListingCreatedEvent',
 #   :'ListingDeletedEvent',
 #   :'ListingIcalFeedChangedEvent',
@@ -107,6 +108,7 @@ Repull::WebhookEvent.openapi_discriminator_mapping
 #   :'conversation.message.status_changed' => :'ConversationMessageStatusChangedEvent',
 #   :'inquiry.created' => :'InquiryCreatedEvent',
 #   :'inquiry.updated' => :'InquiryUpdatedEvent',
+#   :'listing.content_review.status_changed' => :'ListingContentReviewStatusChangedEvent',
 #   :'listing.created' => :'ListingCreatedEvent',
 #   :'listing.deleted' => :'ListingDeletedEvent',
 #   :'listing.ical_feed_changed' => :'ListingIcalFeedChangedEvent',
@@ -181,6 +183,7 @@ Repull::WebhookEvent.build(data_that_doesnt_match)
 - `ConversationMessageStatusChangedEvent`
 - `InquiryCreatedEvent`
 - `InquiryUpdatedEvent`
+- `ListingContentReviewStatusChangedEvent`
 - `ListingCreatedEvent`
 - `ListingDeletedEvent`
 - `ListingIcalFeedChangedEvent`

@@ -3800,6 +3800,7 @@
           "listing.suspended",
           "listing.reactivated",
           "listing.ical_feed_changed",
+          "listing.content_review.status_changed",
           "account.created",
           "connect.session.completed",
           "connect.session.abandoned",
@@ -6992,6 +6993,134 @@
           }
         }
       },
+      "ListingContentReviewStatusChangedPayload": {
+        "type": "object",
+        "description": "Payload for `listing.content_review.status_changed`: Airbnb's review of the text a host writes for guests changed \u2014 text was flagged (`issues_found`), an issue was confirmed (`issues_confirmed`, may lead to enforcement) or the text is clear again. One event per field per change, for every workspace that has the listing. Guide: https://repull.dev/docs/channels/airbnb/content-review.",
+        "required": [
+          "object",
+          "fieldType",
+          "reviewStatus",
+          "previousReviewStatus",
+          "issues",
+          "detectedBy",
+          "statusChangedAt"
+        ],
+        "properties": {
+          "object": {
+            "$ref": "#/components/schemas/ListingWebhookObject"
+          },
+          "fieldType": {
+            "type": "string",
+            "example": "requests_during_stay",
+            "description": "`requests_during_stay` (house rules) or `requests_before_checkout` (checkout additional requests). Handle unknown values."
+          },
+          "reviewStatus": {
+            "type": "string",
+            "example": "issues_confirmed",
+            "description": "`clear`, `issues_found` or `issues_confirmed`. Handle unknown values."
+          },
+          "previousReviewStatus": {
+            "type": "string",
+            "nullable": true,
+            "example": "issues_found",
+            "description": "The status before this change; `null` the first time Repull sees the field."
+          },
+          "issues": {
+            "type": "array",
+            "description": "Empty when `reviewStatus` is `clear`.",
+            "items": {
+              "type": "object",
+              "required": [
+                "issueType",
+                "annotations"
+              ],
+              "properties": {
+                "issueType": {
+                  "type": "string",
+                  "example": "fees",
+                  "description": "`onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`, or a newer type."
+                },
+                "annotations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "startIndex",
+                      "endIndex",
+                      "substring"
+                    ],
+                    "properties": {
+                      "startIndex": {
+                        "type": "integer",
+                        "example": 26
+                      },
+                      "endIndex": {
+                        "type": "integer",
+                        "example": 44,
+                        "description": "Inclusive."
+                      },
+                      "substring": {
+                        "type": "string",
+                        "example": "$5 fee for cleaning"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "detectedBy": {
+            "type": "string",
+            "description": "`airbnb_webhook`: Airbnb notified a confirmed or resolved issue. `sync`: Repull's listing sync found the change (the only way `issues_found` is seen, Airbnb does not notify it). `live_read`: found by `GET \u2026/content-reviews?source=live`."
+          },
+          "statusChangedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ListingContentReviewStatusChangedEvent": {
+        "type": "object",
+        "required": [
+          "event",
+          "eventId",
+          "apiVersion",
+          "timestamp",
+          "data"
+        ],
+        "properties": {
+          "event": {
+            "type": "string",
+            "description": "The event name. This field is `event`, not `type`."
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Stable across every delivery and replay of this logical event \u2014 dedupe on it."
+          },
+          "apiVersion": {
+            "type": "string",
+            "example": "2026-04"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When this delivery was built."
+          },
+          "account": {
+            "$ref": "#/components/schemas/WebhookEventAccount"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "The sub-workspace this event happened in. Present only on events from a sub-workspace your workspace opened (`POST /v1/connect` with `workspace`, or Repull Migrate); omitted on your own workspace's events. It is the same workspace as `workspaceId` on `POST /v1/connect` and `GET /v1/workspaces` and the `X-Workspace-Id` header, but those return it as a string (`\"2042\"`) while the event carries a JSON number (`2042`): compare as strings, e.g. `String(event.workspaceId) === workspace.workspaceId`.",
+            "example": 2042
+          },
+          "data": {
+            "$ref": "#/components/schemas/ListingContentReviewStatusChangedPayload"
+          }
+        },
+        "description": "Airbnb flagged, confirmed or cleared text in a listing's house rules or checkout requests. Show the host `issues[].annotations[].substring` and the fix from `GET /v1/channels/airbnb/listings/{id}/content-reviews`."
+      },
       "ListingIcalFeedChangedPayload": {
         "type": "object",
         "description": "Payload for `listing.ical_feed_changed`: Repull changed a Vrbo unit's imported calendars, or could not. Repull imports the listing's Repull iCal backup feed into every calendar-synced Vrbo unit, and removes other tools' imported feeds while Repull is the unit's master calendar.",
@@ -8702,6 +8831,9 @@
             "$ref": "#/components/schemas/ListingIcalFeedChangedEvent"
           },
           {
+            "$ref": "#/components/schemas/ListingContentReviewStatusChangedEvent"
+          },
+          {
             "$ref": "#/components/schemas/AccountCreatedEvent"
           },
           {
@@ -8794,6 +8926,7 @@
             "listing.suspended": "#/components/schemas/ListingSuspendedEvent",
             "listing.reactivated": "#/components/schemas/ListingReactivatedEvent",
             "listing.ical_feed_changed": "#/components/schemas/ListingIcalFeedChangedEvent",
+            "listing.content_review.status_changed": "#/components/schemas/ListingContentReviewStatusChangedEvent",
             "account.created": "#/components/schemas/AccountCreatedEvent",
             "connect.session.completed": "#/components/schemas/ConnectSessionCompletedEvent",
             "connect.session.abandoned": "#/components/schemas/ConnectSessionAbandonedEvent",
@@ -31743,7 +31876,7 @@
       "get": {
         "operationId": "get_airbnb_checkout_guide",
         "summary": "Get Airbnb checkout guide",
-        "description": "Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from `listings_airbnb_checkout_tasks`. Returns `404` when the listing has no Airbnb connection in this workspace.\n\nReturns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.",
+        "description": "Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from `listings_airbnb_checkout_tasks`. Returns `404` when the listing has no Airbnb connection in this workspace.\n\n`contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET \u2026/content-reviews`).\n\nReturns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.",
         "tags": [
           "Airbnb"
         ],
@@ -31770,6 +31903,105 @@
                     "dataFreshness"
                   ],
                   "properties": {
+                    "contentReview": {
+                      "type": "object",
+                      "properties": {
+                        "fieldType": {
+                          "type": "string",
+                          "example": "requests_during_stay",
+                          "description": "`requests_during_stay` (the house rules text) or `requests_before_checkout` (the checkout additional requests). Airbnb may add fields: handle unknown values."
+                        },
+                        "reviewStatus": {
+                          "type": "string",
+                          "example": "issues_confirmed",
+                          "description": "`clear` \u2014 nothing found. `issues_found` \u2014 Airbnb found content it does not allow; it goes back to `clear` once the text is fixed. `issues_confirmed` \u2014 Airbnb confirmed the issue; it may lead to enforcement on the listing (the host can appeal in Airbnb). Handle unknown values."
+                        },
+                        "issueCount": {
+                          "type": "integer"
+                        },
+                        "issues": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "issueType": {
+                                "type": "string",
+                                "example": "fees",
+                                "description": "`onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`. Airbnb adds types over time: show unknown ones with their flagged text and the generic `guidance`."
+                              },
+                              "annotations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "startIndex": {
+                                      "type": "integer",
+                                      "example": 26,
+                                      "description": "First flagged character (0-based)."
+                                    },
+                                    "endIndex": {
+                                      "type": "integer",
+                                      "example": 44,
+                                      "description": "Last flagged character \u2014 **inclusive** (`text.slice(startIndex, endIndex + 1)`)."
+                                    },
+                                    "substring": {
+                                      "type": "string",
+                                      "example": "$5 fee for cleaning",
+                                      "description": "The flagged text, as Airbnb quoted it. Prefer it over the indices to highlight."
+                                    },
+                                    "locatedInStoredText": {
+                                      "type": "boolean",
+                                      "description": "True when Repull's stored copy of the field has `substring` at these indices. False when the stored copy is older or differs: highlight by searching for `substring`."
+                                    }
+                                  },
+                                  "required": [
+                                    "startIndex",
+                                    "endIndex",
+                                    "substring",
+                                    "locatedInStoredText"
+                                  ]
+                                }
+                              },
+                              "guidance": {
+                                "type": "object",
+                                "properties": {
+                                  "message": {
+                                    "type": "string",
+                                    "example": "Fees belong in the listing's fees, not in the text. Remove the fee from the text and add it as a fee."
+                                  },
+                                  "endpoint": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "example": "PUT /v1/channels/airbnb/listings/6250/fees",
+                                    "description": "The Repull endpoint where this belongs instead, or `null` when the fix is to change the text."
+                                  }
+                                },
+                                "required": [
+                                  "message",
+                                  "endpoint"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "issueType",
+                              "annotations",
+                              "guidance"
+                            ]
+                          }
+                        },
+                        "statusChangedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true
+                        },
+                        "details": {
+                          "type": "string",
+                          "example": "GET /v1/channels/airbnb/listings/6250/content-reviews"
+                        }
+                      },
+                      "nullable": true,
+                      "description": "Airbnb's content review of this text (`null` when Airbnb has not reviewed it). Full detail: `GET /v1/channels/airbnb/listings/{id}/content-reviews`. See https://repull.dev/docs/channels/airbnb/content-review."
+                    },
                     "data": {
                       "type": "array",
                       "items": {
@@ -76549,7 +76781,7 @@
       "get": {
         "operationId": "get_airbnb_house_rules",
         "summary": "Get Airbnb house rules",
-        "description": "The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's \"things to know\" (`expectations`), and the written rules per language. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.\n\nReturns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.\n\n**Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.",
+        "description": "The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's \"things to know\" (`expectations`), and the written rules per language. `contentReview` is Airbnb's review of the written rules \u2014 what it flagged and how to fix it (`GET \u2026/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.\n\nReturns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.\n\n**Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.",
         "tags": [
           "Airbnb"
         ],
@@ -76679,6 +76911,105 @@
                             "type": "string"
                           },
                           "description": "The fields read live from the Airbnb property (grouped listings only). Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown."
+                        },
+                        "contentReview": {
+                          "type": "object",
+                          "properties": {
+                            "fieldType": {
+                              "type": "string",
+                              "example": "requests_during_stay",
+                              "description": "`requests_during_stay` (the house rules text) or `requests_before_checkout` (the checkout additional requests). Airbnb may add fields: handle unknown values."
+                            },
+                            "reviewStatus": {
+                              "type": "string",
+                              "example": "issues_confirmed",
+                              "description": "`clear` \u2014 nothing found. `issues_found` \u2014 Airbnb found content it does not allow; it goes back to `clear` once the text is fixed. `issues_confirmed` \u2014 Airbnb confirmed the issue; it may lead to enforcement on the listing (the host can appeal in Airbnb). Handle unknown values."
+                            },
+                            "issueCount": {
+                              "type": "integer"
+                            },
+                            "issues": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "issueType": {
+                                    "type": "string",
+                                    "example": "fees",
+                                    "description": "`onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`. Airbnb adds types over time: show unknown ones with their flagged text and the generic `guidance`."
+                                  },
+                                  "annotations": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "startIndex": {
+                                          "type": "integer",
+                                          "example": 26,
+                                          "description": "First flagged character (0-based)."
+                                        },
+                                        "endIndex": {
+                                          "type": "integer",
+                                          "example": 44,
+                                          "description": "Last flagged character \u2014 **inclusive** (`text.slice(startIndex, endIndex + 1)`)."
+                                        },
+                                        "substring": {
+                                          "type": "string",
+                                          "example": "$5 fee for cleaning",
+                                          "description": "The flagged text, as Airbnb quoted it. Prefer it over the indices to highlight."
+                                        },
+                                        "locatedInStoredText": {
+                                          "type": "boolean",
+                                          "description": "True when Repull's stored copy of the field has `substring` at these indices. False when the stored copy is older or differs: highlight by searching for `substring`."
+                                        }
+                                      },
+                                      "required": [
+                                        "startIndex",
+                                        "endIndex",
+                                        "substring",
+                                        "locatedInStoredText"
+                                      ]
+                                    }
+                                  },
+                                  "guidance": {
+                                    "type": "object",
+                                    "properties": {
+                                      "message": {
+                                        "type": "string",
+                                        "example": "Fees belong in the listing's fees, not in the text. Remove the fee from the text and add it as a fee."
+                                      },
+                                      "endpoint": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "PUT /v1/channels/airbnb/listings/6250/fees",
+                                        "description": "The Repull endpoint where this belongs instead, or `null` when the fix is to change the text."
+                                      }
+                                    },
+                                    "required": [
+                                      "message",
+                                      "endpoint"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "issueType",
+                                  "annotations",
+                                  "guidance"
+                                ]
+                              }
+                            },
+                            "statusChangedAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "nullable": true
+                            },
+                            "details": {
+                              "type": "string",
+                              "example": "GET /v1/channels/airbnb/listings/6250/content-reviews"
+                            }
+                          },
+                          "nullable": true,
+                          "description": "Airbnb's content review of this text (`null` when Airbnb has not reviewed it). Full detail: `GET /v1/channels/airbnb/listings/{id}/content-reviews`. See https://repull.dev/docs/channels/airbnb/content-review."
                         }
                       }
                     },
@@ -96204,6 +96535,285 @@
           },
           "429": {
             "$ref": "#/components/responses/AirbnbRateLimited"
+          },
+          "502": {
+            "$ref": "#/components/responses/AirbnbUpstreamError"
+          }
+        }
+      }
+    },
+    "/v1/channels/airbnb/listings/{id}/content-reviews": {
+      "get": {
+        "operationId": "get_airbnb_content_reviews",
+        "summary": "Get Airbnb content review",
+        "description": "What Airbnb flagged in the text the host writes for guests \u2014 the house rules (`requests_during_stay`) and the checkout requests (`requests_before_checkout`) \u2014 with the exact flagged text, the issue type and how to fix it. A confirmed issue can lead to enforcement on the listing.\n\nBy default this is **Repull's stored copy**, kept current by Airbnb's notifications and Repull's listing sync. `source=live` asks Airbnb now (and stores the answer). Works on Read only connections.\n\n`listing.content_review.status_changed` tells you when a review changes. Guide: https://repull.dev/docs/channels/airbnb/content-review.\n\nReturns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.",
+        "tags": [
+          "Airbnb"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Repull listing id (numeric string), not the Airbnb listing id."
+          },
+          {
+            "name": "fieldTypes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "requests_during_stay"
+            },
+            "description": "Comma-separated: `requests_during_stay`, `requests_before_checkout`. Both when left out."
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "stored",
+                "live"
+              ],
+              "default": "stored"
+            },
+            "description": "`live` reads Airbnb now instead of the stored copy."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Content review",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "listingId": {
+                          "type": "string",
+                          "example": "6250"
+                        },
+                        "airbnbListingId": {
+                          "type": "string",
+                          "example": "1287102331028457223"
+                        },
+                        "readFrom": {
+                          "type": "string",
+                          "enum": [
+                            "stored",
+                            "live"
+                          ]
+                        },
+                        "fields": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "fieldType": {
+                                "type": "string",
+                                "example": "requests_during_stay",
+                                "description": "`requests_during_stay` (the house rules text) or `requests_before_checkout` (the checkout additional requests). Airbnb may add fields: handle unknown values."
+                              },
+                              "repullField": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "example": "houseRules"
+                                  },
+                                  "read": {
+                                    "type": "string",
+                                    "example": "GET /v1/channels/airbnb/listings/6250/house-rules"
+                                  },
+                                  "write": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "example": "PUT /v1/channels/airbnb/listings/6250/house-rules",
+                                    "description": "Where to change the text through Repull, or `null` when it is changed in Airbnb."
+                                  }
+                                },
+                                "nullable": true,
+                                "description": "The Repull field that holds the text Airbnb reviewed. `null` for a field Repull does not map yet."
+                              },
+                              "reviewStatus": {
+                                "type": "string",
+                                "example": "issues_confirmed",
+                                "description": "`clear` \u2014 nothing found. `issues_found` \u2014 Airbnb found content it does not allow; it goes back to `clear` once the text is fixed. `issues_confirmed` \u2014 Airbnb confirmed the issue; it may lead to enforcement on the listing (the host can appeal in Airbnb). Handle unknown values."
+                              },
+                              "previousReviewStatus": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The status before the last change, when known."
+                              },
+                              "issues": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "issueType": {
+                                      "type": "string",
+                                      "example": "fees",
+                                      "description": "`onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`. Airbnb adds types over time: show unknown ones with their flagged text and the generic `guidance`."
+                                    },
+                                    "annotations": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "startIndex": {
+                                            "type": "integer",
+                                            "example": 26,
+                                            "description": "First flagged character (0-based)."
+                                          },
+                                          "endIndex": {
+                                            "type": "integer",
+                                            "example": 44,
+                                            "description": "Last flagged character \u2014 **inclusive** (`text.slice(startIndex, endIndex + 1)`)."
+                                          },
+                                          "substring": {
+                                            "type": "string",
+                                            "example": "$5 fee for cleaning",
+                                            "description": "The flagged text, as Airbnb quoted it. Prefer it over the indices to highlight."
+                                          },
+                                          "locatedInStoredText": {
+                                            "type": "boolean",
+                                            "description": "True when Repull's stored copy of the field has `substring` at these indices. False when the stored copy is older or differs: highlight by searching for `substring`."
+                                          }
+                                        },
+                                        "required": [
+                                          "startIndex",
+                                          "endIndex",
+                                          "substring",
+                                          "locatedInStoredText"
+                                        ]
+                                      }
+                                    },
+                                    "guidance": {
+                                      "type": "object",
+                                      "properties": {
+                                        "message": {
+                                          "type": "string",
+                                          "example": "Fees belong in the listing's fees, not in the text. Remove the fee from the text and add it as a fee."
+                                        },
+                                        "endpoint": {
+                                          "type": "string",
+                                          "nullable": true,
+                                          "example": "PUT /v1/channels/airbnb/listings/6250/fees",
+                                          "description": "The Repull endpoint where this belongs instead, or `null` when the fix is to change the text."
+                                        }
+                                      },
+                                      "required": [
+                                        "message",
+                                        "endpoint"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "issueType",
+                                    "annotations",
+                                    "guidance"
+                                  ]
+                                }
+                              },
+                              "statusChangedAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "nullable": true,
+                                "description": "When Repull saw the review change."
+                              },
+                              "checkedAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "nullable": true,
+                                "description": "When Repull last read or was told about this review."
+                              },
+                              "source": {
+                                "type": "string",
+                                "nullable": true,
+                                "enum": [
+                                  "airbnb_webhook",
+                                  "sync",
+                                  "live_read"
+                                ],
+                                "description": "What told Repull about the current review."
+                              }
+                            },
+                            "required": [
+                              "fieldType",
+                              "repullField",
+                              "reviewStatus",
+                              "previousReviewStatus",
+                              "issues",
+                              "statusChangedAt",
+                              "checkedAt",
+                              "source"
+                            ]
+                          },
+                          "description": "One entry per field Airbnb has reviewed. A field Airbnb has not reviewed yet is not listed."
+                        },
+                        "summary": {
+                          "type": "object",
+                          "properties": {
+                            "fieldsReviewed": {
+                              "type": "integer"
+                            },
+                            "issueCount": {
+                              "type": "integer"
+                            },
+                            "hasIssues": {
+                              "type": "boolean",
+                              "description": "Any field not `clear`."
+                            },
+                            "hasConfirmedIssues": {
+                              "type": "boolean",
+                              "description": "Any field `issues_confirmed`."
+                            }
+                          },
+                          "required": [
+                            "fieldsReviewed",
+                            "issueCount",
+                            "hasIssues",
+                            "hasConfirmedIssues"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "listingId",
+                        "airbnbListingId",
+                        "readFrom",
+                        "fields",
+                        "summary"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ListingInactive"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           },
           "502": {
             "$ref": "#/components/responses/AirbnbUpstreamError"

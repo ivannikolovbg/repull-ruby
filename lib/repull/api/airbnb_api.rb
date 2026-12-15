@@ -1236,20 +1236,20 @@ module Repull
     end
 
     # Get Airbnb checkout guide
-    # Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from `listings_airbnb_checkout_tasks`. Returns `404` when the listing has no Airbnb connection in this workspace.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from `listings_airbnb_checkout_tasks`. Returns `404` when the listing has no Airbnb connection in this workspace.  `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [String] Repull listing id (numeric string).
     # @param [Hash] opts the optional parameters
-    # @return [GetAirbnbCheckinGuide200Response]
+    # @return [GetAirbnbCheckoutGuide200Response]
     def get_airbnb_checkout_guide(id, opts = {})
       data, _status_code, _headers = get_airbnb_checkout_guide_with_http_info(id, opts)
       data
     end
 
     # Get Airbnb checkout guide
-    # Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from &#x60;listings_airbnb_checkout_tasks&#x60;. Returns &#x60;404&#x60; when the listing has no Airbnb connection in this workspace.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from &#x60;listings_airbnb_checkout_tasks&#x60;. Returns &#x60;404&#x60; when the listing has no Airbnb connection in this workspace.  &#x60;contentReview&#x60; is Airbnb&#39;s review of the checkout additional requests: what it flagged and how to fix it (&#x60;null&#x60; until Airbnb reviews them; full detail at &#x60;GET …/content-reviews&#x60;).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [String] Repull listing id (numeric string).
     # @param [Hash] opts the optional parameters
-    # @return [Array<(GetAirbnbCheckinGuide200Response, Integer, Hash)>] GetAirbnbCheckinGuide200Response data, response status code and response headers
+    # @return [Array<(GetAirbnbCheckoutGuide200Response, Integer, Hash)>] GetAirbnbCheckoutGuide200Response data, response status code and response headers
     def get_airbnb_checkout_guide_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: AirbnbApi.get_airbnb_checkout_guide ...'
@@ -1276,7 +1276,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'GetAirbnbCheckinGuide200Response'
+      return_type = opts[:debug_return_type] || 'GetAirbnbCheckoutGuide200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1355,8 +1355,81 @@ module Repull
       return data, status_code, headers
     end
 
+    # Get Airbnb content review
+    # What Airbnb flagged in the text the host writes for guests — the house rules (`requests_during_stay`) and the checkout requests (`requests_before_checkout`) — with the exact flagged text, the issue type and how to fix it. A confirmed issue can lead to enforcement on the listing.  By default this is **Repull's stored copy**, kept current by Airbnb's notifications and Repull's listing sync. `source=live` asks Airbnb now (and stores the answer). Works on Read only connections.  `listing.content_review.status_changed` tells you when a review changes. Guide: https://repull.dev/docs/channels/airbnb/content-review.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+    # @param id [String] Repull listing id (numeric string), not the Airbnb listing id.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :field_types Comma-separated: &#x60;requests_during_stay&#x60;, &#x60;requests_before_checkout&#x60;. Both when left out.
+    # @option opts [String] :source &#x60;live&#x60; reads Airbnb now instead of the stored copy. (default to 'stored')
+    # @return [GetAirbnbContentReviews200Response]
+    def get_airbnb_content_reviews(id, opts = {})
+      data, _status_code, _headers = get_airbnb_content_reviews_with_http_info(id, opts)
+      data
+    end
+
+    # Get Airbnb content review
+    # What Airbnb flagged in the text the host writes for guests — the house rules (&#x60;requests_during_stay&#x60;) and the checkout requests (&#x60;requests_before_checkout&#x60;) — with the exact flagged text, the issue type and how to fix it. A confirmed issue can lead to enforcement on the listing.  By default this is **Repull&#39;s stored copy**, kept current by Airbnb&#39;s notifications and Repull&#39;s listing sync. &#x60;source&#x3D;live&#x60; asks Airbnb now (and stores the answer). Works on Read only connections.  &#x60;listing.content_review.status_changed&#x60; tells you when a review changes. Guide: https://repull.dev/docs/channels/airbnb/content-review.  Returns &#x60;404&#x60; when the listing has no Airbnb connection in this workspace, and &#x60;403 listing_inactive&#x60; when the listing is inactive.
+    # @param id [String] Repull listing id (numeric string), not the Airbnb listing id.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :field_types Comma-separated: &#x60;requests_during_stay&#x60;, &#x60;requests_before_checkout&#x60;. Both when left out.
+    # @option opts [String] :source &#x60;live&#x60; reads Airbnb now instead of the stored copy. (default to 'stored')
+    # @return [Array<(GetAirbnbContentReviews200Response, Integer, Hash)>] GetAirbnbContentReviews200Response data, response status code and response headers
+    def get_airbnb_content_reviews_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.get_airbnb_content_reviews ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.get_airbnb_content_reviews"
+      end
+      allowable_values = ["stored", "live"]
+      if @api_client.config.client_side_validation && opts[:'source'] && !allowable_values.include?(opts[:'source'])
+        fail ArgumentError, "invalid value for \"source\", must be one of #{allowable_values}"
+      end
+      # resource path
+      local_var_path = '/v1/channels/airbnb/listings/{id}/content-reviews'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'fieldTypes'] = opts[:'field_types'] if !opts[:'field_types'].nil?
+      query_params[:'source'] = opts[:'source'] if !opts[:'source'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetAirbnbContentReviews200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.get_airbnb_content_reviews",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#get_airbnb_content_reviews\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Get Airbnb house rules
-    # The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's \"things to know\" (`expectations`), and the written rules per language. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.  **Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.
+    # The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's \"things to know\" (`expectations`), and the written rules per language. `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.  **Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.
     # @param id [String] Repull listing id (numeric string), not the Airbnb listing id.
     # @param [Hash] opts the optional parameters
     # @return [GetAirbnbHouseRules200Response]
@@ -1366,7 +1439,7 @@ module Repull
     end
 
     # Get Airbnb house rules
-    # The listing&#39;s house rules under the names Vrbo&#39;s &#x60;GET /v1/channels/vrbo/listings/{id}/house-rules&#x60; uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb&#39;s \&quot;things to know\&quot; (&#x60;expectations&#x60;), and the written rules per language. **Repull&#39;s stored copy**, like every Airbnb read: check &#x60;dataFreshness&#x60; before treating a value as current. &#x60;POST /v1/listings/{id}/pull/airbnb&#x60; refreshes it from Airbnb.  Returns &#x60;404&#x60; when the listing has no Airbnb connection in this workspace, and &#x60;403 listing_inactive&#x60; when the listing is inactive.  **Grouped listings:** when Airbnb has grouped the listing into a property (&#x60;airbnbPropertyId&#x60;), the fields the property owns are read live from it and named in &#x60;propertyFields&#x60;.
+    # The listing&#39;s house rules under the names Vrbo&#39;s &#x60;GET /v1/channels/vrbo/listings/{id}/house-rules&#x60; uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb&#39;s \&quot;things to know\&quot; (&#x60;expectations&#x60;), and the written rules per language. &#x60;contentReview&#x60; is Airbnb&#39;s review of the written rules — what it flagged and how to fix it (&#x60;GET …/content-reviews&#x60; has the full detail). **Repull&#39;s stored copy**, like every Airbnb read: check &#x60;dataFreshness&#x60; before treating a value as current. &#x60;POST /v1/listings/{id}/pull/airbnb&#x60; refreshes it from Airbnb.  Returns &#x60;404&#x60; when the listing has no Airbnb connection in this workspace, and &#x60;403 listing_inactive&#x60; when the listing is inactive.  **Grouped listings:** when Airbnb has grouped the listing into a property (&#x60;airbnbPropertyId&#x60;), the fields the property owns are read live from it and named in &#x60;propertyFields&#x60;.
     # @param id [String] Repull listing id (numeric string), not the Airbnb listing id.
     # @param [Hash] opts the optional parameters
     # @return [Array<(GetAirbnbHouseRules200Response, Integer, Hash)>] GetAirbnbHouseRules200Response data, response status code and response headers

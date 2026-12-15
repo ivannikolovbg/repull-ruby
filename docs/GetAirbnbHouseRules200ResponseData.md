@@ -17,6 +17,7 @@
 | **house_rules** | [**Array&lt;GetAirbnbHouseRules200ResponseDataHouseRulesInner&gt;**](GetAirbnbHouseRules200ResponseDataHouseRulesInner.md) |  | [optional] |
 | **airbnb_property_id** | **String** | The Airbnb property this listing is grouped into (B&amp;B and serviced-apartment listings sharing a host and an address), else &#x60;null&#x60;. | [optional] |
 | **property_fields** | **Array&lt;String&gt;** | The fields read live from the Airbnb property (grouped listings only). Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown. | [optional] |
+| **content_review** | [**GetAirbnbCheckoutGuide200ResponseContentReview**](GetAirbnbCheckoutGuide200ResponseContentReview.md) |  | [optional] |
 
 ## Example
 
@@ -36,7 +37,8 @@ instance = Repull::GetAirbnbHouseRules200ResponseData.new(
   expectations: null,
   house_rules: null,
   airbnb_property_id: 900001,
-  property_fields: null
+  property_fields: null,
+  content_review: null
 )
 ```
 

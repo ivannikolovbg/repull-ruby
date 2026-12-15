@@ -45,6 +45,8 @@ module Repull
     # The fields read live from the Airbnb property (grouped listings only). Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
     attr_accessor :property_fields
 
+    attr_accessor :content_review
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -60,7 +62,8 @@ module Repull
         :'expectations' => :'expectations',
         :'house_rules' => :'houseRules',
         :'airbnb_property_id' => :'airbnbPropertyId',
-        :'property_fields' => :'propertyFields'
+        :'property_fields' => :'propertyFields',
+        :'content_review' => :'contentReview'
       }
     end
 
@@ -89,7 +92,8 @@ module Repull
         :'expectations' => :'Array<Hash<String, Object>>',
         :'house_rules' => :'Array<GetAirbnbHouseRules200ResponseDataHouseRulesInner>',
         :'airbnb_property_id' => :'String',
-        :'property_fields' => :'Array<String>'
+        :'property_fields' => :'Array<String>',
+        :'content_review' => :'GetAirbnbCheckoutGuide200ResponseContentReview'
       }
     end
 
@@ -101,6 +105,7 @@ module Repull
         :'check_out_time',
         :'max_guests',
         :'airbnb_property_id',
+        :'content_review'
       ])
     end
 
@@ -177,6 +182,10 @@ module Repull
           self.property_fields = value
         end
       end
+
+      if attributes.key?(:'content_review')
+        self.content_review = attributes[:'content_review']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -211,7 +220,8 @@ module Repull
           expectations == o.expectations &&
           house_rules == o.house_rules &&
           airbnb_property_id == o.airbnb_property_id &&
-          property_fields == o.property_fields
+          property_fields == o.property_fields &&
+          content_review == o.content_review
     end
 
     # @see the `==` method
@@ -223,7 +233,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [check_in_time, check_in_time_end, check_out_time, max_guests, children, infants, pets, smoking, events, expectations, house_rules, airbnb_property_id, property_fields].hash
+      [check_in_time, check_in_time_end, check_out_time, max_guests, children, infants, pets, smoking, events, expectations, house_rules, airbnb_property_id, property_fields, content_review].hash
     end
 
     # Builds the object from hash
