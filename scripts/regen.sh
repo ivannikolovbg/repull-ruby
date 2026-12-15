@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Regenerate the Ruby SDK from the live OpenAPI spec.
 #
-# 1. Snapshots https://api.repull.dev/openapi.json -> openapi/v1.json
-# 2. Normalizes the snapshot — strips overly narrow string enums that the live
+# 1. Snapshots https://api.repull.dev/openapi.json -> openapi/v1.json, unmodified.
+#    The snapshot must stay byte-for-byte the live spec: the Spec freshness check
+#    (scripts/check-spec-freshness.py, shared with every SDK repo) compares it to
+#    the live API, so any change written back into it shows up as drift.
+# 2. Normalizes a temporary copy for the generator (never the snapshot) — strips overly narrow string enums that the live
 #    API is known to violate (e.g. Reservation.platform = "test-flows",
 #    Reservation.status = "accept"). The Ruby generator emits unconditional
 #    enum-validating setters, so any out-of-list value crashes deserialization.
@@ -18,20 +21,23 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SPEC_URL="${REPULL_SPEC_URL:-https://api.repull.dev/openapi.json}"
 SPEC_PATH="$ROOT/openapi/v1.json"
 GEN_OUT="$(mktemp -d)"
+# The generator's normalized copy of the spec (same pattern as repull-php's
+# prepare-spec.php): transforms below apply here, not to $SPEC_PATH.
+GEN_SPEC="$(mktemp --suffix=.json)"
 # The gem version lives in lib/repull/version.rb (bumped by the spec-refresh
 # release step); regenerating must never reset it.
 GEM_VERSION="${GEM_VERSION:-$(sed -n "s/.*VERSION = '\([^']*\)'.*/\1/p" "$ROOT/lib/repull/version.rb")}"
 
-trap 'rm -rf "$GEN_OUT"' EXIT
+trap 'rm -rf "$GEN_OUT" "$GEN_SPEC"' EXIT
 
 echo "==> snapshotting spec from $SPEC_URL"
 curl --fail --silent --show-error -o "$SPEC_PATH" "$SPEC_URL"
 
-echo "==> normalizing spec (drop narrow string enums, patch missing path params)"
-python3 - "$SPEC_PATH" <<'PY'
+echo "==> preparing the generator's copy of the spec (drop narrow string enums, patch missing path params, hoist long inline schemas)"
+python3 - "$SPEC_PATH" "$GEN_SPEC" <<'PY'
 import json, sys
-path = sys.argv[1]
-spec = json.load(open(path))
+spec = json.load(open(sys.argv[1]))
+out_path = sys.argv[2]
 removed = 0
 for name, schema in spec.get('components', {}).get('schemas', {}).items():
     for prop_name, prop in (schema.get('properties') or {}).items():
@@ -88,12 +94,12 @@ for path_tpl, method, keys, name in HOIST:
     node[keys[-1]] = {'$ref': f'#/components/schemas/{name}'}
     print(f'hoisted inline schema -> {name}')
 
-json.dump(spec, open(path, 'w'), indent=2)
+json.dump(spec, open(out_path, 'w'), indent=2)
 PY
 
 echo "==> generating ruby client into $GEN_OUT"
 npx --yes @openapitools/openapi-generator-cli@latest generate \
-  -i "$SPEC_PATH" \
+  -i "$GEN_SPEC" \
   -g ruby \
   -o "$GEN_OUT" \
   --additional-properties=gemName=repull,moduleName=Repull,gemVersion="$GEM_VERSION"
