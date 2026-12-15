@@ -758,6 +758,75 @@ module Repull
       return data, status_code, headers
     end
 
+    # Delete Airbnb listing contract file
+    # Remove one language's file. Deleting the last file deletes the whole contract (`contractDeleted: true`), reasons included. Sends `listing.contract.status_changed` with `status: \"deleted\"`. Needs Full access.  Guide: https://repull.dev/docs/channels/airbnb/contracts#delete-a-language.
+    # @param id [String] Repull listing id (numeric string), not the Airbnb listing id.
+    # @param locale [String] The language of the file: &#x60;en&#x60;, &#x60;fr&#x60;, &#x60;de&#x60;, &#x60;pt-BR&#x60;… One file per language; guests see the one in their language.
+    # @param [Hash] opts the optional parameters
+    # @return [DeleteAirbnbListingContract200Response]
+    def delete_airbnb_listing_contract(id, locale, opts = {})
+      data, _status_code, _headers = delete_airbnb_listing_contract_with_http_info(id, locale, opts)
+      data
+    end
+
+    # Delete Airbnb listing contract file
+    # Remove one language&#39;s file. Deleting the last file deletes the whole contract (&#x60;contractDeleted: true&#x60;), reasons included. Sends &#x60;listing.contract.status_changed&#x60; with &#x60;status: \&quot;deleted\&quot;&#x60;. Needs Full access.  Guide: https://repull.dev/docs/channels/airbnb/contracts#delete-a-language.
+    # @param id [String] Repull listing id (numeric string), not the Airbnb listing id.
+    # @param locale [String] The language of the file: &#x60;en&#x60;, &#x60;fr&#x60;, &#x60;de&#x60;, &#x60;pt-BR&#x60;… One file per language; guests see the one in their language.
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(DeleteAirbnbListingContract200Response, Integer, Hash)>] DeleteAirbnbListingContract200Response data, response status code and response headers
+    def delete_airbnb_listing_contract_with_http_info(id, locale, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.delete_airbnb_listing_contract ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.delete_airbnb_listing_contract"
+      end
+      # verify the required parameter 'locale' is set
+      if @api_client.config.client_side_validation && locale.nil?
+        fail ArgumentError, "Missing the required parameter 'locale' when calling AirbnbApi.delete_airbnb_listing_contract"
+      end
+      # resource path
+      local_var_path = '/v1/channels/airbnb/listings/{id}/contracts/{locale}'.sub('{id}', CGI.escape(id.to_s)).sub('{locale}', CGI.escape(locale.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'DeleteAirbnbListingContract200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.delete_airbnb_listing_contract",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#delete_airbnb_listing_contract\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Delete an Airbnb photo
     # Remove a single photo from an Airbnb listing. Pass the Airbnb-side photo id as `?photoId=`. **Write-side** — calls Airbnb upstream.  The photo is proven to belong to the listing named in the path first; a photo from another listing returns `404`. Airbnb refuses to delete a listing's last photo. Both stored copies drop the photo on success — `stored` reports whether that succeeded.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [String] 
@@ -1679,6 +1748,69 @@ module Repull
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: AirbnbApi#get_airbnb_listing_cancellation\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Get Airbnb listing contract
+    # The rental agreement guests read and download on Airbnb before they book: the reasons, one file per language with Airbnb's status, the reasons this listing can use, and the uploads Airbnb is still checking. Read live from Airbnb. Works on any connection.  Guide: https://repull.dev/docs/channels/airbnb/contracts.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+    # @param id [String] Repull listing id (numeric string), not the Airbnb listing id.
+    # @param [Hash] opts the optional parameters
+    # @return [GetAirbnbListingContract200Response]
+    def get_airbnb_listing_contract(id, opts = {})
+      data, _status_code, _headers = get_airbnb_listing_contract_with_http_info(id, opts)
+      data
+    end
+
+    # Get Airbnb listing contract
+    # The rental agreement guests read and download on Airbnb before they book: the reasons, one file per language with Airbnb&#39;s status, the reasons this listing can use, and the uploads Airbnb is still checking. Read live from Airbnb. Works on any connection.  Guide: https://repull.dev/docs/channels/airbnb/contracts.  Returns &#x60;404&#x60; when the listing has no Airbnb connection in this workspace, and &#x60;403 listing_inactive&#x60; when the listing is inactive.
+    # @param id [String] Repull listing id (numeric string), not the Airbnb listing id.
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(GetAirbnbListingContract200Response, Integer, Hash)>] GetAirbnbListingContract200Response data, response status code and response headers
+    def get_airbnb_listing_contract_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.get_airbnb_listing_contract ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.get_airbnb_listing_contract"
+      end
+      # resource path
+      local_var_path = '/v1/channels/airbnb/listings/{id}/contracts'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetAirbnbListingContract200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.get_airbnb_listing_contract",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#get_airbnb_listing_contract\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -3755,6 +3887,80 @@ module Repull
       return data, status_code, headers
     end
 
+    # Set Airbnb listing contract reasons
+    # Replace the reasons for the listing's contract (why the host needs guests to read it). Needs Full access. The first file's upload sets the reasons too; use this to change them later.  Guide: https://repull.dev/docs/channels/airbnb/contracts#reasons.
+    # @param id [String] Repull listing id (numeric string), not the Airbnb listing id.
+    # @param set_airbnb_listing_contract_reasons_request [SetAirbnbListingContractReasonsRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [GetAirbnbListingContract200Response]
+    def set_airbnb_listing_contract_reasons(id, set_airbnb_listing_contract_reasons_request, opts = {})
+      data, _status_code, _headers = set_airbnb_listing_contract_reasons_with_http_info(id, set_airbnb_listing_contract_reasons_request, opts)
+      data
+    end
+
+    # Set Airbnb listing contract reasons
+    # Replace the reasons for the listing&#39;s contract (why the host needs guests to read it). Needs Full access. The first file&#39;s upload sets the reasons too; use this to change them later.  Guide: https://repull.dev/docs/channels/airbnb/contracts#reasons.
+    # @param id [String] Repull listing id (numeric string), not the Airbnb listing id.
+    # @param set_airbnb_listing_contract_reasons_request [SetAirbnbListingContractReasonsRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(GetAirbnbListingContract200Response, Integer, Hash)>] GetAirbnbListingContract200Response data, response status code and response headers
+    def set_airbnb_listing_contract_reasons_with_http_info(id, set_airbnb_listing_contract_reasons_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.set_airbnb_listing_contract_reasons ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.set_airbnb_listing_contract_reasons"
+      end
+      # verify the required parameter 'set_airbnb_listing_contract_reasons_request' is set
+      if @api_client.config.client_side_validation && set_airbnb_listing_contract_reasons_request.nil?
+        fail ArgumentError, "Missing the required parameter 'set_airbnb_listing_contract_reasons_request' when calling AirbnbApi.set_airbnb_listing_contract_reasons"
+      end
+      # resource path
+      local_var_path = '/v1/channels/airbnb/listings/{id}/contracts'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(set_airbnb_listing_contract_reasons_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetAirbnbListingContract200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.set_airbnb_listing_contract_reasons",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#set_airbnb_listing_contract_reasons\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Set the Airbnb cover photo
     # Choose which photo leads the listing. **Write-side** — calls Airbnb upstream.  Airbnb has no \"cover\" field: the cover is the first photo of the tour, so this is a position write. Usually it is a single upstream request — the chosen photo takes a position below the current first one and nothing else moves. When the tour already starts at position 1 and there is no room below it, the tour is renumbered instead, one request per photo whose position actually changes, with the same stop-at-first-failure reporting as `PUT /photos/order` (`applied`, `failed_photo_id`, `not_attempted`; re-send the identical body to finish).  The listing thumbnail — what every list view renders — is repointed at the new cover, so the change is not visible only inside the photo tour.  The photo must already be in our cached copy of the tour; one uploaded since the last sync returns `404`, and `PATCH /photos` can set its position in the meantime.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [String] Repull listing id (numeric string).
@@ -5201,6 +5407,86 @@ module Repull
       data, status_code, headers = @api_client.call_api(:PATCH, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: AirbnbApi#update_airbnb_property_photo\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Upload Airbnb listing contract file
+    # Upload the rental agreement for one language. Repull downloads the PDF from `fileUrl` (public `https://`, 10 MB max, PDF only — read from the file itself), uploads it to Airbnb and answers `202` with `state: \"in_review\"`: Airbnb checks every file (about a minute) before guests see it. Repull follows the check and sends `listing.contract.status_changed` with `active`, `failed` or `check_timed_out`.  - **The listing's first file needs `reasons`.** Without them the request is refused before anything is sent to Airbnb. - **Another language** adds a file; reasons are optional (when sent, they replace the contract's reasons). - **The same language again** replaces the file: the current one stays live until the new one passes the check (`replacesActiveFile: true`). - The file must be a blank template: no guest names or other personal information.  Needs Full access. Send an `Idempotency-Key` to retry safely.  Guide: https://repull.dev/docs/channels/airbnb/contracts.
+    # @param id [String] Repull listing id (numeric string), not the Airbnb listing id.
+    # @param locale [String] The language of the file: &#x60;en&#x60;, &#x60;fr&#x60;, &#x60;de&#x60;, &#x60;pt-BR&#x60;… One file per language; guests see the one in their language.
+    # @param upload_airbnb_listing_contract_request [UploadAirbnbListingContractRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [UploadAirbnbListingContract202Response]
+    def upload_airbnb_listing_contract(id, locale, upload_airbnb_listing_contract_request, opts = {})
+      data, _status_code, _headers = upload_airbnb_listing_contract_with_http_info(id, locale, upload_airbnb_listing_contract_request, opts)
+      data
+    end
+
+    # Upload Airbnb listing contract file
+    # Upload the rental agreement for one language. Repull downloads the PDF from &#x60;fileUrl&#x60; (public &#x60;https://&#x60;, 10 MB max, PDF only — read from the file itself), uploads it to Airbnb and answers &#x60;202&#x60; with &#x60;state: \&quot;in_review\&quot;&#x60;: Airbnb checks every file (about a minute) before guests see it. Repull follows the check and sends &#x60;listing.contract.status_changed&#x60; with &#x60;active&#x60;, &#x60;failed&#x60; or &#x60;check_timed_out&#x60;.  - **The listing&#39;s first file needs &#x60;reasons&#x60;.** Without them the request is refused before anything is sent to Airbnb. - **Another language** adds a file; reasons are optional (when sent, they replace the contract&#39;s reasons). - **The same language again** replaces the file: the current one stays live until the new one passes the check (&#x60;replacesActiveFile: true&#x60;). - The file must be a blank template: no guest names or other personal information.  Needs Full access. Send an &#x60;Idempotency-Key&#x60; to retry safely.  Guide: https://repull.dev/docs/channels/airbnb/contracts.
+    # @param id [String] Repull listing id (numeric string), not the Airbnb listing id.
+    # @param locale [String] The language of the file: &#x60;en&#x60;, &#x60;fr&#x60;, &#x60;de&#x60;, &#x60;pt-BR&#x60;… One file per language; guests see the one in their language.
+    # @param upload_airbnb_listing_contract_request [UploadAirbnbListingContractRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(UploadAirbnbListingContract202Response, Integer, Hash)>] UploadAirbnbListingContract202Response data, response status code and response headers
+    def upload_airbnb_listing_contract_with_http_info(id, locale, upload_airbnb_listing_contract_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.upload_airbnb_listing_contract ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.upload_airbnb_listing_contract"
+      end
+      # verify the required parameter 'locale' is set
+      if @api_client.config.client_side_validation && locale.nil?
+        fail ArgumentError, "Missing the required parameter 'locale' when calling AirbnbApi.upload_airbnb_listing_contract"
+      end
+      # verify the required parameter 'upload_airbnb_listing_contract_request' is set
+      if @api_client.config.client_side_validation && upload_airbnb_listing_contract_request.nil?
+        fail ArgumentError, "Missing the required parameter 'upload_airbnb_listing_contract_request' when calling AirbnbApi.upload_airbnb_listing_contract"
+      end
+      # resource path
+      local_var_path = '/v1/channels/airbnb/listings/{id}/contracts/{locale}'.sub('{id}', CGI.escape(id.to_s)).sub('{locale}', CGI.escape(locale.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(upload_airbnb_listing_contract_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'UploadAirbnbListingContract202Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.upload_airbnb_listing_contract",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#upload_airbnb_listing_contract\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

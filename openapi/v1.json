@@ -3801,6 +3801,7 @@
           "listing.reactivated",
           "listing.ical_feed_changed",
           "listing.content_review.status_changed",
+          "listing.contract.status_changed",
           "account.created",
           "connect.session.completed",
           "connect.session.abandoned",
@@ -7121,6 +7122,118 @@
         },
         "description": "Airbnb flagged, confirmed or cleared text in a listing's house rules or checkout requests. Show the host `issues[].annotations[].substring` and the fix from `GET /v1/channels/airbnb/listings/{id}/content-reviews`."
       },
+      "ListingContractStatusChangedPayload": {
+        "type": "object",
+        "description": "Payload for `listing.contract.status_changed`: a rental agreement file on an Airbnb listing passed Airbnb's check (`active`), failed it (`failed`), was still being checked at Repull's last check 48 minutes after the upload (`check_timed_out`), or a language was deleted (`deleted`). One event per file per outcome, for every workspace that has the listing. Guide: https://repull.dev/docs/channels/airbnb/contracts.",
+        "required": [
+          "object",
+          "locale",
+          "status",
+          "previousStatus",
+          "uploadId",
+          "originalFileName",
+          "servingUri",
+          "replacedActiveFile",
+          "contractDeleted",
+          "reason",
+          "statusChangedAt"
+        ],
+        "properties": {
+          "object": {
+            "$ref": "#/components/schemas/ListingWebhookObject"
+          },
+          "locale": {
+            "type": "string",
+            "example": "en",
+            "description": "The language of the file."
+          },
+          "status": {
+            "type": "string",
+            "description": "`active`: guests see the file. `failed`: Airbnb did not approve it \u2014 upload a corrected file. `check_timed_out`: Airbnb had not finished 48 minutes after the upload; read `GET \u2026/contracts` later. `deleted`: the language was removed."
+          },
+          "previousStatus": {
+            "type": "string",
+            "nullable": true,
+            "example": "in_review",
+            "description": "`in_review` for an upload; the file's status before a delete."
+          },
+          "uploadId": {
+            "type": "string",
+            "nullable": true,
+            "example": "ctu_6f1c2a9d4b7e8a0c3d5f1e2b",
+            "description": "The `uploadId` the upload answered with; `null` on `deleted`."
+          },
+          "originalFileName": {
+            "type": "string",
+            "nullable": true,
+            "example": "agreement.pdf"
+          },
+          "servingUri": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where guests download the file (on `active`)."
+          },
+          "replacedActiveFile": {
+            "type": "boolean",
+            "description": "On `active`: the new file replaced the language's previous file."
+          },
+          "contractDeleted": {
+            "type": "boolean",
+            "description": "On `deleted`: this was the last file, so the listing has no contract any more."
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why, on `failed` and `check_timed_out`."
+          },
+          "statusChangedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ListingContractStatusChangedEvent": {
+        "type": "object",
+        "required": [
+          "event",
+          "eventId",
+          "apiVersion",
+          "timestamp",
+          "data"
+        ],
+        "properties": {
+          "event": {
+            "type": "string",
+            "description": "The event name. This field is `event`, not `type`."
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Stable across every delivery and replay of this logical event \u2014 dedupe on it."
+          },
+          "apiVersion": {
+            "type": "string",
+            "example": "2026-04"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When this delivery was built."
+          },
+          "account": {
+            "$ref": "#/components/schemas/WebhookEventAccount"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "The sub-workspace this event happened in. Present only on events from a sub-workspace your workspace opened (`POST /v1/connect` with `workspace`, or Repull Migrate); omitted on your own workspace's events. It is the same workspace as `workspaceId` on `POST /v1/connect` and `GET /v1/workspaces` and the `X-Workspace-Id` header, but those return it as a string (`\"2042\"`) while the event carries a JSON number (`2042`): compare as strings, e.g. `String(event.workspaceId) === workspace.workspaceId`.",
+            "example": 2042
+          },
+          "data": {
+            "$ref": "#/components/schemas/ListingContractStatusChangedPayload"
+          }
+        },
+        "description": "A rental agreement file on an Airbnb listing became active, failed Airbnb's check, timed out, or was deleted."
+      },
       "ListingIcalFeedChangedPayload": {
         "type": "object",
         "description": "Payload for `listing.ical_feed_changed`: Repull changed a Vrbo unit's imported calendars, or could not. Repull imports the listing's Repull iCal backup feed into every calendar-synced Vrbo unit, and removes other tools' imported feeds while Repull is the unit's master calendar.",
@@ -8834,6 +8947,9 @@
             "$ref": "#/components/schemas/ListingContentReviewStatusChangedEvent"
           },
           {
+            "$ref": "#/components/schemas/ListingContractStatusChangedEvent"
+          },
+          {
             "$ref": "#/components/schemas/AccountCreatedEvent"
           },
           {
@@ -8927,6 +9043,7 @@
             "listing.reactivated": "#/components/schemas/ListingReactivatedEvent",
             "listing.ical_feed_changed": "#/components/schemas/ListingIcalFeedChangedEvent",
             "listing.content_review.status_changed": "#/components/schemas/ListingContentReviewStatusChangedEvent",
+            "listing.contract.status_changed": "#/components/schemas/ListingContractStatusChangedEvent",
             "account.created": "#/components/schemas/AccountCreatedEvent",
             "connect.session.completed": "#/components/schemas/ConnectSessionCompletedEvent",
             "connect.session.abandoned": "#/components/schemas/ConnectSessionAbandonedEvent",
@@ -96834,6 +96951,842 @@
           },
           "422": {
             "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "$ref": "#/components/responses/AirbnbUpstreamError"
+          }
+        }
+      }
+    },
+    "/v1/channels/airbnb/listings/{id}/contracts": {
+      "get": {
+        "operationId": "get_airbnb_listing_contract",
+        "summary": "Get Airbnb listing contract",
+        "description": "The rental agreement guests read and download on Airbnb before they book: the reasons, one file per language with Airbnb's status, the reasons this listing can use, and the uploads Airbnb is still checking. Read live from Airbnb. Works on any connection.\n\nGuide: https://repull.dev/docs/channels/airbnb/contracts.\n\nReturns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.",
+        "tags": [
+          "Airbnb"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Repull listing id (numeric string), not the Airbnb listing id."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The contract",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "listingId": {
+                          "type": "string",
+                          "example": "6250"
+                        },
+                        "airbnbListingId": {
+                          "type": "string",
+                          "example": "1287102331028457223"
+                        },
+                        "hasContract": {
+                          "type": "boolean",
+                          "description": "The listing has a contract on Airbnb (reasons or at least one file)."
+                        },
+                        "reasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "example": "required_by_law_or_hoa"
+                              },
+                              "details": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "details"
+                            ]
+                          }
+                        },
+                        "availableReasonTypes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "example": [
+                            "required_by_law_or_hoa",
+                            "optional_amenities",
+                            "monthly_stays"
+                          ],
+                          "description": "The reasons Airbnb lets this listing use (it depends on the country and on Luxe)."
+                        },
+                        "files": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "locale": {
+                                "type": "string",
+                                "example": "en"
+                              },
+                              "status": {
+                                "type": "string",
+                                "example": "active",
+                                "description": "Airbnb's status of the file, lower-cased: `active` once it passed Airbnb's check, otherwise still in review (`pending`). A file that failed the check is not listed. Handle unknown values."
+                              },
+                              "originalFileName": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "rental-agreement.pdf"
+                              },
+                              "servingUri": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Where guests download the file."
+                              }
+                            },
+                            "required": [
+                              "locale",
+                              "status",
+                              "originalFileName",
+                              "servingUri"
+                            ]
+                          }
+                        },
+                        "pendingUploads": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "uploadId": {
+                                "type": "string",
+                                "example": "ctu_6f1c2a9d4b7e8a0c3d5f1e2b"
+                              },
+                              "locale": {
+                                "type": "string",
+                                "example": "fr"
+                              },
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "uploading",
+                                  "in_review"
+                                ]
+                              },
+                              "originalFileName": {
+                                "type": "string"
+                              },
+                              "replacesActiveFile": {
+                                "type": "boolean"
+                              },
+                              "startedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "nextCheckAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "uploadId",
+                              "locale",
+                              "state",
+                              "originalFileName",
+                              "replacesActiveFile",
+                              "startedAt",
+                              "nextCheckAt"
+                            ]
+                          },
+                          "description": "Files uploaded through Repull that Airbnb is still checking."
+                        }
+                      },
+                      "required": [
+                        "listingId",
+                        "airbnbListingId",
+                        "hasContract",
+                        "reasons",
+                        "availableReasonTypes",
+                        "files",
+                        "pendingUploads"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "listingId": "6250",
+                    "airbnbListingId": "1287102331028457223",
+                    "hasContract": true,
+                    "reasons": [
+                      {
+                        "type": "required_by_law_or_hoa",
+                        "details": "The HOA requires a signed rental agreement."
+                      }
+                    ],
+                    "availableReasonTypes": [
+                      "required_by_law_or_hoa",
+                      "optional_amenities",
+                      "monthly_stays"
+                    ],
+                    "files": [
+                      {
+                        "locale": "en",
+                        "status": "active",
+                        "originalFileName": "rental-agreement.pdf",
+                        "servingUri": "https://a0.muscache.com/contracts/rental-agreement.pdf"
+                      }
+                    ],
+                    "pendingUploads": [
+                      {
+                        "uploadId": "ctu_6f1c2a9d4b7e8a0c3d5f1e2b",
+                        "locale": "fr",
+                        "state": "in_review",
+                        "originalFileName": "contrat-de-location.pdf",
+                        "replacesActiveFile": false,
+                        "startedAt": "2026-12-15T14:05:00.000Z",
+                        "nextCheckAt": "2026-12-15T14:06:00.000Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ListingInactive"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/AirbnbRateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "$ref": "#/components/responses/AirbnbUpstreamError"
+          }
+        }
+      },
+      "put": {
+        "operationId": "set_airbnb_listing_contract_reasons",
+        "summary": "Set Airbnb listing contract reasons",
+        "description": "Replace the reasons for the listing's contract (why the host needs guests to read it). Needs Full access. The first file's upload sets the reasons too; use this to change them later.\n\nGuide: https://repull.dev/docs/channels/airbnb/contracts#reasons.",
+        "tags": [
+          "Airbnb"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Repull listing id (numeric string), not the Airbnb listing id."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reasons": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "required_by_law_or_hoa",
+                            "optional_amenities",
+                            "monthly_stays",
+                            "luxe",
+                            "other"
+                          ],
+                          "example": "required_by_law_or_hoa",
+                          "description": "`required_by_law_or_hoa` \u2014 a law, the HOA or the building requires it. `optional_amenities` \u2014 for amenities guests may choose (a boat, a hot tub). `monthly_stays` \u2014 for stays of a month or more. `luxe` \u2014 Airbnb Luxe listings. `other` \u2014 only in Australia, Brazil and Germany. `availableReasonTypes` on `GET \u2026/contracts` lists the ones this listing can use."
+                        },
+                        "details": {
+                          "type": "string",
+                          "nullable": true,
+                          "example": "The HOA requires a signed rental agreement.",
+                          "description": "Why, in a sentence. Shown to Airbnb, not to guests."
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ]
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "reasons"
+                ]
+              },
+              "example": {
+                "reasons": [
+                  {
+                    "type": "optional_amenities",
+                    "details": "Guests renting the boat sign a waiver."
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The contract after the change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "listingId": {
+                          "type": "string",
+                          "example": "6250"
+                        },
+                        "airbnbListingId": {
+                          "type": "string",
+                          "example": "1287102331028457223"
+                        },
+                        "hasContract": {
+                          "type": "boolean",
+                          "description": "The listing has a contract on Airbnb (reasons or at least one file)."
+                        },
+                        "reasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "example": "required_by_law_or_hoa"
+                              },
+                              "details": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "details"
+                            ]
+                          }
+                        },
+                        "availableReasonTypes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "example": [
+                            "required_by_law_or_hoa",
+                            "optional_amenities",
+                            "monthly_stays"
+                          ],
+                          "description": "The reasons Airbnb lets this listing use (it depends on the country and on Luxe)."
+                        },
+                        "files": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "locale": {
+                                "type": "string",
+                                "example": "en"
+                              },
+                              "status": {
+                                "type": "string",
+                                "example": "active",
+                                "description": "Airbnb's status of the file, lower-cased: `active` once it passed Airbnb's check, otherwise still in review (`pending`). A file that failed the check is not listed. Handle unknown values."
+                              },
+                              "originalFileName": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "rental-agreement.pdf"
+                              },
+                              "servingUri": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Where guests download the file."
+                              }
+                            },
+                            "required": [
+                              "locale",
+                              "status",
+                              "originalFileName",
+                              "servingUri"
+                            ]
+                          }
+                        },
+                        "pendingUploads": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "uploadId": {
+                                "type": "string",
+                                "example": "ctu_6f1c2a9d4b7e8a0c3d5f1e2b"
+                              },
+                              "locale": {
+                                "type": "string",
+                                "example": "fr"
+                              },
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "uploading",
+                                  "in_review"
+                                ]
+                              },
+                              "originalFileName": {
+                                "type": "string"
+                              },
+                              "replacesActiveFile": {
+                                "type": "boolean"
+                              },
+                              "startedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "nextCheckAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "uploadId",
+                              "locale",
+                              "state",
+                              "originalFileName",
+                              "replacesActiveFile",
+                              "startedAt",
+                              "nextCheckAt"
+                            ]
+                          },
+                          "description": "Files uploaded through Repull that Airbnb is still checking."
+                        }
+                      },
+                      "required": [
+                        "listingId",
+                        "airbnbListingId",
+                        "hasContract",
+                        "reasons",
+                        "availableReasonTypes",
+                        "files",
+                        "pendingUploads"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "`insufficient_access` \u2014 the Airbnb account is connected with Read only or Messaging & reviews access; contracts need Full access. Nothing was sent to Airbnb. `connection_reauth_required` \u2014 Airbnb no longer accepts the connection. `listing_inactive` \u2014 the listing is inactive.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "description": "`invalid_params` \u2014 `field` names the reason (`reasons[0].type`) and `valid_values` the reasons this listing can use. `airbnb_rejected` \u2014 Airbnb refused the change; `message` has its reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/AirbnbRateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "$ref": "#/components/responses/AirbnbUpstreamError"
+          }
+        }
+      }
+    },
+    "/v1/channels/airbnb/listings/{id}/contracts/{locale}": {
+      "put": {
+        "operationId": "upload_airbnb_listing_contract",
+        "summary": "Upload Airbnb listing contract file",
+        "description": "Upload the rental agreement for one language. Repull downloads the PDF from `fileUrl` (public `https://`, 10 MB max, PDF only \u2014 read from the file itself), uploads it to Airbnb and answers `202` with `state: \"in_review\"`: Airbnb checks every file (about a minute) before guests see it. Repull follows the check and sends `listing.contract.status_changed` with `active`, `failed` or `check_timed_out`.\n\n- **The listing's first file needs `reasons`.** Without them the request is refused before anything is sent to Airbnb.\n- **Another language** adds a file; reasons are optional (when sent, they replace the contract's reasons).\n- **The same language again** replaces the file: the current one stays live until the new one passes the check (`replacesActiveFile: true`).\n- The file must be a blank template: no guest names or other personal information.\n\nNeeds Full access. Send an `Idempotency-Key` to retry safely.\n\nGuide: https://repull.dev/docs/channels/airbnb/contracts.",
+        "tags": [
+          "Airbnb"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Repull listing id (numeric string), not the Airbnb listing id."
+          },
+          {
+            "name": "locale",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "en"
+            },
+            "description": "The language of the file: `en`, `fr`, `de`, `pt-BR`\u2026 One file per language; guests see the one in their language."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fileUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "example": "https://example.com/agreement.pdf",
+                    "description": "A public `https://` link to the PDF. A signed S3/GCS/Supabase URL valid for a few minutes works."
+                  },
+                  "fileName": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "example": "Rental agreement.pdf",
+                    "description": "The name guests see. Defaults to the last part of the URL."
+                  },
+                  "reasons": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "required_by_law_or_hoa",
+                            "optional_amenities",
+                            "monthly_stays",
+                            "luxe",
+                            "other"
+                          ],
+                          "example": "required_by_law_or_hoa",
+                          "description": "`required_by_law_or_hoa` \u2014 a law, the HOA or the building requires it. `optional_amenities` \u2014 for amenities guests may choose (a boat, a hot tub). `monthly_stays` \u2014 for stays of a month or more. `luxe` \u2014 Airbnb Luxe listings. `other` \u2014 only in Australia, Brazil and Germany. `availableReasonTypes` on `GET \u2026/contracts` lists the ones this listing can use."
+                        },
+                        "details": {
+                          "type": "string",
+                          "nullable": true,
+                          "example": "The HOA requires a signed rental agreement.",
+                          "description": "Why, in a sentence. Shown to Airbnb, not to guests."
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ]
+                    },
+                    "description": "Required on the listing's first file. Optional later."
+                  }
+                },
+                "required": [
+                  "fileUrl"
+                ]
+              },
+              "example": {
+                "fileUrl": "https://example.com/agreement.pdf",
+                "reasons": [
+                  {
+                    "type": "required_by_law_or_hoa",
+                    "details": "HOA requires it"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Airbnb has the file and is checking it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "uploadId": {
+                          "type": "string",
+                          "example": "ctu_6f1c2a9d4b7e8a0c3d5f1e2b",
+                          "description": "Names this upload on `listing.contract.status_changed` and in `pendingUploads`."
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "in_review"
+                          ]
+                        },
+                        "locale": {
+                          "type": "string",
+                          "example": "en"
+                        },
+                        "originalFileName": {
+                          "type": "string",
+                          "example": "agreement.pdf",
+                          "description": "The name guests see: `fileName`, else the last part of the URL. Always ends in `.pdf`."
+                        },
+                        "replacesActiveFile": {
+                          "type": "boolean",
+                          "description": "The language already had an active file. It stays live until the new one passes the check, then is replaced."
+                        },
+                        "reasonsApplied": {
+                          "type": "boolean",
+                          "description": "The `reasons` sent were set on the contract."
+                        },
+                        "airbnbStatus": {
+                          "type": "string",
+                          "nullable": true,
+                          "example": "pending",
+                          "description": "Airbnb's status of the new file right after the upload."
+                        },
+                        "nextStep": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "uploadId",
+                        "state",
+                        "locale",
+                        "originalFileName",
+                        "replacesActiveFile",
+                        "reasonsApplied",
+                        "airbnbStatus",
+                        "nextStep"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "uploadId": "ctu_6f1c2a9d4b7e8a0c3d5f1e2b",
+                    "state": "in_review",
+                    "locale": "en",
+                    "originalFileName": "agreement.pdf",
+                    "replacesActiveFile": false,
+                    "reasonsApplied": true,
+                    "airbnbStatus": "pending",
+                    "nextStep": "Airbnb is checking the file (about a minute). Repull checks it at 1, 3, 8, 18 and 48 minutes and sends listing.contract.status_changed when it is active or failed. Or read GET /v1/channels/airbnb/listings/6250/contracts."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "`insufficient_access` \u2014 the Airbnb account is connected with Read only or Messaging & reviews access; contracts need Full access. Nothing was sent to Airbnb. `connection_reauth_required` \u2014 Airbnb no longer accepts the connection. `listing_inactive` \u2014 the listing is inactive.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "`idempotency_key_in_use` \u2014 a request with this `Idempotency-Key` is still running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Nothing was sent to Airbnb unless the code is `airbnb_rejected`. `invalid_params` \u2014 names the `field` (`reasons` on a first file, `reasons[0].type`, `fileUrl`, `fileName`, `locale`). `attachment_url_not_allowed` \u2014 `fileUrl` is not a public https URL. `attachment_unreachable` \u2014 it could not be downloaded. `attachment_too_large` \u2014 over 10 MB. `attachment_type_not_supported` \u2014 not a PDF. `airbnb_rejected` \u2014 Airbnb refused the file; `message` has its reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/AirbnbRateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "502": {
+            "$ref": "#/components/responses/AirbnbUpstreamError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "delete_airbnb_listing_contract",
+        "summary": "Delete Airbnb listing contract file",
+        "description": "Remove one language's file. Deleting the last file deletes the whole contract (`contractDeleted: true`), reasons included. Sends `listing.contract.status_changed` with `status: \"deleted\"`. Needs Full access.\n\nGuide: https://repull.dev/docs/channels/airbnb/contracts#delete-a-language.",
+        "tags": [
+          "Airbnb"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Repull listing id (numeric string), not the Airbnb listing id."
+          },
+          {
+            "name": "locale",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "en"
+            },
+            "description": "The language of the file: `en`, `fr`, `de`, `pt-BR`\u2026 One file per language; guests see the one in their language."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "locale": {
+                          "type": "string"
+                        },
+                        "deleted": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "contractDeleted": {
+                          "type": "boolean",
+                          "description": "This was the last file: the listing has no contract any more."
+                        }
+                      },
+                      "required": [
+                        "locale",
+                        "deleted",
+                        "contractDeleted"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "locale": "fr",
+                    "deleted": true,
+                    "contractDeleted": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "`insufficient_access` \u2014 the Airbnb account is connected with Read only or Messaging & reviews access; contracts need Full access. Nothing was sent to Airbnb. `connection_reauth_required` \u2014 Airbnb no longer accepts the connection. `listing_inactive` \u2014 the listing is inactive.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found` \u2014 no Airbnb connection for the listing, or no file in this language (`valid_values` lists the languages it has).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`invalid_params` \u2014 `locale` is not a language code. `airbnb_rejected` \u2014 Airbnb refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/AirbnbRateLimited"
           },
           "500": {
             "$ref": "#/components/responses/InternalError"

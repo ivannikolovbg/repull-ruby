@@ -14,6 +14,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**create_airbnb_listing_room**](AirbnbApi.md#create_airbnb_listing_room) | **POST** /v1/channels/airbnb/listings/{id}/rooms | Create an Airbnb room |
 | [**create_airbnb_offer**](AirbnbApi.md#create_airbnb_offer) | **POST** /v1/channels/airbnb/offers | Create Airbnb special offer or pre-approval |
 | [**decline_airbnb_alteration**](AirbnbApi.md#decline_airbnb_alteration) | **POST** /v1/channels/airbnb/alterations/{id}/decline | Decline Airbnb alteration |
+| [**delete_airbnb_listing_contract**](AirbnbApi.md#delete_airbnb_listing_contract) | **DELETE** /v1/channels/airbnb/listings/{id}/contracts/{locale} | Delete Airbnb listing contract file |
 | [**delete_airbnb_listing_photo**](AirbnbApi.md#delete_airbnb_listing_photo) | **DELETE** /v1/channels/airbnb/listings/{id}/photos | Delete an Airbnb photo |
 | [**delete_airbnb_listing_room**](AirbnbApi.md#delete_airbnb_listing_room) | **DELETE** /v1/channels/airbnb/listings/{id}/rooms | Delete an Airbnb room |
 | [**delete_airbnb_property_photo**](AirbnbApi.md#delete_airbnb_property_photo) | **DELETE** /v1/channels/airbnb/properties/{id}/photos | Delete an Airbnb property photo |
@@ -28,6 +29,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**get_airbnb_listing**](AirbnbApi.md#get_airbnb_listing) | **GET** /v1/channels/airbnb/listings/{id} | Get Airbnb listing |
 | [**get_airbnb_listing_availability**](AirbnbApi.md#get_airbnb_listing_availability) | **GET** /v1/channels/airbnb/listings/{id}/availability | Get Airbnb availability |
 | [**get_airbnb_listing_cancellation**](AirbnbApi.md#get_airbnb_listing_cancellation) | **GET** /v1/channels/airbnb/listings/{id}/cancellation | Get the Airbnb cancellation policy |
+| [**get_airbnb_listing_contract**](AirbnbApi.md#get_airbnb_listing_contract) | **GET** /v1/channels/airbnb/listings/{id}/contracts | Get Airbnb listing contract |
 | [**get_airbnb_listing_details**](AirbnbApi.md#get_airbnb_listing_details) | **GET** /v1/channels/airbnb/listings/{id}/details | Get Airbnb listing details |
 | [**get_airbnb_listing_fees**](AirbnbApi.md#get_airbnb_listing_fees) | **GET** /v1/channels/airbnb/listings/{id}/fees | Get Airbnb fees |
 | [**get_airbnb_listing_pricing**](AirbnbApi.md#get_airbnb_listing_pricing) | **GET** /v1/channels/airbnb/listings/{id}/pricing | Get Airbnb pricing |
@@ -58,6 +60,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**respond_airbnb_review**](AirbnbApi.md#respond_airbnb_review) | **POST** /v1/channels/airbnb/reviews/{id}/respond | Respond to Airbnb review |
 | [**respond_airbnb_review_legacy**](AirbnbApi.md#respond_airbnb_review_legacy) | **POST** /v1/channels/airbnb/reviews | Respond to / submit Airbnb review (legacy) |
 | [**send_airbnb_message**](AirbnbApi.md#send_airbnb_message) | **POST** /v1/channels/airbnb/messaging/{threadId}/messages | Send Airbnb message |
+| [**set_airbnb_listing_contract_reasons**](AirbnbApi.md#set_airbnb_listing_contract_reasons) | **PUT** /v1/channels/airbnb/listings/{id}/contracts | Set Airbnb listing contract reasons |
 | [**set_airbnb_listing_cover_photo**](AirbnbApi.md#set_airbnb_listing_cover_photo) | **PUT** /v1/channels/airbnb/listings/{id}/photos/cover | Set the Airbnb cover photo |
 | [**sync_airbnb_transactions**](AirbnbApi.md#sync_airbnb_transactions) | **POST** /v1/channels/airbnb/transactions | Refresh Airbnb transactions |
 | [**update_airbnb_booking_settings**](AirbnbApi.md#update_airbnb_booking_settings) | **PUT** /v1/channels/airbnb/listings/{id}/booking-settings | Update Airbnb booking settings |
@@ -77,6 +80,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**update_airbnb_message**](AirbnbApi.md#update_airbnb_message) | **PATCH** /v1/channels/airbnb/messaging/{threadId}/messages/{messageId} | Edit / react to / mark an Airbnb message |
 | [**update_airbnb_property**](AirbnbApi.md#update_airbnb_property) | **PUT** /v1/channels/airbnb/properties/{id} | Update an Airbnb multi-unit property |
 | [**update_airbnb_property_photo**](AirbnbApi.md#update_airbnb_property_photo) | **PATCH** /v1/channels/airbnb/properties/{id}/photos | Update an Airbnb property photo |
+| [**upload_airbnb_listing_contract**](AirbnbApi.md#upload_airbnb_listing_contract) | **PUT** /v1/channels/airbnb/listings/{id}/contracts/{locale} | Upload Airbnb listing contract file |
 | [**upload_airbnb_listing_photos**](AirbnbApi.md#upload_airbnb_listing_photos) | **POST** /v1/channels/airbnb/listings/{id}/photos | Upload photos to Airbnb |
 | [**withdraw_airbnb_offer**](AirbnbApi.md#withdraw_airbnb_offer) | **DELETE** /v1/channels/airbnb/offers | Withdraw Airbnb special offer |
 
@@ -800,6 +804,77 @@ nil (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## delete_airbnb_listing_contract
+
+> <DeleteAirbnbListingContract200Response> delete_airbnb_listing_contract(id, locale)
+
+Delete Airbnb listing contract file
+
+Remove one language's file. Deleting the last file deletes the whole contract (`contractDeleted: true`), reasons included. Sends `listing.contract.status_changed` with `status: \"deleted\"`. Needs Full access.  Guide: https://repull.dev/docs/channels/airbnb/contracts#delete-a-language.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = 'id_example' # String | Repull listing id (numeric string), not the Airbnb listing id.
+locale = 'en' # String | The language of the file: `en`, `fr`, `de`, `pt-BR`… One file per language; guests see the one in their language.
+
+begin
+  # Delete Airbnb listing contract file
+  result = api_instance.delete_airbnb_listing_contract(id, locale)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->delete_airbnb_listing_contract: #{e}"
+end
+```
+
+#### Using the delete_airbnb_listing_contract_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<DeleteAirbnbListingContract200Response>, Integer, Hash)> delete_airbnb_listing_contract_with_http_info(id, locale)
+
+```ruby
+begin
+  # Delete Airbnb listing contract file
+  data, status_code, headers = api_instance.delete_airbnb_listing_contract_with_http_info(id, locale)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <DeleteAirbnbListingContract200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->delete_airbnb_listing_contract_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | Repull listing id (numeric string), not the Airbnb listing id. |  |
+| **locale** | **String** | The language of the file: &#x60;en&#x60;, &#x60;fr&#x60;, &#x60;de&#x60;, &#x60;pt-BR&#x60;… One file per language; guests see the one in their language. |  |
+
+### Return type
+
+[**DeleteAirbnbListingContract200Response**](DeleteAirbnbListingContract200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: application/json
 
 
@@ -1778,6 +1853,75 @@ end
 ### Return type
 
 [**GetAirbnbListingCancellation200Response**](GetAirbnbListingCancellation200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_airbnb_listing_contract
+
+> <GetAirbnbListingContract200Response> get_airbnb_listing_contract(id)
+
+Get Airbnb listing contract
+
+The rental agreement guests read and download on Airbnb before they book: the reasons, one file per language with Airbnb's status, the reasons this listing can use, and the uploads Airbnb is still checking. Read live from Airbnb. Works on any connection.  Guide: https://repull.dev/docs/channels/airbnb/contracts.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = 'id_example' # String | Repull listing id (numeric string), not the Airbnb listing id.
+
+begin
+  # Get Airbnb listing contract
+  result = api_instance.get_airbnb_listing_contract(id)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->get_airbnb_listing_contract: #{e}"
+end
+```
+
+#### Using the get_airbnb_listing_contract_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<GetAirbnbListingContract200Response>, Integer, Hash)> get_airbnb_listing_contract_with_http_info(id)
+
+```ruby
+begin
+  # Get Airbnb listing contract
+  data, status_code, headers = api_instance.get_airbnb_listing_contract_with_http_info(id)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <GetAirbnbListingContract200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->get_airbnb_listing_contract_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | Repull listing id (numeric string), not the Airbnb listing id. |  |
+
+### Return type
+
+[**GetAirbnbListingContract200Response**](GetAirbnbListingContract200Response.md)
 
 ### Authorization
 
@@ -3943,6 +4087,77 @@ end
 - **Accept**: application/json
 
 
+## set_airbnb_listing_contract_reasons
+
+> <GetAirbnbListingContract200Response> set_airbnb_listing_contract_reasons(id, set_airbnb_listing_contract_reasons_request)
+
+Set Airbnb listing contract reasons
+
+Replace the reasons for the listing's contract (why the host needs guests to read it). Needs Full access. The first file's upload sets the reasons too; use this to change them later.  Guide: https://repull.dev/docs/channels/airbnb/contracts#reasons.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = 'id_example' # String | Repull listing id (numeric string), not the Airbnb listing id.
+set_airbnb_listing_contract_reasons_request = Repull::SetAirbnbListingContractReasonsRequest.new({reasons: [Repull::SetAirbnbListingContractReasonsRequestReasonsInner.new({type: 'required_by_law_or_hoa'})]}) # SetAirbnbListingContractReasonsRequest | 
+
+begin
+  # Set Airbnb listing contract reasons
+  result = api_instance.set_airbnb_listing_contract_reasons(id, set_airbnb_listing_contract_reasons_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->set_airbnb_listing_contract_reasons: #{e}"
+end
+```
+
+#### Using the set_airbnb_listing_contract_reasons_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<GetAirbnbListingContract200Response>, Integer, Hash)> set_airbnb_listing_contract_reasons_with_http_info(id, set_airbnb_listing_contract_reasons_request)
+
+```ruby
+begin
+  # Set Airbnb listing contract reasons
+  data, status_code, headers = api_instance.set_airbnb_listing_contract_reasons_with_http_info(id, set_airbnb_listing_contract_reasons_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <GetAirbnbListingContract200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->set_airbnb_listing_contract_reasons_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | Repull listing id (numeric string), not the Airbnb listing id. |  |
+| **set_airbnb_listing_contract_reasons_request** | [**SetAirbnbListingContractReasonsRequest**](SetAirbnbListingContractReasonsRequest.md) |  |  |
+
+### Return type
+
+[**GetAirbnbListingContract200Response**](GetAirbnbListingContract200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
 ## set_airbnb_listing_cover_photo
 
 > <SetAirbnbListingCoverPhoto200Response> set_airbnb_listing_cover_photo(id, set_airbnb_listing_cover_photo_request)
@@ -5302,6 +5517,79 @@ end
 ### Return type
 
 [**ListAirbnbPropertyPhotos200Response**](ListAirbnbPropertyPhotos200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## upload_airbnb_listing_contract
+
+> <UploadAirbnbListingContract202Response> upload_airbnb_listing_contract(id, locale, upload_airbnb_listing_contract_request)
+
+Upload Airbnb listing contract file
+
+Upload the rental agreement for one language. Repull downloads the PDF from `fileUrl` (public `https://`, 10 MB max, PDF only — read from the file itself), uploads it to Airbnb and answers `202` with `state: \"in_review\"`: Airbnb checks every file (about a minute) before guests see it. Repull follows the check and sends `listing.contract.status_changed` with `active`, `failed` or `check_timed_out`.  - **The listing's first file needs `reasons`.** Without them the request is refused before anything is sent to Airbnb. - **Another language** adds a file; reasons are optional (when sent, they replace the contract's reasons). - **The same language again** replaces the file: the current one stays live until the new one passes the check (`replacesActiveFile: true`). - The file must be a blank template: no guest names or other personal information.  Needs Full access. Send an `Idempotency-Key` to retry safely.  Guide: https://repull.dev/docs/channels/airbnb/contracts.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = 'id_example' # String | Repull listing id (numeric string), not the Airbnb listing id.
+locale = 'en' # String | The language of the file: `en`, `fr`, `de`, `pt-BR`… One file per language; guests see the one in their language.
+upload_airbnb_listing_contract_request = Repull::UploadAirbnbListingContractRequest.new({file_url: 'https://example.com/agreement.pdf'}) # UploadAirbnbListingContractRequest | 
+
+begin
+  # Upload Airbnb listing contract file
+  result = api_instance.upload_airbnb_listing_contract(id, locale, upload_airbnb_listing_contract_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->upload_airbnb_listing_contract: #{e}"
+end
+```
+
+#### Using the upload_airbnb_listing_contract_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<UploadAirbnbListingContract202Response>, Integer, Hash)> upload_airbnb_listing_contract_with_http_info(id, locale, upload_airbnb_listing_contract_request)
+
+```ruby
+begin
+  # Upload Airbnb listing contract file
+  data, status_code, headers = api_instance.upload_airbnb_listing_contract_with_http_info(id, locale, upload_airbnb_listing_contract_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <UploadAirbnbListingContract202Response>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->upload_airbnb_listing_contract_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | Repull listing id (numeric string), not the Airbnb listing id. |  |
+| **locale** | **String** | The language of the file: &#x60;en&#x60;, &#x60;fr&#x60;, &#x60;de&#x60;, &#x60;pt-BR&#x60;… One file per language; guests see the one in their language. |  |
+| **upload_airbnb_listing_contract_request** | [**UploadAirbnbListingContractRequest**](UploadAirbnbListingContractRequest.md) |  |  |
+
+### Return type
+
+[**UploadAirbnbListingContract202Response**](UploadAirbnbListingContract202Response.md)
 
 ### Authorization
 

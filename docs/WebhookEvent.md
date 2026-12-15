@@ -33,6 +33,7 @@ Repull::WebhookEvent.openapi_one_of
 #   :'InquiryCreatedEvent',
 #   :'InquiryUpdatedEvent',
 #   :'ListingContentReviewStatusChangedEvent',
+#   :'ListingContractStatusChangedEvent',
 #   :'ListingCreatedEvent',
 #   :'ListingDeletedEvent',
 #   :'ListingIcalFeedChangedEvent',
@@ -109,6 +110,7 @@ Repull::WebhookEvent.openapi_discriminator_mapping
 #   :'inquiry.created' => :'InquiryCreatedEvent',
 #   :'inquiry.updated' => :'InquiryUpdatedEvent',
 #   :'listing.content_review.status_changed' => :'ListingContentReviewStatusChangedEvent',
+#   :'listing.contract.status_changed' => :'ListingContractStatusChangedEvent',
 #   :'listing.created' => :'ListingCreatedEvent',
 #   :'listing.deleted' => :'ListingDeletedEvent',
 #   :'listing.ical_feed_changed' => :'ListingIcalFeedChangedEvent',
@@ -184,6 +186,7 @@ Repull::WebhookEvent.build(data_that_doesnt_match)
 - `InquiryCreatedEvent`
 - `InquiryUpdatedEvent`
 - `ListingContentReviewStatusChangedEvent`
+- `ListingContractStatusChangedEvent`
 - `ListingCreatedEvent`
 - `ListingDeletedEvent`
 - `ListingIcalFeedChangedEvent`
