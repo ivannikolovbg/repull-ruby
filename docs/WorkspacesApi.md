@@ -218,7 +218,7 @@ This endpoint does not need any parameter.
 
 List workspaces
 
-Every sub-workspace your workspace has opened, newest first: one per customer of yours, created by `POST /v1/connect` with `workspace` (or by Repull Migrate). Read or write a workspace's data by sending its `workspaceId` as `X-Workspace-Id`. Its webhook events arrive on your own webhook endpoints, tagged with `workspaceId`. Page with `pagination.nextCursor`.
+Every sub-workspace your workspace has opened, newest first: one per customer of yours, created by `POST /v1/connect` with `workspace` (or by Repull Migrate). Read or write a workspace's data by sending its `workspaceId` as `X-Workspace-Id`. Its webhook events arrive on your own webhook endpoints, tagged with `workspaceId`. Page with `pagination.nextCursor`.  **Deactivated workspaces are hidden by default** (changed 2026-12-15; before then every workspace was listed). Pass `?active=false` to list only deactivated workspaces, or `?active=all` to list both. A lookup by `externalRef` without `active` still finds a deactivated workspace. The filter applies before paging, so `pagination.total` and `nextCursor` count only the workspaces that match.
 
 ### Examples
 
@@ -235,7 +235,8 @@ api_instance = Repull::WorkspacesApi.new
 opts = {
   limit: 56, # Integer | 
   cursor: 'cursor_example', # String | `pagination.nextCursor` from the previous page.
-  external_ref: 'external_ref_example' # String | Only the workspace you tagged with this `externalRef` (your own id for the customer).
+  external_ref: 'external_ref_example', # String | Only the workspace you tagged with this `externalRef` (your own id for the customer). Without `active`, this finds the workspace even when it is deactivated; pass `active` to filter the lookup too.
+  active: 'true' # String | `true` (default) lists active workspaces only, `false` only deactivated ones, `all` both. The default changed on 2026-12-15: before then deactivated workspaces were always listed. Any other value returns 422 `invalid_params` with `field: active`.
 }
 
 begin
@@ -271,7 +272,8 @@ end
 | ---- | ---- | ----------- | ----- |
 | **limit** | **Integer** |  | [optional][default to 25] |
 | **cursor** | **String** | &#x60;pagination.nextCursor&#x60; from the previous page. | [optional] |
-| **external_ref** | **String** | Only the workspace you tagged with this &#x60;externalRef&#x60; (your own id for the customer). | [optional] |
+| **external_ref** | **String** | Only the workspace you tagged with this &#x60;externalRef&#x60; (your own id for the customer). Without &#x60;active&#x60;, this finds the workspace even when it is deactivated; pass &#x60;active&#x60; to filter the lookup too. | [optional] |
+| **active** | **String** | &#x60;true&#x60; (default) lists active workspaces only, &#x60;false&#x60; only deactivated ones, &#x60;all&#x60; both. The default changed on 2026-12-15: before then deactivated workspaces were always listed. Any other value returns 422 &#x60;invalid_params&#x60; with &#x60;field: active&#x60;. | [optional][default to &#39;true&#39;] |
 
 ### Return type
 

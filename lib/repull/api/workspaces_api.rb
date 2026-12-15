@@ -197,11 +197,12 @@ module Repull
     end
 
     # List workspaces
-    # Every sub-workspace your workspace has opened, newest first: one per customer of yours, created by `POST /v1/connect` with `workspace` (or by Repull Migrate). Read or write a workspace's data by sending its `workspaceId` as `X-Workspace-Id`. Its webhook events arrive on your own webhook endpoints, tagged with `workspaceId`. Page with `pagination.nextCursor`.
+    # Every sub-workspace your workspace has opened, newest first: one per customer of yours, created by `POST /v1/connect` with `workspace` (or by Repull Migrate). Read or write a workspace's data by sending its `workspaceId` as `X-Workspace-Id`. Its webhook events arrive on your own webhook endpoints, tagged with `workspaceId`. Page with `pagination.nextCursor`.  **Deactivated workspaces are hidden by default** (changed 2026-12-15; before then every workspace was listed). Pass `?active=false` to list only deactivated workspaces, or `?active=all` to list both. A lookup by `externalRef` without `active` still finds a deactivated workspace. The filter applies before paging, so `pagination.total` and `nextCursor` count only the workspaces that match.
     # @param [Hash] opts the optional parameters
     # @option opts [Integer] :limit  (default to 25)
     # @option opts [String] :cursor &#x60;pagination.nextCursor&#x60; from the previous page.
-    # @option opts [String] :external_ref Only the workspace you tagged with this &#x60;externalRef&#x60; (your own id for the customer).
+    # @option opts [String] :external_ref Only the workspace you tagged with this &#x60;externalRef&#x60; (your own id for the customer). Without &#x60;active&#x60;, this finds the workspace even when it is deactivated; pass &#x60;active&#x60; to filter the lookup too.
+    # @option opts [String] :active &#x60;true&#x60; (default) lists active workspaces only, &#x60;false&#x60; only deactivated ones, &#x60;all&#x60; both. The default changed on 2026-12-15: before then deactivated workspaces were always listed. Any other value returns 422 &#x60;invalid_params&#x60; with &#x60;field: active&#x60;. (default to 'true')
     # @return [ListWorkspaces200Response]
     def list_workspaces(opts = {})
       data, _status_code, _headers = list_workspaces_with_http_info(opts)
@@ -209,11 +210,12 @@ module Repull
     end
 
     # List workspaces
-    # Every sub-workspace your workspace has opened, newest first: one per customer of yours, created by &#x60;POST /v1/connect&#x60; with &#x60;workspace&#x60; (or by Repull Migrate). Read or write a workspace&#39;s data by sending its &#x60;workspaceId&#x60; as &#x60;X-Workspace-Id&#x60;. Its webhook events arrive on your own webhook endpoints, tagged with &#x60;workspaceId&#x60;. Page with &#x60;pagination.nextCursor&#x60;.
+    # Every sub-workspace your workspace has opened, newest first: one per customer of yours, created by &#x60;POST /v1/connect&#x60; with &#x60;workspace&#x60; (or by Repull Migrate). Read or write a workspace&#39;s data by sending its &#x60;workspaceId&#x60; as &#x60;X-Workspace-Id&#x60;. Its webhook events arrive on your own webhook endpoints, tagged with &#x60;workspaceId&#x60;. Page with &#x60;pagination.nextCursor&#x60;.  **Deactivated workspaces are hidden by default** (changed 2026-12-15; before then every workspace was listed). Pass &#x60;?active&#x3D;false&#x60; to list only deactivated workspaces, or &#x60;?active&#x3D;all&#x60; to list both. A lookup by &#x60;externalRef&#x60; without &#x60;active&#x60; still finds a deactivated workspace. The filter applies before paging, so &#x60;pagination.total&#x60; and &#x60;nextCursor&#x60; count only the workspaces that match.
     # @param [Hash] opts the optional parameters
     # @option opts [Integer] :limit  (default to 25)
     # @option opts [String] :cursor &#x60;pagination.nextCursor&#x60; from the previous page.
-    # @option opts [String] :external_ref Only the workspace you tagged with this &#x60;externalRef&#x60; (your own id for the customer).
+    # @option opts [String] :external_ref Only the workspace you tagged with this &#x60;externalRef&#x60; (your own id for the customer). Without &#x60;active&#x60;, this finds the workspace even when it is deactivated; pass &#x60;active&#x60; to filter the lookup too.
+    # @option opts [String] :active &#x60;true&#x60; (default) lists active workspaces only, &#x60;false&#x60; only deactivated ones, &#x60;all&#x60; both. The default changed on 2026-12-15: before then deactivated workspaces were always listed. Any other value returns 422 &#x60;invalid_params&#x60; with &#x60;field: active&#x60;. (default to 'true')
     # @return [Array<(ListWorkspaces200Response, Integer, Hash)>] ListWorkspaces200Response data, response status code and response headers
     def list_workspaces_with_http_info(opts = {})
       if @api_client.config.debugging
@@ -227,6 +229,10 @@ module Repull
         fail ArgumentError, 'invalid value for "opts[:"limit"]" when calling WorkspacesApi.list_workspaces, must be greater than or equal to 1.'
       end
 
+      allowable_values = ["true", "false", "all"]
+      if @api_client.config.client_side_validation && opts[:'active'] && !allowable_values.include?(opts[:'active'])
+        fail ArgumentError, "invalid value for \"active\", must be one of #{allowable_values}"
+      end
       # resource path
       local_var_path = '/v1/workspaces'
 
@@ -235,6 +241,7 @@ module Repull
       query_params[:'limit'] = opts[:'limit'] if !opts[:'limit'].nil?
       query_params[:'cursor'] = opts[:'cursor'] if !opts[:'cursor'].nil?
       query_params[:'externalRef'] = opts[:'external_ref'] if !opts[:'external_ref'].nil?
+      query_params[:'active'] = opts[:'active'] if !opts[:'active'].nil?
 
       # header parameters
       header_params = opts[:header_params] || {}
