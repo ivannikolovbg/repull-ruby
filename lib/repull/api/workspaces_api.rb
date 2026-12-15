@@ -77,7 +77,7 @@ module Repull
     end
 
     # Deactivate a workspace
-    # Offboard one of your customers. Disconnects every account still connected in the sub-workspace (Airbnb hosts, Booking.com properties, Vrbo sign-ins, PMSs), deactivates its listings so they stop counting toward your plan, and marks the workspace inactive. Nothing is deleted: its listings, reservations and conversations are kept, and it stays in `GET /v1/workspaces` with `active: false` and `deactivatedAt`. Nothing is changed on the channels themselves. Calling it again is safe. Undo it with `POST /v1/workspaces/{workspaceId}/reactivate`. Workspace names don't have to be unique; the `workspaceId` (or your own `externalRef`) identifies a workspace.
+    # Offboard one of your customers. Disconnects every account still connected in the sub-workspace (Airbnb hosts, Booking.com properties, Booking.com Extranet logins, Vrbo sign-ins, Expedia logins, PMSs), deactivates its listings so they stop counting toward your plan, and marks the workspace inactive. Nothing is deleted: its listings, reservations and conversations are kept, and it stays in `GET /v1/workspaces` with `active: false` and `deactivatedAt`. Nothing is changed on the channels themselves. Calling it again is safe. Undo it with `POST /v1/workspaces/{workspaceId}/reactivate`. Workspace names don't have to be unique; the `workspaceId` (or your own `externalRef`) identifies a workspace.
     # @param workspace_id [String] A &#x60;workspaceId&#x60; from &#x60;GET /v1/workspaces&#x60;.
     # @param [Hash] opts the optional parameters
     # @return [DeactivateWorkspace200Response]
@@ -87,7 +87,7 @@ module Repull
     end
 
     # Deactivate a workspace
-    # Offboard one of your customers. Disconnects every account still connected in the sub-workspace (Airbnb hosts, Booking.com properties, Vrbo sign-ins, PMSs), deactivates its listings so they stop counting toward your plan, and marks the workspace inactive. Nothing is deleted: its listings, reservations and conversations are kept, and it stays in &#x60;GET /v1/workspaces&#x60; with &#x60;active: false&#x60; and &#x60;deactivatedAt&#x60;. Nothing is changed on the channels themselves. Calling it again is safe. Undo it with &#x60;POST /v1/workspaces/{workspaceId}/reactivate&#x60;. Workspace names don&#39;t have to be unique; the &#x60;workspaceId&#x60; (or your own &#x60;externalRef&#x60;) identifies a workspace.
+    # Offboard one of your customers. Disconnects every account still connected in the sub-workspace (Airbnb hosts, Booking.com properties, Booking.com Extranet logins, Vrbo sign-ins, Expedia logins, PMSs), deactivates its listings so they stop counting toward your plan, and marks the workspace inactive. Nothing is deleted: its listings, reservations and conversations are kept, and it stays in &#x60;GET /v1/workspaces&#x60; with &#x60;active: false&#x60; and &#x60;deactivatedAt&#x60;. Nothing is changed on the channels themselves. Calling it again is safe. Undo it with &#x60;POST /v1/workspaces/{workspaceId}/reactivate&#x60;. Workspace names don&#39;t have to be unique; the &#x60;workspaceId&#x60; (or your own &#x60;externalRef&#x60;) identifies a workspace.
     # @param workspace_id [String] A &#x60;workspaceId&#x60; from &#x60;GET /v1/workspaces&#x60;.
     # @param [Hash] opts the optional parameters
     # @return [Array<(DeactivateWorkspace200Response, Integer, Hash)>] DeactivateWorkspace200Response data, response status code and response headers
