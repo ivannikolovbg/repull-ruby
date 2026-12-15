@@ -25,7 +25,7 @@ All URIs are relative to *https://api.repull.dev*
 
 Create webhook subscription
 
-Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered.
+Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production.
 
 ### Examples
 
@@ -864,7 +864,7 @@ nil (empty response body)
 
 Update webhook subscription
 
-Update url, description, events, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`.
+Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`.
 
 ### Examples
 

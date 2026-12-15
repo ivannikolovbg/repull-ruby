@@ -8,6 +8,7 @@
 | **url** | **String** |  | [optional] |
 | **description** | **String** |  | [optional] |
 | **events** | [**Array&lt;WebhookEventType&gt;**](WebhookEventType.md) |  | [optional] |
+| **workspace_ids** | **Array&lt;String&gt;** | The workspaces whose events this endpoint receives: your own workspace id and/or sub-workspace ids from &#x60;GET /v1/workspaces&#x60;. &#x60;null&#x60; &#x3D; every workspace (your own and every sub-workspace). | [optional] |
 | **api_version** | **String** |  | [optional] |
 | **status** | **String** |  | [optional] |
 | **consecutive_failures** | **Integer** |  | [optional] |
@@ -31,6 +32,7 @@ instance = Repull::WebhookSubscription.new(
   url: null,
   description: null,
   events: [&quot;reservation.created&quot;,&quot;reservation.updated&quot;],
+  workspace_ids: [&quot;2042&quot;],
   api_version: 2026-04,
   status: null,
   consecutive_failures: null,

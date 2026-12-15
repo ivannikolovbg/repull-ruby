@@ -19,6 +19,9 @@ module Repull
 
     attr_accessor :description
 
+    # Only receive events from these workspaces (omit to leave unchanged). Ids are the strings `GET /v1/workspaces` returns; your own workspace is your own workspace id (the dashboard shows it; an unknown id is answered with every valid one in `valid_values`). Send `null` to go back to receiving every workspace's events (your own and every sub-workspace's). Each id must be your own workspace or one of its sub-workspaces, otherwise `422 invalid_params` with `field: workspaceIds`; a deactivated sub-workspace is accepted and sends nothing until it is reactivated. Applies to account-level events too. Test events and pings are always sent. Set it with your own workspace's key, not with `X-Workspace-Id`.
+    attr_accessor :workspace_ids
+
     attr_accessor :events
 
     attr_accessor :status
@@ -50,6 +53,7 @@ module Repull
       {
         :'url' => :'url',
         :'description' => :'description',
+        :'workspace_ids' => :'workspaceIds',
         :'events' => :'events',
         :'status' => :'status'
       }
@@ -70,6 +74,7 @@ module Repull
       {
         :'url' => :'String',
         :'description' => :'String',
+        :'workspace_ids' => :'Array<String>',
         :'events' => :'Array<WebhookEventType>',
         :'status' => :'String'
       }
@@ -79,6 +84,7 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'description',
+        :'workspace_ids',
       ])
     end
 
@@ -106,6 +112,12 @@ module Repull
         self.description = attributes[:'description']
       end
 
+      if attributes.key?(:'workspace_ids')
+        if (value = attributes[:'workspace_ids']).is_a?(Array)
+          self.workspace_ids = value
+        end
+      end
+
       if attributes.key?(:'events')
         if (value = attributes[:'events']).is_a?(Array)
           self.events = value
@@ -122,6 +134,10 @@ module Repull
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
+      if !@workspace_ids.nil? && @workspace_ids.length < 1
+        invalid_properties.push('invalid value for "workspace_ids", number of items must be greater than or equal to 1.')
+      end
+
       invalid_properties
     end
 
@@ -129,9 +145,20 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      return false if !@workspace_ids.nil? && @workspace_ids.length < 1
       status_validator = EnumAttributeValidator.new('String', ["active", "paused"])
       return false unless status_validator.valid?(@status)
       true
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] workspace_ids Value to be assigned
+    def workspace_ids=(workspace_ids)
+      if !workspace_ids.nil? && workspace_ids.length < 1
+        fail ArgumentError, 'invalid value for "workspace_ids", number of items must be greater than or equal to 1.'
+      end
+
+      @workspace_ids = workspace_ids
     end
 
     # Custom attribute writer method checking allowed values (enum).
@@ -151,6 +178,7 @@ module Repull
       self.class == o.class &&
           url == o.url &&
           description == o.description &&
+          workspace_ids == o.workspace_ids &&
           events == o.events &&
           status == o.status
     end
@@ -164,7 +192,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [url, description, events, status].hash
+      [url, description, workspace_ids, events, status].hash
     end
 
     # Builds the object from hash

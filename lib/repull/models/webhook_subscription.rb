@@ -24,6 +24,9 @@ module Repull
 
     attr_accessor :events
 
+    # The workspaces whose events this endpoint receives: your own workspace id and/or sub-workspace ids from `GET /v1/workspaces`. `null` = every workspace (your own and every sub-workspace).
+    attr_accessor :workspace_ids
+
     attr_accessor :api_version
 
     attr_accessor :status
@@ -56,6 +59,7 @@ module Repull
         :'url' => :'url',
         :'description' => :'description',
         :'events' => :'events',
+        :'workspace_ids' => :'workspaceIds',
         :'api_version' => :'apiVersion',
         :'status' => :'status',
         :'consecutive_failures' => :'consecutiveFailures',
@@ -88,6 +92,7 @@ module Repull
         :'url' => :'String',
         :'description' => :'String',
         :'events' => :'Array<WebhookEventType>',
+        :'workspace_ids' => :'Array<String>',
         :'api_version' => :'String',
         :'status' => :'String',
         :'consecutive_failures' => :'Integer',
@@ -107,6 +112,7 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'description',
+        :'workspace_ids',
         :'last_delivered_at',
         :'last_success_at',
         :'last_failure_at',
@@ -148,6 +154,12 @@ module Repull
       if attributes.key?(:'events')
         if (value = attributes[:'events']).is_a?(Array)
           self.events = value
+        end
+      end
+
+      if attributes.key?(:'workspace_ids')
+        if (value = attributes[:'workspace_ids']).is_a?(Array)
+          self.workspace_ids = value
         end
       end
 
@@ -224,6 +236,7 @@ module Repull
           url == o.url &&
           description == o.description &&
           events == o.events &&
+          workspace_ids == o.workspace_ids &&
           api_version == o.api_version &&
           status == o.status &&
           consecutive_failures == o.consecutive_failures &&
@@ -247,7 +260,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, url, description, events, api_version, status, consecutive_failures, last_delivered_at, last_success_at, last_failure_at, last_delivery_status, disabled_at, created_at, updated_at, secret_masked, secret].hash
+      [id, url, description, events, workspace_ids, api_version, status, consecutive_failures, last_delivered_at, last_success_at, last_failure_at, last_delivery_status, disabled_at, created_at, updated_at, secret_masked, secret].hash
     end
 
     # Builds the object from hash
