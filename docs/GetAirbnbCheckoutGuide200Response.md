@@ -5,7 +5,7 @@
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **content_review** | [**GetAirbnbCheckoutGuide200ResponseContentReview**](GetAirbnbCheckoutGuide200ResponseContentReview.md) |  | [optional] |
-| **data** | **Array&lt;Hash&lt;String, Object&gt;&gt;** |  |  |
+| **data** | [**Array&lt;GetAirbnbCheckoutGuide200ResponseDataInner&gt;**](GetAirbnbCheckoutGuide200ResponseDataInner.md) |  |  |
 | **data_freshness** | [**AirbnbDataFreshness**](AirbnbDataFreshness.md) |  |  |
 
 ## Example

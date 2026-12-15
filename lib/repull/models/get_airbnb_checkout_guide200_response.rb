@@ -44,7 +44,7 @@ module Repull
     def self.openapi_types
       {
         :'content_review' => :'GetAirbnbCheckoutGuide200ResponseContentReview',
-        :'data' => :'Array<Hash<String, Object>>',
+        :'data' => :'Array<GetAirbnbCheckoutGuide200ResponseDataInner>',
         :'data_freshness' => :'AirbnbDataFreshness'
       }
     end

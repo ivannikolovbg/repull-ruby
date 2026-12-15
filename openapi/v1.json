@@ -31876,7 +31876,7 @@
       "get": {
         "operationId": "get_airbnb_checkout_guide",
         "summary": "Get Airbnb checkout guide",
-        "description": "Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from `listings_airbnb_checkout_tasks`. Returns `404` when the listing has no Airbnb connection in this workspace.\n\n`contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET \u2026/content-reviews`).\n\nReturns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.",
+        "description": "Return the checkout tasks an Airbnb listing shows guests at departure, in the order Airbnb shows them, with the host's note for each (`instructions`, `null` when the task has none). Read from Repull's synced copy of the listing; no call to Airbnb. `taskType` uses the same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. `data` is empty when the listing has no checkout tasks. Returns `404` when the listing has no Airbnb connection in this workspace.\n\n`contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET \u2026/content-reviews`).\n\nReturns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.",
         "tags": [
           "Airbnb"
         ],
@@ -32006,6 +32006,29 @@
                       "type": "array",
                       "items": {
                         "type": "object",
+                        "required": [
+                          "listingAirbnbId",
+                          "taskType",
+                          "instructions"
+                        ],
+                        "properties": {
+                          "listingAirbnbId": {
+                            "type": "string",
+                            "description": "Repull's id for the listing's Airbnb connection.",
+                            "example": "4071"
+                          },
+                          "taskType": {
+                            "type": "string",
+                            "description": "The task, lower-case: gather towels, throw trash, turn things off, lock up, return keys, or additional requests (the free-text request). Same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. Airbnb may add types: handle unknown values.",
+                            "example": "return_keys"
+                          },
+                          "instructions": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "The host's note for this task, as guests see it. `null` when the task has no note.",
+                            "example": "Please return the keys to the key box."
+                          }
+                        },
                         "additionalProperties": true
                       }
                     },

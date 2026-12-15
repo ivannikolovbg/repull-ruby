@@ -1236,7 +1236,7 @@ module Repull
     end
 
     # Get Airbnb checkout guide
-    # Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from `listings_airbnb_checkout_tasks`. Returns `404` when the listing has no Airbnb connection in this workspace.  `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Return the checkout tasks an Airbnb listing shows guests at departure, in the order Airbnb shows them, with the host's note for each (`instructions`, `null` when the task has none). Read from Repull's synced copy of the listing; no call to Airbnb. `taskType` uses the same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. `data` is empty when the listing has no checkout tasks. Returns `404` when the listing has no Airbnb connection in this workspace.  `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [String] Repull listing id (numeric string).
     # @param [Hash] opts the optional parameters
     # @return [GetAirbnbCheckoutGuide200Response]
@@ -1246,7 +1246,7 @@ module Repull
     end
 
     # Get Airbnb checkout guide
-    # Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from &#x60;listings_airbnb_checkout_tasks&#x60;. Returns &#x60;404&#x60; when the listing has no Airbnb connection in this workspace.  &#x60;contentReview&#x60; is Airbnb&#39;s review of the checkout additional requests: what it flagged and how to fix it (&#x60;null&#x60; until Airbnb reviews them; full detail at &#x60;GET …/content-reviews&#x60;).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Return the checkout tasks an Airbnb listing shows guests at departure, in the order Airbnb shows them, with the host&#39;s note for each (&#x60;instructions&#x60;, &#x60;null&#x60; when the task has none). Read from Repull&#39;s synced copy of the listing; no call to Airbnb. &#x60;taskType&#x60; uses the same values as &#x60;checkoutTasks[].taskType&#x60; on &#x60;PUT /v1/listings/{id}/content&#x60;. &#x60;data&#x60; is empty when the listing has no checkout tasks. Returns &#x60;404&#x60; when the listing has no Airbnb connection in this workspace.  &#x60;contentReview&#x60; is Airbnb&#39;s review of the checkout additional requests: what it flagged and how to fix it (&#x60;null&#x60; until Airbnb reviews them; full detail at &#x60;GET …/content-reviews&#x60;).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [String] Repull listing id (numeric string).
     # @param [Hash] opts the optional parameters
     # @return [Array<(GetAirbnbCheckoutGuide200Response, Integer, Hash)>] GetAirbnbCheckoutGuide200Response data, response status code and response headers
