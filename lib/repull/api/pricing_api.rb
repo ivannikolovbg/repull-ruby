@@ -161,6 +161,69 @@ module Repull
       return data, status_code, headers
     end
 
+    # Get length-of-stay discounts
+    # The listing's length-of-stay discount tiers (for example 5% off 3+ nights, 10% off 7+, 20% off 28+), and for each channel whether the listing is connected and which tiers it takes.  Returns `403 listing_inactive` when the listing is inactive.
+    # @param id [Integer] Listing ID
+    # @param [Hash] opts the optional parameters
+    # @return [GetLengthOfStayDiscounts200Response]
+    def get_length_of_stay_discounts(id, opts = {})
+      data, _status_code, _headers = get_length_of_stay_discounts_with_http_info(id, opts)
+      data
+    end
+
+    # Get length-of-stay discounts
+    # The listing&#39;s length-of-stay discount tiers (for example 5% off 3+ nights, 10% off 7+, 20% off 28+), and for each channel whether the listing is connected and which tiers it takes.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive.
+    # @param id [Integer] Listing ID
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(GetLengthOfStayDiscounts200Response, Integer, Hash)>] GetLengthOfStayDiscounts200Response data, response status code and response headers
+    def get_length_of_stay_discounts_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: PricingApi.get_length_of_stay_discounts ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling PricingApi.get_length_of_stay_discounts"
+      end
+      # resource path
+      local_var_path = '/v1/listings/{id}/pricing/length-of-stay'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetLengthOfStayDiscounts200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"PricingApi.get_length_of_stay_discounts",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: PricingApi#get_length_of_stay_discounts\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Get pricing recommendations
     # Returns date-by-date pricing recommendations for a listing's upcoming calendar window, plus the listing's base-price context and a 5km comp summary. Recommendations come from the Atlas pricing model — pre-computed nightly and stored in `pricing_recommendations`. Use POST to apply or decline pending recommendations.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [Integer] Listing ID
@@ -383,6 +446,154 @@ module Repull
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: PricingApi#get_listing_pricing_strategy\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Set length-of-stay discounts
+    # Sets the listing's length-of-stay discounts once for Airbnb, Booking.com and Vrbo. The request replaces the whole set; `[]` removes every tier.  - **Booking.com**: one promotion per tier on the listing's room (tiers up to 30 nights). - **Airbnb**: one length-of-stay discount per tier. Other length-of-stay discounts on the listing are removed; last-minute and early-bird discounts are kept. - **Vrbo**: only the weekly (7 nights) and monthly (28 nights) discounts.  Every channel in `channels` (default: every connected channel) is checked first. If one can't take the whole set, the answer is a 422 and nothing is changed on any channel. After that, `results` says what each channel did.  `weeklyDiscount` and `monthlyDiscount` on `PATCH /v1/listings/{id}` stay matched to the 7- and 28-night tiers, both ways, and `GET /v1/quotes` applies the best tier a stay reaches. A later publish sends the same tiers.
+    # @param id [Integer] Listing ID
+    # @param set_length_of_stay_discounts_request [SetLengthOfStayDiscountsRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [SetLengthOfStayDiscounts200Response]
+    def set_length_of_stay_discounts(id, set_length_of_stay_discounts_request, opts = {})
+      data, _status_code, _headers = set_length_of_stay_discounts_with_http_info(id, set_length_of_stay_discounts_request, opts)
+      data
+    end
+
+    # Set length-of-stay discounts
+    # Sets the listing&#39;s length-of-stay discounts once for Airbnb, Booking.com and Vrbo. The request replaces the whole set; &#x60;[]&#x60; removes every tier.  - **Booking.com**: one promotion per tier on the listing&#39;s room (tiers up to 30 nights). - **Airbnb**: one length-of-stay discount per tier. Other length-of-stay discounts on the listing are removed; last-minute and early-bird discounts are kept. - **Vrbo**: only the weekly (7 nights) and monthly (28 nights) discounts.  Every channel in &#x60;channels&#x60; (default: every connected channel) is checked first. If one can&#39;t take the whole set, the answer is a 422 and nothing is changed on any channel. After that, &#x60;results&#x60; says what each channel did.  &#x60;weeklyDiscount&#x60; and &#x60;monthlyDiscount&#x60; on &#x60;PATCH /v1/listings/{id}&#x60; stay matched to the 7- and 28-night tiers, both ways, and &#x60;GET /v1/quotes&#x60; applies the best tier a stay reaches. A later publish sends the same tiers.
+    # @param id [Integer] Listing ID
+    # @param set_length_of_stay_discounts_request [SetLengthOfStayDiscountsRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(SetLengthOfStayDiscounts200Response, Integer, Hash)>] SetLengthOfStayDiscounts200Response data, response status code and response headers
+    def set_length_of_stay_discounts_with_http_info(id, set_length_of_stay_discounts_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: PricingApi.set_length_of_stay_discounts ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling PricingApi.set_length_of_stay_discounts"
+      end
+      # verify the required parameter 'set_length_of_stay_discounts_request' is set
+      if @api_client.config.client_side_validation && set_length_of_stay_discounts_request.nil?
+        fail ArgumentError, "Missing the required parameter 'set_length_of_stay_discounts_request' when calling PricingApi.set_length_of_stay_discounts"
+      end
+      # resource path
+      local_var_path = '/v1/listings/{id}/pricing/length-of-stay'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(set_length_of_stay_discounts_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'SetLengthOfStayDiscounts200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"PricingApi.set_length_of_stay_discounts",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: PricingApi#set_length_of_stay_discounts\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Set length-of-stay prices (beta)
+    # Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:  - **Booking.com**: room-rates already on length-of-stay pricing. Booking.com switches a room-rate to it (through its Connectivity Support; this clears the room-rate's prices). Repull never switches it. Without `ratePlanId`, every length-of-stay room-rate of the listing's room is written. - **Airbnb**: listings on Airbnb's length-of-stay records. - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).  Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: \"unverified\"`.  Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
+    # @param id [Integer] Listing ID
+    # @param set_length_of_stay_prices_request [SetLengthOfStayPricesRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [SetLengthOfStayPrices200Response]
+    def set_length_of_stay_prices(id, set_length_of_stay_prices_request, opts = {})
+      data, _status_code, _headers = set_length_of_stay_prices_with_http_info(id, set_length_of_stay_prices_request, opts)
+      data
+    end
+
+    # Set length-of-stay prices (beta)
+    # Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:  - **Booking.com**: room-rates already on length-of-stay pricing. Booking.com switches a room-rate to it (through its Connectivity Support; this clears the room-rate&#39;s prices). Repull never switches it. Without &#x60;ratePlanId&#x60;, every length-of-stay room-rate of the listing&#39;s room is written. - **Airbnb**: listings on Airbnb&#39;s length-of-stay records. - **Vrbo** has no length-of-stay prices (&#x60;422 los_prices_not_supported&#x60;).  Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as &#x60;applied: \&quot;unverified\&quot;&#x60;.  Beta: enabled per workspace (&#x60;403 feature_not_enabled&#x60; otherwise). For discounts on every channel, use &#x60;PUT /v1/listings/{id}/pricing/length-of-stay&#x60;.
+    # @param id [Integer] Listing ID
+    # @param set_length_of_stay_prices_request [SetLengthOfStayPricesRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(SetLengthOfStayPrices200Response, Integer, Hash)>] SetLengthOfStayPrices200Response data, response status code and response headers
+    def set_length_of_stay_prices_with_http_info(id, set_length_of_stay_prices_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: PricingApi.set_length_of_stay_prices ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling PricingApi.set_length_of_stay_prices"
+      end
+      # verify the required parameter 'set_length_of_stay_prices_request' is set
+      if @api_client.config.client_side_validation && set_length_of_stay_prices_request.nil?
+        fail ArgumentError, "Missing the required parameter 'set_length_of_stay_prices_request' when calling PricingApi.set_length_of_stay_prices"
+      end
+      # resource path
+      local_var_path = '/v1/listings/{id}/pricing/length-of-stay/prices'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(set_length_of_stay_prices_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'SetLengthOfStayPrices200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"PricingApi.set_length_of_stay_prices",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: PricingApi#set_length_of_stay_prices\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

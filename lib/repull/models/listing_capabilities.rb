@@ -22,12 +22,15 @@ module Repull
 
     attr_accessor :pms
 
+    attr_accessor :pricing
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'reservations' => :'reservations',
         :'inventory' => :'inventory',
-        :'pms' => :'pms'
+        :'pms' => :'pms',
+        :'pricing' => :'pricing'
       }
     end
 
@@ -46,7 +49,8 @@ module Repull
       {
         :'reservations' => :'ReservationCapabilities',
         :'inventory' => :'InventoryCapabilities',
-        :'pms' => :'PmsCapabilities'
+        :'pms' => :'PmsCapabilities',
+        :'pricing' => :'ListingCapabilitiesPricing'
       }
     end
 
@@ -83,6 +87,10 @@ module Repull
       if attributes.key?(:'pms')
         self.pms = attributes[:'pms']
       end
+
+      if attributes.key?(:'pricing')
+        self.pricing = attributes[:'pricing']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -107,7 +115,8 @@ module Repull
       self.class == o.class &&
           reservations == o.reservations &&
           inventory == o.inventory &&
-          pms == o.pms
+          pms == o.pms &&
+          pricing == o.pricing
     end
 
     # @see the `==` method
@@ -119,7 +128,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [reservations, inventory, pms].hash
+      [reservations, inventory, pms, pricing].hash
     end
 
     # Builds the object from hash
