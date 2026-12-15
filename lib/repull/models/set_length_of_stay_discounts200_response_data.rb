@@ -50,7 +50,7 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'listing_id' => :'Integer',
+        :'listing_id' => :'String',
         :'discounts' => :'Array<GetLengthOfStayDiscounts200ResponseDataDiscountsInner>',
         :'managed' => :'Boolean',
         :'channels' => :'Array<GetLengthOfStayDiscounts200ResponseDataChannelsInner>',

@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # `GET /v1/listings/{id}` only. What the API can do with this listing: `reservations` (bookings, incl. several units in one booking), `inventory` (unit blocks and group holds). `pms` is present when a connected PMS manages it.
+  # `GET /v1/listings/{id}` only. What the API can do with this listing: `reservations` (bookings, incl. several units in one booking), `inventory` (unit blocks and group holds), `ratePlans` (rate plans on its Booking.com / Expedia property). `pms` is present when a connected PMS manages it.
   class ListingCapabilities < ApiModelBase
     attr_accessor :reservations
 
@@ -24,13 +24,16 @@ module Repull
 
     attr_accessor :pricing
 
+    attr_accessor :rate_plans
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'reservations' => :'reservations',
         :'inventory' => :'inventory',
         :'pms' => :'pms',
-        :'pricing' => :'pricing'
+        :'pricing' => :'pricing',
+        :'rate_plans' => :'ratePlans'
       }
     end
 
@@ -50,7 +53,8 @@ module Repull
         :'reservations' => :'ReservationCapabilities',
         :'inventory' => :'InventoryCapabilities',
         :'pms' => :'PmsCapabilities',
-        :'pricing' => :'ListingCapabilitiesPricing'
+        :'pricing' => :'ListingCapabilitiesPricing',
+        :'rate_plans' => :'ListingCapabilitiesRatePlans'
       }
     end
 
@@ -91,6 +95,10 @@ module Repull
       if attributes.key?(:'pricing')
         self.pricing = attributes[:'pricing']
       end
+
+      if attributes.key?(:'rate_plans')
+        self.rate_plans = attributes[:'rate_plans']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -116,7 +124,8 @@ module Repull
           reservations == o.reservations &&
           inventory == o.inventory &&
           pms == o.pms &&
-          pricing == o.pricing
+          pricing == o.pricing &&
+          rate_plans == o.rate_plans
     end
 
     # @see the `==` method
@@ -128,7 +137,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [reservations, inventory, pms, pricing].hash
+      [reservations, inventory, pms, pricing, rate_plans].hash
     end
 
     # Builds the object from hash
