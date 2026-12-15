@@ -20,10 +20,14 @@ module Repull
 
     attr_accessor :rate_name
 
-    # Cancellation policy name.
+    # The cancellation policy. Read live (`source: booking`): its name from Booking.com's cancellation code, the same names `GET /v1/listings/{id}/rate-plans` uses — `free_cancellation`, `flexible`, `moderate`, `strict`, `super_strict_30`, `super_strict_60`, `non_refundable` — or `null` for a code outside those (see `policyCode`). Booking.com's own label for the policy is not used: it does not follow the policy (a flexible policy can be labelled \"Non Refundable\"). From the Extranet (`source: extranet`): the policy name as the Extranet shows it.
     attr_accessor :policy
 
+    # Booking.com policy id — the `cancellationPolicy.bookingPolicyId` on rate plans.
     attr_accessor :policy_id
+
+    # Booking.com cancellation-policy code (36 = free until 1 day before arrival, 1 = non-refundable, …) — the `cancellationPolicy.bookingPolicyCode` on rate plans. Null when `source` is `mirror` or `extranet`.
+    attr_accessor :policy_code
 
     # The party size this rate plan prices. A rate amount must be written at this number: above it Booking.com declines the price in silence, below it answers 400. Null when `source` is `mirror`.
     attr_accessor :max_persons
@@ -44,6 +48,7 @@ module Repull
         :'rate_name' => :'rateName',
         :'policy' => :'policy',
         :'policy_id' => :'policyId',
+        :'policy_code' => :'policyCode',
         :'max_persons' => :'maxPersons',
         :'pricing_type' => :'pricingType',
         :'is_child_rate' => :'isChildRate',
@@ -68,6 +73,7 @@ module Repull
         :'rate_name' => :'String',
         :'policy' => :'String',
         :'policy_id' => :'String',
+        :'policy_code' => :'Integer',
         :'max_persons' => :'Integer',
         :'pricing_type' => :'String',
         :'is_child_rate' => :'Boolean',
@@ -82,6 +88,7 @@ module Repull
         :'rate_name',
         :'policy',
         :'policy_id',
+        :'policy_code',
         :'max_persons',
         :'pricing_type',
         :'is_child_rate',
@@ -119,6 +126,10 @@ module Repull
 
       if attributes.key?(:'policy_id')
         self.policy_id = attributes[:'policy_id']
+      end
+
+      if attributes.key?(:'policy_code')
+        self.policy_code = attributes[:'policy_code']
       end
 
       if attributes.key?(:'max_persons')
@@ -164,6 +175,7 @@ module Repull
           rate_name == o.rate_name &&
           policy == o.policy &&
           policy_id == o.policy_id &&
+          policy_code == o.policy_code &&
           max_persons == o.max_persons &&
           pricing_type == o.pricing_type &&
           is_child_rate == o.is_child_rate &&
@@ -179,7 +191,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [rate_id, rate_name, policy, policy_id, max_persons, pricing_type, is_child_rate, occupancy_pricing].hash
+      [rate_id, rate_name, policy, policy_id, policy_code, max_persons, pricing_type, is_child_rate, occupancy_pricing].hash
     end
 
     # Builds the object from hash
