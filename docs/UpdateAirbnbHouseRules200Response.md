@@ -1,30 +1,49 @@
 # Repull::UpdateAirbnbHouseRules200Response
 
-## Properties
+## Class instance methods
 
-| Name | Type | Description | Notes |
-| ---- | ---- | ----------- | ----- |
-| **listing_id** | **String** |  | [optional] |
-| **airbnb_listing_id** | **String** |  | [optional] |
-| **locale** | **String** |  | [optional] |
-| **written** | **Array&lt;String&gt;** |  | [optional] |
-| **blocked_fields** | **Array&lt;String&gt;** |  | [optional] |
-| **applied_to** | [**UpdateAirbnbListingCancellation200ResponseDataAppliedTo**](UpdateAirbnbListingCancellation200ResponseDataAppliedTo.md) |  | [optional] |
-| **airbnb_property_id** | **String** | The Airbnb property this listing is grouped into (B&amp;B and serviced-apartment listings sharing a host and an address), else &#x60;null&#x60;. | [optional] |
+### `openapi_one_of`
 
-## Example
+Returns the list of classes defined in oneOf.
+
+#### Example
 
 ```ruby
 require 'repull'
 
-instance = Repull::UpdateAirbnbHouseRules200Response.new(
-  listing_id: null,
-  airbnb_listing_id: null,
-  locale: null,
-  written: null,
-  blocked_fields: null,
-  applied_to: null,
-  airbnb_property_id: 900001
-)
+Repull::UpdateAirbnbHouseRules200Response.openapi_one_of
+# =>
+# [
+#   :'UpdateAirbnbHouseRules200ResponseOneOf',
+#   :'UpdateAirbnbHouseRules200ResponseOneOf1'
+# ]
 ```
+
+### build
+
+Find the appropriate object from the `openapi_one_of` list and casts the data into it.
+
+#### Example
+
+```ruby
+require 'repull'
+
+Repull::UpdateAirbnbHouseRules200Response.build(data)
+# => #<UpdateAirbnbHouseRules200ResponseOneOf:0x00007fdd4aab02a0>
+
+Repull::UpdateAirbnbHouseRules200Response.build(data_that_doesnt_match)
+# => nil
+```
+
+#### Parameters
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| **data** | **Mixed** | data to be matched against the list of oneOf items |
+
+#### Return type
+
+- `UpdateAirbnbHouseRules200ResponseOneOf`
+- `UpdateAirbnbHouseRules200ResponseOneOf1`
+- `nil` (if no type matches)
 

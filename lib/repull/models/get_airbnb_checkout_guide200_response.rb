@@ -17,14 +17,51 @@ module Repull
   class GetAirbnbCheckoutGuide200Response < ApiModelBase
     attr_accessor :content_review
 
+    # What the guest is asked to do before leaving, as one text. `null` when empty.
+    attr_accessor :requests_before_checkout
+
+    attr_accessor :lock_up
+
+    # Where the request fields come from: `airbnb` = Repull's copy of Airbnb's current read (see `requestsSyncedAt`); `legacy_sync` = the listing has not been read on Airbnb's newer API yet, so the values come from the older sync (it has no local rules or quiet hours); `none` = no data yet. `?source=live` reads Airbnb now.
+    attr_accessor :requests_source
+
+    # When Repull last read these fields from Airbnb.
+    attr_accessor :requests_synced_at
+
     attr_accessor :data
 
     attr_accessor :data_freshness
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'content_review' => :'contentReview',
+        :'requests_before_checkout' => :'requestsBeforeCheckout',
+        :'lock_up' => :'lockUp',
+        :'requests_source' => :'requestsSource',
+        :'requests_synced_at' => :'requestsSyncedAt',
         :'data' => :'data',
         :'data_freshness' => :'dataFreshness'
       }
@@ -44,6 +81,10 @@ module Repull
     def self.openapi_types
       {
         :'content_review' => :'GetAirbnbCheckoutGuide200ResponseContentReview',
+        :'requests_before_checkout' => :'String',
+        :'lock_up' => :'GetAirbnbCheckoutGuide200ResponseLockUp',
+        :'requests_source' => :'String',
+        :'requests_synced_at' => :'Time',
         :'data' => :'Array<GetAirbnbCheckoutGuide200ResponseDataInner>',
         :'data_freshness' => :'AirbnbDataFreshness'
       }
@@ -53,6 +94,8 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'content_review',
+        :'requests_before_checkout',
+        :'requests_synced_at',
       ])
     end
 
@@ -74,6 +117,22 @@ module Repull
 
       if attributes.key?(:'content_review')
         self.content_review = attributes[:'content_review']
+      end
+
+      if attributes.key?(:'requests_before_checkout')
+        self.requests_before_checkout = attributes[:'requests_before_checkout']
+      end
+
+      if attributes.key?(:'lock_up')
+        self.lock_up = attributes[:'lock_up']
+      end
+
+      if attributes.key?(:'requests_source')
+        self.requests_source = attributes[:'requests_source']
+      end
+
+      if attributes.key?(:'requests_synced_at')
+        self.requests_synced_at = attributes[:'requests_synced_at']
       end
 
       if attributes.key?(:'data')
@@ -111,9 +170,21 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      requests_source_validator = EnumAttributeValidator.new('String', ["airbnb", "legacy_sync", "none"])
+      return false unless requests_source_validator.valid?(@requests_source)
       return false if @data.nil?
       return false if @data_freshness.nil?
       true
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] requests_source Object to be assigned
+    def requests_source=(requests_source)
+      validator = EnumAttributeValidator.new('String', ["airbnb", "legacy_sync", "none"])
+      unless validator.valid?(requests_source)
+        fail ArgumentError, "invalid value for \"requests_source\", must be one of #{validator.allowable_values}."
+      end
+      @requests_source = requests_source
     end
 
     # Custom attribute writer method with validation
@@ -142,6 +213,10 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           content_review == o.content_review &&
+          requests_before_checkout == o.requests_before_checkout &&
+          lock_up == o.lock_up &&
+          requests_source == o.requests_source &&
+          requests_synced_at == o.requests_synced_at &&
           data == o.data &&
           data_freshness == o.data_freshness
     end
@@ -155,7 +230,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [content_review, data, data_freshness].hash
+      [content_review, requests_before_checkout, lock_up, requests_source, requests_synced_at, data, data_freshness].hash
     end
 
     # Builds the object from hash

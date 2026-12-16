@@ -65,6 +65,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**sync_airbnb_transactions**](AirbnbApi.md#sync_airbnb_transactions) | **POST** /v1/channels/airbnb/transactions | Refresh Airbnb transactions |
 | [**update_airbnb_booking_settings**](AirbnbApi.md#update_airbnb_booking_settings) | **PUT** /v1/channels/airbnb/listings/{id}/booking-settings | Update Airbnb booking settings |
 | [**update_airbnb_checkin_guide**](AirbnbApi.md#update_airbnb_checkin_guide) | **PUT** /v1/channels/airbnb/listings/{id}/checkin-guide | Replace the steps of an Airbnb check-in guide |
+| [**update_airbnb_checkout_guide**](AirbnbApi.md#update_airbnb_checkout_guide) | **PUT** /v1/channels/airbnb/listings/{id}/checkout-guide | Update the Airbnb checkout requests |
 | [**update_airbnb_house_rules**](AirbnbApi.md#update_airbnb_house_rules) | **PUT** /v1/channels/airbnb/listings/{id}/house-rules | Update Airbnb house rules |
 | [**update_airbnb_listing_amenities**](AirbnbApi.md#update_airbnb_listing_amenities) | **PUT** /v1/channels/airbnb/listings/{id}/amenities | Update Airbnb amenities |
 | [**update_airbnb_listing_availability**](AirbnbApi.md#update_airbnb_listing_availability) | **PUT** /v1/channels/airbnb/listings/{id}/availability | Update Airbnb availability |
@@ -1377,11 +1378,11 @@ end
 
 ## get_airbnb_checkout_guide
 
-> <GetAirbnbCheckoutGuide200Response> get_airbnb_checkout_guide(id)
+> <GetAirbnbCheckoutGuide200Response> get_airbnb_checkout_guide(id, opts)
 
 Get Airbnb checkout guide
 
-Return the checkout tasks an Airbnb listing shows guests at departure, in the order Airbnb shows them, with the host's note for each (`instructions`, `null` when the task has none). Read from Repull's synced copy of the listing; no call to Airbnb. `taskType` uses the same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. `data` is empty when the listing has no checkout tasks. Returns `404` when the listing has no Airbnb connection in this workspace.  `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+Return the checkout tasks an Airbnb listing shows guests at departure, in the order Airbnb shows them, with the host's note for each (`instructions`, `null` when the task has none). Read from Repull's synced copy of the listing; no call to Airbnb. `taskType` uses the same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. `data` is empty when the listing has no checkout tasks. Returns `404` when the listing has no Airbnb connection in this workspace.  The requests Airbnb keeps on the listing itself are at the top level: `requestsBeforeCheckout` (what the guest is asked to do before leaving, as one text) and `lockUp` (`{ enabled, detail }`). On Airbnb's current API these replace the structured tasks: `data` keeps the older task list as synced, and `requestsBeforeCheckout` / `lockUp` are what Airbnb shows guests now. `?source=live` reads them from Airbnb now.  `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 
 ### Examples
 
@@ -1396,10 +1397,13 @@ end
 
 api_instance = Repull::AirbnbApi.new
 id = 'id_example' # String | Repull listing id (numeric string).
+opts = {
+  source: 'live' # String | `live` reads the request fields from Airbnb now (and updates Repull's copy); default is Repull's stored copy.
+}
 
 begin
   # Get Airbnb checkout guide
-  result = api_instance.get_airbnb_checkout_guide(id)
+  result = api_instance.get_airbnb_checkout_guide(id, opts)
   p result
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->get_airbnb_checkout_guide: #{e}"
@@ -1410,12 +1414,12 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<GetAirbnbCheckoutGuide200Response>, Integer, Hash)> get_airbnb_checkout_guide_with_http_info(id)
+> <Array(<GetAirbnbCheckoutGuide200Response>, Integer, Hash)> get_airbnb_checkout_guide_with_http_info(id, opts)
 
 ```ruby
 begin
   # Get Airbnb checkout guide
-  data, status_code, headers = api_instance.get_airbnb_checkout_guide_with_http_info(id)
+  data, status_code, headers = api_instance.get_airbnb_checkout_guide_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
   p data # => <GetAirbnbCheckoutGuide200Response>
@@ -1429,6 +1433,7 @@ end
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **id** | **String** | Repull listing id (numeric string). |  |
+| **source** | **String** | &#x60;live&#x60; reads the request fields from Airbnb now (and updates Repull&#39;s copy); default is Repull&#39;s stored copy. | [optional][default to &#39;stored&#39;] |
 
 ### Return type
 
@@ -1587,11 +1592,11 @@ end
 
 ## get_airbnb_house_rules
 
-> <GetAirbnbHouseRules200Response> get_airbnb_house_rules(id)
+> <GetAirbnbHouseRules200Response> get_airbnb_house_rules(id, opts)
 
 Get Airbnb house rules
 
-The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's \"things to know\" (`expectations`), and the written rules per language. `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.  **Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.
+The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's \"things to know\" (`expectations`), and the written rules per language. It also has the rules Airbnb keeps on the listing itself: the requests during the stay (`requestsDuringStay`), local rules from a homeowners association or the local government (`localRules`) and quiet hours (`quietHours`). `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb. `?source=live` reads the request fields from Airbnb now.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.  **Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.
 
 ### Examples
 
@@ -1606,10 +1611,13 @@ end
 
 api_instance = Repull::AirbnbApi.new
 id = 'id_example' # String | Repull listing id (numeric string), not the Airbnb listing id.
+opts = {
+  source: 'live' # String | `live` reads the request fields from Airbnb now (and updates Repull's copy); default is Repull's stored copy.
+}
 
 begin
   # Get Airbnb house rules
-  result = api_instance.get_airbnb_house_rules(id)
+  result = api_instance.get_airbnb_house_rules(id, opts)
   p result
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->get_airbnb_house_rules: #{e}"
@@ -1620,12 +1628,12 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<GetAirbnbHouseRules200Response>, Integer, Hash)> get_airbnb_house_rules_with_http_info(id)
+> <Array(<GetAirbnbHouseRules200Response>, Integer, Hash)> get_airbnb_house_rules_with_http_info(id, opts)
 
 ```ruby
 begin
   # Get Airbnb house rules
-  data, status_code, headers = api_instance.get_airbnb_house_rules_with_http_info(id)
+  data, status_code, headers = api_instance.get_airbnb_house_rules_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
   p data # => <GetAirbnbHouseRules200Response>
@@ -1639,6 +1647,7 @@ end
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **id** | **String** | Repull listing id (numeric string), not the Airbnb listing id. |  |
+| **source** | **String** | &#x60;live&#x60; reads the request fields from Airbnb now (and updates Repull&#39;s copy); default is Repull&#39;s stored copy. | [optional][default to &#39;stored&#39;] |
 
 ### Return type
 
@@ -4444,13 +4453,84 @@ end
 - **Accept**: application/json
 
 
+## update_airbnb_checkout_guide
+
+> <UpdateAirbnbCheckoutGuide200Response> update_airbnb_checkout_guide(id, update_airbnb_checkout_guide_request)
+
+Update the Airbnb checkout requests
+
+Set what the guest is asked to do before leaving (`requestsBeforeCheckout`, one text) and the lock-up step (`lockUp: { enabled, detail }`) on the Airbnb listing. This is how checkout tasks reach Airbnb on its current API, and it needs no extra certification. Tasks such as returning keys, taking out the trash or turning things off go in `requestsBeforeCheckout` as text. The answer is what Airbnb holds after the write, read back.  Send only the fields to change; a field you leave out keeps its value. `null` (or `\"\"` for text) removes a field — Repull sends Airbnb the value that clears it. Turning lock-up off (`{ \"enabled\": false }` or `null`) removes its detail.  Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.  Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = 'id_example' # String | Repull listing id (numeric string).
+update_airbnb_checkout_guide_request = Repull::UpdateAirbnbCheckoutGuideRequest.new # UpdateAirbnbCheckoutGuideRequest | 
+
+begin
+  # Update the Airbnb checkout requests
+  result = api_instance.update_airbnb_checkout_guide(id, update_airbnb_checkout_guide_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->update_airbnb_checkout_guide: #{e}"
+end
+```
+
+#### Using the update_airbnb_checkout_guide_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<UpdateAirbnbCheckoutGuide200Response>, Integer, Hash)> update_airbnb_checkout_guide_with_http_info(id, update_airbnb_checkout_guide_request)
+
+```ruby
+begin
+  # Update the Airbnb checkout requests
+  data, status_code, headers = api_instance.update_airbnb_checkout_guide_with_http_info(id, update_airbnb_checkout_guide_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <UpdateAirbnbCheckoutGuide200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->update_airbnb_checkout_guide_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | Repull listing id (numeric string). |  |
+| **update_airbnb_checkout_guide_request** | [**UpdateAirbnbCheckoutGuideRequest**](UpdateAirbnbCheckoutGuideRequest.md) |  |  |
+
+### Return type
+
+[**UpdateAirbnbCheckoutGuide200Response**](UpdateAirbnbCheckoutGuide200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
 ## update_airbnb_house_rules
 
 > <UpdateAirbnbHouseRules200Response> update_airbnb_house_rules(id, update_airbnb_house_rules_request)
 
 Update Airbnb house rules
 
-Write the house rules text for one language — the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`). On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.  On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
+Two kinds of write, one per request:  **Listing-wide rules** — any of `requestsDuringStay` (the house rules as one text), `localRules` (`{ types, description }`, types `HOMEOWNERS_ASSOCIATION` / `LOCAL_GOVERNMENT`; rules that carry fines go here) and `quietHours` (`{ start, end }`, whole hours, one window that may not overlap 9:00–17:00). Written to the listing on Airbnb; the answer is what Airbnb holds after the write, read back. Send only the fields to change; a field you leave out keeps its value. `null` (or `\"\"` for text) removes a field — Repull sends Airbnb the value that clears it.  Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.  Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).  **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).  On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 
 ### Examples
 
@@ -4465,7 +4545,7 @@ end
 
 api_instance = Repull::AirbnbApi.new
 id = 'id_example' # String | Repull listing id (numeric string), not the Airbnb listing id.
-update_airbnb_house_rules_request = Repull::UpdateAirbnbHouseRulesRequest.new({locale: 'en', house_rules: 'house_rules_example'}) # UpdateAirbnbHouseRulesRequest | 
+update_airbnb_house_rules_request = Repull::ListingWideRules.new # UpdateAirbnbHouseRulesRequest | 
 
 begin
   # Update Airbnb house rules

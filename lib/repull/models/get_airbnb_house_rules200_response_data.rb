@@ -39,6 +39,19 @@ module Repull
 
     attr_accessor :house_rules
 
+    # The requests during the stay: the house rules as one text, as Airbnb shows them on the listing. `null` when empty.
+    attr_accessor :requests_during_stay
+
+    attr_accessor :local_rules
+
+    attr_accessor :quiet_hours
+
+    # Where the request fields come from: `airbnb` = Repull's copy of Airbnb's current read (see `requestsSyncedAt`); `legacy_sync` = the listing has not been read on Airbnb's newer API yet, so the values come from the older sync (it has no local rules or quiet hours); `none` = no data yet. `?source=live` reads Airbnb now.
+    attr_accessor :requests_source
+
+    # When Repull last read these fields from Airbnb.
+    attr_accessor :requests_synced_at
+
     # The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`.
     attr_accessor :airbnb_property_id
 
@@ -46,6 +59,28 @@ module Repull
     attr_accessor :property_fields
 
     attr_accessor :content_review
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
@@ -61,6 +96,11 @@ module Repull
         :'events' => :'events',
         :'expectations' => :'expectations',
         :'house_rules' => :'houseRules',
+        :'requests_during_stay' => :'requestsDuringStay',
+        :'local_rules' => :'localRules',
+        :'quiet_hours' => :'quietHours',
+        :'requests_source' => :'requestsSource',
+        :'requests_synced_at' => :'requestsSyncedAt',
         :'airbnb_property_id' => :'airbnbPropertyId',
         :'property_fields' => :'propertyFields',
         :'content_review' => :'contentReview'
@@ -91,6 +131,11 @@ module Repull
         :'events' => :'GetAirbnbHouseRules200ResponseDataChildren',
         :'expectations' => :'Array<Hash<String, Object>>',
         :'house_rules' => :'Array<GetAirbnbHouseRules200ResponseDataHouseRulesInner>',
+        :'requests_during_stay' => :'String',
+        :'local_rules' => :'GetAirbnbHouseRules200ResponseDataLocalRules',
+        :'quiet_hours' => :'GetAirbnbHouseRules200ResponseDataQuietHours',
+        :'requests_source' => :'String',
+        :'requests_synced_at' => :'Time',
         :'airbnb_property_id' => :'String',
         :'property_fields' => :'Array<String>',
         :'content_review' => :'GetAirbnbCheckoutGuide200ResponseContentReview'
@@ -104,6 +149,10 @@ module Repull
         :'check_in_time_end',
         :'check_out_time',
         :'max_guests',
+        :'requests_during_stay',
+        :'local_rules',
+        :'quiet_hours',
+        :'requests_synced_at',
         :'airbnb_property_id',
         :'content_review'
       ])
@@ -173,6 +222,26 @@ module Repull
         end
       end
 
+      if attributes.key?(:'requests_during_stay')
+        self.requests_during_stay = attributes[:'requests_during_stay']
+      end
+
+      if attributes.key?(:'local_rules')
+        self.local_rules = attributes[:'local_rules']
+      end
+
+      if attributes.key?(:'quiet_hours')
+        self.quiet_hours = attributes[:'quiet_hours']
+      end
+
+      if attributes.key?(:'requests_source')
+        self.requests_source = attributes[:'requests_source']
+      end
+
+      if attributes.key?(:'requests_synced_at')
+        self.requests_synced_at = attributes[:'requests_synced_at']
+      end
+
       if attributes.key?(:'airbnb_property_id')
         self.airbnb_property_id = attributes[:'airbnb_property_id']
       end
@@ -200,7 +269,19 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      requests_source_validator = EnumAttributeValidator.new('String', ["airbnb", "legacy_sync", "none"])
+      return false unless requests_source_validator.valid?(@requests_source)
       true
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] requests_source Object to be assigned
+    def requests_source=(requests_source)
+      validator = EnumAttributeValidator.new('String', ["airbnb", "legacy_sync", "none"])
+      unless validator.valid?(requests_source)
+        fail ArgumentError, "invalid value for \"requests_source\", must be one of #{validator.allowable_values}."
+      end
+      @requests_source = requests_source
     end
 
     # Checks equality by comparing each attribute.
@@ -219,6 +300,11 @@ module Repull
           events == o.events &&
           expectations == o.expectations &&
           house_rules == o.house_rules &&
+          requests_during_stay == o.requests_during_stay &&
+          local_rules == o.local_rules &&
+          quiet_hours == o.quiet_hours &&
+          requests_source == o.requests_source &&
+          requests_synced_at == o.requests_synced_at &&
           airbnb_property_id == o.airbnb_property_id &&
           property_fields == o.property_fields &&
           content_review == o.content_review
@@ -233,7 +319,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [check_in_time, check_in_time_end, check_out_time, max_guests, children, infants, pets, smoking, events, expectations, house_rules, airbnb_property_id, property_fields, content_review].hash
+      [check_in_time, check_in_time_end, check_out_time, max_guests, children, infants, pets, smoking, events, expectations, house_rules, requests_during_stay, local_rules, quiet_hours, requests_source, requests_synced_at, airbnb_property_id, property_fields, content_review].hash
     end
 
     # Builds the object from hash
