@@ -1047,6 +1047,81 @@ module Repull
       return data, status_code, headers
     end
 
+    # List the names a Booking.com room can take
+    # The names a Booking.com room can be given with `PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}`. Booking.com names rooms from a fixed list per unit type; this returns the names of the room's unit type that fit its bedroom count (a name with no bedroom count fits any room). `current` marks the room's own name; `inUse` marks names another room of the property already has, which Booking.com would refuse.  `unitTypes` lists the unit types a room can be given. Pass `?unitTypeId=` to list the names of another type, for a type change.  Refusals: `422 not_available_on_extranet` (property connected through the Extranet login), `422 invalid_unit_type`, `403 insufficient_access`, `403 listing_inactive`, `404 not_found` (no such room on the property).
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id.
+    # @param room_id [String] Booking.com room id (&#x60;roomId&#x60; from &#x60;GET /v1/channels/booking/properties/{id}/rooms&#x60;).
+    # @param [Hash] opts the optional parameters
+    # @option opts [Integer] :unit_type_id List the names of this unit type instead of the room&#39;s own (one of &#x60;unitTypes[].unitTypeId&#x60;).
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Omit it and the oldest mapping is used.
+    # @return [BookingRoomNamesResponse]
+    def list_booking_room_names(id, room_id, opts = {})
+      data, _status_code, _headers = list_booking_room_names_with_http_info(id, room_id, opts)
+      data
+    end
+
+    # List the names a Booking.com room can take
+    # The names a Booking.com room can be given with &#x60;PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}&#x60;. Booking.com names rooms from a fixed list per unit type; this returns the names of the room&#39;s unit type that fit its bedroom count (a name with no bedroom count fits any room). &#x60;current&#x60; marks the room&#39;s own name; &#x60;inUse&#x60; marks names another room of the property already has, which Booking.com would refuse.  &#x60;unitTypes&#x60; lists the unit types a room can be given. Pass &#x60;?unitTypeId&#x3D;&#x60; to list the names of another type, for a type change.  Refusals: &#x60;422 not_available_on_extranet&#x60; (property connected through the Extranet login), &#x60;422 invalid_unit_type&#x60;, &#x60;403 insufficient_access&#x60;, &#x60;403 listing_inactive&#x60;, &#x60;404 not_found&#x60; (no such room on the property).
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id.
+    # @param room_id [String] Booking.com room id (&#x60;roomId&#x60; from &#x60;GET /v1/channels/booking/properties/{id}/rooms&#x60;).
+    # @param [Hash] opts the optional parameters
+    # @option opts [Integer] :unit_type_id List the names of this unit type instead of the room&#39;s own (one of &#x60;unitTypes[].unitTypeId&#x60;).
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Omit it and the oldest mapping is used.
+    # @return [Array<(BookingRoomNamesResponse, Integer, Hash)>] BookingRoomNamesResponse data, response status code and response headers
+    def list_booking_room_names_with_http_info(id, room_id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.list_booking_room_names ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.list_booking_room_names"
+      end
+      # verify the required parameter 'room_id' is set
+      if @api_client.config.client_side_validation && room_id.nil?
+        fail ArgumentError, "Missing the required parameter 'room_id' when calling BookingComApi.list_booking_room_names"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/properties/{id}/rooms/{roomId}/names'.sub('{id}', CGI.escape(id.to_s)).sub('{roomId}', CGI.escape(room_id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'unitTypeId'] = opts[:'unit_type_id'] if !opts[:'unit_type_id'].nil?
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'BookingRoomNamesResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.list_booking_room_names",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#list_booking_room_names\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # List Booking.com transactions (settlement ledger)
     # The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: \"covers_inactive_listings\"`). Activate the listings to see their rows.
     # @param [Hash] opts the optional parameters
@@ -1248,6 +1323,89 @@ module Repull
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: BookingComApi#map_booking_room\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Rename a Booking.com room
+    # Give a Booking.com room a new name, and optionally a new unit type, without touching anything else. Only the name (and, for a type change, the type) is sent to Booking.com: never prices, availability or restrictions.  `id` is a **Repull listing id** (as on `GET /v1/channels/booking/properties/{id}/rooms`); `roomId` is the Booking.com `roomId` from that endpoint. Any room of the listing's property can be renamed.  Booking.com names rooms from a fixed list per unit type, not free text. Send `unitNameId`, or `name` with the exact text of a name. `GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names` lists the names the room can take. A name that states a bedroom count (\"Two-Bedroom Apartment\", \"Studio Apartment\" = none) must match the room's bedrooms on Booking.com.  To change the unit type too, send `unitTypeId` with a name of that type. Booking.com changes the type on the same room; the room's beds and sub-rooms stay as they are.  After the change the room is read back from Booking.com and the name it now holds is returned. Repull's stored copy of the room is updated, so `GET …/rooms` shows the new name. Sending the name the room already has changes nothing (`changed: false`).  Refusals: `409 room_name_taken` (another room of the property has this name), `422 invalid_unit_name` (not a name for this unit type or bedroom count; `valid_values` lists the right ones), `422 invalid_unit_type`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property's rooms), `403 listing_inactive`, `409 ambiguous_booking_mapping` (listing on several properties: pass `?hotel_id=`), `422 booking_rejected`.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id.
+    # @param room_id [String] Booking.com room id (&#x60;roomId&#x60; from &#x60;GET /v1/channels/booking/properties/{id}/rooms&#x60;).
+    # @param booking_room_rename_request [BookingRoomRenameRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Without it such a listing is refused with &#x60;409 ambiguous_booking_mapping&#x60;.
+    # @return [BookingRoomRenameResponse]
+    def rename_booking_room(id, room_id, booking_room_rename_request, opts = {})
+      data, _status_code, _headers = rename_booking_room_with_http_info(id, room_id, booking_room_rename_request, opts)
+      data
+    end
+
+    # Rename a Booking.com room
+    # Give a Booking.com room a new name, and optionally a new unit type, without touching anything else. Only the name (and, for a type change, the type) is sent to Booking.com: never prices, availability or restrictions.  &#x60;id&#x60; is a **Repull listing id** (as on &#x60;GET /v1/channels/booking/properties/{id}/rooms&#x60;); &#x60;roomId&#x60; is the Booking.com &#x60;roomId&#x60; from that endpoint. Any room of the listing&#39;s property can be renamed.  Booking.com names rooms from a fixed list per unit type, not free text. Send &#x60;unitNameId&#x60;, or &#x60;name&#x60; with the exact text of a name. &#x60;GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names&#x60; lists the names the room can take. A name that states a bedroom count (\&quot;Two-Bedroom Apartment\&quot;, \&quot;Studio Apartment\&quot; &#x3D; none) must match the room&#39;s bedrooms on Booking.com.  To change the unit type too, send &#x60;unitTypeId&#x60; with a name of that type. Booking.com changes the type on the same room; the room&#39;s beds and sub-rooms stay as they are.  After the change the room is read back from Booking.com and the name it now holds is returned. Repull&#39;s stored copy of the room is updated, so &#x60;GET …/rooms&#x60; shows the new name. Sending the name the room already has changes nothing (&#x60;changed: false&#x60;).  Refusals: &#x60;409 room_name_taken&#x60; (another room of the property has this name), &#x60;422 invalid_unit_name&#x60; (not a name for this unit type or bedroom count; &#x60;valid_values&#x60; lists the right ones), &#x60;422 invalid_unit_type&#x60;, &#x60;422 not_available_on_extranet&#x60; (property connected through the Extranet login), &#x60;403 insufficient_access&#x60; (Booking.com refused Repull access to the property&#39;s rooms), &#x60;403 listing_inactive&#x60;, &#x60;409 ambiguous_booking_mapping&#x60; (listing on several properties: pass &#x60;?hotel_id&#x3D;&#x60;), &#x60;422 booking_rejected&#x60;.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id.
+    # @param room_id [String] Booking.com room id (&#x60;roomId&#x60; from &#x60;GET /v1/channels/booking/properties/{id}/rooms&#x60;).
+    # @param booking_room_rename_request [BookingRoomRenameRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Without it such a listing is refused with &#x60;409 ambiguous_booking_mapping&#x60;.
+    # @return [Array<(BookingRoomRenameResponse, Integer, Hash)>] BookingRoomRenameResponse data, response status code and response headers
+    def rename_booking_room_with_http_info(id, room_id, booking_room_rename_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.rename_booking_room ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.rename_booking_room"
+      end
+      # verify the required parameter 'room_id' is set
+      if @api_client.config.client_side_validation && room_id.nil?
+        fail ArgumentError, "Missing the required parameter 'room_id' when calling BookingComApi.rename_booking_room"
+      end
+      # verify the required parameter 'booking_room_rename_request' is set
+      if @api_client.config.client_side_validation && booking_room_rename_request.nil?
+        fail ArgumentError, "Missing the required parameter 'booking_room_rename_request' when calling BookingComApi.rename_booking_room"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/properties/{id}/rooms/{roomId}'.sub('{id}', CGI.escape(id.to_s)).sub('{roomId}', CGI.escape(room_id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(booking_room_rename_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'BookingRoomRenameResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.rename_booking_room",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PATCH, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#rename_booking_room\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
