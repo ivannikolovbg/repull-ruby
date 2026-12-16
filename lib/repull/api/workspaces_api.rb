@@ -202,7 +202,7 @@ module Repull
     # @option opts [Integer] :limit  (default to 25)
     # @option opts [String] :cursor &#x60;pagination.nextCursor&#x60; from the previous page.
     # @option opts [String] :external_ref Only the workspace you tagged with this &#x60;externalRef&#x60; (your own id for the customer). Without &#x60;active&#x60;, this finds the workspace even when it is deactivated; pass &#x60;active&#x60; to filter the lookup too.
-    # @option opts [String] :active &#x60;true&#x60; (default) lists active workspaces only, &#x60;false&#x60; only deactivated ones, &#x60;all&#x60; both. The default changed on 2026-12-15: before then deactivated workspaces were always listed. Any other value returns 422 &#x60;invalid_params&#x60; with &#x60;field: active&#x60;. (default to 'true')
+    # @option opts [String] :active &#x60;true&#x60; lists active workspaces only, &#x60;false&#x60; only deactivated ones, &#x60;all&#x60; both. Left out, it works as &#x60;true&#x60;, except with &#x60;externalRef&#x60;, which then finds the workspace whether it is active or not. The default changed on 2026-12-15: before then deactivated workspaces were always listed. Any other value returns 422 &#x60;invalid_params&#x60; with &#x60;field: active&#x60;.
     # @return [ListWorkspaces200Response]
     def list_workspaces(opts = {})
       data, _status_code, _headers = list_workspaces_with_http_info(opts)
@@ -215,7 +215,7 @@ module Repull
     # @option opts [Integer] :limit  (default to 25)
     # @option opts [String] :cursor &#x60;pagination.nextCursor&#x60; from the previous page.
     # @option opts [String] :external_ref Only the workspace you tagged with this &#x60;externalRef&#x60; (your own id for the customer). Without &#x60;active&#x60;, this finds the workspace even when it is deactivated; pass &#x60;active&#x60; to filter the lookup too.
-    # @option opts [String] :active &#x60;true&#x60; (default) lists active workspaces only, &#x60;false&#x60; only deactivated ones, &#x60;all&#x60; both. The default changed on 2026-12-15: before then deactivated workspaces were always listed. Any other value returns 422 &#x60;invalid_params&#x60; with &#x60;field: active&#x60;. (default to 'true')
+    # @option opts [String] :active &#x60;true&#x60; lists active workspaces only, &#x60;false&#x60; only deactivated ones, &#x60;all&#x60; both. Left out, it works as &#x60;true&#x60;, except with &#x60;externalRef&#x60;, which then finds the workspace whether it is active or not. The default changed on 2026-12-15: before then deactivated workspaces were always listed. Any other value returns 422 &#x60;invalid_params&#x60; with &#x60;field: active&#x60;.
     # @return [Array<(ListWorkspaces200Response, Integer, Hash)>] ListWorkspaces200Response data, response status code and response headers
     def list_workspaces_with_http_info(opts = {})
       if @api_client.config.debugging
