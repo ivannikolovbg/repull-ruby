@@ -55,6 +55,7 @@ module Repull
 
     attr_accessor :sender_name
 
+    # Photo of the teammate who wrote the message, when one is on file. Always `null` for a guest's message: Airbnb, Booking.com and Vrbo do not share guest photos.
     attr_accessor :sender_avatar
 
     attr_accessor :translated_body

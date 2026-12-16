@@ -35,7 +35,11 @@ module Repull
 
     attr_accessor :account_name
 
+    # The guest in Repull: `GET /v1/guests/{id}`.
     attr_accessor :guest_id
+
+    # The guest's Airbnb user id, as a string — the number in the guest's airbnb.com profile URL. Same as `airbnb.guestAirbnbId`. `null` when Airbnb has not given it.
+    attr_accessor :guest_airbnb_id
 
     attr_accessor :platform
 
@@ -132,6 +136,7 @@ module Repull
         :'account_id' => :'accountId',
         :'account_name' => :'accountName',
         :'guest_id' => :'guestId',
+        :'guest_airbnb_id' => :'guestAirbnbId',
         :'platform' => :'platform',
         :'pms_source' => :'pmsSource',
         :'booking_reservation_number' => :'bookingReservationNumber',
@@ -192,6 +197,7 @@ module Repull
         :'account_id' => :'String',
         :'account_name' => :'String',
         :'guest_id' => :'String',
+        :'guest_airbnb_id' => :'String',
         :'platform' => :'String',
         :'pms_source' => :'String',
         :'booking_reservation_number' => :'String',
@@ -238,6 +244,7 @@ module Repull
         :'account_id',
         :'account_name',
         :'guest_id',
+        :'guest_airbnb_id',
         :'platform',
         :'pms_source',
         :'booking_reservation_number',
@@ -332,6 +339,12 @@ module Repull
 
       if attributes.key?(:'guest_id')
         self.guest_id = attributes[:'guest_id']
+      end
+
+      if attributes.key?(:'guest_airbnb_id')
+        self.guest_airbnb_id = attributes[:'guest_airbnb_id']
+      else
+        self.guest_airbnb_id = nil
       end
 
       if attributes.key?(:'platform')
@@ -638,6 +651,7 @@ module Repull
           account_id == o.account_id &&
           account_name == o.account_name &&
           guest_id == o.guest_id &&
+          guest_airbnb_id == o.guest_airbnb_id &&
           platform == o.platform &&
           pms_source == o.pms_source &&
           booking_reservation_number == o.booking_reservation_number &&
@@ -685,7 +699,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, reservation_id, confirmation_code, listing_id, airbnb_listing_id, account_id, account_name, guest_id, platform, pms_source, booking_reservation_number, unit_external_id, unit_name, status, payment_status, check_in, check_out, guest_details, guest_name, guest_count, total_price, currency, payout, payout_currency, price_breakdown, custom_fields, cancellation_policy, cancellation_reason, cancellation_date, free_cancellation_until, rate_plan_id, rate_plan_name, host_notes, guest_notes, internal_notes, time_zone, check_in_time, check_out_time, customer_id, airbnb_host_id, booked_at, created_at, updated_at, airbnb].hash
+      [id, reservation_id, confirmation_code, listing_id, airbnb_listing_id, account_id, account_name, guest_id, guest_airbnb_id, platform, pms_source, booking_reservation_number, unit_external_id, unit_name, status, payment_status, check_in, check_out, guest_details, guest_name, guest_count, total_price, currency, payout, payout_currency, price_breakdown, custom_fields, cancellation_policy, cancellation_reason, cancellation_date, free_cancellation_until, rate_plan_id, rate_plan_name, host_notes, guest_notes, internal_notes, time_zone, check_in_time, check_out_time, customer_id, airbnb_host_id, booked_at, created_at, updated_at, airbnb].hash
     end
 
     # Builds the object from hash

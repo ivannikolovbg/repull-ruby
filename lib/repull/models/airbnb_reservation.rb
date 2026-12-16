@@ -67,13 +67,14 @@ module Repull
     # Same as `accountId`.
     attr_accessor :host_id
 
-    # The guest's Airbnb user id.
+    # The guest's Airbnb user id, as a string — the number in the guest's airbnb.com profile URL. Not the same as `guestId`, which is the guest in Repull (`GET /v1/guests/{id}`). `null` when Airbnb has not given it.
     attr_accessor :guest_airbnb_id
 
     attr_accessor :guest_first_name
 
     attr_accessor :guest_last_name
 
+    # Always `null`: Airbnb does not share guest photos with connected software (its reservation, message and review data carry none). Kept for existing integrations.
     attr_accessor :guest_profile_picture
 
     # Airbnb's raw status: `accept`, `pending`, `cancelled_by_guest`, `cancelled_by_host`, `cancelled_by_admin`, `deny`, `failed_verification`, `pending_voided`, `checkpoint_voided`, `timeout`, …

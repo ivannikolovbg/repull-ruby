@@ -45,8 +45,6 @@ module Repull
 
     attr_accessor :guest_name
 
-    attr_accessor :guest_avatar
-
     # Who wrote the review — `guest` (about the host/property) or `host` (about the guest).
     attr_accessor :reviewer_role
 
@@ -92,7 +90,6 @@ module Repull
         :'reservation_confirmation_code' => :'reservationConfirmationCode',
         :'guest_id' => :'guestId',
         :'guest_name' => :'guestName',
-        :'guest_avatar' => :'guestAvatar',
         :'reviewer_role' => :'reviewerRole',
         :'rating' => :'rating',
         :'categories' => :'categories',
@@ -132,7 +129,6 @@ module Repull
         :'reservation_confirmation_code' => :'String',
         :'guest_id' => :'String',
         :'guest_name' => :'String',
-        :'guest_avatar' => :'String',
         :'reviewer_role' => :'String',
         :'rating' => :'Float',
         :'categories' => :'Array<ReviewCategory>',
@@ -160,7 +156,6 @@ module Repull
         :'reservation_confirmation_code',
         :'guest_id',
         :'guest_name',
-        :'guest_avatar',
         :'rating',
         :'public_review',
         :'private_feedback',
@@ -231,10 +226,6 @@ module Repull
 
       if attributes.key?(:'guest_name')
         self.guest_name = attributes[:'guest_name']
-      end
-
-      if attributes.key?(:'guest_avatar')
-        self.guest_avatar = attributes[:'guest_avatar']
       end
 
       if attributes.key?(:'reviewer_role')
@@ -319,7 +310,6 @@ module Repull
           reservation_confirmation_code == o.reservation_confirmation_code &&
           guest_id == o.guest_id &&
           guest_name == o.guest_name &&
-          guest_avatar == o.guest_avatar &&
           reviewer_role == o.reviewer_role &&
           rating == o.rating &&
           categories == o.categories &&
@@ -343,7 +333,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [account, id, external_id, platform, pms, listing_id, provider_property_id, reservation_id, reservation_confirmation_code, guest_id, guest_name, guest_avatar, reviewer_role, rating, categories, public_review, private_feedback, is_reviewee_recommended, response, submitted_at, updated_at, expires_at, hidden, language].hash
+      [account, id, external_id, platform, pms, listing_id, provider_property_id, reservation_id, reservation_confirmation_code, guest_id, guest_name, reviewer_role, rating, categories, public_review, private_feedback, is_reviewee_recommended, response, submitted_at, updated_at, expires_at, hidden, language].hash
     end
 
     # Builds the object from hash
