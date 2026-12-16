@@ -20,7 +20,7 @@
 | **direction** | **String** |  | [optional] |
 | **sender_type** | **String** | Sender role as stored, the same as on &#x60;GET /v1/conversations/{id}/messages&#x60; (&#x60;user&#x60; for a message sent through Repull). | [optional] |
 | **sender_name** | **String** |  | [optional] |
-| **sender_avatar** | **String** |  | [optional] |
+| **sender_avatar** | **String** | Photo of the teammate who wrote the message, when one is on file. Always &#x60;null&#x60; for a guest&#39;s message: Airbnb, Booking.com and Vrbo do not share guest photos. | [optional] |
 | **translated_body** | **String** |  | [optional] |
 | **attachments** | [**Array&lt;ConversationMessageAttachment&gt;**](ConversationMessageAttachment.md) |  | [optional] |
 | **is_automated** | **Boolean** |  | [optional] |

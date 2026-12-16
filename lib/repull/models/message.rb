@@ -34,8 +34,6 @@ module Repull
 
     attr_accessor :sender_name
 
-    attr_accessor :sender_avatar
-
     # Delivery channel — `airbnb`, `booking`, `sms`, `email`, etc.
     attr_accessor :channel
 
@@ -78,7 +76,6 @@ module Repull
         :'status_reason' => :'statusReason',
         :'sender_type' => :'senderType',
         :'sender_name' => :'senderName',
-        :'sender_avatar' => :'senderAvatar',
         :'channel' => :'channel',
         :'body' => :'body',
         :'translated_body' => :'translatedBody',
@@ -113,7 +110,6 @@ module Repull
         :'status_reason' => :'String',
         :'sender_type' => :'String',
         :'sender_name' => :'String',
-        :'sender_avatar' => :'String',
         :'channel' => :'String',
         :'body' => :'String',
         :'translated_body' => :'String',
@@ -134,7 +130,6 @@ module Repull
         :'external_message_id',
         :'status_reason',
         :'sender_type',
-        :'sender_avatar',
         :'channel',
         :'translated_body',
         :'delivered_at',
@@ -185,10 +180,6 @@ module Repull
 
       if attributes.key?(:'sender_name')
         self.sender_name = attributes[:'sender_name']
-      end
-
-      if attributes.key?(:'sender_avatar')
-        self.sender_avatar = attributes[:'sender_avatar']
       end
 
       if attributes.key?(:'channel')
@@ -267,7 +258,6 @@ module Repull
           status_reason == o.status_reason &&
           sender_type == o.sender_type &&
           sender_name == o.sender_name &&
-          sender_avatar == o.sender_avatar &&
           channel == o.channel &&
           body == o.body &&
           translated_body == o.translated_body &&
@@ -290,7 +280,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, external_message_id, direction, status, status_reason, sender_type, sender_name, sender_avatar, channel, body, translated_body, attachments, is_automated, ai_generated, sent_at, delivered_at, read_at, host_read_at, reactions].hash
+      [id, external_message_id, direction, status, status_reason, sender_type, sender_name, channel, body, translated_body, attachments, is_automated, ai_generated, sent_at, delivered_at, read_at, host_read_at, reactions].hash
     end
 
     # Builds the object from hash

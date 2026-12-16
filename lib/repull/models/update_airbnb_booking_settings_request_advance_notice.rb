@@ -16,7 +16,7 @@ require 'time'
 module Repull
   # Send `hours` (or `sameDayCutoff`), `allowRequestToBook`, or both. The half you omit keeps the value Airbnb currently holds. `hours` and `sameDayCutoff` are the same setting: send one.
   class UpdateAirbnbBookingSettingsRequestAdvanceNotice < ApiModelBase
-    # Counted back from 11:59 PM on the check-in day (listing time): `0` = same-day bookings until midnight, `1` = until 11 PM, `24` = no same-day bookings.
+    # Counted back from 11:59 PM on the check-in day (listing time): `0` = no advance notice (same-day bookings until midnight), `1` = until 11 PM, `24` = no same-day bookings. No advance notice: `{\"advanceNotice\": {\"hours\": 0}}`.
     attr_accessor :hours
 
     # The last time a same-day booking is accepted, whole hours in the listing's time (`23:00` = 11 PM, `00:00` = midnight). Converted to `hours` (`23:00` = 1).

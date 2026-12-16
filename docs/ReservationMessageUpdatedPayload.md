@@ -21,7 +21,7 @@
 | **direction** | **String** |  | [optional] |
 | **sender_type** | **String** |  | [optional] |
 | **sender_name** | **String** |  | [optional] |
-| **sender_avatar** | **String** |  | [optional] |
+| **sender_avatar** | **String** | Photo of the teammate who wrote the message, when one is on file. Always &#x60;null&#x60; for a guest&#39;s message: Airbnb, Booking.com and Vrbo do not share guest photos. | [optional] |
 | **translated_body** | **String** |  | [optional] |
 | **attachments** | [**Array&lt;ConversationMessageAttachment&gt;**](ConversationMessageAttachment.md) |  | [optional] |
 | **is_automated** | **Boolean** |  | [optional] |

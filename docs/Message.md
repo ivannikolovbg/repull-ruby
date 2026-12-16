@@ -11,7 +11,6 @@
 | **status_reason** | **String** | Why a message is still &#x60;sending&#x60; or &#x60;queued&#x60;, or why it &#x60;failed&#x60;, in plain words. &#x60;null&#x60; otherwise. | [optional] |
 | **sender_type** | **String** | Free-form sender role from the channel (e.g. &#x60;guest&#x60;, &#x60;host&#x60;, &#x60;system&#x60;, &#x60;airbnb&#x60;). Use &#x60;direction&#x60; for binary inbound/outbound logic. | [optional] |
 | **sender_name** | **String** |  | [optional] |
-| **sender_avatar** | **String** |  | [optional] |
 | **channel** | **String** | Delivery channel — &#x60;airbnb&#x60;, &#x60;booking&#x60;, &#x60;sms&#x60;, &#x60;email&#x60;, etc. | [optional] |
 | **body** | **String** | Message body in the original language. | [optional] |
 | **translated_body** | **String** | English translation when the original language is non-English and a translation has been computed. | [optional] |
@@ -37,7 +36,6 @@ instance = Repull::Message.new(
   status_reason: null,
   sender_type: null,
   sender_name: null,
-  sender_avatar: null,
   channel: null,
   body: null,
   translated_body: null,

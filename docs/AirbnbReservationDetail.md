@@ -11,7 +11,8 @@
 | **airbnb_listing_id** | **String** | Airbnb&#39;s own listing id. |  |
 | **account_id** | **String** | The connected Airbnb account (host id, as a string). |  |
 | **account_name** | **String** |  |  |
-| **guest_id** | **String** |  | [optional] |
+| **guest_id** | **String** | The guest in Repull: &#x60;GET /v1/guests/{id}&#x60;. | [optional] |
+| **guest_airbnb_id** | **String** | The guest&#39;s Airbnb user id, as a string — the number in the guest&#39;s airbnb.com profile URL. Same as &#x60;airbnb.guestAirbnbId&#x60;. &#x60;null&#x60; when Airbnb has not given it. |  |
 | **platform** | **String** |  | [optional] |
 | **pms_source** | **String** |  | [optional] |
 | **booking_reservation_number** | **String** |  | [optional] |
@@ -63,6 +64,7 @@ instance = Repull::AirbnbReservationDetail.new(
   account_id: null,
   account_name: null,
   guest_id: null,
+  guest_airbnb_id: 248029928,
   platform: airbnb,
   pms_source: null,
   booking_reservation_number: null,

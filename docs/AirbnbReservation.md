@@ -23,10 +23,10 @@
 | **listing_airbnb_id** | **String** | Internal link id of the Airbnb listing. Use &#x60;airbnbListingId&#x60; or &#x60;listingId&#x60; instead. | [optional] |
 | **airbnb_reservation_id** | **String** | Same as &#x60;confirmationCode&#x60;. | [optional] |
 | **host_id** | **String** | Same as &#x60;accountId&#x60;. | [optional] |
-| **guest_airbnb_id** | **String** | The guest&#39;s Airbnb user id. | [optional] |
+| **guest_airbnb_id** | **String** | The guest&#39;s Airbnb user id, as a string — the number in the guest&#39;s airbnb.com profile URL. Not the same as &#x60;guestId&#x60;, which is the guest in Repull (&#x60;GET /v1/guests/{id}&#x60;). &#x60;null&#x60; when Airbnb has not given it. | [optional] |
 | **guest_first_name** | **String** |  | [optional] |
 | **guest_last_name** | **String** |  | [optional] |
-| **guest_profile_picture** | **String** |  | [optional] |
+| **guest_profile_picture** | **String** | Always &#x60;null&#x60;: Airbnb does not share guest photos with connected software (its reservation, message and review data carry none). Kept for existing integrations. | [optional] |
 | **airbnb_status** | **String** | Airbnb&#39;s raw status: &#x60;accept&#x60;, &#x60;pending&#x60;, &#x60;cancelled_by_guest&#x60;, &#x60;cancelled_by_host&#x60;, &#x60;cancelled_by_admin&#x60;, &#x60;deny&#x60;, &#x60;failed_verification&#x60;, &#x60;pending_voided&#x60;, &#x60;checkpoint_voided&#x60;, &#x60;timeout&#x60;, … | [optional] |
 | **cancellation_policy** | **String** |  | [optional] |
 | **cancellation_reason** | **String** |  | [optional] |
@@ -68,7 +68,7 @@ instance = Repull::AirbnbReservation.new(
   listing_airbnb_id: null,
   airbnb_reservation_id: null,
   host_id: null,
-  guest_airbnb_id: null,
+  guest_airbnb_id: 248029928,
   guest_first_name: null,
   guest_last_name: null,
   guest_profile_picture: null,

@@ -15,7 +15,6 @@
 | **reservation_confirmation_code** | **String** | Channel-side confirmation code for the reservation being reviewed. | [optional] |
 | **guest_id** | **String** |  | [optional] |
 | **guest_name** | **String** |  | [optional] |
-| **guest_avatar** | **String** |  | [optional] |
 | **reviewer_role** | **String** | Who wrote the review — &#x60;guest&#x60; (about the host/property) or &#x60;host&#x60; (about the guest). | [optional] |
 | **rating** | **Float** | Overall rating on the platform&#39;s scale (typically 1..5). May be &#x60;null&#x60; for review types that lack a numeric overall score. | [optional] |
 | **categories** | [**Array&lt;ReviewCategory&gt;**](ReviewCategory.md) |  | [optional] |
@@ -46,7 +45,6 @@ instance = Repull::Review.new(
   reservation_confirmation_code: null,
   guest_id: null,
   guest_name: null,
-  guest_avatar: null,
   reviewer_role: null,
   rating: null,
   categories: null,

@@ -19,7 +19,7 @@
 | **direction** | **String** | Always &#x60;inbound&#x60; on this event. | [optional] |
 | **sender_type** | **String** | Sender role as stored, the same as &#x60;senderType&#x60; on &#x60;GET /v1/conversations/{id}/messages&#x60;. | [optional] |
 | **sender_name** | **String** |  | [optional] |
-| **sender_avatar** | **String** |  | [optional] |
+| **sender_avatar** | **String** | Photo of the teammate who wrote the message, when one is on file. Always &#x60;null&#x60; for a guest&#39;s message: Airbnb, Booking.com and Vrbo do not share guest photos. | [optional] |
 | **translated_body** | **String** | English translation, when one has been computed. | [optional] |
 | **attachments** | [**Array&lt;ConversationMessageAttachment&gt;**](ConversationMessageAttachment.md) | Files the guest sent (photos, videos, documents), same shape as &#x60;GET /v1/conversations/{id}/messages&#x60;. Empty array when there are none. | [optional] |
 | **is_automated** | **Boolean** |  | [optional] |
