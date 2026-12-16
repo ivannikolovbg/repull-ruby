@@ -20,6 +20,7 @@
 | **check_in_method** | **String** | How the guest lets themselves in. Canonical storage only — distributing it to Airbnb is &#x60;PUT /v1/channels/airbnb/listings/{id}/details&#x60; with &#x60;check_in_option&#x60;. | [optional] |
 | **check_in_instruction** | **String** | Instruction shown with the check-in method. | [optional] |
 | **guest_safety_disclosures** | [**Array&lt;AirbnbSafetyDisclosure&gt;**](AirbnbSafetyDisclosure.md) | Guest-safety disclosures — exterior cameras, noise monitors, stairs, pets, an unfenced pool. FULL replacement of the canonical set: omit to leave untouched, send &#x60;[]&#x60; to clear. Canonical storage only — distributing them to Airbnb is &#x60;PUT /v1/channels/airbnb/listings/{id}/safety-disclosures&#x60;, which merges rather than replaces. | [optional] |
+| **booking** | [**ListingContentUpdateRequestPoliciesBooking**](ListingContentUpdateRequestPoliciesBooking.md) |  | [optional] |
 
 ## Example
 
@@ -42,7 +43,8 @@ instance = Repull::ListingContentUpdateRequestPolicies.new(
   quiet_hours_end: 07:00,
   check_in_method: null,
   check_in_instruction: null,
-  guest_safety_disclosures: null
+  guest_safety_disclosures: null,
+  booking: null
 )
 ```
 

@@ -18,7 +18,6 @@ module Repull
     # Booking.com hotel/property id.
     attr_accessor :property_id
 
-    # Full charge set to apply.
     attr_accessor :charges
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -43,7 +42,7 @@ module Repull
     def self.openapi_types
       {
         :'property_id' => :'String',
-        :'charges' => :'Array<Hash<String, Object>>'
+        :'charges' => :'UpdateBookingChargesRequestCharges'
       }
     end
 
@@ -76,9 +75,7 @@ module Repull
       end
 
       if attributes.key?(:'charges')
-        if (value = attributes[:'charges']).is_a?(Array)
-          self.charges = value
-        end
+        self.charges = attributes[:'charges']
       else
         self.charges = nil
       end

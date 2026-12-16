@@ -56,6 +56,8 @@ module Repull
     # Guest-safety disclosures — exterior cameras, noise monitors, stairs, pets, an unfenced pool. FULL replacement of the canonical set: omit to leave untouched, send `[]` to clear. Canonical storage only — distributing them to Airbnb is `PUT /v1/channels/airbnb/listings/{id}/safety-disclosures`, which merges rather than replaces.
     attr_accessor :guest_safety_disclosures
 
+    attr_accessor :booking
+
     class EnumAttributeValidator
       attr_reader :datatype
       attr_reader :allowable_values
@@ -96,7 +98,8 @@ module Repull
         :'quiet_hours_end' => :'quietHoursEnd',
         :'check_in_method' => :'checkInMethod',
         :'check_in_instruction' => :'checkInInstruction',
-        :'guest_safety_disclosures' => :'guestSafetyDisclosures'
+        :'guest_safety_disclosures' => :'guestSafetyDisclosures',
+        :'booking' => :'booking'
       }
     end
 
@@ -128,7 +131,8 @@ module Repull
         :'quiet_hours_end' => :'String',
         :'check_in_method' => :'String',
         :'check_in_instruction' => :'String',
-        :'guest_safety_disclosures' => :'Array<AirbnbSafetyDisclosure>'
+        :'guest_safety_disclosures' => :'Array<AirbnbSafetyDisclosure>',
+        :'booking' => :'ListingContentUpdateRequestPoliciesBooking'
       }
     end
 
@@ -150,7 +154,8 @@ module Repull
         :'quiet_hours_end',
         :'check_in_method',
         :'check_in_instruction',
-        :'guest_safety_disclosures'
+        :'guest_safety_disclosures',
+        :'booking'
       ])
     end
 
@@ -235,6 +240,10 @@ module Repull
           self.guest_safety_disclosures = value
         end
       end
+
+      if attributes.key?(:'booking')
+        self.booking = attributes[:'booking']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -284,7 +293,8 @@ module Repull
           quiet_hours_end == o.quiet_hours_end &&
           check_in_method == o.check_in_method &&
           check_in_instruction == o.check_in_instruction &&
-          guest_safety_disclosures == o.guest_safety_disclosures
+          guest_safety_disclosures == o.guest_safety_disclosures &&
+          booking == o.booking
     end
 
     # @see the `==` method
@@ -296,7 +306,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [check_in_time_start, check_in_time_end, check_out_time, house_rules, cancellation_policy, cancellation, allows_children, allows_infants, allows_pets, allows_smoking, allows_events, quiet_hours_start, quiet_hours_end, check_in_method, check_in_instruction, guest_safety_disclosures].hash
+      [check_in_time_start, check_in_time_end, check_out_time, house_rules, cancellation_policy, cancellation, allows_children, allows_infants, allows_pets, allows_smoking, allows_events, quiet_hours_start, quiet_hours_end, check_in_method, check_in_instruction, guest_safety_disclosures, booking].hash
     end
 
     # Builds the object from hash

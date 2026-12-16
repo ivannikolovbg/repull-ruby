@@ -31,6 +31,9 @@ module Repull
 
     attr_accessor :legal_entity
 
+    # `create-property` only. `false` creates the property without copying the listing's fees (cleaning fee, pet fee) as Booking.com charges, now or on later publishes; set them with `PUT /v1/channels/booking/charges`. Default `true`. `copyFees` is accepted as an alias.
+    attr_accessor :copy_fees
+
     # Legal entity id — required for `check-legal-status`, which always answers 404.
     attr_accessor :leid
 
@@ -68,6 +71,7 @@ module Repull
         :'room_id' => :'room_id',
         :'legal_entity_id' => :'legal_entity_id',
         :'legal_entity' => :'legal_entity',
+        :'copy_fees' => :'copy_fees',
         :'leid' => :'leid',
         :'contacts' => :'contacts'
       }
@@ -92,6 +96,7 @@ module Repull
         :'room_id' => :'Integer',
         :'legal_entity_id' => :'Integer',
         :'legal_entity' => :'BookingSetupRequestLegalEntity',
+        :'copy_fees' => :'Boolean',
         :'leid' => :'Integer',
         :'contacts' => :'Array<Hash<String, Object>>'
       }
@@ -143,6 +148,10 @@ module Repull
 
       if attributes.key?(:'legal_entity')
         self.legal_entity = attributes[:'legal_entity']
+      end
+
+      if attributes.key?(:'copy_fees')
+        self.copy_fees = attributes[:'copy_fees']
       end
 
       if attributes.key?(:'leid')
@@ -199,6 +208,7 @@ module Repull
           room_id == o.room_id &&
           legal_entity_id == o.legal_entity_id &&
           legal_entity == o.legal_entity &&
+          copy_fees == o.copy_fees &&
           leid == o.leid &&
           contacts == o.contacts
     end
@@ -212,7 +222,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [action, listing_id, property_id, room_id, legal_entity_id, legal_entity, leid, contacts].hash
+      [action, listing_id, property_id, room_id, legal_entity_id, legal_entity, copy_fees, leid, contacts].hash
     end
 
     # Builds the object from hash
