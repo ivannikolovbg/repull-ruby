@@ -2,6 +2,15 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.97 — 2026-12-16
+
+- Find reservations by confirmation code: `list_reservations(confirmation_code: ...)` (exact match on the channel's code). `confirmation_code2` (`confirmationCode`), `start_date` and `end_date` are accepted as deprecated aliases.
+- `get_availability(property_id, number_of_days: ...)` — how many days to return from the start date.
+- `PropertyAvailabilityDay`: `max_nights`, `closed_to_arrival`, `closed_to_departure`.
+- `list_booking_reservations`: documents 422 and 429 answers.
+- Deprecated (still working; the method docs say what to use instead): `list_vrbo_reservations` (use `list_reservations(platform: 'vrbo')`) and the Expedia listing availability and rate-plan methods.
+- Regenerated from the live spec.
+
 ## 0.2.96 — 2026-12-16
 
 - Booking.com charges: remove a charge with configuration null; copy_fees on create-property; Booking.com-only pets (policies.booking.allowsPets).

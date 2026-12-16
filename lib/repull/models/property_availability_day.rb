@@ -31,6 +31,15 @@ module Repull
     # Units still sellable that night. 1 or 0 for a single home. For a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing, a Booking.com or Airbnb multi-unit listing) the units left, e.g. 3 of 5 — see `GET /v1/listings/{id}/units`. `available` is false whenever this is 0.
     attr_accessor :available_units
 
+    # Longest stay allowed starting on this date; null when none is set.
+    attr_accessor :max_nights
+
+    # No arrival on this date.
+    attr_accessor :closed_to_arrival
+
+    # No departure on this date.
+    attr_accessor :closed_to_departure
+
     # Only on a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing): each active unit and whether it is free that night. A unit is taken when a stay is on it, a room block covers it, or (for a unit that is a listing of its own) its own calendar is closed. Ids are the listing's `units[].id` and a reservation's `unit.id`.
     attr_accessor :units
 
@@ -42,6 +51,9 @@ module Repull
         :'price' => :'price',
         :'min_nights' => :'minNights',
         :'available_units' => :'availableUnits',
+        :'max_nights' => :'maxNights',
+        :'closed_to_arrival' => :'closedToArrival',
+        :'closed_to_departure' => :'closedToDeparture',
         :'units' => :'units'
       }
     end
@@ -64,6 +76,9 @@ module Repull
         :'price' => :'Float',
         :'min_nights' => :'Integer',
         :'available_units' => :'Integer',
+        :'max_nights' => :'Integer',
+        :'closed_to_arrival' => :'Boolean',
+        :'closed_to_departure' => :'Boolean',
         :'units' => :'Array<PropertyAvailabilityUnit>'
       }
     end
@@ -71,6 +86,7 @@ module Repull
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'max_nights',
       ])
     end
 
@@ -118,6 +134,18 @@ module Repull
         self.available_units = attributes[:'available_units']
       else
         self.available_units = nil
+      end
+
+      if attributes.key?(:'max_nights')
+        self.max_nights = attributes[:'max_nights']
+      end
+
+      if attributes.key?(:'closed_to_arrival')
+        self.closed_to_arrival = attributes[:'closed_to_arrival']
+      end
+
+      if attributes.key?(:'closed_to_departure')
+        self.closed_to_departure = attributes[:'closed_to_departure']
       end
 
       if attributes.key?(:'units')
@@ -236,6 +264,9 @@ module Repull
           price == o.price &&
           min_nights == o.min_nights &&
           available_units == o.available_units &&
+          max_nights == o.max_nights &&
+          closed_to_arrival == o.closed_to_arrival &&
+          closed_to_departure == o.closed_to_departure &&
           units == o.units
     end
 
@@ -248,7 +279,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [date, available, price, min_nights, available_units, units].hash
+      [date, available, price, min_nights, available_units, max_nights, closed_to_arrival, closed_to_departure, units].hash
     end
 
     # Builds the object from hash

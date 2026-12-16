@@ -417,7 +417,7 @@ Repull.configure do |config|
 end
 
 api_instance = Repull::ReservationsApi.new
-id = 56 # Integer | Internal Repull reservation ID.
+id = 56 # Integer | Internal Repull reservation ID. The booking's channel number (an Airbnb code such as `HMABCD1234`, a Booking.com reservation number) is also accepted here, so `/v1/reservations/HMABCD1234` replaces `GET /v1/channels/airbnb/reservations/{code}`; typed SDKs can use `list_reservations` with `confirmation_code`.
 opts = {
   x_schema: 'my-app-schema' # String | Apply a custom or built-in schema to transform the response. Built-in: `native` (default), `calry`, `calry-v1`. Custom: any schema name created via `POST /v1/schema/custom`. Unknown / inactive schema names fall back to `native`.
 }
@@ -453,7 +453,7 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **id** | **Integer** | Internal Repull reservation ID. |  |
+| **id** | **Integer** | Internal Repull reservation ID. The booking&#39;s channel number (an Airbnb code such as &#x60;HMABCD1234&#x60;, a Booking.com reservation number) is also accepted here, so &#x60;/v1/reservations/HMABCD1234&#x60; replaces &#x60;GET /v1/channels/airbnb/reservations/{code}&#x60;; typed SDKs can use &#x60;list_reservations&#x60; with &#x60;confirmation_code&#x60;. |  |
 | **x_schema** | **String** | Apply a custom or built-in schema to transform the response. Built-in: &#x60;native&#x60; (default), &#x60;calry&#x60;, &#x60;calry-v1&#x60;. Custom: any schema name created via &#x60;POST /v1/schema/custom&#x60;. Unknown / inactive schema names fall back to &#x60;native&#x60;. | [optional] |
 
 ### Return type
@@ -660,6 +660,10 @@ opts = {
   check_in_before2: Date.parse('2013-10-20'), # Date | Use `check_in_before` (snake_case) instead.
   check_out_after2: Date.parse('2013-10-20'), # Date | Use `check_out_after` (snake_case) instead.
   check_out_before2: Date.parse('2013-10-20'), # Date | Use `check_out_before` (snake_case) instead.
+  confirmation_code: 'HMABCD1234', # String | One booking by its channel number: an Airbnb confirmation code, a Booking.com reservation number (also matched as the canonical number of a Booking.com booking imported through the Extranet), a Vrbo or Expedia confirmation. Replaces `GET /v1/channels/{channel}/reservations/{code}`.
+  confirmation_code2: 'confirmation_code_example', # String | Use `confirmation_code` (snake_case) instead.
+  start_date: Date.parse('2013-10-20'), # Date | Alias for `check_in_after`, the name `GET /v1/channels/airbnb/reservations` takes. Use `check_in_after`.
+  end_date: Date.parse('2013-10-20'), # Date | Alias for `check_in_before`, the name `GET /v1/channels/airbnb/reservations` takes. Use `check_in_before`.
   updated_since: Time.parse('2026-08-01T00:00Z'), # Time | Incremental sync: return only records whose `updatedAt` is at or after this instant. This is the only filter on record **mutation** time — every `check_*` filter targets guest **stay** dates.  **Accepted formats.** ISO 8601, with `Z` or a numeric offset — both work: - `2026-08-01T00:00:00Z` - `2026-08-01T00:00:00.123Z` - `2026-08-01T00:00:00+00:00` - `2026-08-01T02:30:00-07:00` (offset colon optional: `-0700`) - `2026-08-01T00:00` (seconds optional) - `2026-08-01T00:00:00` — no zone designator, interpreted as **UTC** - `2026-08-01` — date only, means midnight UTC  Anything else returns 422 `invalid_params` naming the field; the value is never silently ignored.  **Ordering changes when you pass this.** Results are ordered `updatedAt ASC, id ASC` (instead of the endpoint default) and the cursor keys on the same pair. That is required for correctness: under the default ordering a record amended mid-walk can move behind the cursor and never be emitted — which is exactly the event you are polling for. Ascending mutation time is monotonic with the cursor, so anything touched during a walk resurfaces later in it or on the next poll.  **Cursors are not interchangeable between the two orderings.** Keep `updated_since` on every page of an incremental walk; replaying a cursor from the other ordering returns 422 rather than a page that silently skips rows.  **Watermark.** The bound is inclusive (`updatedAt >= value`), so the last row of the final page is the watermark for the next poll — re-polling with it re-emits that row. Delivery is at-least-once; upsert by `id`.
   include_total: true # Boolean | When `true` (default), the response's `pagination.total` carries the count of rows matching the current filter, across all pages. Pass `false` to skip the count for very large workspaces where the per-page COUNT(*) cost matters.
 }
@@ -713,6 +717,10 @@ end
 | **check_in_before2** | **Date** | Use &#x60;check_in_before&#x60; (snake_case) instead. | [optional] |
 | **check_out_after2** | **Date** | Use &#x60;check_out_after&#x60; (snake_case) instead. | [optional] |
 | **check_out_before2** | **Date** | Use &#x60;check_out_before&#x60; (snake_case) instead. | [optional] |
+| **confirmation_code** | **String** | One booking by its channel number: an Airbnb confirmation code, a Booking.com reservation number (also matched as the canonical number of a Booking.com booking imported through the Extranet), a Vrbo or Expedia confirmation. Replaces &#x60;GET /v1/channels/{channel}/reservations/{code}&#x60;. | [optional] |
+| **confirmation_code2** | **String** | Use &#x60;confirmation_code&#x60; (snake_case) instead. | [optional] |
+| **start_date** | **Date** | Alias for &#x60;check_in_after&#x60;, the name &#x60;GET /v1/channels/airbnb/reservations&#x60; takes. Use &#x60;check_in_after&#x60;. | [optional] |
+| **end_date** | **Date** | Alias for &#x60;check_in_before&#x60;, the name &#x60;GET /v1/channels/airbnb/reservations&#x60; takes. Use &#x60;check_in_before&#x60;. | [optional] |
 | **updated_since** | **Time** | Incremental sync: return only records whose &#x60;updatedAt&#x60; is at or after this instant. This is the only filter on record **mutation** time — every &#x60;check_*&#x60; filter targets guest **stay** dates.  **Accepted formats.** ISO 8601, with &#x60;Z&#x60; or a numeric offset — both work: - &#x60;2026-08-01T00:00:00Z&#x60; - &#x60;2026-08-01T00:00:00.123Z&#x60; - &#x60;2026-08-01T00:00:00+00:00&#x60; - &#x60;2026-08-01T02:30:00-07:00&#x60; (offset colon optional: &#x60;-0700&#x60;) - &#x60;2026-08-01T00:00&#x60; (seconds optional) - &#x60;2026-08-01T00:00:00&#x60; — no zone designator, interpreted as **UTC** - &#x60;2026-08-01&#x60; — date only, means midnight UTC  Anything else returns 422 &#x60;invalid_params&#x60; naming the field; the value is never silently ignored.  **Ordering changes when you pass this.** Results are ordered &#x60;updatedAt ASC, id ASC&#x60; (instead of the endpoint default) and the cursor keys on the same pair. That is required for correctness: under the default ordering a record amended mid-walk can move behind the cursor and never be emitted — which is exactly the event you are polling for. Ascending mutation time is monotonic with the cursor, so anything touched during a walk resurfaces later in it or on the next poll.  **Cursors are not interchangeable between the two orderings.** Keep &#x60;updated_since&#x60; on every page of an incremental walk; replaying a cursor from the other ordering returns 422 rather than a page that silently skips rows.  **Watermark.** The bound is inclusive (&#x60;updatedAt &gt;&#x3D; value&#x60;), so the last row of the final page is the watermark for the next poll — re-polling with it re-emits that row. Delivery is at-least-once; upsert by &#x60;id&#x60;. | [optional] |
 | **include_total** | **Boolean** | When &#x60;true&#x60; (default), the response&#39;s &#x60;pagination.total&#x60; carries the count of rows matching the current filter, across all pages. Pass &#x60;false&#x60; to skip the count for very large workspaces where the per-page COUNT(*) cost matters. | [optional][default to true] |
 
