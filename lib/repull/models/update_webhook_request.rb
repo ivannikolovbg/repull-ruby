@@ -19,7 +19,10 @@ module Repull
 
     attr_accessor :description
 
-    # Only receive events from these workspaces (omit to leave unchanged). Ids are the strings `GET /v1/workspaces` returns; your own workspace is your own workspace id (the dashboard shows it; an unknown id is answered with every valid one in `valid_values`). Send `null` to go back to receiving every workspace's events (your own and every sub-workspace's). Each id must be your own workspace or one of its sub-workspaces, otherwise `422 invalid_params` with `field: workspaceIds`; a deactivated sub-workspace is accepted and sends nothing until it is reactivated. Applies to account-level events too. Test events and pings are always sent. Set it with your own workspace's key, not with `X-Workspace-Id`.
+    # Which workspaces' events this endpoint receives (omit to leave unchanged). `all`: every workspace — your own and every sub-workspace's; clears `workspaceIds`. `attached`: only the workspaces in `workspaceIds` (sent alone, it keeps the current list, or starts with none when the endpoint was `all`). An `attached` endpoint with no workspaces receives nothing; detaching the last one keeps it `attached`. Omit it and it is implied from `workspaceIds`: a list means `attached`, `null` means `all`. `all` with a `workspaceIds` list (or `attached` with `null`) is refused with `422 workspace_scope_conflict`.
+    attr_accessor :workspace_scope
+
+    # The workspaces this endpoint receives events from when `workspaceScope` is `attached` (omit to leave unchanged). Ids are the strings `GET /v1/workspaces` returns; your own workspace is your own workspace id (the dashboard shows it; an unknown id is answered with every valid one in `valid_values`). A list without `workspaceScope` makes the endpoint `attached`; `null` makes it `all` (every workspace's events). `[]` on an `attached` endpoint detaches every workspace: it stays `attached` and receives nothing; on an `all` endpoint `[]` is refused. Each id must be your own workspace or one of its sub-workspaces, otherwise `422 invalid_params` with `field: workspaceIds`; a deactivated sub-workspace is accepted and sends nothing until it is reactivated. Applies to account-level events, test events and replays too; pings are always sent. Set it with your own workspace's key, not with `X-Workspace-Id`.
     attr_accessor :workspace_ids
 
     attr_accessor :events
@@ -53,6 +56,7 @@ module Repull
       {
         :'url' => :'url',
         :'description' => :'description',
+        :'workspace_scope' => :'workspaceScope',
         :'workspace_ids' => :'workspaceIds',
         :'events' => :'events',
         :'status' => :'status'
@@ -74,6 +78,7 @@ module Repull
       {
         :'url' => :'String',
         :'description' => :'String',
+        :'workspace_scope' => :'String',
         :'workspace_ids' => :'Array<String>',
         :'events' => :'Array<WebhookEventType>',
         :'status' => :'String'
@@ -112,6 +117,10 @@ module Repull
         self.description = attributes[:'description']
       end
 
+      if attributes.key?(:'workspace_scope')
+        self.workspace_scope = attributes[:'workspace_scope']
+      end
+
       if attributes.key?(:'workspace_ids')
         if (value = attributes[:'workspace_ids']).is_a?(Array)
           self.workspace_ids = value
@@ -134,10 +143,6 @@ module Repull
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
-      if !@workspace_ids.nil? && @workspace_ids.length < 1
-        invalid_properties.push('invalid value for "workspace_ids", number of items must be greater than or equal to 1.')
-      end
-
       invalid_properties
     end
 
@@ -145,20 +150,21 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
-      return false if !@workspace_ids.nil? && @workspace_ids.length < 1
+      workspace_scope_validator = EnumAttributeValidator.new('String', ["all", "attached"])
+      return false unless workspace_scope_validator.valid?(@workspace_scope)
       status_validator = EnumAttributeValidator.new('String', ["active", "paused"])
       return false unless status_validator.valid?(@status)
       true
     end
 
-    # Custom attribute writer method with validation
-    # @param [Object] workspace_ids Value to be assigned
-    def workspace_ids=(workspace_ids)
-      if !workspace_ids.nil? && workspace_ids.length < 1
-        fail ArgumentError, 'invalid value for "workspace_ids", number of items must be greater than or equal to 1.'
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] workspace_scope Object to be assigned
+    def workspace_scope=(workspace_scope)
+      validator = EnumAttributeValidator.new('String', ["all", "attached"])
+      unless validator.valid?(workspace_scope)
+        fail ArgumentError, "invalid value for \"workspace_scope\", must be one of #{validator.allowable_values}."
       end
-
-      @workspace_ids = workspace_ids
+      @workspace_scope = workspace_scope
     end
 
     # Custom attribute writer method checking allowed values (enum).
@@ -178,6 +184,7 @@ module Repull
       self.class == o.class &&
           url == o.url &&
           description == o.description &&
+          workspace_scope == o.workspace_scope &&
           workspace_ids == o.workspace_ids &&
           events == o.events &&
           status == o.status
@@ -192,7 +199,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [url, description, workspace_ids, events, status].hash
+      [url, description, workspace_scope, workspace_ids, events, status].hash
     end
 
     # Builds the object from hash

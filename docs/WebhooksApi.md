@@ -25,7 +25,7 @@ All URIs are relative to *https://api.repull.dev*
 
 Create webhook subscription
 
-Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production. Endpoints belong to your main workspace: every sub-workspace's events are delivered to them, so create them with your own workspace's key and no `X-Workspace-Id`. A call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`) whose `fix` names the `workspaceIds` value to send instead.
+Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceScope: \"attached\"` plus `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production — and an `attached` endpoint with no workspaces receives nothing. Endpoints belong to your main workspace: every sub-workspace's events are delivered to them, so create them with your own workspace's key and no `X-Workspace-Id`. A call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`) whose `fix` names the `workspaceIds` value to send instead.
 
 ### Examples
 
@@ -724,7 +724,7 @@ end
 
 Send test event of a specific type
 
-Delivers a realistic fixture payload of the requested event type to the subscription URL.
+Delivers a realistic fixture payload of the requested event type to the subscription URL. The event comes from a workspace the endpoint receives: your own workspace, or — for an endpoint with `workspaceScope: \"attached\"` that does not list your own — the first attached workspace, and then the envelope carries its `workspaceId` like a live event would.
 
 ### Examples
 
@@ -785,7 +785,7 @@ nil (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: application/json
 
 
 ## test_webhook
@@ -864,7 +864,7 @@ nil (empty response body)
 
 Update webhook subscription
 
-Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`. Endpoints are managed on your main workspace: a call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`). An endpoint saved inside a sub-workspace before this rule receives nothing; delete it with the same `X-Workspace-Id` and create it on your main workspace with `workspaceIds`.
+Update url, description, events, workspaceScope and workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`. Endpoints are managed on your main workspace: a call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`). An endpoint saved inside a sub-workspace before this rule receives nothing; delete it with the same `X-Workspace-Id` and create it on your main workspace with `workspaceIds`. Detaching the last workspace of an `attached` endpoint (`workspaceIds: []`) keeps it `attached`: it receives nothing.
 
 ### Examples
 
