@@ -24,7 +24,10 @@ module Repull
 
     attr_accessor :events
 
-    # The workspaces whose events this endpoint receives: your own workspace id and/or sub-workspace ids from `GET /v1/workspaces`. `null` = every workspace (your own and every sub-workspace).
+    # `all`: every workspace's events (your own and every sub-workspace's); `workspaceIds` is `null`. `attached`: only the workspaces in `workspaceIds`, which may be empty — the endpoint then receives nothing.
+    attr_accessor :workspace_scope
+
+    # With `workspaceScope: \"attached\"`, the workspaces whose events this endpoint receives: your own workspace id and/or sub-workspace ids from `GET /v1/workspaces`; `[]` = none (receives nothing). `null` with `workspaceScope: \"all\"` (every workspace).
     attr_accessor :workspace_ids
 
     attr_accessor :api_version
@@ -59,6 +62,7 @@ module Repull
         :'url' => :'url',
         :'description' => :'description',
         :'events' => :'events',
+        :'workspace_scope' => :'workspaceScope',
         :'workspace_ids' => :'workspaceIds',
         :'api_version' => :'apiVersion',
         :'status' => :'status',
@@ -92,6 +96,7 @@ module Repull
         :'url' => :'String',
         :'description' => :'String',
         :'events' => :'Array<WebhookEventType>',
+        :'workspace_scope' => :'String',
         :'workspace_ids' => :'Array<String>',
         :'api_version' => :'String',
         :'status' => :'String',
@@ -155,6 +160,10 @@ module Repull
         if (value = attributes[:'events']).is_a?(Array)
           self.events = value
         end
+      end
+
+      if attributes.key?(:'workspace_scope')
+        self.workspace_scope = attributes[:'workspace_scope']
       end
 
       if attributes.key?(:'workspace_ids')
@@ -236,6 +245,7 @@ module Repull
           url == o.url &&
           description == o.description &&
           events == o.events &&
+          workspace_scope == o.workspace_scope &&
           workspace_ids == o.workspace_ids &&
           api_version == o.api_version &&
           status == o.status &&
@@ -260,7 +270,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, url, description, events, workspace_ids, api_version, status, consecutive_failures, last_delivered_at, last_success_at, last_failure_at, last_delivery_status, disabled_at, created_at, updated_at, secret_masked, secret].hash
+      [id, url, description, events, workspace_scope, workspace_ids, api_version, status, consecutive_failures, last_delivered_at, last_success_at, last_failure_at, last_delivery_status, disabled_at, created_at, updated_at, secret_masked, secret].hash
     end
 
     # Builds the object from hash

@@ -21,10 +21,35 @@ module Repull
 
     attr_accessor :description
 
-    # Only receive events from these workspaces. Ids are the strings `GET /v1/workspaces` returns; your own workspace is your own workspace id (the dashboard shows it; an unknown id is answered with every valid one in `valid_values`). Omit it or send `null` to receive every workspace's events (your own and every sub-workspace's). Each id must be your own workspace or one of its sub-workspaces, otherwise `422 invalid_params` with `field: workspaceIds`; a deactivated sub-workspace is accepted and sends nothing until it is reactivated. Applies to account-level events too. Test events and pings are always sent. Set it with your own workspace's key, not with `X-Workspace-Id`.
+    # Which workspaces' events this endpoint receives. `all` (the default): every workspace — your own and every sub-workspace's. `attached`: only the workspaces in `workspaceIds`; an empty list (or no list) is allowed and the endpoint then receives nothing until you attach one — e.g. a production endpoint that must never get staging's events. Omit it and it is implied: a `workspaceIds` list means `attached`, `null` or no list means `all`. `all` together with a `workspaceIds` list (or `attached` with `null`) is refused with `422 workspace_scope_conflict`.
+    attr_accessor :workspace_scope
+
+    # The workspaces this endpoint receives events from when `workspaceScope` is `attached`. Ids are the strings `GET /v1/workspaces` returns; your own workspace is your own workspace id (the dashboard shows it; an unknown id is answered with every valid one in `valid_values`). A list without `workspaceScope` means `attached`; omit it or send `null` to receive every workspace's events. An empty list is accepted only with `\"workspaceScope\": \"attached\"` (the endpoint receives nothing until you attach a workspace). Each id must be your own workspace or one of its sub-workspaces, otherwise `422 invalid_params` with `field: workspaceIds`; a deactivated sub-workspace is accepted and sends nothing until it is reactivated. Applies to account-level events, test events and replays too; pings are always sent. Set it with your own workspace's key, not with `X-Workspace-Id`.
     attr_accessor :workspace_ids
 
     attr_accessor :api_version
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
@@ -32,6 +57,7 @@ module Repull
         :'url' => :'url',
         :'events' => :'events',
         :'description' => :'description',
+        :'workspace_scope' => :'workspaceScope',
         :'workspace_ids' => :'workspaceIds',
         :'api_version' => :'apiVersion'
       }
@@ -53,6 +79,7 @@ module Repull
         :'url' => :'String',
         :'events' => :'Array<WebhookEventType>',
         :'description' => :'String',
+        :'workspace_scope' => :'String',
         :'workspace_ids' => :'Array<String>',
         :'api_version' => :'String'
       }
@@ -100,6 +127,10 @@ module Repull
         self.description = attributes[:'description']
       end
 
+      if attributes.key?(:'workspace_scope')
+        self.workspace_scope = attributes[:'workspace_scope']
+      end
+
       if attributes.key?(:'workspace_ids')
         if (value = attributes[:'workspace_ids']).is_a?(Array)
           self.workspace_ids = value
@@ -124,10 +155,6 @@ module Repull
         invalid_properties.push('invalid value for "events", events cannot be nil.')
       end
 
-      if !@workspace_ids.nil? && @workspace_ids.length < 1
-        invalid_properties.push('invalid value for "workspace_ids", number of items must be greater than or equal to 1.')
-      end
-
       invalid_properties
     end
 
@@ -137,7 +164,8 @@ module Repull
       warn '[DEPRECATED] the `valid?` method is obsolete'
       return false if @url.nil?
       return false if @events.nil?
-      return false if !@workspace_ids.nil? && @workspace_ids.length < 1
+      workspace_scope_validator = EnumAttributeValidator.new('String', ["all", "attached"])
+      return false unless workspace_scope_validator.valid?(@workspace_scope)
       true
     end
 
@@ -161,14 +189,14 @@ module Repull
       @events = events
     end
 
-    # Custom attribute writer method with validation
-    # @param [Object] workspace_ids Value to be assigned
-    def workspace_ids=(workspace_ids)
-      if !workspace_ids.nil? && workspace_ids.length < 1
-        fail ArgumentError, 'invalid value for "workspace_ids", number of items must be greater than or equal to 1.'
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] workspace_scope Object to be assigned
+    def workspace_scope=(workspace_scope)
+      validator = EnumAttributeValidator.new('String', ["all", "attached"])
+      unless validator.valid?(workspace_scope)
+        fail ArgumentError, "invalid value for \"workspace_scope\", must be one of #{validator.allowable_values}."
       end
-
-      @workspace_ids = workspace_ids
+      @workspace_scope = workspace_scope
     end
 
     # Checks equality by comparing each attribute.
@@ -179,6 +207,7 @@ module Repull
           url == o.url &&
           events == o.events &&
           description == o.description &&
+          workspace_scope == o.workspace_scope &&
           workspace_ids == o.workspace_ids &&
           api_version == o.api_version
     end
@@ -192,7 +221,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [url, events, description, workspace_ids, api_version].hash
+      [url, events, description, workspace_scope, workspace_ids, api_version].hash
     end
 
     # Builds the object from hash
