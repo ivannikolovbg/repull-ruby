@@ -19,9 +19,11 @@ All URIs are relative to *https://api.repull.dev*
 | [**list_booking_property_rooms**](BookingComApi.md#list_booking_property_rooms) | **GET** /v1/channels/booking/properties/{id}/rooms | List Booking.com rooms + rate-plan ids for a listing |
 | [**list_booking_reservations**](BookingComApi.md#list_booking_reservations) | **GET** /v1/channels/booking/reservations | List Booking.com reservations |
 | [**list_booking_reviews**](BookingComApi.md#list_booking_reviews) | **GET** /v1/channels/booking/reviews | List Booking.com reviews |
+| [**list_booking_room_names**](BookingComApi.md#list_booking_room_names) | **GET** /v1/channels/booking/properties/{id}/rooms/{roomId}/names | List the names a Booking.com room can take |
 | [**list_booking_transactions**](BookingComApi.md#list_booking_transactions) | **GET** /v1/channels/booking/transactions | List Booking.com transactions (settlement ledger) |
 | [**list_booking_webhooks**](BookingComApi.md#list_booking_webhooks) | **GET** /v1/channels/booking/webhooks | List Booking.com webhook subscriptions |
 | [**map_booking_room**](BookingComApi.md#map_booking_room) | **POST** /v1/channels/booking/listings/map | Map a Booking.com room to a Repull listing |
+| [**rename_booking_room**](BookingComApi.md#rename_booking_room) | **PATCH** /v1/channels/booking/properties/{id}/rooms/{roomId} | Rename a Booking.com room |
 | [**reply_booking_review**](BookingComApi.md#reply_booking_review) | **POST** /v1/channels/booking/reviews | Reply to Booking.com review |
 | [**send_booking_message**](BookingComApi.md#send_booking_message) | **POST** /v1/channels/booking/messaging | Send Booking.com message |
 | [**update_booking_availability**](BookingComApi.md#update_booking_availability) | **PUT** /v1/channels/booking/availability | Update Booking.com rates/availability |
@@ -1103,6 +1105,83 @@ nil (empty response body)
 - **Accept**: application/json
 
 
+## list_booking_room_names
+
+> <BookingRoomNamesResponse> list_booking_room_names(id, room_id, opts)
+
+List the names a Booking.com room can take
+
+The names a Booking.com room can be given with `PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}`. Booking.com names rooms from a fixed list per unit type; this returns the names of the room's unit type that fit its bedroom count (a name with no bedroom count fits any room). `current` marks the room's own name; `inUse` marks names another room of the property already has, which Booking.com would refuse.  `unitTypes` lists the unit types a room can be given. Pass `?unitTypeId=` to list the names of another type, for a type change.  Refusals: `422 not_available_on_extranet` (property connected through the Extranet login), `422 invalid_unit_type`, `403 insufficient_access`, `403 listing_inactive`, `404 not_found` (no such room on the property).
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::BookingComApi.new
+id = 56 # Integer | Repull listing id — NOT a Booking.com hotel id.
+room_id = 'room_id_example' # String | Booking.com room id (`roomId` from `GET /v1/channels/booking/properties/{id}/rooms`).
+opts = {
+  unit_type_id: 56, # Integer | List the names of this unit type instead of the room's own (one of `unitTypes[].unitTypeId`).
+  hotel_id: 'hotel_id_example' # String | Booking.com hotel id, when the listing is published under more than one property. Omit it and the oldest mapping is used.
+}
+
+begin
+  # List the names a Booking.com room can take
+  result = api_instance.list_booking_room_names(id, room_id, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling BookingComApi->list_booking_room_names: #{e}"
+end
+```
+
+#### Using the list_booking_room_names_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<BookingRoomNamesResponse>, Integer, Hash)> list_booking_room_names_with_http_info(id, room_id, opts)
+
+```ruby
+begin
+  # List the names a Booking.com room can take
+  data, status_code, headers = api_instance.list_booking_room_names_with_http_info(id, room_id, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <BookingRoomNamesResponse>
+rescue Repull::ApiError => e
+  puts "Error when calling BookingComApi->list_booking_room_names_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Repull listing id — NOT a Booking.com hotel id. |  |
+| **room_id** | **String** | Booking.com room id (&#x60;roomId&#x60; from &#x60;GET /v1/channels/booking/properties/{id}/rooms&#x60;). |  |
+| **unit_type_id** | **Integer** | List the names of this unit type instead of the room&#39;s own (one of &#x60;unitTypes[].unitTypeId&#x60;). | [optional] |
+| **hotel_id** | **String** | Booking.com hotel id, when the listing is published under more than one property. Omit it and the oldest mapping is used. | [optional] |
+
+### Return type
+
+[**BookingRoomNamesResponse**](BookingRoomNamesResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
 ## list_booking_transactions
 
 > <ListBookingTransactions200Response> list_booking_transactions(opts)
@@ -1305,6 +1384,83 @@ end
 ### Return type
 
 [**MapBookingRoomResponse**](MapBookingRoomResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## rename_booking_room
+
+> <BookingRoomRenameResponse> rename_booking_room(id, room_id, booking_room_rename_request, opts)
+
+Rename a Booking.com room
+
+Give a Booking.com room a new name, and optionally a new unit type, without touching anything else. Only the name (and, for a type change, the type) is sent to Booking.com: never prices, availability or restrictions.  `id` is a **Repull listing id** (as on `GET /v1/channels/booking/properties/{id}/rooms`); `roomId` is the Booking.com `roomId` from that endpoint. Any room of the listing's property can be renamed.  Booking.com names rooms from a fixed list per unit type, not free text. Send `unitNameId`, or `name` with the exact text of a name. `GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names` lists the names the room can take. A name that states a bedroom count (\"Two-Bedroom Apartment\", \"Studio Apartment\" = none) must match the room's bedrooms on Booking.com.  To change the unit type too, send `unitTypeId` with a name of that type. Booking.com changes the type on the same room; the room's beds and sub-rooms stay as they are.  After the change the room is read back from Booking.com and the name it now holds is returned. Repull's stored copy of the room is updated, so `GET …/rooms` shows the new name. Sending the name the room already has changes nothing (`changed: false`).  Refusals: `409 room_name_taken` (another room of the property has this name), `422 invalid_unit_name` (not a name for this unit type or bedroom count; `valid_values` lists the right ones), `422 invalid_unit_type`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property's rooms), `403 listing_inactive`, `409 ambiguous_booking_mapping` (listing on several properties: pass `?hotel_id=`), `422 booking_rejected`.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::BookingComApi.new
+id = 56 # Integer | Repull listing id — NOT a Booking.com hotel id.
+room_id = 'room_id_example' # String | Booking.com room id (`roomId` from `GET /v1/channels/booking/properties/{id}/rooms`).
+booking_room_rename_request = Repull::BookingRoomRenameRequest.new # BookingRoomRenameRequest | 
+opts = {
+  hotel_id: 'hotel_id_example' # String | Booking.com hotel id, when the listing is published under more than one property. Without it such a listing is refused with `409 ambiguous_booking_mapping`.
+}
+
+begin
+  # Rename a Booking.com room
+  result = api_instance.rename_booking_room(id, room_id, booking_room_rename_request, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling BookingComApi->rename_booking_room: #{e}"
+end
+```
+
+#### Using the rename_booking_room_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<BookingRoomRenameResponse>, Integer, Hash)> rename_booking_room_with_http_info(id, room_id, booking_room_rename_request, opts)
+
+```ruby
+begin
+  # Rename a Booking.com room
+  data, status_code, headers = api_instance.rename_booking_room_with_http_info(id, room_id, booking_room_rename_request, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <BookingRoomRenameResponse>
+rescue Repull::ApiError => e
+  puts "Error when calling BookingComApi->rename_booking_room_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Repull listing id — NOT a Booking.com hotel id. |  |
+| **room_id** | **String** | Booking.com room id (&#x60;roomId&#x60; from &#x60;GET /v1/channels/booking/properties/{id}/rooms&#x60;). |  |
+| **booking_room_rename_request** | [**BookingRoomRenameRequest**](BookingRoomRenameRequest.md) |  |  |
+| **hotel_id** | **String** | Booking.com hotel id, when the listing is published under more than one property. Without it such a listing is refused with &#x60;409 ambiguous_booking_mapping&#x60;. | [optional] |
+
+### Return type
+
+[**BookingRoomRenameResponse**](BookingRoomRenameResponse.md)
 
 ### Authorization
 
