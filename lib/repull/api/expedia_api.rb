@@ -632,7 +632,7 @@ module Repull
     end
 
     # Create a rate plan
-    # A new rate plan on the room type: Partner Central makes the standalone plan and its linked package plan (10% package discount by default). Names may not contain \"_\".
+    # **Deprecated** — use `POST /v1/listings/{id}/rate-plans`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.  A new rate plan on the room type: Partner Central makes the standalone plan and its linked package plan (10% package discount by default). Names may not contain \"_\".
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param create_expedia_listing_rate_plan_request [CreateExpediaListingRatePlanRequest] 
     # @param [Hash] opts the optional parameters
@@ -644,7 +644,7 @@ module Repull
     end
 
     # Create a rate plan
-    # A new rate plan on the room type: Partner Central makes the standalone plan and its linked package plan (10% package discount by default). Names may not contain \&quot;_\&quot;.
+    # **Deprecated** — use &#x60;POST /v1/listings/{id}/rate-plans&#x60;, which does the same for every channel. This endpoint keeps working; every response carries &#x60;Deprecation: true&#x60; and a &#x60;Link&#x60; to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.  A new rate plan on the room type: Partner Central makes the standalone plan and its linked package plan (10% package discount by default). Names may not contain \&quot;_\&quot;.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param create_expedia_listing_rate_plan_request [CreateExpediaListingRatePlanRequest] 
     # @param [Hash] opts the optional parameters
@@ -1266,7 +1266,7 @@ module Repull
     end
 
     # Get the listing's Expedia availability
-    # The listing's nights as they are sold on Expedia. Expedia sells a room type, not a listing: each night its units are the mapped listings that are free, its rate the rate-source listing's price (or the lowest free unit's). So this listing's calendar is its Expedia inventory. `coverage.missingDates` lists nights with no calendar row; a `warning` says when sync is off for the property.
+    # **Deprecated** — use `GET /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.  The listing's nights as they are sold on Expedia. Expedia sells a room type, not a listing: each night its units are the mapped listings that are free, its rate the rate-source listing's price (or the lowest free unit's). So this listing's calendar is its Expedia inventory. `coverage.missingDates` lists nights with no calendar row; a `warning` says when sync is off for the property.
     # @param id [Integer] Repull listing id (mapped as a unit of an Expedia room type).
     # @param [Hash] opts the optional parameters
     # @option opts [Date] :start_date First night (default today).
@@ -1278,7 +1278,7 @@ module Repull
     end
 
     # Get the listing&#39;s Expedia availability
-    # The listing&#39;s nights as they are sold on Expedia. Expedia sells a room type, not a listing: each night its units are the mapped listings that are free, its rate the rate-source listing&#39;s price (or the lowest free unit&#39;s). So this listing&#39;s calendar is its Expedia inventory. &#x60;coverage.missingDates&#x60; lists nights with no calendar row; a &#x60;warning&#x60; says when sync is off for the property.
+    # **Deprecated** — use &#x60;GET /v1/availability/{id}&#x60;, which does the same for every channel. This endpoint keeps working; every response carries &#x60;Deprecation: true&#x60; and a &#x60;Link&#x60; to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.  The listing&#39;s nights as they are sold on Expedia. Expedia sells a room type, not a listing: each night its units are the mapped listings that are free, its rate the rate-source listing&#39;s price (or the lowest free unit&#39;s). So this listing&#39;s calendar is its Expedia inventory. &#x60;coverage.missingDates&#x60; lists nights with no calendar row; a &#x60;warning&#x60; says when sync is off for the property.
     # @param id [Integer] Repull listing id (mapped as a unit of an Expedia room type).
     # @param [Hash] opts the optional parameters
     # @option opts [Date] :start_date First night (default today).
@@ -2460,7 +2460,7 @@ module Repull
     end
 
     # Read a rate plan
-    # The plan's settings: cancellation policy, occupancy, restrictions, value-adds.
+    # **Deprecated** — use `GET /v1/listings/{id}/rate-plans/expedia:{ratePlanId}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.  The plan's settings: cancellation policy, occupancy, restrictions, value-adds.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param rate_plan_id [String] Expedia rate plan id (GET …/rates).
     # @param [Hash] opts the optional parameters
@@ -2472,7 +2472,7 @@ module Repull
     end
 
     # Read a rate plan
-    # The plan&#39;s settings: cancellation policy, occupancy, restrictions, value-adds.
+    # **Deprecated** — use &#x60;GET /v1/listings/{id}/rate-plans/expedia:{ratePlanId}&#x60;, which does the same for every channel. This endpoint keeps working; every response carries &#x60;Deprecation: true&#x60; and a &#x60;Link&#x60; to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.  The plan&#39;s settings: cancellation policy, occupancy, restrictions, value-adds.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param rate_plan_id [String] Expedia rate plan id (GET …/rates).
     # @param [Hash] opts the optional parameters
@@ -2933,7 +2933,7 @@ module Repull
     end
 
     # List the rate plans
-    # The rate plans of this listing's room type (`?withForms=true`: each plan's settings).
+    # **Deprecated** — use `GET /v1/listings/{id}/rate-plans?channel=expedia`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.  The rate plans of this listing's room type (`?withForms=true`: each plan's settings).
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :with_forms 
@@ -2945,7 +2945,7 @@ module Repull
     end
 
     # List the rate plans
-    # The rate plans of this listing&#39;s room type (&#x60;?withForms&#x3D;true&#x60;: each plan&#39;s settings).
+    # **Deprecated** — use &#x60;GET /v1/listings/{id}/rate-plans?channel&#x3D;expedia&#x60;, which does the same for every channel. This endpoint keeps working; every response carries &#x60;Deprecation: true&#x60; and a &#x60;Link&#x60; to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.  The rate plans of this listing&#39;s room type (&#x60;?withForms&#x3D;true&#x60;: each plan&#39;s settings).
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :with_forms 
@@ -3792,7 +3792,7 @@ module Repull
     end
 
     # Activate or deactivate a rate plan
-    # `active: false` deactivates, `true` reactivates. A linked package plan follows its parent.
+    # **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId} with `active``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.  `active: false` deactivates, `true` reactivates. A linked package plan follows its parent.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param rate_plan_id [String] Expedia rate plan id (GET …/rates).
     # @param set_expedia_listing_rate_plan_status_request [SetExpediaListingRatePlanStatusRequest] 
@@ -3805,7 +3805,7 @@ module Repull
     end
 
     # Activate or deactivate a rate plan
-    # &#x60;active: false&#x60; deactivates, &#x60;true&#x60; reactivates. A linked package plan follows its parent.
+    # **Deprecated** — use &#x60;PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId} with &#x60;active&#x60;&#x60;, which does the same for every channel. This endpoint keeps working; every response carries &#x60;Deprecation: true&#x60; and a &#x60;Link&#x60; to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.  &#x60;active: false&#x60; deactivates, &#x60;true&#x60; reactivates. A linked package plan follows its parent.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param rate_plan_id [String] Expedia rate plan id (GET …/rates).
     # @param set_expedia_listing_rate_plan_status_request [SetExpediaListingRatePlanStatusRequest] 
@@ -4262,7 +4262,7 @@ module Repull
     end
 
     # Set the listing's Expedia availability
-    # Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
+    # **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.  Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
     # @param id [Integer] Repull listing id (mapped as a unit of an Expedia room type).
     # @param update_expedia_listing_availability_request [UpdateExpediaListingAvailabilityRequest] 
     # @param [Hash] opts the optional parameters
@@ -4273,7 +4273,7 @@ module Repull
     end
 
     # Set the listing&#39;s Expedia availability
-    # Writes the listing&#39;s calendar for &#x60;dates&#x60; (the same writer as &#x60;PUT /v1/availability/{propertyId}&#x60;) and marks its Expedia room type&#39;s nights for the next rates &amp; availability push, which recomputes the room type from all its units. The calendar is the listing&#39;s own: every channel the listing is on gets the change. The &#x60;expedia&#x60; entry in &#x60;synced.channels&#x60; is &#x60;queued&#x60;.
+    # **Deprecated** — use &#x60;PUT /v1/availability/{id}&#x60;, which does the same for every channel. This endpoint keeps working; every response carries &#x60;Deprecation: true&#x60; and a &#x60;Link&#x60; to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.  Writes the listing&#39;s calendar for &#x60;dates&#x60; (the same writer as &#x60;PUT /v1/availability/{propertyId}&#x60;) and marks its Expedia room type&#39;s nights for the next rates &amp; availability push, which recomputes the room type from all its units. The calendar is the listing&#39;s own: every channel the listing is on gets the change. The &#x60;expedia&#x60; entry in &#x60;synced.channels&#x60; is &#x60;queued&#x60;.
     # @param id [Integer] Repull listing id (mapped as a unit of an Expedia room type).
     # @param update_expedia_listing_availability_request [UpdateExpediaListingAvailabilityRequest] 
     # @param [Hash] opts the optional parameters
@@ -5166,7 +5166,7 @@ module Repull
     end
 
     # Update a rate plan
-    # Keys left out keep their value; null clears a restriction. The read-back and any field Partner Central did not take (`mismatches`) are returned.
+    # **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.  Keys left out keep their value; null clears a restriction. The read-back and any field Partner Central did not take (`mismatches`) are returned.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param rate_plan_id [String] Expedia rate plan id (GET …/rates).
     # @param update_expedia_listing_rate_plan_request [UpdateExpediaListingRatePlanRequest] 
@@ -5179,7 +5179,7 @@ module Repull
     end
 
     # Update a rate plan
-    # Keys left out keep their value; null clears a restriction. The read-back and any field Partner Central did not take (&#x60;mismatches&#x60;) are returned.
+    # **Deprecated** — use &#x60;PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId}&#x60;, which does the same for every channel. This endpoint keeps working; every response carries &#x60;Deprecation: true&#x60; and a &#x60;Link&#x60; to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.  Keys left out keep their value; null clears a restriction. The read-back and any field Partner Central did not take (&#x60;mismatches&#x60;) are returned.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param rate_plan_id [String] Expedia rate plan id (GET …/rates).
     # @param update_expedia_listing_rate_plan_request [UpdateExpediaListingRatePlanRequest] 

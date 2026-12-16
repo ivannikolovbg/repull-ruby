@@ -9,6 +9,9 @@
 | **price** | **Float** | Nightly price for this date in the property currency. Falls back to the property&#39;s default nightly price when the calendar row itself carries no price. |  |
 | **min_nights** | **Integer** | Minimum-stay requirement for a stay starting on this date. Falls back to the listing-level default min-nights when the calendar row carries none. |  |
 | **available_units** | **Integer** | Units still sellable that night. 1 or 0 for a single home. For a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing, a Booking.com or Airbnb multi-unit listing) the units left, e.g. 3 of 5 — see &#x60;GET /v1/listings/{id}/units&#x60;. &#x60;available&#x60; is false whenever this is 0. |  |
+| **max_nights** | **Integer** | Longest stay allowed starting on this date; null when none is set. | [optional] |
+| **closed_to_arrival** | **Boolean** | No arrival on this date. | [optional] |
+| **closed_to_departure** | **Boolean** | No departure on this date. | [optional] |
 | **units** | [**Array&lt;PropertyAvailabilityUnit&gt;**](PropertyAvailabilityUnit.md) | Only on a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing): each active unit and whether it is free that night. A unit is taken when a stay is on it, a room block covers it, or (for a unit that is a listing of its own) its own calendar is closed. Ids are the listing&#39;s &#x60;units[].id&#x60; and a reservation&#39;s &#x60;unit.id&#x60;. | [optional] |
 
 ## Example
@@ -22,6 +25,9 @@ instance = Repull::PropertyAvailabilityDay.new(
   price: 245,
   min_nights: 2,
   available_units: 1,
+  max_nights: 30,
+  closed_to_arrival: false,
+  closed_to_departure: false,
   units: [{&quot;id&quot;:&quot;unit_a&quot;,&quot;available&quot;:true},{&quot;id&quot;:&quot;unit_b&quot;,&quot;available&quot;:false}]
 )
 ```
