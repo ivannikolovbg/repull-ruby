@@ -2,6 +2,13 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.98 — 2026-12-17
+
+- `GET /v1/billing` and `GET /v1/usage/tier`: `billingUnit` (`listing` or `room`) and `billable` (`unit`, `quantity`, `listings`, `rooms`); `GET /v1/billing?include=listings` adds `billable.byListing`.
+- New: `GET /v1/listings/{id}/calendar-settings`
+- New: `PATCH /v1/listings/{id}/calendar-settings`
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.97 — 2026-12-16
 
 - Find reservations by confirmation code: `list_reservations(confirmation_code: ...)` (exact match on the channel's code). `confirmation_code2` (`confirmationCode`), `start_date` and `end_date` are accepted as deprecated aliases.
