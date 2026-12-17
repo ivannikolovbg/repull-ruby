@@ -27,6 +27,33 @@ module Repull
 
     attr_accessor :resets_at
 
+    # What the plan counts: `listing` (each billable listing counts 1, the default) or `room` (for hotels that list room types as listings: each billable listing counts its rooms, at least 1). A sub-workspace follows the plan of the workspace that opened it. `null` if it could not be read.
+    attr_accessor :billing_unit
+
+    attr_accessor :billable
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -35,7 +62,9 @@ module Repull
         :'used' => :'used',
         :'remaining' => :'remaining',
         :'daily_resets_at' => :'dailyResetsAt',
-        :'resets_at' => :'resetsAt'
+        :'resets_at' => :'resetsAt',
+        :'billing_unit' => :'billingUnit',
+        :'billable' => :'billable'
       }
     end
 
@@ -57,13 +86,17 @@ module Repull
         :'used' => :'GetUsageTier200ResponseUsed',
         :'remaining' => :'GetUsageTier200ResponseRemaining',
         :'daily_resets_at' => :'Time',
-        :'resets_at' => :'Time'
+        :'resets_at' => :'Time',
+        :'billing_unit' => :'String',
+        :'billable' => :'GetUsageTier200ResponseBillable'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'billing_unit',
+        :'billable'
       ])
     end
 
@@ -106,6 +139,14 @@ module Repull
       if attributes.key?(:'resets_at')
         self.resets_at = attributes[:'resets_at']
       end
+
+      if attributes.key?(:'billing_unit')
+        self.billing_unit = attributes[:'billing_unit']
+      end
+
+      if attributes.key?(:'billable')
+        self.billable = attributes[:'billable']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -120,7 +161,19 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      billing_unit_validator = EnumAttributeValidator.new('String', ["listing", "room"])
+      return false unless billing_unit_validator.valid?(@billing_unit)
       true
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] billing_unit Object to be assigned
+    def billing_unit=(billing_unit)
+      validator = EnumAttributeValidator.new('String', ["listing", "room"])
+      unless validator.valid?(billing_unit)
+        fail ArgumentError, "invalid value for \"billing_unit\", must be one of #{validator.allowable_values}."
+      end
+      @billing_unit = billing_unit
     end
 
     # Checks equality by comparing each attribute.
@@ -133,7 +186,9 @@ module Repull
           used == o.used &&
           remaining == o.remaining &&
           daily_resets_at == o.daily_resets_at &&
-          resets_at == o.resets_at
+          resets_at == o.resets_at &&
+          billing_unit == o.billing_unit &&
+          billable == o.billable
     end
 
     # @see the `==` method
@@ -145,7 +200,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [tier, limits, used, remaining, daily_resets_at, resets_at].hash
+      [tier, limits, used, remaining, daily_resets_at, resets_at, billing_unit, billable].hash
     end
 
     # Builds the object from hash

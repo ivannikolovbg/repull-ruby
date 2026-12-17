@@ -5,6 +5,8 @@
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **account** | [**RecordAccount**](RecordAccount.md) | The connected account this reservation belongs to. On the list and on &#x60;GET /v1/reservations/{id}&#x60;, resolved the same way for every platform. Null when it cannot be resolved. | [optional] |
+| **channel_data** | **Object** | Only with &#x60;?include&#x3D;channel_data&#x60;. The booking as its channel describes it, from the same read as the channel&#39;s own endpoint: Airbnb — &#x60;GET /v1/channels/airbnb/reservations/{code}&#x60; (on the list: a row of &#x60;GET /v1/channels/airbnb/reservations&#x60;); Booking.com — the reservation as Booking.com returns it (detail only, read live); tiket.com — the rows of &#x60;GET /v1/channels/tiket/reservations&#x60;; Vrbo / Expedia — their live view (detail only). &#x60;null&#x60; for a direct booking, a stay that came through a PMS, or (on the list) a channel read live. | [optional] |
+| **channel_data_error** | [**ReservationChannelDataError**](ReservationChannelDataError.md) |  | [optional] |
 | **id** | **String** | Internal Repull reservation ID |  |
 | **listing_id** | **String** | Internal Repull listing ID this reservation is on. |  |
 | **listing_name** | **String** | Name of the listing this reservation is on, so a report or message can name it without a second lookup. | [optional] |
@@ -53,6 +55,8 @@ require 'repull'
 
 instance = Repull::Reservation.new(
   account: null,
+  channel_data: null,
+  channel_data_error: null,
   id: null,
   listing_id: null,
   listing_name: Lakeside Cabin,

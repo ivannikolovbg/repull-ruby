@@ -437,6 +437,69 @@ module Repull
       return data, status_code, headers
     end
 
+    # Get a listing's calendar settings
+    # The rules every date of the listing follows unless the date sets its own: default minimum and maximum stay, advance notice, booking window, preparation time, the weekdays a stay may start or end on, and minimum stay by weekday. These are Airbnb's per-listing rules, read from Repull's stored copy (refreshed by the Airbnb sync and by every `PATCH`). Replaces `GET /v1/channels/airbnb/listings/{id}/availability` without dates (`rules`).  A listing that is not on Airbnb returns `422 channel_not_supported`. Returns `403 listing_inactive` when the listing is inactive.
+    # @param id [Integer] Repull listing id.
+    # @param [Hash] opts the optional parameters
+    # @return [GetListingCalendarSettings200Response]
+    def get_listing_calendar_settings(id, opts = {})
+      data, _status_code, _headers = get_listing_calendar_settings_with_http_info(id, opts)
+      data
+    end
+
+    # Get a listing&#39;s calendar settings
+    # The rules every date of the listing follows unless the date sets its own: default minimum and maximum stay, advance notice, booking window, preparation time, the weekdays a stay may start or end on, and minimum stay by weekday. These are Airbnb&#39;s per-listing rules, read from Repull&#39;s stored copy (refreshed by the Airbnb sync and by every &#x60;PATCH&#x60;). Replaces &#x60;GET /v1/channels/airbnb/listings/{id}/availability&#x60; without dates (&#x60;rules&#x60;).  A listing that is not on Airbnb returns &#x60;422 channel_not_supported&#x60;. Returns &#x60;403 listing_inactive&#x60; when the listing is inactive.
+    # @param id [Integer] Repull listing id.
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(GetListingCalendarSettings200Response, Integer, Hash)>] GetListingCalendarSettings200Response data, response status code and response headers
+    def get_listing_calendar_settings_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: ListingsApi.get_listing_calendar_settings ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling ListingsApi.get_listing_calendar_settings"
+      end
+      # resource path
+      local_var_path = '/v1/listings/{id}/calendar-settings'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetListingCalendarSettings200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"ListingsApi.get_listing_calendar_settings",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: ListingsApi#get_listing_calendar_settings\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Calendar sync status per channel
     # Is this listing's calendar — prices, minimum stays, availability — actually on every channel it is connected to, and if not, which nights and why. One shape for every channel.  Every push records each night's outcome per channel; a night the channel does not show as sent is listed in `problems` with the channel's own reason (a price the channel still shows differently, a block it refused, a unit that is not live, a night held by a booking or an imported calendar). A later successful push clears it.  **VRBO** pushes run through a paced queue — VRBO accepts about 90 calendar writes a minute per account, and only what differs on VRBO is sent — so the `vrbo` entry adds `queue`: whether a push is waiting or running now, and what the last one did (prices and minimum stays changed, blocks, calls, nights still differing).  Future nights only. `problems` lists up to 100 nights per channel; `nightsWithProblems` is always the full count.  Returns `403 listing_inactive` for an inactive listing.
     # @param id [Integer] Repull listing id.
@@ -1931,6 +1994,80 @@ module Repull
       data, status_code, headers = @api_client.call_api(:PATCH, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: ListingsApi#update_listing_active\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Update a listing's calendar settings
+    # Changes the listing's calendar settings on Airbnb. Airbnb replaces the whole rules document on every change, so what you send is merged onto what Airbnb holds now — sending only `defaultMinNights` leaves the booking window, advance notice and the rest as they are. The answer is the settings Airbnb holds after the change, read back from Airbnb. Replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: \"rules\"`.  A listing that is not on Airbnb returns `422 channel_not_supported`; a listing Airbnb does not let Repull write (API sync not switched on for it) returns `403 listing_not_api_connected`. Airbnb's refusals come back with Airbnb's reason.
+    # @param id [Integer] Repull listing id.
+    # @param update_listing_calendar_settings_request [UpdateListingCalendarSettingsRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [GetListingCalendarSettings200Response]
+    def update_listing_calendar_settings(id, update_listing_calendar_settings_request, opts = {})
+      data, _status_code, _headers = update_listing_calendar_settings_with_http_info(id, update_listing_calendar_settings_request, opts)
+      data
+    end
+
+    # Update a listing&#39;s calendar settings
+    # Changes the listing&#39;s calendar settings on Airbnb. Airbnb replaces the whole rules document on every change, so what you send is merged onto what Airbnb holds now — sending only &#x60;defaultMinNights&#x60; leaves the booking window, advance notice and the rest as they are. The answer is the settings Airbnb holds after the change, read back from Airbnb. Replaces &#x60;PUT /v1/channels/airbnb/listings/{id}/availability&#x60; with &#x60;type: \&quot;rules\&quot;&#x60;.  A listing that is not on Airbnb returns &#x60;422 channel_not_supported&#x60;; a listing Airbnb does not let Repull write (API sync not switched on for it) returns &#x60;403 listing_not_api_connected&#x60;. Airbnb&#39;s refusals come back with Airbnb&#39;s reason.
+    # @param id [Integer] Repull listing id.
+    # @param update_listing_calendar_settings_request [UpdateListingCalendarSettingsRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(GetListingCalendarSettings200Response, Integer, Hash)>] GetListingCalendarSettings200Response data, response status code and response headers
+    def update_listing_calendar_settings_with_http_info(id, update_listing_calendar_settings_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: ListingsApi.update_listing_calendar_settings ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling ListingsApi.update_listing_calendar_settings"
+      end
+      # verify the required parameter 'update_listing_calendar_settings_request' is set
+      if @api_client.config.client_side_validation && update_listing_calendar_settings_request.nil?
+        fail ArgumentError, "Missing the required parameter 'update_listing_calendar_settings_request' when calling ListingsApi.update_listing_calendar_settings"
+      end
+      # resource path
+      local_var_path = '/v1/listings/{id}/calendar-settings'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(update_listing_calendar_settings_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetListingCalendarSettings200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"ListingsApi.update_listing_calendar_settings",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PATCH, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: ListingsApi#update_listing_calendar_settings\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

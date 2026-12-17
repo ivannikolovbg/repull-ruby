@@ -84,8 +84,9 @@ module Repull
     end
 
     # Get plan and usage
-    # The workspace's plan, its request limits, usage this period, and where the owner manages the plan. Same numbers as `GET /v1/usage/tier`.
+    # The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. Add `?include=listings` to see each billable listing and its rooms. Same numbers as `GET /v1/usage/tier`.
     # @param [Hash] opts the optional parameters
+    # @option opts [String] :include &#x60;listings&#x60; adds &#x60;billable.byListing&#x60;: each billable listing and the rooms it counts for.
     # @return [GetBilling200Response]
     def get_billing(opts = {})
       data, _status_code, _headers = get_billing_with_http_info(opts)
@@ -93,18 +94,24 @@ module Repull
     end
 
     # Get plan and usage
-    # The workspace&#39;s plan, its request limits, usage this period, and where the owner manages the plan. Same numbers as &#x60;GET /v1/usage/tier&#x60;.
+    # The workspace&#39;s plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: &#x60;billingUnit&#x60; says whether the workspace is billed per listing or per room, and &#x60;billable&#x60; gives the count in that unit. Add &#x60;?include&#x3D;listings&#x60; to see each billable listing and its rooms. Same numbers as &#x60;GET /v1/usage/tier&#x60;.
     # @param [Hash] opts the optional parameters
+    # @option opts [String] :include &#x60;listings&#x60; adds &#x60;billable.byListing&#x60;: each billable listing and the rooms it counts for.
     # @return [Array<(GetBilling200Response, Integer, Hash)>] GetBilling200Response data, response status code and response headers
     def get_billing_with_http_info(opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: BillingApi.get_billing ...'
+      end
+      allowable_values = ["listings"]
+      if @api_client.config.client_side_validation && opts[:'include'] && !allowable_values.include?(opts[:'include'])
+        fail ArgumentError, "invalid value for \"include\", must be one of #{allowable_values}"
       end
       # resource path
       local_var_path = '/v1/billing'
 
       # query parameters
       query_params = opts[:query_params] || {}
+      query_params[:'include'] = opts[:'include'] if !opts[:'include'].nil?
 
       # header parameters
       header_params = opts[:header_params] || {}
@@ -310,7 +317,7 @@ module Repull
     end
 
     # Get tier and quota
-    # Lightweight current-tier snapshot for status badges and quota meters — plan limits (daily requests, monthly requests, daily AI requests, dynamic-pricing listings), the amount used, the amount remaining, and the next reset. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). Exceeding the daily cap returns 429 `daily_limit_exceeded`; exceeding the monthly one returns 429 `rate_limit_exceeded`. `null` limits mean unlimited on that dimension.
+    # Lightweight current-tier snapshot for status badges and quota meters — plan limits (daily requests, monthly requests, daily AI requests, dynamic-pricing listings), the amount used, the amount remaining, and the next reset. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). Exceeding the daily cap returns 429 `daily_limit_exceeded`; exceeding the monthly one returns 429 `rate_limit_exceeded`. `null` limits mean unlimited on that dimension. `billingUnit` and `billable` say whether the workspace is billed per listing or per room and the count in that unit (as on `GET /v1/billing`).
     # @param [Hash] opts the optional parameters
     # @return [GetUsageTier200Response]
     def get_usage_tier(opts = {})
@@ -319,7 +326,7 @@ module Repull
     end
 
     # Get tier and quota
-    # Lightweight current-tier snapshot for status badges and quota meters — plan limits (daily requests, monthly requests, daily AI requests, dynamic-pricing listings), the amount used, the amount remaining, and the next reset. Two request quotas are reported and they reset at different times: &#x60;dailyRequests&#x60; is the daily circuit breaker that stops runaway client loops (resets at &#x60;dailyResetsAt&#x60;, the next UTC midnight) and &#x60;monthlyRequests&#x60; is the billing quota (resets at &#x60;resetsAt&#x60;). Exceeding the daily cap returns 429 &#x60;daily_limit_exceeded&#x60;; exceeding the monthly one returns 429 &#x60;rate_limit_exceeded&#x60;. &#x60;null&#x60; limits mean unlimited on that dimension.
+    # Lightweight current-tier snapshot for status badges and quota meters — plan limits (daily requests, monthly requests, daily AI requests, dynamic-pricing listings), the amount used, the amount remaining, and the next reset. Two request quotas are reported and they reset at different times: &#x60;dailyRequests&#x60; is the daily circuit breaker that stops runaway client loops (resets at &#x60;dailyResetsAt&#x60;, the next UTC midnight) and &#x60;monthlyRequests&#x60; is the billing quota (resets at &#x60;resetsAt&#x60;). Exceeding the daily cap returns 429 &#x60;daily_limit_exceeded&#x60;; exceeding the monthly one returns 429 &#x60;rate_limit_exceeded&#x60;. &#x60;null&#x60; limits mean unlimited on that dimension. &#x60;billingUnit&#x60; and &#x60;billable&#x60; say whether the workspace is billed per listing or per room and the count in that unit (as on &#x60;GET /v1/billing&#x60;).
     # @param [Hash] opts the optional parameters
     # @return [Array<(GetUsageTier200Response, Integer, Hash)>] GetUsageTier200Response data, response status code and response headers
     def get_usage_tier_with_http_info(opts = {})

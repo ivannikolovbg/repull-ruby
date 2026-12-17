@@ -40,6 +40,12 @@ module Repull
     # No departure on this date.
     attr_accessor :closed_to_departure
 
+    # Why the night is or isn't bookable: `available`, `booked` (a reservation holds it) or `blocked` (closed by the host or a rule). Null when not stored.
+    attr_accessor :availability_type
+
+    # The host's note on the night (Airbnb calendar notes). Null when none.
+    attr_accessor :notes
+
     # Only on a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing): each active unit and whether it is free that night. A unit is taken when a stay is on it, a room block covers it, or (for a unit that is a listing of its own) its own calendar is closed. Ids are the listing's `units[].id` and a reservation's `unit.id`.
     attr_accessor :units
 
@@ -54,6 +60,8 @@ module Repull
         :'max_nights' => :'maxNights',
         :'closed_to_arrival' => :'closedToArrival',
         :'closed_to_departure' => :'closedToDeparture',
+        :'availability_type' => :'availabilityType',
+        :'notes' => :'notes',
         :'units' => :'units'
       }
     end
@@ -79,6 +87,8 @@ module Repull
         :'max_nights' => :'Integer',
         :'closed_to_arrival' => :'Boolean',
         :'closed_to_departure' => :'Boolean',
+        :'availability_type' => :'String',
+        :'notes' => :'String',
         :'units' => :'Array<PropertyAvailabilityUnit>'
       }
     end
@@ -87,6 +97,8 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'max_nights',
+        :'availability_type',
+        :'notes',
       ])
     end
 
@@ -146,6 +158,14 @@ module Repull
 
       if attributes.key?(:'closed_to_departure')
         self.closed_to_departure = attributes[:'closed_to_departure']
+      end
+
+      if attributes.key?(:'availability_type')
+        self.availability_type = attributes[:'availability_type']
+      end
+
+      if attributes.key?(:'notes')
+        self.notes = attributes[:'notes']
       end
 
       if attributes.key?(:'units')
@@ -267,6 +287,8 @@ module Repull
           max_nights == o.max_nights &&
           closed_to_arrival == o.closed_to_arrival &&
           closed_to_departure == o.closed_to_departure &&
+          availability_type == o.availability_type &&
+          notes == o.notes &&
           units == o.units
     end
 
@@ -279,7 +301,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [date, available, price, min_nights, available_units, max_nights, closed_to_arrival, closed_to_departure, units].hash
+      [date, available, price, min_nights, available_units, max_nights, closed_to_arrival, closed_to_departure, availability_type, notes, units].hash
     end
 
     # Builds the object from hash

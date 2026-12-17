@@ -10,6 +10,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**delete_listing_photo**](ListingsApi.md#delete_listing_photo) | **DELETE** /v1/listings/{id}/photos | Delete a stored listing photo |
 | [**generate_listing_content**](ListingsApi.md#generate_listing_content) | **POST** /v1/listings/{id}/generate-content | AI-generate listing content |
 | [**get_listing**](ListingsApi.md#get_listing) | **GET** /v1/listings/{id} | Get a listing |
+| [**get_listing_calendar_settings**](ListingsApi.md#get_listing_calendar_settings) | **GET** /v1/listings/{id}/calendar-settings | Get a listing&#39;s calendar settings |
 | [**get_listing_calendar_sync**](ListingsApi.md#get_listing_calendar_sync) | **GET** /v1/listings/{id}/calendar-sync | Calendar sync status per channel |
 | [**get_listing_ical**](ListingsApi.md#get_listing_ical) | **GET** /v1/listings/{id}/ical | Repull iCal backup feed |
 | [**get_listing_markups**](ListingsApi.md#get_listing_markups) | **GET** /v1/listings/{id}/markups | Get a listing&#39;s channel markups |
@@ -31,6 +32,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**take_listing_offline**](ListingsApi.md#take_listing_offline) | **POST** /v1/listings/{id}/offline | Take a listing off the market |
 | [**take_listing_online**](ListingsApi.md#take_listing_online) | **POST** /v1/listings/{id}/online | Put a listing back on the market |
 | [**update_listing_active**](ListingsApi.md#update_listing_active) | **PATCH** /v1/listings/{id} | Deactivate or reactivate a listing, or set its units (Airbnb multi-unit) |
+| [**update_listing_calendar_settings**](ListingsApi.md#update_listing_calendar_settings) | **PATCH** /v1/listings/{id}/calendar-settings | Update a listing&#39;s calendar settings |
 | [**update_listing_content**](ListingsApi.md#update_listing_content) | **PUT** /v1/listings/{id}/content | Update canonical listing content |
 
 
@@ -451,6 +453,75 @@ end
 ### Return type
 
 [**Listing**](Listing.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_listing_calendar_settings
+
+> <GetListingCalendarSettings200Response> get_listing_calendar_settings(id)
+
+Get a listing's calendar settings
+
+The rules every date of the listing follows unless the date sets its own: default minimum and maximum stay, advance notice, booking window, preparation time, the weekdays a stay may start or end on, and minimum stay by weekday. These are Airbnb's per-listing rules, read from Repull's stored copy (refreshed by the Airbnb sync and by every `PATCH`). Replaces `GET /v1/channels/airbnb/listings/{id}/availability` without dates (`rules`).  A listing that is not on Airbnb returns `422 channel_not_supported`. Returns `403 listing_inactive` when the listing is inactive.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ListingsApi.new
+id = 56 # Integer | Repull listing id.
+
+begin
+  # Get a listing's calendar settings
+  result = api_instance.get_listing_calendar_settings(id)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->get_listing_calendar_settings: #{e}"
+end
+```
+
+#### Using the get_listing_calendar_settings_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<GetListingCalendarSettings200Response>, Integer, Hash)> get_listing_calendar_settings_with_http_info(id)
+
+```ruby
+begin
+  # Get a listing's calendar settings
+  data, status_code, headers = api_instance.get_listing_calendar_settings_with_http_info(id)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <GetListingCalendarSettings200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->get_listing_calendar_settings_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Repull listing id. |  |
+
+### Return type
+
+[**GetListingCalendarSettings200Response**](GetListingCalendarSettings200Response.md)
 
 ### Authorization
 
@@ -1975,6 +2046,77 @@ end
 ### Return type
 
 [**ListingActiveResponse**](ListingActiveResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## update_listing_calendar_settings
+
+> <GetListingCalendarSettings200Response> update_listing_calendar_settings(id, update_listing_calendar_settings_request)
+
+Update a listing's calendar settings
+
+Changes the listing's calendar settings on Airbnb. Airbnb replaces the whole rules document on every change, so what you send is merged onto what Airbnb holds now — sending only `defaultMinNights` leaves the booking window, advance notice and the rest as they are. The answer is the settings Airbnb holds after the change, read back from Airbnb. Replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: \"rules\"`.  A listing that is not on Airbnb returns `422 channel_not_supported`; a listing Airbnb does not let Repull write (API sync not switched on for it) returns `403 listing_not_api_connected`. Airbnb's refusals come back with Airbnb's reason.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ListingsApi.new
+id = 56 # Integer | Repull listing id.
+update_listing_calendar_settings_request = Repull::UpdateListingCalendarSettingsRequest.new # UpdateListingCalendarSettingsRequest | 
+
+begin
+  # Update a listing's calendar settings
+  result = api_instance.update_listing_calendar_settings(id, update_listing_calendar_settings_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->update_listing_calendar_settings: #{e}"
+end
+```
+
+#### Using the update_listing_calendar_settings_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<GetListingCalendarSettings200Response>, Integer, Hash)> update_listing_calendar_settings_with_http_info(id, update_listing_calendar_settings_request)
+
+```ruby
+begin
+  # Update a listing's calendar settings
+  data, status_code, headers = api_instance.update_listing_calendar_settings_with_http_info(id, update_listing_calendar_settings_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <GetListingCalendarSettings200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->update_listing_calendar_settings_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Repull listing id. |  |
+| **update_listing_calendar_settings_request** | [**UpdateListingCalendarSettingsRequest**](UpdateListingCalendarSettingsRequest.md) |  |  |
+
+### Return type
+
+[**GetListingCalendarSettings200Response**](GetListingCalendarSettings200Response.md)
 
 ### Authorization
 

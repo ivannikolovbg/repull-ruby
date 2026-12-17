@@ -19,6 +19,11 @@ module Repull
     # The connected account this reservation belongs to. On the list and on `GET /v1/reservations/{id}`, resolved the same way for every platform. Null when it cannot be resolved.
     attr_accessor :account
 
+    # Only with `?include=channel_data`. The booking as its channel describes it, from the same read as the channel's own endpoint: Airbnb — `GET /v1/channels/airbnb/reservations/{code}` (on the list: a row of `GET /v1/channels/airbnb/reservations`); Booking.com — the reservation as Booking.com returns it (detail only, read live); tiket.com — the rows of `GET /v1/channels/tiket/reservations`; Vrbo / Expedia — their live view (detail only). `null` for a direct booking, a stay that came through a PMS, or (on the list) a channel read live.
+    attr_accessor :channel_data
+
+    attr_accessor :channel_data_error
+
     # Internal Repull reservation ID
     attr_accessor :id
 
@@ -140,6 +145,8 @@ module Repull
     def self.attribute_map
       {
         :'account' => :'account',
+        :'channel_data' => :'channelData',
+        :'channel_data_error' => :'channelDataError',
         :'id' => :'id',
         :'listing_id' => :'listingId',
         :'listing_name' => :'listingName',
@@ -197,6 +204,8 @@ module Repull
     def self.openapi_types
       {
         :'account' => :'RecordAccount',
+        :'channel_data' => :'Object',
+        :'channel_data_error' => :'ReservationChannelDataError',
         :'id' => :'String',
         :'listing_id' => :'String',
         :'listing_name' => :'String',
@@ -244,6 +253,7 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'account',
+        :'channel_data',
         :'listing_name',
         :'check_in_time',
         :'check_out_time',
@@ -283,6 +293,14 @@ module Repull
 
       if attributes.key?(:'account')
         self.account = attributes[:'account']
+      end
+
+      if attributes.key?(:'channel_data')
+        self.channel_data = attributes[:'channel_data']
+      end
+
+      if attributes.key?(:'channel_data_error')
+        self.channel_data_error = attributes[:'channel_data_error']
       end
 
       if attributes.key?(:'id')
@@ -611,6 +629,8 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           account == o.account &&
+          channel_data == o.channel_data &&
+          channel_data_error == o.channel_data_error &&
           id == o.id &&
           listing_id == o.listing_id &&
           listing_name == o.listing_name &&
@@ -662,7 +682,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [account, id, listing_id, listing_name, guest_id, check_in, check_out, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, status, status_detail, pending_reason, respond_by, source, platform, confirmation_code, unit, pms_reservation_id, access_codes, suggested_door_code, primary_guest, occupancy, financials, total_price, currency, guest_details, created_at, updated_at, booked_at, guest_name, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection, capabilities].hash
+      [account, channel_data, channel_data_error, id, listing_id, listing_name, guest_id, check_in, check_out, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, status, status_detail, pending_reason, respond_by, source, platform, confirmation_code, unit, pms_reservation_id, access_codes, suggested_door_code, primary_guest, occupancy, financials, total_price, currency, guest_details, created_at, updated_at, booked_at, guest_name, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection, capabilities].hash
     end
 
     # Builds the object from hash

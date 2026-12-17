@@ -85,11 +85,11 @@ end
 
 ## get_billing
 
-> <GetBilling200Response> get_billing
+> <GetBilling200Response> get_billing(opts)
 
 Get plan and usage
 
-The workspace's plan, its request limits, usage this period, and where the owner manages the plan. Same numbers as `GET /v1/usage/tier`.
+The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. Add `?include=listings` to see each billable listing and its rooms. Same numbers as `GET /v1/usage/tier`.
 
 ### Examples
 
@@ -103,10 +103,13 @@ Repull.configure do |config|
 end
 
 api_instance = Repull::BillingApi.new
+opts = {
+  include: 'listings' # String | `listings` adds `billable.byListing`: each billable listing and the rooms it counts for.
+}
 
 begin
   # Get plan and usage
-  result = api_instance.get_billing
+  result = api_instance.get_billing(opts)
   p result
 rescue Repull::ApiError => e
   puts "Error when calling BillingApi->get_billing: #{e}"
@@ -117,12 +120,12 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<GetBilling200Response>, Integer, Hash)> get_billing_with_http_info
+> <Array(<GetBilling200Response>, Integer, Hash)> get_billing_with_http_info(opts)
 
 ```ruby
 begin
   # Get plan and usage
-  data, status_code, headers = api_instance.get_billing_with_http_info
+  data, status_code, headers = api_instance.get_billing_with_http_info(opts)
   p status_code # => 2xx
   p headers # => { ... }
   p data # => <GetBilling200Response>
@@ -133,7 +136,9 @@ end
 
 ### Parameters
 
-This endpoint does not need any parameter.
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **include** | **String** | &#x60;listings&#x60; adds &#x60;billable.byListing&#x60;: each billable listing and the rooms it counts for. | [optional] |
 
 ### Return type
 
@@ -311,7 +316,7 @@ end
 
 Get tier and quota
 
-Lightweight current-tier snapshot for status badges and quota meters — plan limits (daily requests, monthly requests, daily AI requests, dynamic-pricing listings), the amount used, the amount remaining, and the next reset. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). Exceeding the daily cap returns 429 `daily_limit_exceeded`; exceeding the monthly one returns 429 `rate_limit_exceeded`. `null` limits mean unlimited on that dimension.
+Lightweight current-tier snapshot for status badges and quota meters — plan limits (daily requests, monthly requests, daily AI requests, dynamic-pricing listings), the amount used, the amount remaining, and the next reset. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). Exceeding the daily cap returns 429 `daily_limit_exceeded`; exceeding the monthly one returns 429 `rate_limit_exceeded`. `null` limits mean unlimited on that dimension. `billingUnit` and `billable` say whether the workspace is billed per listing or per room and the count in that unit (as on `GET /v1/billing`).
 
 ### Examples
 
