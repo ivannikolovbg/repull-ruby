@@ -2638,6 +2638,74 @@ module Repull
       return data, status_code, headers
     end
 
+    # Submit Streamline VRS credentials for a Connect session
+    # Completes a credentials-pattern connection for Streamline VRS (Partner OLB) with the property manager's Streamline token pair and the distributor code they created for Repull.  **Before connecting.** The property manager finishes Streamline's onboarding wizard for Repull, which opts their units in to Repull and makes Streamline email them a **token key** and **token secret**. They also create a **distributor code** for Repull in Streamline → Distribution Manager → Distributors. `advertiserId` is only needed when Repull asks for it.  **What syncs.** Units opted in to Repull become listings (with descriptions, photos, amenities, rooms, house rules, fees and taxes) with their availability, rates and stay rules. Reservations are the bookings made through Repull's distributor code. Quotes come live from Streamline. Creating bookings in Streamline through Repull is not switched on yet; Streamline's API has no change or cancel, and no guest messaging.  **Tokens.** A Streamline token pair lasts 90 days; Repull renews it before it expires. A token renewed or revoked outside Repull stops working — connect again with the new pair.  The credentials are validated against Streamline before anything is stored, so a refused token returns `invalid_credentials` rather than creating a dead connection. On success only the credential fields below (plus the resolved `advertiserId` and the token's expiry date) are stored, and the first sync of listings and reservations is queued.  Reconnecting replaces the stored credentials on the workspace's existing Streamline connection — the `pmsConnectionId` stays the same.  No API key required when called with a `sessionId` — the session is the capability token.
+    # @param submit_streamline_credentials_request [SubmitStreamlineCredentialsRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [SubmitStreamlineCredentials200Response]
+    def submit_streamline_credentials(submit_streamline_credentials_request, opts = {})
+      data, _status_code, _headers = submit_streamline_credentials_with_http_info(submit_streamline_credentials_request, opts)
+      data
+    end
+
+    # Submit Streamline VRS credentials for a Connect session
+    # Completes a credentials-pattern connection for Streamline VRS (Partner OLB) with the property manager&#39;s Streamline token pair and the distributor code they created for Repull.  **Before connecting.** The property manager finishes Streamline&#39;s onboarding wizard for Repull, which opts their units in to Repull and makes Streamline email them a **token key** and **token secret**. They also create a **distributor code** for Repull in Streamline → Distribution Manager → Distributors. &#x60;advertiserId&#x60; is only needed when Repull asks for it.  **What syncs.** Units opted in to Repull become listings (with descriptions, photos, amenities, rooms, house rules, fees and taxes) with their availability, rates and stay rules. Reservations are the bookings made through Repull&#39;s distributor code. Quotes come live from Streamline. Creating bookings in Streamline through Repull is not switched on yet; Streamline&#39;s API has no change or cancel, and no guest messaging.  **Tokens.** A Streamline token pair lasts 90 days; Repull renews it before it expires. A token renewed or revoked outside Repull stops working — connect again with the new pair.  The credentials are validated against Streamline before anything is stored, so a refused token returns &#x60;invalid_credentials&#x60; rather than creating a dead connection. On success only the credential fields below (plus the resolved &#x60;advertiserId&#x60; and the token&#39;s expiry date) are stored, and the first sync of listings and reservations is queued.  Reconnecting replaces the stored credentials on the workspace&#39;s existing Streamline connection — the &#x60;pmsConnectionId&#x60; stays the same.  No API key required when called with a &#x60;sessionId&#x60; — the session is the capability token.
+    # @param submit_streamline_credentials_request [SubmitStreamlineCredentialsRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(SubmitStreamlineCredentials200Response, Integer, Hash)>] SubmitStreamlineCredentials200Response data, response status code and response headers
+    def submit_streamline_credentials_with_http_info(submit_streamline_credentials_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: ConnectApi.submit_streamline_credentials ...'
+      end
+      # verify the required parameter 'submit_streamline_credentials_request' is set
+      if @api_client.config.client_side_validation && submit_streamline_credentials_request.nil?
+        fail ArgumentError, "Missing the required parameter 'submit_streamline_credentials_request' when calling ConnectApi.submit_streamline_credentials"
+      end
+      # resource path
+      local_var_path = '/v1/connect/streamline/credentials'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(submit_streamline_credentials_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'SubmitStreamlineCredentials200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"ConnectApi.submit_streamline_credentials",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: ConnectApi#submit_streamline_credentials\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Submit Track credentials for a Connect session
     # Completes a credentials-pattern connection for Track (TRACK Hospitality Software) with the property manager's Track domain and an API key + secret.  **What syncs.** Units become listings; reservations (with their fee and tax breakdown) and guest message threads are imported, then polled for changes. Bookings can be created, quoted, changed and cancelled in Track — see `capabilities.reservations` on `GET /v1/connect/track`.  **Which key.** A **Server Key** — created in Track under Configuration → Company Setup → API Keys — has full access and is recommended. A **Channel Key** — under Configuration → PMS Setup → Distribution Channels — only allows booking. `keyType` defaults to `server`.  The key is validated against Track before anything is stored, so an invalid key returns `invalid_credentials` rather than creating a dead connection. On success only the credential fields below are stored, and the first sync of listings and reservations is queued.  Track has no webhooks: after the first sync, reservation and message changes are picked up by polling about once a minute.  Reconnecting replaces the stored credentials on the workspace's existing Track connection — the `pmsConnectionId` stays the same.  No API key required when called with a `sessionId` — the session is the capability token.
     # @param submit_track_credentials_request [SubmitTrackCredentialsRequest] 

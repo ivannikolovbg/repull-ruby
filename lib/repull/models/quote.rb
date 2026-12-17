@@ -20,8 +20,11 @@ module Repull
     # The booking website the stay was priced against. Null when `pricingSource` is `listing`.
     attr_accessor :website_id
 
-    # What the price is based on. `website`: the workspace's booking website, with its markup, custom fees and tax overrides. `listing`: the host's own rates, fees and taxes for the listing (the workspace has no booking website). A listing price does not include the guest fees a channel such as Airbnb or Booking.com adds on its side.
+    # What the price is based on. `website`: the workspace's booking website, with its markup, custom fees and tax overrides. `listing`: the host's own rates, fees and taxes for the listing (the workspace has no booking website). `pms`: a live quote from the PMS that manages the listing (named in `provider`), at the PMS's own price. A listing or PMS price does not include the guest fees a channel such as Airbnb or Booking.com adds on its side.
     attr_accessor :pricing_source
+
+    # The PMS that priced the stay, when `pricingSource` is `pms` (e.g. `streamline`).
+    attr_accessor :provider
 
     attr_accessor :check_in
 
@@ -49,6 +52,7 @@ module Repull
         :'listing_id' => :'listingId',
         :'website_id' => :'websiteId',
         :'pricing_source' => :'pricingSource',
+        :'provider' => :'provider',
         :'check_in' => :'checkIn',
         :'check_out' => :'checkOut',
         :'guests' => :'guests',
@@ -77,6 +81,7 @@ module Repull
         :'listing_id' => :'String',
         :'website_id' => :'String',
         :'pricing_source' => :'String',
+        :'provider' => :'String',
         :'check_in' => :'Date',
         :'check_out' => :'Date',
         :'guests' => :'Integer',
@@ -93,6 +98,7 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'website_id',
+        :'provider',
         :'available_units',
       ])
     end
@@ -123,6 +129,10 @@ module Repull
 
       if attributes.key?(:'pricing_source')
         self.pricing_source = attributes[:'pricing_source']
+      end
+
+      if attributes.key?(:'provider')
+        self.provider = attributes[:'provider']
       end
 
       if attributes.key?(:'check_in')
@@ -185,6 +195,7 @@ module Repull
           listing_id == o.listing_id &&
           website_id == o.website_id &&
           pricing_source == o.pricing_source &&
+          provider == o.provider &&
           check_in == o.check_in &&
           check_out == o.check_out &&
           guests == o.guests &&
@@ -205,7 +216,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_id, website_id, pricing_source, check_in, check_out, guests, nights, available, reason, currency, available_units, pricing].hash
+      [listing_id, website_id, pricing_source, provider, check_in, check_out, guests, nights, available, reason, currency, available_units, pricing].hash
     end
 
     # Builds the object from hash

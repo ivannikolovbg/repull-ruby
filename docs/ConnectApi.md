@@ -43,6 +43,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**submit_mews_credentials**](ConnectApi.md#submit_mews_credentials) | **POST** /v1/connect/mews/credentials | Submit Mews credentials for a Connect session |
 | [**submit_ownerrez_credentials**](ConnectApi.md#submit_ownerrez_credentials) | **POST** /v1/connect/ownerrez/credentials | Submit OwnerRez credentials for a Connect session |
 | [**submit_smoobu_credentials**](ConnectApi.md#submit_smoobu_credentials) | **POST** /v1/connect/smoobu/credentials | Submit Smoobu credentials for a Connect session |
+| [**submit_streamline_credentials**](ConnectApi.md#submit_streamline_credentials) | **POST** /v1/connect/streamline/credentials | Submit Streamline VRS credentials for a Connect session |
 | [**submit_track_credentials**](ConnectApi.md#submit_track_credentials) | **POST** /v1/connect/track/credentials | Submit Track credentials for a Connect session |
 | [**submit_vrbo_credentials**](ConnectApi.md#submit_vrbo_credentials) | **POST** /v1/connect/vrbo/credentials | Submit Vrbo credentials for a Connect session |
 | [**tokeet_connect_callback**](ConnectApi.md#tokeet_connect_callback) | **GET** /v1/connect/tokeet/callback | Tokeet OAuth callback |
@@ -2659,6 +2660,75 @@ end
 ### Return type
 
 [**SubmitBeds24Credentials200Response**](SubmitBeds24Credentials200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## submit_streamline_credentials
+
+> <SubmitStreamlineCredentials200Response> submit_streamline_credentials(submit_streamline_credentials_request)
+
+Submit Streamline VRS credentials for a Connect session
+
+Completes a credentials-pattern connection for Streamline VRS (Partner OLB) with the property manager's Streamline token pair and the distributor code they created for Repull.  **Before connecting.** The property manager finishes Streamline's onboarding wizard for Repull, which opts their units in to Repull and makes Streamline email them a **token key** and **token secret**. They also create a **distributor code** for Repull in Streamline → Distribution Manager → Distributors. `advertiserId` is only needed when Repull asks for it.  **What syncs.** Units opted in to Repull become listings (with descriptions, photos, amenities, rooms, house rules, fees and taxes) with their availability, rates and stay rules. Reservations are the bookings made through Repull's distributor code. Quotes come live from Streamline. Creating bookings in Streamline through Repull is not switched on yet; Streamline's API has no change or cancel, and no guest messaging.  **Tokens.** A Streamline token pair lasts 90 days; Repull renews it before it expires. A token renewed or revoked outside Repull stops working — connect again with the new pair.  The credentials are validated against Streamline before anything is stored, so a refused token returns `invalid_credentials` rather than creating a dead connection. On success only the credential fields below (plus the resolved `advertiserId` and the token's expiry date) are stored, and the first sync of listings and reservations is queued.  Reconnecting replaces the stored credentials on the workspace's existing Streamline connection — the `pmsConnectionId` stays the same.  No API key required when called with a `sessionId` — the session is the capability token.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ConnectApi.new
+submit_streamline_credentials_request = Repull::SubmitStreamlineCredentialsRequest.new({credentials: Repull::SubmitStreamlineCredentialsRequestCredentials.new({token_key: 'token_key_example', token_secret: 'token_secret_example', distributor_code: 'distributor_code_example'})}) # SubmitStreamlineCredentialsRequest | 
+
+begin
+  # Submit Streamline VRS credentials for a Connect session
+  result = api_instance.submit_streamline_credentials(submit_streamline_credentials_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ConnectApi->submit_streamline_credentials: #{e}"
+end
+```
+
+#### Using the submit_streamline_credentials_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<SubmitStreamlineCredentials200Response>, Integer, Hash)> submit_streamline_credentials_with_http_info(submit_streamline_credentials_request)
+
+```ruby
+begin
+  # Submit Streamline VRS credentials for a Connect session
+  data, status_code, headers = api_instance.submit_streamline_credentials_with_http_info(submit_streamline_credentials_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <SubmitStreamlineCredentials200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ConnectApi->submit_streamline_credentials_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **submit_streamline_credentials_request** | [**SubmitStreamlineCredentialsRequest**](SubmitStreamlineCredentialsRequest.md) |  |  |
+
+### Return type
+
+[**SubmitStreamlineCredentials200Response**](SubmitStreamlineCredentials200Response.md)
 
 ### Authorization
 
