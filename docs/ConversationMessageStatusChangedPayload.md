@@ -8,6 +8,7 @@
 | **message_id** | **String** | The message, as &#x60;id&#x60; on the send response and on &#x60;GET /v1/conversations/{id}/messages&#x60;. |  |
 | **status** | **String** | The new delivery status. |  |
 | **status_reason** | **String** | Why it &#x60;failed&#x60;, in plain words. &#x60;null&#x60; when &#x60;sent&#x60;. |  |
+| **channel** | **String** | The channel the message was sent on, e.g. &#x60;vrbo&#x60;, &#x60;booking&#x60;, &#x60;tokeet&#x60;. | [optional] |
 
 ## Example
 
@@ -18,7 +19,8 @@ instance = Repull::ConversationMessageStatusChangedPayload.new(
   conversation_id: 549555,
   message_id: 1861207,
   status: null,
-  status_reason: null
+  status_reason: null,
+  channel: booking
 )
 ```
 

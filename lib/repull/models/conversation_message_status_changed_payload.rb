@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # Payload for `conversation.message.status_changed`: a message you sent changed delivery status after the send call returned — a Vrbo reply accepted as `queued` (`202`) was delivered (`sent`) or gave up (`failed`).
+  # Payload for `conversation.message.status_changed`: a message you sent changed delivery status after the send call returned — a Vrbo reply accepted as `queued` (`202`), or a Booking.com reply sent through an Extranet connection (`sending`), was delivered (`sent`) or not (`failed`, with `statusReason`).
   class ConversationMessageStatusChangedPayload < ApiModelBase
     # The conversation (`GET /v1/conversations/{id}`).
     attr_accessor :conversation_id
@@ -28,13 +28,17 @@ module Repull
     # Why it `failed`, in plain words. `null` when `sent`.
     attr_accessor :status_reason
 
+    # The channel the message was sent on, e.g. `vrbo`, `booking`, `tokeet`.
+    attr_accessor :channel
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'conversation_id' => :'conversationId',
         :'message_id' => :'messageId',
         :'status' => :'status',
-        :'status_reason' => :'statusReason'
+        :'status_reason' => :'statusReason',
+        :'channel' => :'channel'
       }
     end
 
@@ -54,14 +58,15 @@ module Repull
         :'conversation_id' => :'String',
         :'message_id' => :'String',
         :'status' => :'String',
-        :'status_reason' => :'String'
+        :'status_reason' => :'String',
+        :'channel' => :'String'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
-        :'status_reason'
+        :'status_reason',
       ])
     end
 
@@ -103,6 +108,10 @@ module Repull
         self.status_reason = attributes[:'status_reason']
       else
         self.status_reason = nil
+      end
+
+      if attributes.key?(:'channel')
+        self.channel = attributes[:'channel']
       end
     end
 
@@ -174,7 +183,8 @@ module Repull
           conversation_id == o.conversation_id &&
           message_id == o.message_id &&
           status == o.status &&
-          status_reason == o.status_reason
+          status_reason == o.status_reason &&
+          channel == o.channel
     end
 
     # @see the `==` method
@@ -186,7 +196,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [conversation_id, message_id, status, status_reason].hash
+      [conversation_id, message_id, status, status_reason, channel].hash
     end
 
     # Builds the object from hash

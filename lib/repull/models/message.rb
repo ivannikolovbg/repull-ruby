@@ -23,7 +23,7 @@ module Repull
 
     attr_accessor :direction
 
-    # Delivery state. Inbound messages are `received`. An outbound message is `sending` while it is handed to the channel, `queued` when the channel was busy and Repull is still delivering it in the background (Vrbo), `sent` once the channel accepted it, or `failed`. Only `sent` (or `received`) means the guest can see it. A change from `queued` is sent as `conversation.message.status_changed`.
+    # Delivery state. Inbound messages are `received`. An outbound message is `sending` while it is handed to the channel, `queued` when the channel was busy and Repull is still delivering it in the background (Vrbo), `sent` once the channel accepted it, or `failed`. Only `sent` (or `received`) means the guest can see it. A change from `queued` or `sending` is sent as `conversation.message.status_changed`.
     attr_accessor :status
 
     # Why a message is still `sending` or `queued`, or why it `failed`, in plain words. `null` otherwise.
