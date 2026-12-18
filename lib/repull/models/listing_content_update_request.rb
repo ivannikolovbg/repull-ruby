@@ -19,7 +19,7 @@ module Repull
     # Which language the `title` / `description` / `summary` / `policies.houseRules` in THIS request are written in. Defaults to `en`. Canonical content is stored per locale — one row per (listing, locale) — so sending Italian copy with `locale: \"it\"` creates or updates the Italian row instead of overwriting the English one. Distribution of a non-primary locale to Airbnb is a separate call: `PUT /v1/channels/airbnb/listings/{id}/descriptions`.
     attr_accessor :locale
 
-    # Guest-facing title. Written to the listing name and the description row for `locale`.
+    # Guest-facing title. Written to the listing name, its public name (what Airbnb and Booking.com show) and the description row for `locale`.
     attr_accessor :title
 
     # Alias for `title`.
@@ -31,11 +31,31 @@ module Repull
     # Short summary / tagline.
     attr_accessor :summary
 
+    # About the property (\"Your property\" on Airbnb). Stored per `locale`.
+    attr_accessor :space
+
+    # What guests can use (\"Guest access\" on Airbnb). Stored per `locale`.
+    attr_accessor :guest_access
+
+    # How you are in touch during the stay (\"Interaction with guests\" on Airbnb). Stored per `locale`.
+    attr_accessor :interaction_with_guests
+
+    # The neighbourhood. Stored per `locale`.
+    attr_accessor :neighborhood_overview
+
+    # Getting around. Stored per `locale`.
+    attr_accessor :transit
+
+    # Other things to note. Stored per `locale`.
+    attr_accessor :notes
+
     attr_accessor :amenities
 
     attr_accessor :address
 
     attr_accessor :details
+
+    attr_accessor :stay_rules
 
     attr_accessor :occupancy
 
@@ -51,6 +71,11 @@ module Repull
 
     attr_accessor :policies
 
+    attr_accessor :checkin_guide
+
+    # Permit, licence or registration numbers. FULL replacement: omit to leave them, send `[]` to clear. Each one is in force: Booking.com gets the numbers as the property licence; Airbnb updates the number on the registration it already has for that `regulatoryBody`.
+    attr_accessor :permits
+
     # Photo set — full replacement by default (pass `photosMode: \"append\"` to add after existing photos, or `[]` to clear; omit to leave untouched). Each entry is a hosted image URL (string) or a structured ref. URL-ingest only: the URL is persisted and attached to the listing in order — the OTA push downloads it at publish time. Binary/multipart upload is a follow-up. A non-empty array with no valid http(s) URL is reported in `deferred` (existing photos left untouched).
     attr_accessor :photos
 
@@ -65,15 +90,24 @@ module Repull
         :'name' => :'name',
         :'description' => :'description',
         :'summary' => :'summary',
+        :'space' => :'space',
+        :'guest_access' => :'guestAccess',
+        :'interaction_with_guests' => :'interactionWithGuests',
+        :'neighborhood_overview' => :'neighborhoodOverview',
+        :'transit' => :'transit',
+        :'notes' => :'notes',
         :'amenities' => :'amenities',
         :'address' => :'address',
         :'details' => :'details',
+        :'stay_rules' => :'stayRules',
         :'occupancy' => :'occupancy',
         :'rooms' => :'rooms',
         :'checkout_tasks' => :'checkoutTasks',
         :'vrbo' => :'vrbo',
         :'pricing' => :'pricing',
         :'policies' => :'policies',
+        :'checkin_guide' => :'checkinGuide',
+        :'permits' => :'permits',
         :'photos' => :'photos',
         :'photos_mode' => :'photosMode'
       }
@@ -97,15 +131,24 @@ module Repull
         :'name' => :'String',
         :'description' => :'String',
         :'summary' => :'String',
+        :'space' => :'String',
+        :'guest_access' => :'String',
+        :'interaction_with_guests' => :'String',
+        :'neighborhood_overview' => :'String',
+        :'transit' => :'String',
+        :'notes' => :'String',
         :'amenities' => :'ListingContentUpdateRequestAmenities',
         :'address' => :'ListingContentUpdateRequestAddress',
         :'details' => :'ListingContentUpdateRequestDetails',
+        :'stay_rules' => :'ListingContentUpdateRequestStayRules',
         :'occupancy' => :'ListingContentUpdateRequestOccupancy',
         :'rooms' => :'Array<ListingContentUpdateRequestRoomsInner>',
         :'checkout_tasks' => :'Array<ListingContentUpdateRequestCheckoutTasksInner>',
         :'vrbo' => :'ListingContentUpdateRequestVrbo',
         :'pricing' => :'ListingContentUpdateRequestPricing',
         :'policies' => :'ListingContentUpdateRequestPolicies',
+        :'checkin_guide' => :'ListingContentUpdateRequestCheckinGuide',
+        :'permits' => :'Array<ListingContentUpdateRequestPermitsInner>',
         :'photos' => :'Array<ListingContentUpdateRequestPhotosInner>',
         :'photos_mode' => :'String'
       }
@@ -118,6 +161,12 @@ module Repull
         :'name',
         :'description',
         :'summary',
+        :'space',
+        :'guest_access',
+        :'interaction_with_guests',
+        :'neighborhood_overview',
+        :'transit',
+        :'notes',
         :'rooms',
         :'checkout_tasks',
         :'vrbo',
@@ -160,6 +209,30 @@ module Repull
         self.summary = attributes[:'summary']
       end
 
+      if attributes.key?(:'space')
+        self.space = attributes[:'space']
+      end
+
+      if attributes.key?(:'guest_access')
+        self.guest_access = attributes[:'guest_access']
+      end
+
+      if attributes.key?(:'interaction_with_guests')
+        self.interaction_with_guests = attributes[:'interaction_with_guests']
+      end
+
+      if attributes.key?(:'neighborhood_overview')
+        self.neighborhood_overview = attributes[:'neighborhood_overview']
+      end
+
+      if attributes.key?(:'transit')
+        self.transit = attributes[:'transit']
+      end
+
+      if attributes.key?(:'notes')
+        self.notes = attributes[:'notes']
+      end
+
       if attributes.key?(:'amenities')
         self.amenities = attributes[:'amenities']
       end
@@ -170,6 +243,10 @@ module Repull
 
       if attributes.key?(:'details')
         self.details = attributes[:'details']
+      end
+
+      if attributes.key?(:'stay_rules')
+        self.stay_rules = attributes[:'stay_rules']
       end
 
       if attributes.key?(:'occupancy')
@@ -198,6 +275,16 @@ module Repull
 
       if attributes.key?(:'policies')
         self.policies = attributes[:'policies']
+      end
+
+      if attributes.key?(:'checkin_guide')
+        self.checkin_guide = attributes[:'checkin_guide']
+      end
+
+      if attributes.key?(:'permits')
+        if (value = attributes[:'permits']).is_a?(Array)
+          self.permits = value
+        end
       end
 
       if attributes.key?(:'photos')
@@ -238,15 +325,24 @@ module Repull
           name == o.name &&
           description == o.description &&
           summary == o.summary &&
+          space == o.space &&
+          guest_access == o.guest_access &&
+          interaction_with_guests == o.interaction_with_guests &&
+          neighborhood_overview == o.neighborhood_overview &&
+          transit == o.transit &&
+          notes == o.notes &&
           amenities == o.amenities &&
           address == o.address &&
           details == o.details &&
+          stay_rules == o.stay_rules &&
           occupancy == o.occupancy &&
           rooms == o.rooms &&
           checkout_tasks == o.checkout_tasks &&
           vrbo == o.vrbo &&
           pricing == o.pricing &&
           policies == o.policies &&
+          checkin_guide == o.checkin_guide &&
+          permits == o.permits &&
           photos == o.photos &&
           photos_mode == o.photos_mode
     end
@@ -260,7 +356,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [locale, title, name, description, summary, amenities, address, details, occupancy, rooms, checkout_tasks, vrbo, pricing, policies, photos, photos_mode].hash
+      [locale, title, name, description, summary, space, guest_access, interaction_with_guests, neighborhood_overview, transit, notes, amenities, address, details, stay_rules, occupancy, rooms, checkout_tasks, vrbo, pricing, policies, checkin_guide, permits, photos, photos_mode].hash
     end
 
     # Builds the object from hash

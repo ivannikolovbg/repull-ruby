@@ -42,6 +42,12 @@ module Repull
 
     attr_accessor :allows_events
 
+    # Pet fee per stay. Sent to Airbnb as its pet fee and to Booking.com where pets are allowed there. `0` removes it.
+    attr_accessor :pet_fee
+
+    # Damage deposit, sent to Booking.com as its damage policy (Booking.com takes at most 300). The Airbnb security deposit is `pricing.securityDeposit`.
+    attr_accessor :damage_deposit
+
     # Quiet-hours window start, e.g. \"22:00\". Distributed to Airbnb by the publish path.
     attr_accessor :quiet_hours_start
 
@@ -94,6 +100,8 @@ module Repull
         :'allows_pets' => :'allowsPets',
         :'allows_smoking' => :'allowsSmoking',
         :'allows_events' => :'allowsEvents',
+        :'pet_fee' => :'petFee',
+        :'damage_deposit' => :'damageDeposit',
         :'quiet_hours_start' => :'quietHoursStart',
         :'quiet_hours_end' => :'quietHoursEnd',
         :'check_in_method' => :'checkInMethod',
@@ -127,6 +135,8 @@ module Repull
         :'allows_pets' => :'Boolean',
         :'allows_smoking' => :'Boolean',
         :'allows_events' => :'Boolean',
+        :'pet_fee' => :'Float',
+        :'damage_deposit' => :'Float',
         :'quiet_hours_start' => :'String',
         :'quiet_hours_end' => :'String',
         :'check_in_method' => :'String',
@@ -150,6 +160,8 @@ module Repull
         :'allows_pets',
         :'allows_smoking',
         :'allows_events',
+        :'pet_fee',
+        :'damage_deposit',
         :'quiet_hours_start',
         :'quiet_hours_end',
         :'check_in_method',
@@ -219,6 +231,14 @@ module Repull
         self.allows_events = attributes[:'allows_events']
       end
 
+      if attributes.key?(:'pet_fee')
+        self.pet_fee = attributes[:'pet_fee']
+      end
+
+      if attributes.key?(:'damage_deposit')
+        self.damage_deposit = attributes[:'damage_deposit']
+      end
+
       if attributes.key?(:'quiet_hours_start')
         self.quiet_hours_start = attributes[:'quiet_hours_start']
       end
@@ -251,6 +271,14 @@ module Repull
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
+      if !@pet_fee.nil? && @pet_fee < 0
+        invalid_properties.push('invalid value for "pet_fee", must be greater than or equal to 0.')
+      end
+
+      if !@damage_deposit.nil? && @damage_deposit < 0
+        invalid_properties.push('invalid value for "damage_deposit", must be greater than or equal to 0.')
+      end
+
       invalid_properties
     end
 
@@ -258,9 +286,31 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      return false if !@pet_fee.nil? && @pet_fee < 0
+      return false if !@damage_deposit.nil? && @damage_deposit < 0
       check_in_method_validator = EnumAttributeValidator.new('String', ["lockbox", "smartlock", "keypad", "host_checkin", "doorman_entry", "other_checkin"])
       return false unless check_in_method_validator.valid?(@check_in_method)
       true
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] pet_fee Value to be assigned
+    def pet_fee=(pet_fee)
+      if !pet_fee.nil? && pet_fee < 0
+        fail ArgumentError, 'invalid value for "pet_fee", must be greater than or equal to 0.'
+      end
+
+      @pet_fee = pet_fee
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] damage_deposit Value to be assigned
+    def damage_deposit=(damage_deposit)
+      if !damage_deposit.nil? && damage_deposit < 0
+        fail ArgumentError, 'invalid value for "damage_deposit", must be greater than or equal to 0.'
+      end
+
+      @damage_deposit = damage_deposit
     end
 
     # Custom attribute writer method checking allowed values (enum).
@@ -289,6 +339,8 @@ module Repull
           allows_pets == o.allows_pets &&
           allows_smoking == o.allows_smoking &&
           allows_events == o.allows_events &&
+          pet_fee == o.pet_fee &&
+          damage_deposit == o.damage_deposit &&
           quiet_hours_start == o.quiet_hours_start &&
           quiet_hours_end == o.quiet_hours_end &&
           check_in_method == o.check_in_method &&
@@ -306,7 +358,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [check_in_time_start, check_in_time_end, check_out_time, house_rules, cancellation_policy, cancellation, allows_children, allows_infants, allows_pets, allows_smoking, allows_events, quiet_hours_start, quiet_hours_end, check_in_method, check_in_instruction, guest_safety_disclosures, booking].hash
+      [check_in_time_start, check_in_time_end, check_out_time, house_rules, cancellation_policy, cancellation, allows_children, allows_infants, allows_pets, allows_smoking, allows_events, pet_fee, damage_deposit, quiet_hours_start, quiet_hours_end, check_in_method, check_in_instruction, guest_safety_disclosures, booking].hash
     end
 
     # Builds the object from hash

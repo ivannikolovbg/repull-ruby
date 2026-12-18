@@ -21,11 +21,15 @@ module Repull
 
     attr_accessor :advance_booking
 
+    # `false` stops copying the listing's fees (cleaning fee, pet fee) to the Booking.com property, for a property whose charges you manage elsewhere. `true` or `null` copies them again on the next Booking.com publish. Same setting as `copy_fees` when the property was created.
+    attr_accessor :copy_fees
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'allows_pets' => :'allowsPets',
-        :'advance_booking' => :'advanceBooking'
+        :'advance_booking' => :'advanceBooking',
+        :'copy_fees' => :'copyFees'
       }
     end
 
@@ -43,7 +47,8 @@ module Repull
     def self.openapi_types
       {
         :'allows_pets' => :'Boolean',
-        :'advance_booking' => :'ListingContentUpdateRequestPoliciesBookingAdvanceBooking'
+        :'advance_booking' => :'ListingContentUpdateRequestPoliciesBookingAdvanceBooking',
+        :'copy_fees' => :'Boolean'
       }
     end
 
@@ -51,7 +56,8 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'allows_pets',
-        :'advance_booking'
+        :'advance_booking',
+        :'copy_fees'
       ])
     end
 
@@ -78,6 +84,10 @@ module Repull
       if attributes.key?(:'advance_booking')
         self.advance_booking = attributes[:'advance_booking']
       end
+
+      if attributes.key?(:'copy_fees')
+        self.copy_fees = attributes[:'copy_fees']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -101,7 +111,8 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           allows_pets == o.allows_pets &&
-          advance_booking == o.advance_booking
+          advance_booking == o.advance_booking &&
+          copy_fees == o.copy_fees
     end
 
     # @see the `==` method
@@ -113,7 +124,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [allows_pets, advance_booking].hash
+      [allows_pets, advance_booking, copy_fees].hash
     end
 
     # Builds the object from hash

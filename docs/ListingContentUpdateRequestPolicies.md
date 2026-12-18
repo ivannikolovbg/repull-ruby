@@ -15,6 +15,8 @@
 | **allows_pets** | **Boolean** |  | [optional] |
 | **allows_smoking** | **Boolean** |  | [optional] |
 | **allows_events** | **Boolean** |  | [optional] |
+| **pet_fee** | **Float** | Pet fee per stay. Sent to Airbnb as its pet fee and to Booking.com where pets are allowed there. &#x60;0&#x60; removes it. | [optional] |
+| **damage_deposit** | **Float** | Damage deposit, sent to Booking.com as its damage policy (Booking.com takes at most 300). The Airbnb security deposit is &#x60;pricing.securityDeposit&#x60;. | [optional] |
 | **quiet_hours_start** | **String** | Quiet-hours window start, e.g. \&quot;22:00\&quot;. Distributed to Airbnb by the publish path. | [optional] |
 | **quiet_hours_end** | **String** |  | [optional] |
 | **check_in_method** | **String** | How the guest lets themselves in. Canonical storage only — distributing it to Airbnb is &#x60;PUT /v1/channels/airbnb/listings/{id}/details&#x60; with &#x60;check_in_option&#x60;. | [optional] |
@@ -39,6 +41,8 @@ instance = Repull::ListingContentUpdateRequestPolicies.new(
   allows_pets: null,
   allows_smoking: null,
   allows_events: null,
+  pet_fee: 25,
+  damage_deposit: 200,
   quiet_hours_start: 22:00,
   quiet_hours_end: 07:00,
   check_in_method: null,

@@ -25,6 +25,29 @@ module Repull
     # What the guest gets of the property.
     attr_accessor :room_type_category
 
+    # WiFi network name, sent to Airbnb with the listing details.
+    attr_accessor :wifi_network
+
+    # WiFi password, sent to Airbnb with the listing details.
+    attr_accessor :wifi_password
+
+    # House manual guests see after booking.
+    attr_accessor :house_manual
+
+    # Directions to the property guests see after booking.
+    attr_accessor :directions
+
+    attr_accessor :property_size
+
+    # Year the building was built.
+    attr_accessor :year_built
+
+    # Floors in the building.
+    attr_accessor :number_of_floors
+
+    # Floor the listing is on (0 = ground floor).
+    attr_accessor :listing_floor
+
     class EnumAttributeValidator
       attr_reader :datatype
       attr_reader :allowable_values
@@ -52,7 +75,15 @@ module Repull
       {
         :'property_type' => :'propertyType',
         :'property_type_category' => :'propertyTypeCategory',
-        :'room_type_category' => :'roomTypeCategory'
+        :'room_type_category' => :'roomTypeCategory',
+        :'wifi_network' => :'wifiNetwork',
+        :'wifi_password' => :'wifiPassword',
+        :'house_manual' => :'houseManual',
+        :'directions' => :'directions',
+        :'property_size' => :'propertySize',
+        :'year_built' => :'yearBuilt',
+        :'number_of_floors' => :'numberOfFloors',
+        :'listing_floor' => :'listingFloor'
       }
     end
 
@@ -71,7 +102,15 @@ module Repull
       {
         :'property_type' => :'String',
         :'property_type_category' => :'String',
-        :'room_type_category' => :'String'
+        :'room_type_category' => :'String',
+        :'wifi_network' => :'String',
+        :'wifi_password' => :'String',
+        :'house_manual' => :'String',
+        :'directions' => :'String',
+        :'property_size' => :'ListingContentUpdateRequestDetailsPropertySize',
+        :'year_built' => :'Integer',
+        :'number_of_floors' => :'Integer',
+        :'listing_floor' => :'Integer'
       }
     end
 
@@ -80,7 +119,15 @@ module Repull
       Set.new([
         :'property_type',
         :'property_type_category',
-        :'room_type_category'
+        :'room_type_category',
+        :'wifi_network',
+        :'wifi_password',
+        :'house_manual',
+        :'directions',
+        :'property_size',
+        :'year_built',
+        :'number_of_floors',
+        :'listing_floor'
       ])
     end
 
@@ -111,6 +158,38 @@ module Repull
       if attributes.key?(:'room_type_category')
         self.room_type_category = attributes[:'room_type_category']
       end
+
+      if attributes.key?(:'wifi_network')
+        self.wifi_network = attributes[:'wifi_network']
+      end
+
+      if attributes.key?(:'wifi_password')
+        self.wifi_password = attributes[:'wifi_password']
+      end
+
+      if attributes.key?(:'house_manual')
+        self.house_manual = attributes[:'house_manual']
+      end
+
+      if attributes.key?(:'directions')
+        self.directions = attributes[:'directions']
+      end
+
+      if attributes.key?(:'property_size')
+        self.property_size = attributes[:'property_size']
+      end
+
+      if attributes.key?(:'year_built')
+        self.year_built = attributes[:'year_built']
+      end
+
+      if attributes.key?(:'number_of_floors')
+        self.number_of_floors = attributes[:'number_of_floors']
+      end
+
+      if attributes.key?(:'listing_floor')
+        self.listing_floor = attributes[:'listing_floor']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -118,6 +197,22 @@ module Repull
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
+      if !@wifi_network.nil? && @wifi_network.to_s.length > 255
+        invalid_properties.push('invalid value for "wifi_network", the character length must be smaller than or equal to 255.')
+      end
+
+      if !@wifi_password.nil? && @wifi_password.to_s.length > 255
+        invalid_properties.push('invalid value for "wifi_password", the character length must be smaller than or equal to 255.')
+      end
+
+      if !@number_of_floors.nil? && @number_of_floors < 1
+        invalid_properties.push('invalid value for "number_of_floors", must be greater than or equal to 1.')
+      end
+
+      if !@listing_floor.nil? && @listing_floor < 0
+        invalid_properties.push('invalid value for "listing_floor", must be greater than or equal to 0.')
+      end
+
       invalid_properties
     end
 
@@ -127,6 +222,10 @@ module Repull
       warn '[DEPRECATED] the `valid?` method is obsolete'
       room_type_category_validator = EnumAttributeValidator.new('String', ["entire_home", "private_room", "shared_room", "hotel_room"])
       return false unless room_type_category_validator.valid?(@room_type_category)
+      return false if !@wifi_network.nil? && @wifi_network.to_s.length > 255
+      return false if !@wifi_password.nil? && @wifi_password.to_s.length > 255
+      return false if !@number_of_floors.nil? && @number_of_floors < 1
+      return false if !@listing_floor.nil? && @listing_floor < 0
       true
     end
 
@@ -140,6 +239,46 @@ module Repull
       @room_type_category = room_type_category
     end
 
+    # Custom attribute writer method with validation
+    # @param [Object] wifi_network Value to be assigned
+    def wifi_network=(wifi_network)
+      if !wifi_network.nil? && wifi_network.to_s.length > 255
+        fail ArgumentError, 'invalid value for "wifi_network", the character length must be smaller than or equal to 255.'
+      end
+
+      @wifi_network = wifi_network
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] wifi_password Value to be assigned
+    def wifi_password=(wifi_password)
+      if !wifi_password.nil? && wifi_password.to_s.length > 255
+        fail ArgumentError, 'invalid value for "wifi_password", the character length must be smaller than or equal to 255.'
+      end
+
+      @wifi_password = wifi_password
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] number_of_floors Value to be assigned
+    def number_of_floors=(number_of_floors)
+      if !number_of_floors.nil? && number_of_floors < 1
+        fail ArgumentError, 'invalid value for "number_of_floors", must be greater than or equal to 1.'
+      end
+
+      @number_of_floors = number_of_floors
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] listing_floor Value to be assigned
+    def listing_floor=(listing_floor)
+      if !listing_floor.nil? && listing_floor < 0
+        fail ArgumentError, 'invalid value for "listing_floor", must be greater than or equal to 0.'
+      end
+
+      @listing_floor = listing_floor
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
@@ -147,7 +286,15 @@ module Repull
       self.class == o.class &&
           property_type == o.property_type &&
           property_type_category == o.property_type_category &&
-          room_type_category == o.room_type_category
+          room_type_category == o.room_type_category &&
+          wifi_network == o.wifi_network &&
+          wifi_password == o.wifi_password &&
+          house_manual == o.house_manual &&
+          directions == o.directions &&
+          property_size == o.property_size &&
+          year_built == o.year_built &&
+          number_of_floors == o.number_of_floors &&
+          listing_floor == o.listing_floor
     end
 
     # @see the `==` method
@@ -159,7 +306,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [property_type, property_type_category, room_type_category].hash
+      [property_type, property_type_category, room_type_category, wifi_network, wifi_password, house_manual, directions, property_size, year_built, number_of_floors, listing_floor].hash
     end
 
     # Builds the object from hash

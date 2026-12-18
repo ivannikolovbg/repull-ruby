@@ -34,6 +34,18 @@ module Repull
     # A percentage, not a fraction: `20` is 20% off a stay of 28 nights or more. Values between 0 and 1 are refused, as for `weeklyDiscount`.
     attr_accessor :monthly_discount
 
+    # A percentage off a stay booked at most `lastMinuteDays` days before check-in. Sent to Airbnb when both are set. `0` removes it.
+    attr_accessor :last_minute_discount
+
+    # Days before check-in within which `lastMinuteDiscount` applies.
+    attr_accessor :last_minute_days
+
+    # A percentage off a stay booked at least `earlyBirdDays` days before check-in. Sent to Airbnb when both are set. `0` removes it.
+    attr_accessor :early_bird_discount
+
+    # Days before check-in from which `earlyBirdDiscount` applies.
+    attr_accessor :early_bird_days
+
     # Guests covered by the nightly rate before `pricePerExtraGuest` applies.
     attr_accessor :guests_included
 
@@ -50,6 +62,10 @@ module Repull
         :'security_deposit' => :'securityDeposit',
         :'weekly_discount' => :'weeklyDiscount',
         :'monthly_discount' => :'monthlyDiscount',
+        :'last_minute_discount' => :'lastMinuteDiscount',
+        :'last_minute_days' => :'lastMinuteDays',
+        :'early_bird_discount' => :'earlyBirdDiscount',
+        :'early_bird_days' => :'earlyBirdDays',
         :'guests_included' => :'guestsIncluded',
         :'currency' => :'currency'
       }
@@ -75,6 +91,10 @@ module Repull
         :'security_deposit' => :'Float',
         :'weekly_discount' => :'Float',
         :'monthly_discount' => :'Float',
+        :'last_minute_discount' => :'Float',
+        :'last_minute_days' => :'Integer',
+        :'early_bird_discount' => :'Float',
+        :'early_bird_days' => :'Integer',
         :'guests_included' => :'Integer',
         :'currency' => :'String'
       }
@@ -90,6 +110,10 @@ module Repull
         :'security_deposit',
         :'weekly_discount',
         :'monthly_discount',
+        :'last_minute_discount',
+        :'last_minute_days',
+        :'early_bird_discount',
+        :'early_bird_days',
         :'guests_included',
         :'currency'
       ])
@@ -139,6 +163,22 @@ module Repull
         self.monthly_discount = attributes[:'monthly_discount']
       end
 
+      if attributes.key?(:'last_minute_discount')
+        self.last_minute_discount = attributes[:'last_minute_discount']
+      end
+
+      if attributes.key?(:'last_minute_days')
+        self.last_minute_days = attributes[:'last_minute_days']
+      end
+
+      if attributes.key?(:'early_bird_discount')
+        self.early_bird_discount = attributes[:'early_bird_discount']
+      end
+
+      if attributes.key?(:'early_bird_days')
+        self.early_bird_days = attributes[:'early_bird_days']
+      end
+
       if attributes.key?(:'guests_included')
         self.guests_included = attributes[:'guests_included']
       end
@@ -169,6 +209,30 @@ module Repull
         invalid_properties.push('invalid value for "monthly_discount", must be greater than or equal to 0.')
       end
 
+      if !@last_minute_discount.nil? && @last_minute_discount > 99
+        invalid_properties.push('invalid value for "last_minute_discount", must be smaller than or equal to 99.')
+      end
+
+      if !@last_minute_discount.nil? && @last_minute_discount < 0
+        invalid_properties.push('invalid value for "last_minute_discount", must be greater than or equal to 0.')
+      end
+
+      if !@last_minute_days.nil? && @last_minute_days < 1
+        invalid_properties.push('invalid value for "last_minute_days", must be greater than or equal to 1.')
+      end
+
+      if !@early_bird_discount.nil? && @early_bird_discount > 99
+        invalid_properties.push('invalid value for "early_bird_discount", must be smaller than or equal to 99.')
+      end
+
+      if !@early_bird_discount.nil? && @early_bird_discount < 0
+        invalid_properties.push('invalid value for "early_bird_discount", must be greater than or equal to 0.')
+      end
+
+      if !@early_bird_days.nil? && @early_bird_days < 1
+        invalid_properties.push('invalid value for "early_bird_days", must be greater than or equal to 1.')
+      end
+
       invalid_properties
     end
 
@@ -180,6 +244,12 @@ module Repull
       return false if !@weekly_discount.nil? && @weekly_discount < 0
       return false if !@monthly_discount.nil? && @monthly_discount > 99
       return false if !@monthly_discount.nil? && @monthly_discount < 0
+      return false if !@last_minute_discount.nil? && @last_minute_discount > 99
+      return false if !@last_minute_discount.nil? && @last_minute_discount < 0
+      return false if !@last_minute_days.nil? && @last_minute_days < 1
+      return false if !@early_bird_discount.nil? && @early_bird_discount > 99
+      return false if !@early_bird_discount.nil? && @early_bird_discount < 0
+      return false if !@early_bird_days.nil? && @early_bird_days < 1
       true
     end
 
@@ -211,6 +281,54 @@ module Repull
       @monthly_discount = monthly_discount
     end
 
+    # Custom attribute writer method with validation
+    # @param [Object] last_minute_discount Value to be assigned
+    def last_minute_discount=(last_minute_discount)
+      if !last_minute_discount.nil? && last_minute_discount > 99
+        fail ArgumentError, 'invalid value for "last_minute_discount", must be smaller than or equal to 99.'
+      end
+
+      if !last_minute_discount.nil? && last_minute_discount < 0
+        fail ArgumentError, 'invalid value for "last_minute_discount", must be greater than or equal to 0.'
+      end
+
+      @last_minute_discount = last_minute_discount
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] last_minute_days Value to be assigned
+    def last_minute_days=(last_minute_days)
+      if !last_minute_days.nil? && last_minute_days < 1
+        fail ArgumentError, 'invalid value for "last_minute_days", must be greater than or equal to 1.'
+      end
+
+      @last_minute_days = last_minute_days
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] early_bird_discount Value to be assigned
+    def early_bird_discount=(early_bird_discount)
+      if !early_bird_discount.nil? && early_bird_discount > 99
+        fail ArgumentError, 'invalid value for "early_bird_discount", must be smaller than or equal to 99.'
+      end
+
+      if !early_bird_discount.nil? && early_bird_discount < 0
+        fail ArgumentError, 'invalid value for "early_bird_discount", must be greater than or equal to 0.'
+      end
+
+      @early_bird_discount = early_bird_discount
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] early_bird_days Value to be assigned
+    def early_bird_days=(early_bird_days)
+      if !early_bird_days.nil? && early_bird_days < 1
+        fail ArgumentError, 'invalid value for "early_bird_days", must be greater than or equal to 1.'
+      end
+
+      @early_bird_days = early_bird_days
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
@@ -223,6 +341,10 @@ module Repull
           security_deposit == o.security_deposit &&
           weekly_discount == o.weekly_discount &&
           monthly_discount == o.monthly_discount &&
+          last_minute_discount == o.last_minute_discount &&
+          last_minute_days == o.last_minute_days &&
+          early_bird_discount == o.early_bird_discount &&
+          early_bird_days == o.early_bird_days &&
           guests_included == o.guests_included &&
           currency == o.currency
     end
@@ -236,7 +358,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [default_daily_price, weekend_price, cleaning_fee, price_per_extra_guest, security_deposit, weekly_discount, monthly_discount, guests_included, currency].hash
+      [default_daily_price, weekend_price, cleaning_fee, price_per_extra_guest, security_deposit, weekly_discount, monthly_discount, last_minute_discount, last_minute_days, early_bird_discount, early_bird_days, guests_included, currency].hash
     end
 
     # Builds the object from hash
