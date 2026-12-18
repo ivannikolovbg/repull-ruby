@@ -2,6 +2,14 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.101 — 2026-12-18
+
+Booking.com setup (vanio-repull-api#916): rename a property (`PATCH /v1/channels/booking/properties/{id}`); read a room's occupancy and bathrooms (`GET …/rooms/{roomId}`) and change them with the room rename (`maxGuests`, `maxAdults`, `maxChildren`, `bathrooms`, `bathroomDetails`); a rate plan's Booking.com pricing type (`pricingType`, `maxOccupancy`, `confirm` on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}`); `create-property` on `POST /v1/channels/booking/setup` takes the name, category, occupancy, rooms, advance booking, pricing type and accepted payment types; `PUT /v1/listings/{id}/content` takes `occupancy.maxAdults`/`maxChildren`/`bathroomDetails` and `policies.booking.advanceBooking`. See https://repull.dev/docs/channels/booking/setup.
+
+- New: `GET /v1/channels/booking/properties/{id}/rooms/{roomId}`
+- New: `PATCH /v1/channels/booking/properties/{id}`
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.100 — 2026-12-18
 
 Booking.com host profile: read and set the host profile, photo, host messages and languages spoken, on one property or all (vanio-repull-api#912). See https://repull.dev/docs/channels/booking/host-profile.
