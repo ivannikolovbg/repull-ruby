@@ -2,6 +2,15 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.100 — 2026-12-18
+
+- New: `DELETE /v1/channels/booking/properties/{id}/host-profile/photo`
+- New: `GET /v1/channels/booking/properties/{id}/host-profile`
+- New: `PUT /v1/channels/booking/host-profile`
+- New: `PUT /v1/channels/booking/properties/{id}/host-profile`
+- New: `PUT /v1/channels/booking/properties/{id}/host-profile/photo`
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.99 — 2026-12-17
 
 - New: `POST /v1/connect/streamline/credentials` — connect Streamline VRS (Partner OLB) with the token key, token secret and distributor code (vanio-repull-api#897).
