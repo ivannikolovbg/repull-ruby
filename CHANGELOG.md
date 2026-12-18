@@ -4,6 +4,8 @@ All notable changes to the `repull` gem are documented here.
 
 ## 0.2.100 — 2026-12-18
 
+Booking.com host profile: read and set the host profile, photo, host messages and languages spoken, on one property or all (vanio-repull-api#912). See https://repull.dev/docs/channels/booking/host-profile.
+
 - New: `DELETE /v1/channels/booking/properties/{id}/host-profile/photo`
 - New: `GET /v1/channels/booking/properties/{id}/host-profile`
 - New: `PUT /v1/channels/booking/host-profile`
