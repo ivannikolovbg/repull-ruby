@@ -10,7 +10,7 @@
 | **errors** | [**Array&lt;PublishSectionError&gt;**](PublishSectionError.md) | Per-section failures. Empty when &#x60;published&#x60; is true. |  |
 | **warnings** | **Array&lt;String&gt;** | Steps that failed WITHOUT failing the publish — optional work the push carried on past, each in the push&#39;s own words. These used to be swallowed silently, so the only sign of one was a listing that was somehow not quite right afterwards. A publish can be &#x60;published: true&#x60; and still carry warnings; read them before concluding nothing needs doing. |  |
 | **reason** | **String** | Set when the publish never started at all (no connection, address missing, subscription gate). | [optional] |
-| **locked_fields** | **Array&lt;String&gt;** | Fields Airbnb will not let this listing change — collected from the failures above and from the &#x60;locked_attributes&#x60; Airbnb recorded for the listing. Sending them again returns success and changes nothing. |  |
+| **locked_fields** | **Array&lt;String&gt;** | Fields Airbnb has locked on this listing — collected from the failures above and from the locks Airbnb recorded for the listing. Sending them again unchanged returns success and changes nothing. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. |  |
 
 ## Example
 

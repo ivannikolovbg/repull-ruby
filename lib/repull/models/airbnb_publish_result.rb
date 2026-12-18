@@ -34,7 +34,7 @@ module Repull
     # Set when the publish never started at all (no connection, address missing, subscription gate).
     attr_accessor :reason
 
-    # Fields Airbnb will not let this listing change — collected from the failures above and from the `locked_attributes` Airbnb recorded for the listing. Sending them again returns success and changes nothing.
+    # Fields Airbnb has locked on this listing — collected from the failures above and from the locks Airbnb recorded for the listing. Sending them again unchanged returns success and changes nothing. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.
     attr_accessor :locked_fields
 
     # Attribute mapping from ruby-style variable name to JSON key.

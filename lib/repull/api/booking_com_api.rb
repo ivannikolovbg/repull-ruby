@@ -239,6 +239,74 @@ module Repull
       return data, status_code, headers
     end
 
+    # Set the Booking.com host profile on many properties
+    # Apply one host profile to several Booking.com properties, or to all of them, in one call. The body takes the same fields as `PUT /v1/channels/booking/properties/{id}/host-profile` (left-out fields stay as they are), plus exactly one of:  - `propertyIds`: Booking.com hotel ids (`hotelId` in `GET /v1/channels/booking/properties`); - `listingIds`: Repull listing ids, each resolved to its property; - `all: true`: every Booking.com property connected to this workspace.  Booking.com takes host profiles one property at a time, so Repull works on the properties in parallel and answers once all are done, with one result per property: `applied` (with `changed`, the parts written; `[]` when the property already matched), `failed` (with `errors`, Booking.com's reasons and request ids, and `changed`, what did land) or `skipped` (under `all: true`, a property Repull cannot change through the API: one connected through the Extranet login, or one with an inactive listing; `reason` says which). A property you named that cannot be changed is `failed`, not `skipped`.  The call is idempotent: running it again sends only what still differs, so it is safe to retry after a timeout or to rerun after fixing a failed property. `photoUrl` is downloaded once and uploaded to every property; a bad URL is refused (`422 photo_fetch_failed`) before any property is touched. Invalid fields are refused the same way.
+    # @param booking_host_profile_bulk_update [BookingHostProfileBulkUpdate] 
+    # @param [Hash] opts the optional parameters
+    # @return [BookingHostProfileBulkResponse]
+    def bulk_update_booking_host_profile(booking_host_profile_bulk_update, opts = {})
+      data, _status_code, _headers = bulk_update_booking_host_profile_with_http_info(booking_host_profile_bulk_update, opts)
+      data
+    end
+
+    # Set the Booking.com host profile on many properties
+    # Apply one host profile to several Booking.com properties, or to all of them, in one call. The body takes the same fields as &#x60;PUT /v1/channels/booking/properties/{id}/host-profile&#x60; (left-out fields stay as they are), plus exactly one of:  - &#x60;propertyIds&#x60;: Booking.com hotel ids (&#x60;hotelId&#x60; in &#x60;GET /v1/channels/booking/properties&#x60;); - &#x60;listingIds&#x60;: Repull listing ids, each resolved to its property; - &#x60;all: true&#x60;: every Booking.com property connected to this workspace.  Booking.com takes host profiles one property at a time, so Repull works on the properties in parallel and answers once all are done, with one result per property: &#x60;applied&#x60; (with &#x60;changed&#x60;, the parts written; &#x60;[]&#x60; when the property already matched), &#x60;failed&#x60; (with &#x60;errors&#x60;, Booking.com&#39;s reasons and request ids, and &#x60;changed&#x60;, what did land) or &#x60;skipped&#x60; (under &#x60;all: true&#x60;, a property Repull cannot change through the API: one connected through the Extranet login, or one with an inactive listing; &#x60;reason&#x60; says which). A property you named that cannot be changed is &#x60;failed&#x60;, not &#x60;skipped&#x60;.  The call is idempotent: running it again sends only what still differs, so it is safe to retry after a timeout or to rerun after fixing a failed property. &#x60;photoUrl&#x60; is downloaded once and uploaded to every property; a bad URL is refused (&#x60;422 photo_fetch_failed&#x60;) before any property is touched. Invalid fields are refused the same way.
+    # @param booking_host_profile_bulk_update [BookingHostProfileBulkUpdate] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(BookingHostProfileBulkResponse, Integer, Hash)>] BookingHostProfileBulkResponse data, response status code and response headers
+    def bulk_update_booking_host_profile_with_http_info(booking_host_profile_bulk_update, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.bulk_update_booking_host_profile ...'
+      end
+      # verify the required parameter 'booking_host_profile_bulk_update' is set
+      if @api_client.config.client_side_validation && booking_host_profile_bulk_update.nil?
+        fail ArgumentError, "Missing the required parameter 'booking_host_profile_bulk_update' when calling BookingComApi.bulk_update_booking_host_profile"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/host-profile'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(booking_host_profile_bulk_update)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'BookingHostProfileBulkResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.bulk_update_booking_host_profile",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#bulk_update_booking_host_profile\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Subscribe to a Booking.com notification
     # **Not available through the API — always returns `403 forbidden`.** Booking.com notification subscriptions belong to the Repull platform account that every workspace shares: they are per notification type, not per property, so reading or changing them would affect every workspace. Booking.com events for your own properties are delivered through Repull webhooks — subscribe with `POST /v1/webhooks`.
     # @param create_booking_webhook_request [CreateBookingWebhookRequest] 
@@ -303,6 +371,72 @@ module Repull
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: BookingComApi#create_booking_webhook\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Remove a Booking.com host photo or company logo
+    # Remove the host photo or company logo from one Booking.com property's host profile. Nothing else in the profile changes. Removing a photo that is not there changes nothing (`changed: []`).
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property.
+    # @return [BookingHostPhotoResponse]
+    def delete_booking_host_photo(id, opts = {})
+      data, _status_code, _headers = delete_booking_host_photo_with_http_info(id, opts)
+      data
+    end
+
+    # Remove a Booking.com host photo or company logo
+    # Remove the host photo or company logo from one Booking.com property&#39;s host profile. Nothing else in the profile changes. Removing a photo that is not there changes nothing (&#x60;changed: []&#x60;).
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property.
+    # @return [Array<(BookingHostPhotoResponse, Integer, Hash)>] BookingHostPhotoResponse data, response status code and response headers
+    def delete_booking_host_photo_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.delete_booking_host_photo ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.delete_booking_host_photo"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/properties/{id}/host-profile/photo'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'BookingHostPhotoResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.delete_booking_host_photo",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#delete_booking_host_photo\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -581,6 +715,72 @@ module Repull
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: BookingComApi#get_booking_content\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Get a Booking.com property's host profile
+    # Read the host profile Booking.com shows on the property page, live from Booking.com: the host or company name, whether it is a company, whether the host lives on site, the built / renovated / renting-since dates, the host photo or logo, the languages spoken, and the host messages per language.  `messages` is keyed by message type, then by Booking.com language code: `aboutHost` (Booking.com's `owner_info`, \"about the host\" or \"about the company\"), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`) and `familyTips` (Booking.com family tips). The shape is the same as the `PUT` body, so a read can be edited and sent back.  A property with no host profile yet answers with `profileExists: false` and empty fields, not an error.  The trader (professional host) declaration is not part of any Booking.com connectivity API; it is set in the Booking.com Extranet.  Refusals: `403 listing_inactive`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property).
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The host profile of the Booking.com property this listing is published under.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. A read without it uses the oldest mapping (the rest are in &#x60;otherHotelIds&#x60;); a write without it is refused with &#x60;409 ambiguous_booking_mapping&#x60;.
+    # @return [BookingHostProfile]
+    def get_booking_host_profile(id, opts = {})
+      data, _status_code, _headers = get_booking_host_profile_with_http_info(id, opts)
+      data
+    end
+
+    # Get a Booking.com property&#39;s host profile
+    # Read the host profile Booking.com shows on the property page, live from Booking.com: the host or company name, whether it is a company, whether the host lives on site, the built / renovated / renting-since dates, the host photo or logo, the languages spoken, and the host messages per language.  &#x60;messages&#x60; is keyed by message type, then by Booking.com language code: &#x60;aboutHost&#x60; (Booking.com&#39;s &#x60;owner_info&#x60;, \&quot;about the host\&quot; or \&quot;about the company\&quot;), &#x60;neighbourhood&#x60; (&#x60;neighborhood_info&#x60;), &#x60;welcome&#x60; (&#x60;welcome_message&#x60;) and &#x60;familyTips&#x60; (Booking.com family tips). The shape is the same as the &#x60;PUT&#x60; body, so a read can be edited and sent back.  A property with no host profile yet answers with &#x60;profileExists: false&#x60; and empty fields, not an error.  The trader (professional host) declaration is not part of any Booking.com connectivity API; it is set in the Booking.com Extranet.  Refusals: &#x60;403 listing_inactive&#x60;, &#x60;422 not_available_on_extranet&#x60; (property connected through the Extranet login), &#x60;403 insufficient_access&#x60; (Booking.com refused Repull access to the property).
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The host profile of the Booking.com property this listing is published under.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. A read without it uses the oldest mapping (the rest are in &#x60;otherHotelIds&#x60;); a write without it is refused with &#x60;409 ambiguous_booking_mapping&#x60;.
+    # @return [Array<(BookingHostProfile, Integer, Hash)>] BookingHostProfile data, response status code and response headers
+    def get_booking_host_profile_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.get_booking_host_profile ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.get_booking_host_profile"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/properties/{id}/host-profile'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'BookingHostProfile'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.get_booking_host_profile",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#get_booking_host_profile\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -1750,6 +1950,83 @@ module Repull
       return data, status_code, headers
     end
 
+    # Set a Booking.com property's host profile
+    # Change the host profile of one Booking.com property. Every field is optional: **fields you leave out stay as they are** on Booking.com, and so do message languages you leave out.  - `nameOrCompany`, `isCompanyProfile`, `hostLocation` (`onsite` / `offsite`), `builtDate`, `renovatedDate`, `rentingSince` (dates as `YYYY-MM-DD`; Booking.com cannot clear a date once set). - `languagesSpoken`: Booking.com language codes, e.g. `[\"en-gb\", \"sv\"]`. Replaces the list; `[]` clears it. - `photoUrl`: an image URL Repull downloads and uploads as the host photo or company logo; `null` removes the photo. - `messages`: `{ \"aboutHost\": { \"en-gb\": \"…\", \"sv\": \"…\" }, \"neighbourhood\": { … } }`. Types: `aboutHost` (Booking.com `owner_info`), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`), `familyTips` (Booking.com family tips). One message per type and language, at most 2,000 characters. A language set to `null` or `\"\"` removes that message; a type set to `null` removes it in every language. Languages are Booking.com codes: `en-gb` or `en-us`, not `en`.  Only what differs from Booking.com's current profile is sent, so repeating a request changes nothing (`changed: []`). The answer is the profile as Booking.com holds it afterwards, plus `changed`, the parts that were written.  To apply the same profile to many properties, or all of them, use `PUT /v1/channels/booking/host-profile`.  Refusals: `422 invalid_params` (checked before anything is sent; `valid_values` lists the accepted language codes), `422 photo_fetch_failed` (the photo URL could not be downloaded), `422 booking_rejected` (Booking.com refused; `message` is its reason, `booking_ruid` its request id, `changed` what did land and `errors` each refused part), `403 listing_inactive`, `403 insufficient_access`, `409 ambiguous_booking_mapping` (pass `?hotel_id=`), `422 not_available_on_extranet`.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The host profile of the Booking.com property this listing is published under.
+    # @param booking_host_profile_update [BookingHostProfileUpdate] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. A read without it uses the oldest mapping (the rest are in &#x60;otherHotelIds&#x60;); a write without it is refused with &#x60;409 ambiguous_booking_mapping&#x60;.
+    # @return [BookingHostProfileWriteResponse]
+    def update_booking_host_profile(id, booking_host_profile_update, opts = {})
+      data, _status_code, _headers = update_booking_host_profile_with_http_info(id, booking_host_profile_update, opts)
+      data
+    end
+
+    # Set a Booking.com property&#39;s host profile
+    # Change the host profile of one Booking.com property. Every field is optional: **fields you leave out stay as they are** on Booking.com, and so do message languages you leave out.  - &#x60;nameOrCompany&#x60;, &#x60;isCompanyProfile&#x60;, &#x60;hostLocation&#x60; (&#x60;onsite&#x60; / &#x60;offsite&#x60;), &#x60;builtDate&#x60;, &#x60;renovatedDate&#x60;, &#x60;rentingSince&#x60; (dates as &#x60;YYYY-MM-DD&#x60;; Booking.com cannot clear a date once set). - &#x60;languagesSpoken&#x60;: Booking.com language codes, e.g. &#x60;[\&quot;en-gb\&quot;, \&quot;sv\&quot;]&#x60;. Replaces the list; &#x60;[]&#x60; clears it. - &#x60;photoUrl&#x60;: an image URL Repull downloads and uploads as the host photo or company logo; &#x60;null&#x60; removes the photo. - &#x60;messages&#x60;: &#x60;{ \&quot;aboutHost\&quot;: { \&quot;en-gb\&quot;: \&quot;…\&quot;, \&quot;sv\&quot;: \&quot;…\&quot; }, \&quot;neighbourhood\&quot;: { … } }&#x60;. Types: &#x60;aboutHost&#x60; (Booking.com &#x60;owner_info&#x60;), &#x60;neighbourhood&#x60; (&#x60;neighborhood_info&#x60;), &#x60;welcome&#x60; (&#x60;welcome_message&#x60;), &#x60;familyTips&#x60; (Booking.com family tips). One message per type and language, at most 2,000 characters. A language set to &#x60;null&#x60; or &#x60;\&quot;\&quot;&#x60; removes that message; a type set to &#x60;null&#x60; removes it in every language. Languages are Booking.com codes: &#x60;en-gb&#x60; or &#x60;en-us&#x60;, not &#x60;en&#x60;.  Only what differs from Booking.com&#39;s current profile is sent, so repeating a request changes nothing (&#x60;changed: []&#x60;). The answer is the profile as Booking.com holds it afterwards, plus &#x60;changed&#x60;, the parts that were written.  To apply the same profile to many properties, or all of them, use &#x60;PUT /v1/channels/booking/host-profile&#x60;.  Refusals: &#x60;422 invalid_params&#x60; (checked before anything is sent; &#x60;valid_values&#x60; lists the accepted language codes), &#x60;422 photo_fetch_failed&#x60; (the photo URL could not be downloaded), &#x60;422 booking_rejected&#x60; (Booking.com refused; &#x60;message&#x60; is its reason, &#x60;booking_ruid&#x60; its request id, &#x60;changed&#x60; what did land and &#x60;errors&#x60; each refused part), &#x60;403 listing_inactive&#x60;, &#x60;403 insufficient_access&#x60;, &#x60;409 ambiguous_booking_mapping&#x60; (pass &#x60;?hotel_id&#x3D;&#x60;), &#x60;422 not_available_on_extranet&#x60;.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The host profile of the Booking.com property this listing is published under.
+    # @param booking_host_profile_update [BookingHostProfileUpdate] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. A read without it uses the oldest mapping (the rest are in &#x60;otherHotelIds&#x60;); a write without it is refused with &#x60;409 ambiguous_booking_mapping&#x60;.
+    # @return [Array<(BookingHostProfileWriteResponse, Integer, Hash)>] BookingHostProfileWriteResponse data, response status code and response headers
+    def update_booking_host_profile_with_http_info(id, booking_host_profile_update, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.update_booking_host_profile ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.update_booking_host_profile"
+      end
+      # verify the required parameter 'booking_host_profile_update' is set
+      if @api_client.config.client_side_validation && booking_host_profile_update.nil?
+        fail ArgumentError, "Missing the required parameter 'booking_host_profile_update' when calling BookingComApi.update_booking_host_profile"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/properties/{id}/host-profile'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(booking_host_profile_update)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'BookingHostProfileWriteResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.update_booking_host_profile",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#update_booking_host_profile\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Update Booking.com pricing for a listing
     # Writes nightly prices for a listing's Booking.com room + rate plan. Each update needs `roomId` + `rateId` + `dateRange` + `price` + `currency`; `dateRange` is inclusive at both ends, so `start` equal to `end` writes exactly one night.  **Occupancy.** Booking.com stores a rate amount against the party size the rate plan prices. Send `occupancy` and that is what is used; omit it and it is resolved from Booking.com's own data for that (room, rate plan) and echoed back in `occupancy[]` with its `source`. When it cannot be resolved the write is refused with `422` naming `updates[N].occupancy` — a price is never sent at a guessed party size, because Booking.com declines such an amount without saying so.  **Inventory is a separate write.** `roomsToSell` on a rate update returns `422 inventory_not_in_rate_update`; use `PUT /v1/channels/booking/availability` with `type: \"availability\"`.  **Restrictions ride along, on their own wire.** Send `restrictions` with the price and Booking.com receives two writes; the response reports each separately in `price` and `restrictions`, each with its own state, read-back and — when refused — Booking.com's own reason. `minStay`, `maxStay`, `minStayArrival`, `maxStayArrival`, `closedToArrival` and `closedToDeparture` are written; `exactStayArrival`, `minAdvanceRes` and `maxAdvanceRes` are refused with `422 restriction_not_supported` (Booking.com's notification has no element for them — set those on the rate plan in the Extranet). Nothing you send is silently ignored.  **The response says what is known.** Booking.com acknowledges a write without per-date status, so the affected nights are read back — prices and restrictions out of the same read — and `applied` reports `verified`, `mismatch`, `partial`, `rejected` or `unverified`. `partial` means one half landed and the other did not, which is never reported as a total failure. Send `verify: false` to skip the read-back; `applied` is then `unverified`. Booking.com stores a 1-night minimum as no minimum, so `minStay: 1` reads back as `0` and still counts as applied.  `id` is a Repull listing id. When it is published under several Booking.com properties this returns `409 ambiguous_booking_mapping` and pushes nothing — name the property with `?hotel_id=` instead.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [Integer] Repull listing id — NOT a Booking.com hotel id.
@@ -1823,6 +2100,83 @@ module Repull
       data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: BookingComApi#update_booking_listing_pricing\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Upload a Booking.com host photo or company logo
+    # Set the host photo (or company logo) on one Booking.com property's host profile. Send the image's URL: Repull downloads it and uploads it to Booking.com, replacing the current photo. JPEG or PNG at a public URL, up to 15 MB; Booking.com refuses images that are too small (`422 booking_rejected`, \"image pixel size too small\"). For a file on your machine, get a URL first with `POST /v1/listings/{id}/photos/upload-url`.  `photoUrl` in the answer is Booking.com's own copy, resized by Booking.com.  The same can be done with `photoUrl` on `PUT …/host-profile`, or for many properties with `PUT /v1/channels/booking/host-profile`.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id.
+    # @param upload_booking_host_photo_request [UploadBookingHostPhotoRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property.
+    # @return [BookingHostPhotoResponse]
+    def upload_booking_host_photo(id, upload_booking_host_photo_request, opts = {})
+      data, _status_code, _headers = upload_booking_host_photo_with_http_info(id, upload_booking_host_photo_request, opts)
+      data
+    end
+
+    # Upload a Booking.com host photo or company logo
+    # Set the host photo (or company logo) on one Booking.com property&#39;s host profile. Send the image&#39;s URL: Repull downloads it and uploads it to Booking.com, replacing the current photo. JPEG or PNG at a public URL, up to 15 MB; Booking.com refuses images that are too small (&#x60;422 booking_rejected&#x60;, \&quot;image pixel size too small\&quot;). For a file on your machine, get a URL first with &#x60;POST /v1/listings/{id}/photos/upload-url&#x60;.  &#x60;photoUrl&#x60; in the answer is Booking.com&#39;s own copy, resized by Booking.com.  The same can be done with &#x60;photoUrl&#x60; on &#x60;PUT …/host-profile&#x60;, or for many properties with &#x60;PUT /v1/channels/booking/host-profile&#x60;.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id.
+    # @param upload_booking_host_photo_request [UploadBookingHostPhotoRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property.
+    # @return [Array<(BookingHostPhotoResponse, Integer, Hash)>] BookingHostPhotoResponse data, response status code and response headers
+    def upload_booking_host_photo_with_http_info(id, upload_booking_host_photo_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.upload_booking_host_photo ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.upload_booking_host_photo"
+      end
+      # verify the required parameter 'upload_booking_host_photo_request' is set
+      if @api_client.config.client_side_validation && upload_booking_host_photo_request.nil?
+        fail ArgumentError, "Missing the required parameter 'upload_booking_host_photo_request' when calling BookingComApi.upload_booking_host_photo"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/properties/{id}/host-profile/photo'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(upload_booking_host_photo_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'BookingHostPhotoResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.upload_booking_host_photo",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#upload_booking_host_photo\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

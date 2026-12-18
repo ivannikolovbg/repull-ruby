@@ -7,11 +7,14 @@ All URIs are relative to *https://api.repull.dev*
 | [**acknowledge_booking_reservations**](BookingComApi.md#acknowledge_booking_reservations) | **POST** /v1/channels/booking/reservations | Acknowledge Booking.com reservations |
 | [**booking_property_action**](BookingComApi.md#booking_property_action) | **POST** /v1/channels/booking/properties/{id} | Take a property off sale / put it back, or open / close it (unlist/relist/open/close) |
 | [**booking_setup**](BookingComApi.md#booking_setup) | **POST** /v1/channels/booking/setup | Booking.com property setup actions |
+| [**bulk_update_booking_host_profile**](BookingComApi.md#bulk_update_booking_host_profile) | **PUT** /v1/channels/booking/host-profile | Set the Booking.com host profile on many properties |
 | [**create_booking_webhook**](BookingComApi.md#create_booking_webhook) | **POST** /v1/channels/booking/webhooks | Subscribe to a Booking.com notification |
+| [**delete_booking_host_photo**](BookingComApi.md#delete_booking_host_photo) | **DELETE** /v1/channels/booking/properties/{id}/host-profile/photo | Remove a Booking.com host photo or company logo |
 | [**delete_booking_webhook**](BookingComApi.md#delete_booking_webhook) | **DELETE** /v1/channels/booking/webhooks | Unsubscribe from a Booking.com notification |
 | [**get_booking_availability**](BookingComApi.md#get_booking_availability) | **GET** /v1/channels/booking/availability | Read current Booking.com rates/availability/restrictions |
 | [**get_booking_charges**](BookingComApi.md#get_booking_charges) | **GET** /v1/channels/booking/charges | Get Booking.com charges |
 | [**get_booking_content**](BookingComApi.md#get_booking_content) | **GET** /v1/channels/booking/content | Get Booking.com content |
+| [**get_booking_host_profile**](BookingComApi.md#get_booking_host_profile) | **GET** /v1/channels/booking/properties/{id}/host-profile | Get a Booking.com property&#39;s host profile |
 | [**get_booking_listing_pricing**](BookingComApi.md#get_booking_listing_pricing) | **GET** /v1/channels/booking/listings/{id}/pricing | Get Booking.com pricing for a listing |
 | [**get_booking_property**](BookingComApi.md#get_booking_property) | **GET** /v1/channels/booking/properties/{id} | Get Booking.com connection for a listing |
 | [**list_booking_conversations**](BookingComApi.md#list_booking_conversations) | **GET** /v1/channels/booking/messaging | List Booking.com conversations |
@@ -29,7 +32,9 @@ All URIs are relative to *https://api.repull.dev*
 | [**update_booking_availability**](BookingComApi.md#update_booking_availability) | **PUT** /v1/channels/booking/availability | Update Booking.com rates/availability |
 | [**update_booking_charges**](BookingComApi.md#update_booking_charges) | **PUT** /v1/channels/booking/charges | Set Booking.com charges |
 | [**update_booking_content**](BookingComApi.md#update_booking_content) | **POST** /v1/channels/booking/content | Update Booking.com content |
+| [**update_booking_host_profile**](BookingComApi.md#update_booking_host_profile) | **PUT** /v1/channels/booking/properties/{id}/host-profile | Set a Booking.com property&#39;s host profile |
 | [**update_booking_listing_pricing**](BookingComApi.md#update_booking_listing_pricing) | **PUT** /v1/channels/booking/listings/{id}/pricing | Update Booking.com pricing for a listing |
+| [**upload_booking_host_photo**](BookingComApi.md#upload_booking_host_photo) | **PUT** /v1/channels/booking/properties/{id}/host-profile/photo | Upload a Booking.com host photo or company logo |
 
 
 ## acknowledge_booking_reservations
@@ -245,6 +250,75 @@ nil (empty response body)
 - **Accept**: application/json
 
 
+## bulk_update_booking_host_profile
+
+> <BookingHostProfileBulkResponse> bulk_update_booking_host_profile(booking_host_profile_bulk_update)
+
+Set the Booking.com host profile on many properties
+
+Apply one host profile to several Booking.com properties, or to all of them, in one call. The body takes the same fields as `PUT /v1/channels/booking/properties/{id}/host-profile` (left-out fields stay as they are), plus exactly one of:  - `propertyIds`: Booking.com hotel ids (`hotelId` in `GET /v1/channels/booking/properties`); - `listingIds`: Repull listing ids, each resolved to its property; - `all: true`: every Booking.com property connected to this workspace.  Booking.com takes host profiles one property at a time, so Repull works on the properties in parallel and answers once all are done, with one result per property: `applied` (with `changed`, the parts written; `[]` when the property already matched), `failed` (with `errors`, Booking.com's reasons and request ids, and `changed`, what did land) or `skipped` (under `all: true`, a property Repull cannot change through the API: one connected through the Extranet login, or one with an inactive listing; `reason` says which). A property you named that cannot be changed is `failed`, not `skipped`.  The call is idempotent: running it again sends only what still differs, so it is safe to retry after a timeout or to rerun after fixing a failed property. `photoUrl` is downloaded once and uploaded to every property; a bad URL is refused (`422 photo_fetch_failed`) before any property is touched. Invalid fields are refused the same way.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::BookingComApi.new
+booking_host_profile_bulk_update = Repull::BookingHostProfileBulkUpdate.new # BookingHostProfileBulkUpdate | 
+
+begin
+  # Set the Booking.com host profile on many properties
+  result = api_instance.bulk_update_booking_host_profile(booking_host_profile_bulk_update)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling BookingComApi->bulk_update_booking_host_profile: #{e}"
+end
+```
+
+#### Using the bulk_update_booking_host_profile_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<BookingHostProfileBulkResponse>, Integer, Hash)> bulk_update_booking_host_profile_with_http_info(booking_host_profile_bulk_update)
+
+```ruby
+begin
+  # Set the Booking.com host profile on many properties
+  data, status_code, headers = api_instance.bulk_update_booking_host_profile_with_http_info(booking_host_profile_bulk_update)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <BookingHostProfileBulkResponse>
+rescue Repull::ApiError => e
+  puts "Error when calling BookingComApi->bulk_update_booking_host_profile_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **booking_host_profile_bulk_update** | [**BookingHostProfileBulkUpdate**](BookingHostProfileBulkUpdate.md) |  |  |
+
+### Return type
+
+[**BookingHostProfileBulkResponse**](BookingHostProfileBulkResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
 ## create_booking_webhook
 
 > create_booking_webhook(create_booking_webhook_request)
@@ -310,6 +384,79 @@ nil (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## delete_booking_host_photo
+
+> <BookingHostPhotoResponse> delete_booking_host_photo(id, opts)
+
+Remove a Booking.com host photo or company logo
+
+Remove the host photo or company logo from one Booking.com property's host profile. Nothing else in the profile changes. Removing a photo that is not there changes nothing (`changed: []`).
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::BookingComApi.new
+id = 56 # Integer | Repull listing id — NOT a Booking.com hotel id.
+opts = {
+  hotel_id: 'hotel_id_example' # String | Booking.com hotel id, when the listing is published under more than one property.
+}
+
+begin
+  # Remove a Booking.com host photo or company logo
+  result = api_instance.delete_booking_host_photo(id, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling BookingComApi->delete_booking_host_photo: #{e}"
+end
+```
+
+#### Using the delete_booking_host_photo_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<BookingHostPhotoResponse>, Integer, Hash)> delete_booking_host_photo_with_http_info(id, opts)
+
+```ruby
+begin
+  # Remove a Booking.com host photo or company logo
+  data, status_code, headers = api_instance.delete_booking_host_photo_with_http_info(id, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <BookingHostPhotoResponse>
+rescue Repull::ApiError => e
+  puts "Error when calling BookingComApi->delete_booking_host_photo_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Repull listing id — NOT a Booking.com hotel id. |  |
+| **hotel_id** | **String** | Booking.com hotel id, when the listing is published under more than one property. | [optional] |
+
+### Return type
+
+[**BookingHostPhotoResponse**](BookingHostPhotoResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: application/json
 
 
@@ -592,6 +739,79 @@ end
 ### Return type
 
 [**BookingContentResponse**](BookingContentResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_booking_host_profile
+
+> <BookingHostProfile> get_booking_host_profile(id, opts)
+
+Get a Booking.com property's host profile
+
+Read the host profile Booking.com shows on the property page, live from Booking.com: the host or company name, whether it is a company, whether the host lives on site, the built / renovated / renting-since dates, the host photo or logo, the languages spoken, and the host messages per language.  `messages` is keyed by message type, then by Booking.com language code: `aboutHost` (Booking.com's `owner_info`, \"about the host\" or \"about the company\"), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`) and `familyTips` (Booking.com family tips). The shape is the same as the `PUT` body, so a read can be edited and sent back.  A property with no host profile yet answers with `profileExists: false` and empty fields, not an error.  The trader (professional host) declaration is not part of any Booking.com connectivity API; it is set in the Booking.com Extranet.  Refusals: `403 listing_inactive`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property).
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::BookingComApi.new
+id = 56 # Integer | Repull listing id — NOT a Booking.com hotel id. The host profile of the Booking.com property this listing is published under.
+opts = {
+  hotel_id: 'hotel_id_example' # String | Booking.com hotel id, when the listing is published under more than one property. A read without it uses the oldest mapping (the rest are in `otherHotelIds`); a write without it is refused with `409 ambiguous_booking_mapping`.
+}
+
+begin
+  # Get a Booking.com property's host profile
+  result = api_instance.get_booking_host_profile(id, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling BookingComApi->get_booking_host_profile: #{e}"
+end
+```
+
+#### Using the get_booking_host_profile_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<BookingHostProfile>, Integer, Hash)> get_booking_host_profile_with_http_info(id, opts)
+
+```ruby
+begin
+  # Get a Booking.com property's host profile
+  data, status_code, headers = api_instance.get_booking_host_profile_with_http_info(id, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <BookingHostProfile>
+rescue Repull::ApiError => e
+  puts "Error when calling BookingComApi->get_booking_host_profile_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Repull listing id — NOT a Booking.com hotel id. The host profile of the Booking.com property this listing is published under. |  |
+| **hotel_id** | **String** | Booking.com hotel id, when the listing is published under more than one property. A read without it uses the oldest mapping (the rest are in &#x60;otherHotelIds&#x60;); a write without it is refused with &#x60;409 ambiguous_booking_mapping&#x60;. | [optional] |
+
+### Return type
+
+[**BookingHostProfile**](BookingHostProfile.md)
 
 ### Authorization
 
@@ -1814,6 +2034,81 @@ nil (empty response body)
 - **Accept**: application/json
 
 
+## update_booking_host_profile
+
+> <BookingHostProfileWriteResponse> update_booking_host_profile(id, booking_host_profile_update, opts)
+
+Set a Booking.com property's host profile
+
+Change the host profile of one Booking.com property. Every field is optional: **fields you leave out stay as they are** on Booking.com, and so do message languages you leave out.  - `nameOrCompany`, `isCompanyProfile`, `hostLocation` (`onsite` / `offsite`), `builtDate`, `renovatedDate`, `rentingSince` (dates as `YYYY-MM-DD`; Booking.com cannot clear a date once set). - `languagesSpoken`: Booking.com language codes, e.g. `[\"en-gb\", \"sv\"]`. Replaces the list; `[]` clears it. - `photoUrl`: an image URL Repull downloads and uploads as the host photo or company logo; `null` removes the photo. - `messages`: `{ \"aboutHost\": { \"en-gb\": \"…\", \"sv\": \"…\" }, \"neighbourhood\": { … } }`. Types: `aboutHost` (Booking.com `owner_info`), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`), `familyTips` (Booking.com family tips). One message per type and language, at most 2,000 characters. A language set to `null` or `\"\"` removes that message; a type set to `null` removes it in every language. Languages are Booking.com codes: `en-gb` or `en-us`, not `en`.  Only what differs from Booking.com's current profile is sent, so repeating a request changes nothing (`changed: []`). The answer is the profile as Booking.com holds it afterwards, plus `changed`, the parts that were written.  To apply the same profile to many properties, or all of them, use `PUT /v1/channels/booking/host-profile`.  Refusals: `422 invalid_params` (checked before anything is sent; `valid_values` lists the accepted language codes), `422 photo_fetch_failed` (the photo URL could not be downloaded), `422 booking_rejected` (Booking.com refused; `message` is its reason, `booking_ruid` its request id, `changed` what did land and `errors` each refused part), `403 listing_inactive`, `403 insufficient_access`, `409 ambiguous_booking_mapping` (pass `?hotel_id=`), `422 not_available_on_extranet`.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::BookingComApi.new
+id = 56 # Integer | Repull listing id — NOT a Booking.com hotel id. The host profile of the Booking.com property this listing is published under.
+booking_host_profile_update = Repull::BookingHostProfileUpdate.new # BookingHostProfileUpdate | 
+opts = {
+  hotel_id: 'hotel_id_example' # String | Booking.com hotel id, when the listing is published under more than one property. A read without it uses the oldest mapping (the rest are in `otherHotelIds`); a write without it is refused with `409 ambiguous_booking_mapping`.
+}
+
+begin
+  # Set a Booking.com property's host profile
+  result = api_instance.update_booking_host_profile(id, booking_host_profile_update, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling BookingComApi->update_booking_host_profile: #{e}"
+end
+```
+
+#### Using the update_booking_host_profile_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<BookingHostProfileWriteResponse>, Integer, Hash)> update_booking_host_profile_with_http_info(id, booking_host_profile_update, opts)
+
+```ruby
+begin
+  # Set a Booking.com property's host profile
+  data, status_code, headers = api_instance.update_booking_host_profile_with_http_info(id, booking_host_profile_update, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <BookingHostProfileWriteResponse>
+rescue Repull::ApiError => e
+  puts "Error when calling BookingComApi->update_booking_host_profile_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Repull listing id — NOT a Booking.com hotel id. The host profile of the Booking.com property this listing is published under. |  |
+| **booking_host_profile_update** | [**BookingHostProfileUpdate**](BookingHostProfileUpdate.md) |  |  |
+| **hotel_id** | **String** | Booking.com hotel id, when the listing is published under more than one property. A read without it uses the oldest mapping (the rest are in &#x60;otherHotelIds&#x60;); a write without it is refused with &#x60;409 ambiguous_booking_mapping&#x60;. | [optional] |
+
+### Return type
+
+[**BookingHostProfileWriteResponse**](BookingHostProfileWriteResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
 ## update_booking_listing_pricing
 
 > <BookingPricingUpdateResponse> update_booking_listing_pricing(id, booking_pricing_update_request, opts)
@@ -1878,6 +2173,81 @@ end
 ### Return type
 
 [**BookingPricingUpdateResponse**](BookingPricingUpdateResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## upload_booking_host_photo
+
+> <BookingHostPhotoResponse> upload_booking_host_photo(id, upload_booking_host_photo_request, opts)
+
+Upload a Booking.com host photo or company logo
+
+Set the host photo (or company logo) on one Booking.com property's host profile. Send the image's URL: Repull downloads it and uploads it to Booking.com, replacing the current photo. JPEG or PNG at a public URL, up to 15 MB; Booking.com refuses images that are too small (`422 booking_rejected`, \"image pixel size too small\"). For a file on your machine, get a URL first with `POST /v1/listings/{id}/photos/upload-url`.  `photoUrl` in the answer is Booking.com's own copy, resized by Booking.com.  The same can be done with `photoUrl` on `PUT …/host-profile`, or for many properties with `PUT /v1/channels/booking/host-profile`.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::BookingComApi.new
+id = 56 # Integer | Repull listing id — NOT a Booking.com hotel id.
+upload_booking_host_photo_request = Repull::UploadBookingHostPhotoRequest.new({url: 'https://example.com/host.jpg'}) # UploadBookingHostPhotoRequest | 
+opts = {
+  hotel_id: 'hotel_id_example' # String | Booking.com hotel id, when the listing is published under more than one property.
+}
+
+begin
+  # Upload a Booking.com host photo or company logo
+  result = api_instance.upload_booking_host_photo(id, upload_booking_host_photo_request, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling BookingComApi->upload_booking_host_photo: #{e}"
+end
+```
+
+#### Using the upload_booking_host_photo_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<BookingHostPhotoResponse>, Integer, Hash)> upload_booking_host_photo_with_http_info(id, upload_booking_host_photo_request, opts)
+
+```ruby
+begin
+  # Upload a Booking.com host photo or company logo
+  data, status_code, headers = api_instance.upload_booking_host_photo_with_http_info(id, upload_booking_host_photo_request, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <BookingHostPhotoResponse>
+rescue Repull::ApiError => e
+  puts "Error when calling BookingComApi->upload_booking_host_photo_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Repull listing id — NOT a Booking.com hotel id. |  |
+| **upload_booking_host_photo_request** | [**UploadBookingHostPhotoRequest**](UploadBookingHostPhotoRequest.md) |  |  |
+| **hotel_id** | **String** | Booking.com hotel id, when the listing is published under more than one property. | [optional] |
+
+### Return type
+
+[**BookingHostPhotoResponse**](BookingHostPhotoResponse.md)
 
 ### Authorization
 

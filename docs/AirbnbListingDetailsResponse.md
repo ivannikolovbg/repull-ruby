@@ -16,7 +16,7 @@
 | **has_availability** | **Boolean** | Whether the Airbnb listing is live. &#x60;false&#x60; means unlisted on Airbnb — unrelated to the Repull record being active. | [optional] |
 | **check_in_option** | **Hash&lt;String, Object&gt;** | &#x60;{ category, instruction }&#x60; — how the guest gets in. | [optional] |
 | **listing_nickname** | **String** |  | [optional] |
-| **locked_fields** | **Array&lt;String&gt;** | Attributes Airbnb refuses to change on this listing. | [optional] |
+| **locked_fields** | **Array&lt;String&gt;** | Attributes Airbnb has locked from API updates on this listing, because the host edited them on Airbnb. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. | [optional] |
 | **updated_at** | **Time** |  | [optional] |
 
 ## Example
