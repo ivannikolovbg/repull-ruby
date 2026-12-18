@@ -31,6 +31,15 @@ module Repull
 
     attr_accessor :property_id
 
+    # Booking.com: switch every room-rate of the plan to this pricing type. **Booking.com removes the existing prices of each room-rate that changes type** — send `confirm: true`, then send the prices again. `obp` and `los` work only where Booking.com has enabled them for the property.
+    attr_accessor :pricing_type
+
+    # With `pricingType: \"rlo\"` only: the occupancy the single price is for (at most the room's max adults). Default: the room's max adults.
+    attr_accessor :max_occupancy
+
+    # Required as `true` with a `pricingType` that changes a room-rate: you accept that Booking.com removes its prices. Without it the request is refused with `422 confirmation_required` and nothing is sent.
+    attr_accessor :confirm
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -40,7 +49,10 @@ module Repull
         :'cancellation_policy' => :'cancellationPolicy',
         :'listing_ids' => :'listingIds',
         :'active' => :'active',
-        :'property_id' => :'propertyId'
+        :'property_id' => :'propertyId',
+        :'pricing_type' => :'pricingType',
+        :'max_occupancy' => :'maxOccupancy',
+        :'confirm' => :'confirm'
       }
     end
 
@@ -63,7 +75,10 @@ module Repull
         :'cancellation_policy' => :'String',
         :'listing_ids' => :'Array<Integer>',
         :'active' => :'Boolean',
-        :'property_id' => :'String'
+        :'property_id' => :'String',
+        :'pricing_type' => :'String',
+        :'max_occupancy' => :'Integer',
+        :'confirm' => :'Boolean'
       }
     end
 
@@ -118,6 +133,18 @@ module Repull
       if attributes.key?(:'property_id')
         self.property_id = attributes[:'property_id']
       end
+
+      if attributes.key?(:'pricing_type')
+        self.pricing_type = attributes[:'pricing_type']
+      end
+
+      if attributes.key?(:'max_occupancy')
+        self.max_occupancy = attributes[:'max_occupancy']
+      end
+
+      if attributes.key?(:'confirm')
+        self.confirm = attributes[:'confirm']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -137,6 +164,10 @@ module Repull
         invalid_properties.push('invalid value for "listing_ids", number of items must be greater than or equal to 1.')
       end
 
+      if !@max_occupancy.nil? && @max_occupancy < 1
+        invalid_properties.push('invalid value for "max_occupancy", must be greater than or equal to 1.')
+      end
+
       invalid_properties
     end
 
@@ -147,6 +178,7 @@ module Repull
       return false if !@name.nil? && @name.to_s.length > 100
       return false if !@listing_ids.nil? && @listing_ids.length > 100
       return false if !@listing_ids.nil? && @listing_ids.length < 1
+      return false if !@max_occupancy.nil? && @max_occupancy < 1
       true
     end
 
@@ -182,6 +214,20 @@ module Repull
       @listing_ids = listing_ids
     end
 
+    # Custom attribute writer method with validation
+    # @param [Object] max_occupancy Value to be assigned
+    def max_occupancy=(max_occupancy)
+      if max_occupancy.nil?
+        fail ArgumentError, 'max_occupancy cannot be nil'
+      end
+
+      if max_occupancy < 1
+        fail ArgumentError, 'invalid value for "max_occupancy", must be greater than or equal to 1.'
+      end
+
+      @max_occupancy = max_occupancy
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
@@ -193,7 +239,10 @@ module Repull
           cancellation_policy == o.cancellation_policy &&
           listing_ids == o.listing_ids &&
           active == o.active &&
-          property_id == o.property_id
+          property_id == o.property_id &&
+          pricing_type == o.pricing_type &&
+          max_occupancy == o.max_occupancy &&
+          confirm == o.confirm
     end
 
     # @see the `==` method
@@ -205,7 +254,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [name, derived, meal_plan, cancellation_policy, listing_ids, active, property_id].hash
+      [name, derived, meal_plan, cancellation_policy, listing_ids, active, property_id, pricing_type, max_occupancy, confirm].hash
     end
 
     # Builds the object from hash

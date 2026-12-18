@@ -21,8 +21,17 @@ module Repull
 
     attr_accessor :beds
 
-    # Decimal, e.g. 1.5.
+    # Decimal, e.g. 1.5 (0 to 20, in halves). Booking.com: the room gets this many bathrooms (a half bathroom counts as one); when it already has that many, Booking.com's own bathrooms (and where they are) are left alone. Send `bathroomDetails` to say what they are.
     attr_accessor :bathrooms
+
+    # Max adults, at most `maxGuests`. Booking.com: the room's max adults (an RLO rate is priced for up to this many). `null`: same as `maxGuests`, which is what Booking.com gets when this is not set.
+    attr_accessor :max_adults
+
+    # Max children (ages 3-17), at most `maxGuests`. Booking.com: the room's max children. `null`: the Booking.com room keeps its own value.
+    attr_accessor :max_children
+
+    # The bathrooms, one entry each. Booking.com: the room gets exactly these (it replaces Booking.com's list). `[]` = no bathrooms; `null` clears it, so only `bathrooms` (the count) is sent.
+    attr_accessor :bathroom_details
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
@@ -30,7 +39,10 @@ module Repull
         :'max_guests' => :'maxGuests',
         :'bedrooms' => :'bedrooms',
         :'beds' => :'beds',
-        :'bathrooms' => :'bathrooms'
+        :'bathrooms' => :'bathrooms',
+        :'max_adults' => :'maxAdults',
+        :'max_children' => :'maxChildren',
+        :'bathroom_details' => :'bathroomDetails'
       }
     end
 
@@ -50,7 +62,10 @@ module Repull
         :'max_guests' => :'Integer',
         :'bedrooms' => :'Integer',
         :'beds' => :'Integer',
-        :'bathrooms' => :'Float'
+        :'bathrooms' => :'Float',
+        :'max_adults' => :'Integer',
+        :'max_children' => :'Integer',
+        :'bathroom_details' => :'Array<ListingContentUpdateRequestOccupancyBathroomDetailsInner>'
       }
     end
 
@@ -60,7 +75,10 @@ module Repull
         :'max_guests',
         :'bedrooms',
         :'beds',
-        :'bathrooms'
+        :'bathrooms',
+        :'max_adults',
+        :'max_children',
+        :'bathroom_details'
       ])
     end
 
@@ -95,6 +113,20 @@ module Repull
       if attributes.key?(:'bathrooms')
         self.bathrooms = attributes[:'bathrooms']
       end
+
+      if attributes.key?(:'max_adults')
+        self.max_adults = attributes[:'max_adults']
+      end
+
+      if attributes.key?(:'max_children')
+        self.max_children = attributes[:'max_children']
+      end
+
+      if attributes.key?(:'bathroom_details')
+        if (value = attributes[:'bathroom_details']).is_a?(Array)
+          self.bathroom_details = value
+        end
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -102,6 +134,26 @@ module Repull
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
+      if !@max_adults.nil? && @max_adults > 100
+        invalid_properties.push('invalid value for "max_adults", must be smaller than or equal to 100.')
+      end
+
+      if !@max_adults.nil? && @max_adults < 1
+        invalid_properties.push('invalid value for "max_adults", must be greater than or equal to 1.')
+      end
+
+      if !@max_children.nil? && @max_children > 100
+        invalid_properties.push('invalid value for "max_children", must be smaller than or equal to 100.')
+      end
+
+      if !@max_children.nil? && @max_children < 0
+        invalid_properties.push('invalid value for "max_children", must be greater than or equal to 0.')
+      end
+
+      if !@bathroom_details.nil? && @bathroom_details.length > 20
+        invalid_properties.push('invalid value for "bathroom_details", number of items must be less than or equal to 20.')
+      end
+
       invalid_properties
     end
 
@@ -109,7 +161,50 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      return false if !@max_adults.nil? && @max_adults > 100
+      return false if !@max_adults.nil? && @max_adults < 1
+      return false if !@max_children.nil? && @max_children > 100
+      return false if !@max_children.nil? && @max_children < 0
+      return false if !@bathroom_details.nil? && @bathroom_details.length > 20
       true
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] max_adults Value to be assigned
+    def max_adults=(max_adults)
+      if !max_adults.nil? && max_adults > 100
+        fail ArgumentError, 'invalid value for "max_adults", must be smaller than or equal to 100.'
+      end
+
+      if !max_adults.nil? && max_adults < 1
+        fail ArgumentError, 'invalid value for "max_adults", must be greater than or equal to 1.'
+      end
+
+      @max_adults = max_adults
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] max_children Value to be assigned
+    def max_children=(max_children)
+      if !max_children.nil? && max_children > 100
+        fail ArgumentError, 'invalid value for "max_children", must be smaller than or equal to 100.'
+      end
+
+      if !max_children.nil? && max_children < 0
+        fail ArgumentError, 'invalid value for "max_children", must be greater than or equal to 0.'
+      end
+
+      @max_children = max_children
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] bathroom_details Value to be assigned
+    def bathroom_details=(bathroom_details)
+      if !bathroom_details.nil? && bathroom_details.length > 20
+        fail ArgumentError, 'invalid value for "bathroom_details", number of items must be less than or equal to 20.'
+      end
+
+      @bathroom_details = bathroom_details
     end
 
     # Checks equality by comparing each attribute.
@@ -120,7 +215,10 @@ module Repull
           max_guests == o.max_guests &&
           bedrooms == o.bedrooms &&
           beds == o.beds &&
-          bathrooms == o.bathrooms
+          bathrooms == o.bathrooms &&
+          max_adults == o.max_adults &&
+          max_children == o.max_children &&
+          bathroom_details == o.bathroom_details
     end
 
     # @see the `==` method
@@ -132,7 +230,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [max_guests, bedrooms, beds, bathrooms].hash
+      [max_guests, bedrooms, beds, bathrooms, max_adults, max_children, bathroom_details].hash
     end
 
     # Builds the object from hash

@@ -14,8 +14,23 @@ require 'date'
 require 'time'
 
 module Repull
-  # Body of `PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}`. Send `unitNameId` or `name` (or both, naming the same name). Any other field is refused: prices, availability and restrictions are never sent from here.
+  # Body of `PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}`. Send any of: a new name (`unitNameId` or `name`, optionally with `unitTypeId`); the room's occupancy (`maxGuests`, `maxAdults`, `maxChildren`); its bathrooms (`bathrooms` as a count, or `bathroomDetails` as the layout). Any other field is refused: prices, availability and restrictions are never sent from here.
   class BookingRoomRenameRequest < ApiModelBase
+    # Max guests in the room.
+    attr_accessor :max_guests
+
+    # Max adults, at most max guests. Booking.com prices an RLO rate for up to this many adults.
+    attr_accessor :max_adults
+
+    # Max children (ages 3-17), at most max guests. Infants are left as they are.
+    attr_accessor :max_children
+
+    # How many bathrooms the room has. Booking.com's existing bathrooms (and where they are) are kept; private ones are added or the last ones removed to reach the count. Send this or `bathroomDetails`.
+    attr_accessor :bathrooms
+
+    # The room's bathrooms, exactly: replaces what Booking.com has. `[]` removes them all. Send this or `bathrooms`.
+    attr_accessor :bathroom_details
+
     # Booking.com unit name id, from `GET …/rooms/{roomId}/names`.
     attr_accessor :unit_name_id
 
@@ -28,6 +43,11 @@ module Repull
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
+        :'max_guests' => :'maxGuests',
+        :'max_adults' => :'maxAdults',
+        :'max_children' => :'maxChildren',
+        :'bathrooms' => :'bathrooms',
+        :'bathroom_details' => :'bathroomDetails',
         :'unit_name_id' => :'unitNameId',
         :'name' => :'name',
         :'unit_type_id' => :'unitTypeId'
@@ -47,6 +67,11 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
+        :'max_guests' => :'Integer',
+        :'max_adults' => :'Integer',
+        :'max_children' => :'Integer',
+        :'bathrooms' => :'Integer',
+        :'bathroom_details' => :'Array<BookingRoomRenameRequestBathroomDetailsInner>',
         :'unit_name_id' => :'Integer',
         :'name' => :'String',
         :'unit_type_id' => :'Integer'
@@ -75,6 +100,28 @@ module Repull
         h[k.to_sym] = v
       }
 
+      if attributes.key?(:'max_guests')
+        self.max_guests = attributes[:'max_guests']
+      end
+
+      if attributes.key?(:'max_adults')
+        self.max_adults = attributes[:'max_adults']
+      end
+
+      if attributes.key?(:'max_children')
+        self.max_children = attributes[:'max_children']
+      end
+
+      if attributes.key?(:'bathrooms')
+        self.bathrooms = attributes[:'bathrooms']
+      end
+
+      if attributes.key?(:'bathroom_details')
+        if (value = attributes[:'bathroom_details']).is_a?(Array)
+          self.bathroom_details = value
+        end
+      end
+
       if attributes.key?(:'unit_name_id')
         self.unit_name_id = attributes[:'unit_name_id']
       end
@@ -93,6 +140,42 @@ module Repull
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
+      if !@max_guests.nil? && @max_guests > 100
+        invalid_properties.push('invalid value for "max_guests", must be smaller than or equal to 100.')
+      end
+
+      if !@max_guests.nil? && @max_guests < 1
+        invalid_properties.push('invalid value for "max_guests", must be greater than or equal to 1.')
+      end
+
+      if !@max_adults.nil? && @max_adults > 100
+        invalid_properties.push('invalid value for "max_adults", must be smaller than or equal to 100.')
+      end
+
+      if !@max_adults.nil? && @max_adults < 1
+        invalid_properties.push('invalid value for "max_adults", must be greater than or equal to 1.')
+      end
+
+      if !@max_children.nil? && @max_children > 100
+        invalid_properties.push('invalid value for "max_children", must be smaller than or equal to 100.')
+      end
+
+      if !@max_children.nil? && @max_children < 0
+        invalid_properties.push('invalid value for "max_children", must be greater than or equal to 0.')
+      end
+
+      if !@bathrooms.nil? && @bathrooms > 20
+        invalid_properties.push('invalid value for "bathrooms", must be smaller than or equal to 20.')
+      end
+
+      if !@bathrooms.nil? && @bathrooms < 0
+        invalid_properties.push('invalid value for "bathrooms", must be greater than or equal to 0.')
+      end
+
+      if !@bathroom_details.nil? && @bathroom_details.length > 20
+        invalid_properties.push('invalid value for "bathroom_details", number of items must be less than or equal to 20.')
+      end
+
       invalid_properties
     end
 
@@ -100,7 +183,102 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      return false if !@max_guests.nil? && @max_guests > 100
+      return false if !@max_guests.nil? && @max_guests < 1
+      return false if !@max_adults.nil? && @max_adults > 100
+      return false if !@max_adults.nil? && @max_adults < 1
+      return false if !@max_children.nil? && @max_children > 100
+      return false if !@max_children.nil? && @max_children < 0
+      return false if !@bathrooms.nil? && @bathrooms > 20
+      return false if !@bathrooms.nil? && @bathrooms < 0
+      return false if !@bathroom_details.nil? && @bathroom_details.length > 20
       true
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] max_guests Value to be assigned
+    def max_guests=(max_guests)
+      if max_guests.nil?
+        fail ArgumentError, 'max_guests cannot be nil'
+      end
+
+      if max_guests > 100
+        fail ArgumentError, 'invalid value for "max_guests", must be smaller than or equal to 100.'
+      end
+
+      if max_guests < 1
+        fail ArgumentError, 'invalid value for "max_guests", must be greater than or equal to 1.'
+      end
+
+      @max_guests = max_guests
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] max_adults Value to be assigned
+    def max_adults=(max_adults)
+      if max_adults.nil?
+        fail ArgumentError, 'max_adults cannot be nil'
+      end
+
+      if max_adults > 100
+        fail ArgumentError, 'invalid value for "max_adults", must be smaller than or equal to 100.'
+      end
+
+      if max_adults < 1
+        fail ArgumentError, 'invalid value for "max_adults", must be greater than or equal to 1.'
+      end
+
+      @max_adults = max_adults
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] max_children Value to be assigned
+    def max_children=(max_children)
+      if max_children.nil?
+        fail ArgumentError, 'max_children cannot be nil'
+      end
+
+      if max_children > 100
+        fail ArgumentError, 'invalid value for "max_children", must be smaller than or equal to 100.'
+      end
+
+      if max_children < 0
+        fail ArgumentError, 'invalid value for "max_children", must be greater than or equal to 0.'
+      end
+
+      @max_children = max_children
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] bathrooms Value to be assigned
+    def bathrooms=(bathrooms)
+      if bathrooms.nil?
+        fail ArgumentError, 'bathrooms cannot be nil'
+      end
+
+      if bathrooms > 20
+        fail ArgumentError, 'invalid value for "bathrooms", must be smaller than or equal to 20.'
+      end
+
+      if bathrooms < 0
+        fail ArgumentError, 'invalid value for "bathrooms", must be greater than or equal to 0.'
+      end
+
+      @bathrooms = bathrooms
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] bathroom_details Value to be assigned
+    def bathroom_details=(bathroom_details)
+      if bathroom_details.nil?
+        fail ArgumentError, 'bathroom_details cannot be nil'
+      end
+
+      if bathroom_details.length > 20
+        fail ArgumentError, 'invalid value for "bathroom_details", number of items must be less than or equal to 20.'
+      end
+
+      @bathroom_details = bathroom_details
     end
 
     # Checks equality by comparing each attribute.
@@ -108,6 +286,11 @@ module Repull
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
+          max_guests == o.max_guests &&
+          max_adults == o.max_adults &&
+          max_children == o.max_children &&
+          bathrooms == o.bathrooms &&
+          bathroom_details == o.bathroom_details &&
           unit_name_id == o.unit_name_id &&
           name == o.name &&
           unit_type_id == o.unit_type_id
@@ -122,7 +305,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [unit_name_id, name, unit_type_id].hash
+      [max_guests, max_adults, max_children, bathrooms, bathroom_details, unit_name_id, name, unit_type_id].hash
     end
 
     # Builds the object from hash

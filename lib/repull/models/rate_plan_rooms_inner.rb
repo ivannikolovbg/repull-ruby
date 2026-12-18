@@ -22,12 +22,38 @@ module Repull
     # The channel sells this plan on this room now.
     attr_accessor :sellable
 
+    # Booking.com: how this room-rate is priced — `standard` (one price), `rlo` (one price with occupancy offsets), `obp` (a price per occupancy), `los` (a price per length of stay). Null when the plan is not sold on the room.
+    attr_accessor :pricing_type
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'listing_id' => :'listingId',
         :'room_id' => :'roomId',
-        :'sellable' => :'sellable'
+        :'sellable' => :'sellable',
+        :'pricing_type' => :'pricingType'
       }
     end
 
@@ -46,7 +72,8 @@ module Repull
       {
         :'listing_id' => :'String',
         :'room_id' => :'String',
-        :'sellable' => :'Boolean'
+        :'sellable' => :'Boolean',
+        :'pricing_type' => :'String'
       }
     end
 
@@ -54,6 +81,7 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'listing_id',
+        :'pricing_type'
       ])
     end
 
@@ -84,6 +112,10 @@ module Repull
       if attributes.key?(:'sellable')
         self.sellable = attributes[:'sellable']
       end
+
+      if attributes.key?(:'pricing_type')
+        self.pricing_type = attributes[:'pricing_type']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -98,7 +130,19 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      pricing_type_validator = EnumAttributeValidator.new('String', ["standard", "rlo", "obp", "los"])
+      return false unless pricing_type_validator.valid?(@pricing_type)
       true
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] pricing_type Object to be assigned
+    def pricing_type=(pricing_type)
+      validator = EnumAttributeValidator.new('String', ["standard", "rlo", "obp", "los"])
+      unless validator.valid?(pricing_type)
+        fail ArgumentError, "invalid value for \"pricing_type\", must be one of #{validator.allowable_values}."
+      end
+      @pricing_type = pricing_type
     end
 
     # Checks equality by comparing each attribute.
@@ -108,7 +152,8 @@ module Repull
       self.class == o.class &&
           listing_id == o.listing_id &&
           room_id == o.room_id &&
-          sellable == o.sellable
+          sellable == o.sellable &&
+          pricing_type == o.pricing_type
     end
 
     # @see the `==` method
@@ -120,7 +165,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_id, room_id, sellable].hash
+      [listing_id, room_id, sellable, pricing_type].hash
     end
 
     # Builds the object from hash

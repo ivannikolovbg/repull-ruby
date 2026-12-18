@@ -44,6 +44,11 @@ module Repull
 
     attr_accessor :rooms
 
+    # Booking.com: the pricing type of the plan's room-rates; `mixed` when its rooms differ, null when it is sold on none. Change it with PATCH `pricingType`.
+    attr_accessor :pricing_type
+
+    attr_accessor :pricing_type_change
+
     # The plan the listing calendar prices. It can't be deactivated, unlinked or made derived.
     attr_accessor :is_calendar_plan
 
@@ -70,6 +75,8 @@ module Repull
         :'cancellation_policy' => :'cancellationPolicy',
         :'meal_plan' => :'mealPlan',
         :'rooms' => :'rooms',
+        :'pricing_type' => :'pricingType',
+        :'pricing_type_change' => :'pricingTypeChange',
         :'is_calendar_plan' => :'isCalendarPlan',
         :'managed_by' => :'managedBy',
         :'warnings' => :'warnings',
@@ -102,6 +109,8 @@ module Repull
         :'cancellation_policy' => :'RatePlanCancellationPolicy',
         :'meal_plan' => :'String',
         :'rooms' => :'Array<RatePlanRoomsInner>',
+        :'pricing_type' => :'String',
+        :'pricing_type_change' => :'RatePlanPricingTypeChange',
         :'is_calendar_plan' => :'Boolean',
         :'managed_by' => :'String',
         :'warnings' => :'Array<String>',
@@ -116,6 +125,7 @@ module Repull
         :'derived',
         :'cancellation_policy',
         :'meal_plan',
+        :'pricing_type',
       ])
     end
 
@@ -185,6 +195,14 @@ module Repull
         end
       end
 
+      if attributes.key?(:'pricing_type')
+        self.pricing_type = attributes[:'pricing_type']
+      end
+
+      if attributes.key?(:'pricing_type_change')
+        self.pricing_type_change = attributes[:'pricing_type_change']
+      end
+
       if attributes.key?(:'is_calendar_plan')
         self.is_calendar_plan = attributes[:'is_calendar_plan']
       end
@@ -238,6 +256,8 @@ module Repull
           cancellation_policy == o.cancellation_policy &&
           meal_plan == o.meal_plan &&
           rooms == o.rooms &&
+          pricing_type == o.pricing_type &&
+          pricing_type_change == o.pricing_type_change &&
           is_calendar_plan == o.is_calendar_plan &&
           managed_by == o.managed_by &&
           warnings == o.warnings &&
@@ -253,7 +273,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, channel, channel_rate_plan_id, name, type, active, scope, property_id, derived, cancellation_policy, meal_plan, rooms, is_calendar_plan, managed_by, warnings, expedia].hash
+      [id, channel, channel_rate_plan_id, name, type, active, scope, property_id, derived, cancellation_policy, meal_plan, rooms, pricing_type, pricing_type_change, is_calendar_plan, managed_by, warnings, expedia].hash
     end
 
     # Builds the object from hash

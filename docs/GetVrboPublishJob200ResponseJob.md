@@ -17,6 +17,7 @@
 | **rejected_photos** | [**Array&lt;GetVrboPublishJob200ResponseJobRejectedPhotosInner&gt;**](GetVrboPublishJob200ResponseJobRejectedPhotosInner.md) | Photos Vrbo&#39;s review refused (position in the listing&#39;s order, and Vrbo&#39;s reason). | [optional] |
 | **adjustments** | **Array&lt;String&gt;** | POST only: where the Vrbo listing departs from the listing&#39;s content because of a Vrbo rule. | [optional] |
 | **resumed_property_id** | **String** | POST only: set when an unfinished Vrbo property of this listing is completed instead of starting a new one. | [optional] |
+| **follow_up** | [**GetVrboPublishJob200ResponseJobFollowUp**](GetVrboPublishJob200ResponseJobFollowUp.md) |  | [optional] |
 | **sections** | [**Array&lt;GetVrboPublishJob200ResponseJobSectionsInner&gt;**](GetVrboPublishJob200ResponseJobSectionsInner.md) | Update only: each section pushed, in order, with what was sent, Vrbo&#39;s refusals and what Vrbo has stored after the write. | [optional] |
 | **skipped** | [**Array&lt;GetVrboPublishJob200ResponseJobSkippedInner&gt;**](GetVrboPublishJob200ResponseJobSkippedInner.md) | Update only: sections the push leaves as they are on Vrbo, and why (rooms, photos, permits, or no value in the listing content). | [optional] |
 | **started_at** | **Time** | Update only. | [optional] |
@@ -41,6 +42,7 @@ instance = Repull::GetVrboPublishJob200ResponseJob.new(
   rejected_photos: null,
   adjustments: null,
   resumed_property_id: null,
+  follow_up: null,
   sections: null,
   skipped: null,
   started_at: null,

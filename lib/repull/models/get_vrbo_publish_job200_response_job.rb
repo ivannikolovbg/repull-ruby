@@ -52,6 +52,8 @@ module Repull
     # POST only: set when an unfinished Vrbo property of this listing is completed instead of starting a new one.
     attr_accessor :resumed_property_id
 
+    attr_accessor :follow_up
+
     # Update only: each section pushed, in order, with what was sent, Vrbo's refusals and what Vrbo has stored after the write.
     attr_accessor :sections
 
@@ -102,6 +104,7 @@ module Repull
         :'rejected_photos' => :'rejectedPhotos',
         :'adjustments' => :'adjustments',
         :'resumed_property_id' => :'resumedPropertyId',
+        :'follow_up' => :'followUp',
         :'sections' => :'sections',
         :'skipped' => :'skipped',
         :'started_at' => :'startedAt',
@@ -135,6 +138,7 @@ module Repull
         :'rejected_photos' => :'Array<GetVrboPublishJob200ResponseJobRejectedPhotosInner>',
         :'adjustments' => :'Array<String>',
         :'resumed_property_id' => :'String',
+        :'follow_up' => :'GetVrboPublishJob200ResponseJobFollowUp',
         :'sections' => :'Array<GetVrboPublishJob200ResponseJobSectionsInner>',
         :'skipped' => :'Array<GetVrboPublishJob200ResponseJobSkippedInner>',
         :'started_at' => :'Time',
@@ -150,6 +154,7 @@ module Repull
         :'vrbo_listing_number',
         :'property_id',
         :'resumed_property_id',
+        :'follow_up',
         :'finished_at'
       ])
     end
@@ -226,6 +231,10 @@ module Repull
 
       if attributes.key?(:'resumed_property_id')
         self.resumed_property_id = attributes[:'resumed_property_id']
+      end
+
+      if attributes.key?(:'follow_up')
+        self.follow_up = attributes[:'follow_up']
       end
 
       if attributes.key?(:'sections')
@@ -306,6 +315,7 @@ module Repull
           rejected_photos == o.rejected_photos &&
           adjustments == o.adjustments &&
           resumed_property_id == o.resumed_property_id &&
+          follow_up == o.follow_up &&
           sections == o.sections &&
           skipped == o.skipped &&
           started_at == o.started_at &&
@@ -321,7 +331,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [job_id, mode, status, listing_id, account_id, steps, error, vrbo_listing_number, property_id, linked, rejected_photos, adjustments, resumed_property_id, sections, skipped, started_at, finished_at].hash
+      [job_id, mode, status, listing_id, account_id, steps, error, vrbo_listing_number, property_id, linked, rejected_photos, adjustments, resumed_property_id, follow_up, sections, skipped, started_at, finished_at].hash
     end
 
     # Builds the object from hash

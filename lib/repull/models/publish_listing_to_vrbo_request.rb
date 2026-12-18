@@ -21,7 +21,7 @@ module Repull
     # Finish this unpublished Vrbo property (from a failed run's `job.propertyId`) instead of starting a new one.
     attr_accessor :property_id
 
-    # Update only: push just these sections (default: all of them).
+    # Update only: push just these sections (default: all of them except `rooms`, which is pushed only when named).
     attr_accessor :sections
 
     # Update only: the Vrbo listing to push to, when the listing is linked to several.

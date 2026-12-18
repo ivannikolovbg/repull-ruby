@@ -45,6 +45,8 @@ module Repull
     # What the guest is asked to do before leaving. FULL replacement: omit to leave untouched; send `[]` to clear. An unknown `taskType` refuses the whole request with `422 invalid_params`.  Published to Airbnb, which is the only channel with checkout tasks. Airbnb accepts them only from partner apps it has certified for the feature; until then the publish result reports Airbnb's own refusal for this section and every other section still lands.
     attr_accessor :checkout_tasks
 
+    attr_accessor :vrbo
+
     attr_accessor :pricing
 
     attr_accessor :policies
@@ -69,6 +71,7 @@ module Repull
         :'occupancy' => :'occupancy',
         :'rooms' => :'rooms',
         :'checkout_tasks' => :'checkoutTasks',
+        :'vrbo' => :'vrbo',
         :'pricing' => :'pricing',
         :'policies' => :'policies',
         :'photos' => :'photos',
@@ -100,6 +103,7 @@ module Repull
         :'occupancy' => :'ListingContentUpdateRequestOccupancy',
         :'rooms' => :'Array<ListingContentUpdateRequestRoomsInner>',
         :'checkout_tasks' => :'Array<ListingContentUpdateRequestCheckoutTasksInner>',
+        :'vrbo' => :'ListingContentUpdateRequestVrbo',
         :'pricing' => :'ListingContentUpdateRequestPricing',
         :'policies' => :'ListingContentUpdateRequestPolicies',
         :'photos' => :'Array<ListingContentUpdateRequestPhotosInner>',
@@ -116,6 +120,7 @@ module Repull
         :'summary',
         :'rooms',
         :'checkout_tasks',
+        :'vrbo',
       ])
     end
 
@@ -183,6 +188,10 @@ module Repull
         end
       end
 
+      if attributes.key?(:'vrbo')
+        self.vrbo = attributes[:'vrbo']
+      end
+
       if attributes.key?(:'pricing')
         self.pricing = attributes[:'pricing']
       end
@@ -235,6 +244,7 @@ module Repull
           occupancy == o.occupancy &&
           rooms == o.rooms &&
           checkout_tasks == o.checkout_tasks &&
+          vrbo == o.vrbo &&
           pricing == o.pricing &&
           policies == o.policies &&
           photos == o.photos &&
@@ -250,7 +260,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [locale, title, name, description, summary, amenities, address, details, occupancy, rooms, checkout_tasks, pricing, policies, photos, photos_mode].hash
+      [locale, title, name, description, summary, amenities, address, details, occupancy, rooms, checkout_tasks, vrbo, pricing, policies, photos, photos_mode].hash
     end
 
     # Builds the object from hash

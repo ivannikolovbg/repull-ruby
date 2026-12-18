@@ -19,10 +19,13 @@ module Repull
     # `false` keeps pets — and the pet fee — off Booking.com while `allowsPets` stays true for Airbnb and the other channels. The next Booking.com publish sets the property to \"pets not allowed\" and removes any pet fee (`PETFEE`) from it. `true` allows pets on Booking.com only. `null` clears the override, so Booking.com follows `allowsPets` again.
     attr_accessor :allows_pets
 
+    attr_accessor :advance_booking
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
-        :'allows_pets' => :'allowsPets'
+        :'allows_pets' => :'allowsPets',
+        :'advance_booking' => :'advanceBooking'
       }
     end
 
@@ -39,14 +42,16 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'allows_pets' => :'Boolean'
+        :'allows_pets' => :'Boolean',
+        :'advance_booking' => :'ListingContentUpdateRequestPoliciesBookingAdvanceBooking'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
-        :'allows_pets'
+        :'allows_pets',
+        :'advance_booking'
       ])
     end
 
@@ -68,6 +73,10 @@ module Repull
 
       if attributes.key?(:'allows_pets')
         self.allows_pets = attributes[:'allows_pets']
+      end
+
+      if attributes.key?(:'advance_booking')
+        self.advance_booking = attributes[:'advance_booking']
       end
     end
 
@@ -91,7 +100,8 @@ module Repull
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
-          allows_pets == o.allows_pets
+          allows_pets == o.allows_pets &&
+          advance_booking == o.advance_booking
     end
 
     # @see the `==` method
@@ -103,7 +113,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [allows_pets].hash
+      [allows_pets, advance_booking].hash
     end
 
     # Builds the object from hash

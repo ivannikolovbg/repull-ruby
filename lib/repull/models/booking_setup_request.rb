@@ -31,6 +31,28 @@ module Repull
 
     attr_accessor :legal_entity
 
+    # `create-property`: the property name guests see on Booking.com. Default: the listing's guest title. 3–255 characters, no emoji, none of `| < >`, not all capitals. Rename later with `PATCH /v1/channels/booking/properties/{id}`. `propertyName` is accepted as an alias.
+    attr_accessor :name
+
+    # `create-property`: Booking.com property category, e.g. 201 Apartment, 220 Holiday home, 213 Villa, 228 Chalet, 206 Resort. It decides the room's type (an Apartment property gets an Apartment room). Default: the category of the Booking.com property this listing is already on, else the listing's property type. `propertyCategory` is accepted as an alias.
+    attr_accessor :property_category
+
+    attr_accessor :occupancy
+
+    # `create-property`: the listing's rooms and the beds in each — what the Booking.com room's bedrooms and beds are built from. Saved on the listing first; same shape as `PUT /v1/listings/{id}/content` `rooms` (a full replacement).
+    attr_accessor :rooms
+
+    attr_accessor :advance_booking
+
+    # `create-property`: pricing type of the first room-rate, set as it is created (no price exists yet, so nothing is lost). `rlo` = one price with occupancy offsets, for up to `max_occupancy` (default: the room's max adults). `obp` and `los` only where Booking.com has enabled them for the property. Default: Booking.com's (`standard`). Change it later with `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` `pricingType` (which removes that rate's prices). `pricingType` is accepted as an alias.
+    attr_accessor :pricing_type
+
+    # `create-property` with `pricing_type: \"rlo\"` only. `maxOccupancy` is accepted as an alias.
+    attr_accessor :max_occupancy
+
+    # `create-property`: the payment methods the property accepts, as Booking.com payment type codes (developers.booking.com, \"Booking.com payment type codes\"); written to the property's settings (`accepted_payment_types`). The same block can be changed later with `POST /v1/channels/booking/content` `type: \"settings\"`. **Payments by Booking.com itself cannot be switched off through any Booking.com API** — only in the Extranet or by your Booking.com account manager. `acceptedPaymentTypes` is accepted as an alias.
+    attr_accessor :accepted_payment_types
+
     # `create-property` only. `false` creates the property without copying the listing's fees (cleaning fee, pet fee) as Booking.com charges, now or on later publishes; set them with `PUT /v1/channels/booking/charges`. Default `true`. `copyFees` is accepted as an alias.
     attr_accessor :copy_fees
 
@@ -71,6 +93,14 @@ module Repull
         :'room_id' => :'room_id',
         :'legal_entity_id' => :'legal_entity_id',
         :'legal_entity' => :'legal_entity',
+        :'name' => :'name',
+        :'property_category' => :'property_category',
+        :'occupancy' => :'occupancy',
+        :'rooms' => :'rooms',
+        :'advance_booking' => :'advance_booking',
+        :'pricing_type' => :'pricing_type',
+        :'max_occupancy' => :'max_occupancy',
+        :'accepted_payment_types' => :'accepted_payment_types',
         :'copy_fees' => :'copy_fees',
         :'leid' => :'leid',
         :'contacts' => :'contacts'
@@ -96,6 +126,14 @@ module Repull
         :'room_id' => :'Integer',
         :'legal_entity_id' => :'Integer',
         :'legal_entity' => :'BookingSetupRequestLegalEntity',
+        :'name' => :'String',
+        :'property_category' => :'Integer',
+        :'occupancy' => :'BookingSetupRequestOccupancy',
+        :'rooms' => :'Array<Hash<String, Object>>',
+        :'advance_booking' => :'BookingSetupRequestAdvanceBooking',
+        :'pricing_type' => :'String',
+        :'max_occupancy' => :'Integer',
+        :'accepted_payment_types' => :'Array<Integer>',
         :'copy_fees' => :'Boolean',
         :'leid' => :'Integer',
         :'contacts' => :'Array<Hash<String, Object>>'
@@ -150,6 +188,42 @@ module Repull
         self.legal_entity = attributes[:'legal_entity']
       end
 
+      if attributes.key?(:'name')
+        self.name = attributes[:'name']
+      end
+
+      if attributes.key?(:'property_category')
+        self.property_category = attributes[:'property_category']
+      end
+
+      if attributes.key?(:'occupancy')
+        self.occupancy = attributes[:'occupancy']
+      end
+
+      if attributes.key?(:'rooms')
+        if (value = attributes[:'rooms']).is_a?(Array)
+          self.rooms = value
+        end
+      end
+
+      if attributes.key?(:'advance_booking')
+        self.advance_booking = attributes[:'advance_booking']
+      end
+
+      if attributes.key?(:'pricing_type')
+        self.pricing_type = attributes[:'pricing_type']
+      end
+
+      if attributes.key?(:'max_occupancy')
+        self.max_occupancy = attributes[:'max_occupancy']
+      end
+
+      if attributes.key?(:'accepted_payment_types')
+        if (value = attributes[:'accepted_payment_types']).is_a?(Array)
+          self.accepted_payment_types = value
+        end
+      end
+
       if attributes.key?(:'copy_fees')
         self.copy_fees = attributes[:'copy_fees']
       end
@@ -174,6 +248,14 @@ module Repull
         invalid_properties.push('invalid value for "action", action cannot be nil.')
       end
 
+      if !@name.nil? && @name.to_s.length > 255
+        invalid_properties.push('invalid value for "name", the character length must be smaller than or equal to 255.')
+      end
+
+      if !@name.nil? && @name.to_s.length < 3
+        invalid_properties.push('invalid value for "name", the character length must be greater than or equal to 3.')
+      end
+
       invalid_properties
     end
 
@@ -184,6 +266,10 @@ module Repull
       return false if @action.nil?
       action_validator = EnumAttributeValidator.new('String', ["create-property", "add-room", "add-unit", "advance", "create-legal-entity", "check-legal-status", "check-readiness", "open-property", "set-contacts", "set-policies"])
       return false unless action_validator.valid?(@action)
+      return false if !@name.nil? && @name.to_s.length > 255
+      return false if !@name.nil? && @name.to_s.length < 3
+      pricing_type_validator = EnumAttributeValidator.new('String', ["standard", "rlo", "obp", "los"])
+      return false unless pricing_type_validator.valid?(@pricing_type)
       true
     end
 
@@ -197,6 +283,34 @@ module Repull
       @action = action
     end
 
+    # Custom attribute writer method with validation
+    # @param [Object] name Value to be assigned
+    def name=(name)
+      if name.nil?
+        fail ArgumentError, 'name cannot be nil'
+      end
+
+      if name.to_s.length > 255
+        fail ArgumentError, 'invalid value for "name", the character length must be smaller than or equal to 255.'
+      end
+
+      if name.to_s.length < 3
+        fail ArgumentError, 'invalid value for "name", the character length must be greater than or equal to 3.'
+      end
+
+      @name = name
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] pricing_type Object to be assigned
+    def pricing_type=(pricing_type)
+      validator = EnumAttributeValidator.new('String', ["standard", "rlo", "obp", "los"])
+      unless validator.valid?(pricing_type)
+        fail ArgumentError, "invalid value for \"pricing_type\", must be one of #{validator.allowable_values}."
+      end
+      @pricing_type = pricing_type
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
@@ -208,6 +322,14 @@ module Repull
           room_id == o.room_id &&
           legal_entity_id == o.legal_entity_id &&
           legal_entity == o.legal_entity &&
+          name == o.name &&
+          property_category == o.property_category &&
+          occupancy == o.occupancy &&
+          rooms == o.rooms &&
+          advance_booking == o.advance_booking &&
+          pricing_type == o.pricing_type &&
+          max_occupancy == o.max_occupancy &&
+          accepted_payment_types == o.accepted_payment_types &&
           copy_fees == o.copy_fees &&
           leid == o.leid &&
           contacts == o.contacts
@@ -222,7 +344,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [action, listing_id, property_id, room_id, legal_entity_id, legal_entity, copy_fees, leid, contacts].hash
+      [action, listing_id, property_id, room_id, legal_entity_id, legal_entity, name, property_category, occupancy, rooms, advance_booking, pricing_type, max_occupancy, accepted_payment_types, copy_fees, leid, contacts].hash
     end
 
     # Builds the object from hash
