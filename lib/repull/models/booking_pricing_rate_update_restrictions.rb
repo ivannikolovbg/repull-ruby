@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # Length-of-stay and arrival restrictions for the nights in this update. Omit a field to leave that restriction untouched — nothing you do not state is changed.  These are written on Booking.com's availability notification, which is the wire that carries a restriction when no inventory changes hands. Sending them alongside a price is supported: the prices and the restrictions are two writes, and the response reports each one separately (`price` and `restrictions`), so a half that lands is never reported as a failure and a half that is refused is never reported as applied.  Three restrictions are refused with `422 restriction_not_supported` naming the field: Booking.com's notification has no element for them, and dropping a restriction you stated would be worse than refusing it. Set those on the rate plan in the Booking.com Extranet.
+  # Length-of-stay and arrival restrictions for the nights in this update. Omit a field to leave that restriction untouched — nothing you do not state is changed.  These are written on Booking.com's availability notification, which is the wire that carries a restriction when no inventory changes hands. Sending them alongside a price is supported: the prices and the restrictions are two writes, and the response reports each one separately (`price` and `restrictions`), so a half that lands is never reported as a failure and a half that is refused is never reported as applied.  The advance booking window (`minAdvanceRes` / `maxAdvanceRes`) goes on the same notification, beside each night's own open/closed status, which Repull reads first so a closed night stays closed.  `exactStayArrival` is refused with `422 restriction_not_supported` naming the field: Repull does not write it, and dropping a restriction you stated would be worse than refusing it. Set it on the rate plan in the Booking.com Extranet.
   class BookingPricingRateUpdateRestrictions < ApiModelBase
     # Stay-through minimum length of stay — every stay that covers these nights must be at least this long. `1`–`91`; `0` removes the minimum. Booking.com stores a 1-night minimum as no minimum at all, so `minStay: 1` reads back as `0` and is reported as applied. Above `91` returns `422 restriction_out_of_range` (Booking.com would store 91).
     attr_accessor :min_stay
@@ -34,13 +34,13 @@ module Repull
     # Arrival-based maximum length of stay — the longest stay that may START on these nights. `1`–`90`; `0` removes the maximum. Above `90` (for example `365`) returns `422 restriction_out_of_range`: Booking.com acknowledges it and then stores no maximum (`0`), so send `0` for \"no limit\".
     attr_accessor :max_stay_arrival
 
-    # Refused. Booking.com's restriction notification has no element for an exact arrival-based stay length, so it cannot be written through the API; sending it returns `422 restriction_not_supported` naming `updates[N].restrictions.exactStayArrival`. Set it on the rate plan in the Booking.com Extranet.
+    # Refused. Repull does not write an exact arrival-based stay length to Booking.com; sending it returns `422 restriction_not_supported` naming `updates[N].restrictions.exactStayArrival`. Set it on the rate plan in the Booking.com Extranet.
     attr_accessor :exact_stay_arrival
 
-    # Refused, for the same reason as `exactStayArrival` — returns `422 restriction_not_supported`. Set the minimum advance-reservation window on the rate plan in the Booking.com Extranet.
+    # Minimum advance booking window — how long before a night (counted to 24:00 on that night, property time) a guest must book it. Booking.com's format: days and/or hours as `nD`, `nH` or `nDnH` (`\"2D\"`, `\"12H\"`, `\"1D6H\"`), at most `\"360D\"`. `\"0D\"` removes it. Anything else returns `422 restriction_out_of_range`. Booking.com keeps the window per night beside the night's own open/closed status, so Repull reads each night first and writes it back with that status — a closed night stays closed. Read back after the write like the other restrictions (`verification.rows`, where no window reads as `\"0D\"`).
     attr_accessor :min_advance_res
 
-    # Refused, for the same reason as `exactStayArrival` — returns `422 restriction_not_supported`. Set the maximum advance-reservation window on the rate plan in the Booking.com Extranet.
+    # Maximum advance booking window — how far ahead a guest may book a night. Same format and limits as `minAdvanceRes` (`nD`, `nH` or `nDnH`, at most `\"360D\"`; `\"0D\"` removes it). Send only the one you want to change: the other is left as it is.
     attr_accessor :max_advance_res
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -188,6 +188,16 @@ module Repull
         invalid_properties.push('invalid value for "max_stay_arrival", must be greater than or equal to 0.')
       end
 
+      pattern = Regexp.new(/^(\d+[Dd])?(\d+[Hh])?$/)
+      if !@min_advance_res.nil? && @min_advance_res !~ pattern
+        invalid_properties.push("invalid value for \"min_advance_res\", must conform to the pattern #{pattern}.")
+      end
+
+      pattern = Regexp.new(/^(\d+[Dd])?(\d+[Hh])?$/)
+      if !@max_advance_res.nil? && @max_advance_res !~ pattern
+        invalid_properties.push("invalid value for \"max_advance_res\", must conform to the pattern #{pattern}.")
+      end
+
       invalid_properties
     end
 
@@ -203,6 +213,8 @@ module Repull
       return false if !@min_stay_arrival.nil? && @min_stay_arrival < 0
       return false if !@max_stay_arrival.nil? && @max_stay_arrival > 90
       return false if !@max_stay_arrival.nil? && @max_stay_arrival < 0
+      return false if !@min_advance_res.nil? && @min_advance_res !~ Regexp.new(/^(\d+[Dd])?(\d+[Hh])?$/)
+      return false if !@max_advance_res.nil? && @max_advance_res !~ Regexp.new(/^(\d+[Dd])?(\d+[Hh])?$/)
       true
     end
 
@@ -260,6 +272,28 @@ module Repull
       end
 
       @max_stay_arrival = max_stay_arrival
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] min_advance_res Value to be assigned
+    def min_advance_res=(min_advance_res)
+      pattern = Regexp.new(/^(\d+[Dd])?(\d+[Hh])?$/)
+      if !min_advance_res.nil? && min_advance_res !~ pattern
+        fail ArgumentError, "invalid value for \"min_advance_res\", must conform to the pattern #{pattern}."
+      end
+
+      @min_advance_res = min_advance_res
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] max_advance_res Value to be assigned
+    def max_advance_res=(max_advance_res)
+      pattern = Regexp.new(/^(\d+[Dd])?(\d+[Hh])?$/)
+      if !max_advance_res.nil? && max_advance_res !~ pattern
+        fail ArgumentError, "invalid value for \"max_advance_res\", must conform to the pattern #{pattern}."
+      end
+
+      @max_advance_res = max_advance_res
     end
 
     # Checks equality by comparing each attribute.
