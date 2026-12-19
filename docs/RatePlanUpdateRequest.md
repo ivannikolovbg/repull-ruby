@@ -14,6 +14,8 @@
 | **pricing_type** | **String** | Booking.com: switch every room-rate of the plan to this pricing type. **Booking.com removes the existing prices of each room-rate that changes type** — send &#x60;confirm: true&#x60;, then send the prices again. &#x60;obp&#x60; and &#x60;los&#x60; work only where Booking.com has enabled them for the property. | [optional] |
 | **max_occupancy** | **Integer** | With &#x60;pricingType: \&quot;rlo\&quot;&#x60; only: the occupancy the single price is for (at most the room&#39;s max adults). Default: the room&#39;s max adults. | [optional] |
 | **confirm** | **Boolean** | Required as &#x60;true&#x60; with a &#x60;pricingType&#x60; that changes a room-rate: you accept that Booking.com removes its prices. Without it the request is refused with &#x60;422 confirmation_required&#x60; and nothing is sent. | [optional] |
+| **occupancy_rules** | [**RatePlanUpdateRequestOccupancyRules**](RatePlanUpdateRequestOccupancyRules.md) |  | [optional] |
+| **verify** | **Boolean** | With &#x60;occupancyRules&#x60;: read the rules back off Booking.com. | [optional][default to true] |
 
 ## Example
 
@@ -30,7 +32,9 @@ instance = Repull::RatePlanUpdateRequest.new(
   property_id: null,
   pricing_type: standard,
   max_occupancy: 2,
-  confirm: null
+  confirm: null,
+  occupancy_rules: null,
+  verify: null
 )
 ```
 

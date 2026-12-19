@@ -15,7 +15,8 @@ Repull::UpdateAvailability200Response.openapi_one_of
 # =>
 # [
 #   :'AirbnbOnlyAvailabilityWriteResult',
-#   :'AvailabilityWriteResult'
+#   :'AvailabilityWriteResult',
+#   :'RatePlanAvailabilityWriteResult'
 # ]
 ```
 
@@ -45,5 +46,6 @@ Repull::UpdateAvailability200Response.build(data_that_doesnt_match)
 
 - `AirbnbOnlyAvailabilityWriteResult`
 - `AvailabilityWriteResult`
+- `RatePlanAvailabilityWriteResult`
 - `nil` (if no type matches)
 
