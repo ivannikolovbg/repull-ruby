@@ -20,7 +20,8 @@ module Repull
       def openapi_one_of
         [
           :'ChannelAvailability',
-          :'PropertyAvailability'
+          :'PropertyAvailability',
+          :'VrboChannelAvailability'
         ]
       end
 

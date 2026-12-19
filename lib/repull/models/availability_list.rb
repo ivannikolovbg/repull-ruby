@@ -42,7 +42,7 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'data' => :'Array<GetAvailability200Response>',
+        :'data' => :'Array<AvailabilityListDataInner>',
         :'errors' => :'Array<AvailabilityListErrorsInner>'
       }
     end

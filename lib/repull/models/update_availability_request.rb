@@ -21,7 +21,8 @@ module Repull
         [
           :'AirbnbOnlyAvailabilityWrite',
           :'AvailabilityWriteRequest',
-          :'RatePlanAvailabilityWriteRequest'
+          :'RatePlanAvailabilityWriteRequest',
+          :'VrboOnlyAvailabilityWrite'
         ]
       end
 

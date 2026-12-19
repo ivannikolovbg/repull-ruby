@@ -88,7 +88,7 @@ module Repull
     end
 
     # Get property availability
-    # Channel-agnostic day-by-day availability calendar for a property over a date window. Returns a thin per-date shape — `{ date, available, price, minNights, availableUnits }` — projected from the property calendar. `availableUnits` is 1 or 0 for a single home, and the units left for a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing). On such a listing each day also carries `units: [{ id, available }]` — which unit is free that night, with the ids of the listing's `units[]` and a reservation's `unit`.  The `from` and `to` query params are **required** (ISO `YYYY-MM-DD`, inclusive) — omitting or malforming either returns 422. The window is capped at 366 days; longer ranges are truncated to the first 366 days.  **`days` contains only the dates we actually hold calendar data for.** Requested dates with no calendar row are listed in `coverage.missingDates` — their availability is unknown. Never treat a missing date as bookable: this endpoint deliberately does not synthesise availability, because a fabricated open date can be double-booked. A property with no calendar still returns a real 200 (`days: []`, every date in `coverage.missingDates`), never a 404 — 404 means the property id does not exist or belongs to a different workspace.  Each day carries availability, units left, price, min-nights, `maxNights`, `closedToArrival`, `closedToDeparture`, `availabilityType` (`available`, `booked` or `blocked`), the night's `notes` and `fullStayRequired`. The response also carries `storedWindow` (the first and last date Repull holds for the property) and, for a property on Airbnb, `dataFreshness` (when its Airbnb calendar was last synced). That is everything the Airbnb channel read (`GET /v1/channels/airbnb/listings/{id}/availability`) returned with dates, from the same rows. To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.  **`source=channel`** reads Booking.com live for the listing's room instead of the stored calendar — the read `GET /v1/channels/booking/availability` makes, in one Booking.com call. Each day keeps the fields above and adds `roomsToSell`, `booked` and `rates`: per rate plan `ratePlanId` (`booking:<id>`), `price`, `occupancyPrices`, `closed`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, `closedToArrival`, `closedToDeparture`, `booked`. The read is room level by default; `room_level=false` asks Booking.com per rate plan. `include=channel_data` adds Booking.com's answer as it came. A listing whose Booking.com room is not mapped answers `422 channel_source_not_available`, naming `POST /v1/channels/booking/listings/map`. For several listings (a whole Booking.com property in one Booking.com call) use `GET /v1/availability?listing_ids=…`.
+    # Channel-agnostic day-by-day availability calendar for a property over a date window. Returns a thin per-date shape — `{ date, available, price, minNights, availableUnits }` — projected from the property calendar. `availableUnits` is 1 or 0 for a single home, and the units left for a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing). On such a listing each day also carries `units: [{ id, available }]` — which unit is free that night, with the ids of the listing's `units[]` and a reservation's `unit`.  The `from` and `to` query params are **required** (ISO `YYYY-MM-DD`, inclusive) — omitting or malforming either returns 422. The window is capped at 366 days; longer ranges are truncated to the first 366 days.  **`days` contains only the dates we actually hold calendar data for.** Requested dates with no calendar row are listed in `coverage.missingDates` — their availability is unknown. Never treat a missing date as bookable: this endpoint deliberately does not synthesise availability, because a fabricated open date can be double-booked. A property with no calendar still returns a real 200 (`days: []`, every date in `coverage.missingDates`), never a 404 — 404 means the property id does not exist or belongs to a different workspace.  Each day carries availability, units left, price, min-nights, `maxNights`, `closedToArrival`, `closedToDeparture`, `availabilityType` (`available`, `booked` or `blocked`), the night's `notes` and `fullStayRequired`. The response also carries `storedWindow` (the first and last date Repull holds for the property) and, for a property on Airbnb, `dataFreshness` (when its Airbnb calendar was last synced). That is everything the Airbnb channel read (`GET /v1/channels/airbnb/listings/{id}/availability`) returned with dates, from the same rows. To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.  **`source=channel`** reads Booking.com live for the listing's room instead of the stored calendar — the read `GET /v1/channels/booking/availability` makes, in one Booking.com call. Each day keeps the fields above and adds `roomsToSell`, `booked` and `rates`: per rate plan `ratePlanId` (`booking:<id>`), `price`, `occupancyPrices`, `closed`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, `closedToArrival`, `closedToDeparture`, `booked`. The read is room level by default; `room_level=false` asks Booking.com per rate plan. `include=channel_data` adds Booking.com's answer as it came. A listing whose Booking.com room is not mapped answers `422 channel_source_not_available`, naming `POST /v1/channels/booking/listings/map`. For several listings (a whole Booking.com property in one Booking.com call) use `GET /v1/availability?listing_ids=…`.  On a **Vrbo** listing `source=channel` reads Vrbo's calendar live — the read `GET /v1/channels/vrbo/listings/{id}/availability` makes, one Vrbo read for the window: each day has the fields above (`maxNights` is always `null`, Vrbo has none) plus `availabilityType`, `blockedBy` (`reservation`, `block`, `ical`) and `reservationRef`. When Vrbo does not return the bookings and blocks, `available` is `null` and `warning` says so. `include=channel_data` adds Vrbo's answer. A listing on Booking.com and Vrbo needs `channel=booking` or `channel=vrbo` (`422 ambiguous_channel`).
     # @param property_id [Integer] Repull property id (equal to &#x60;listings.id&#x60;; the same integer used as &#x60;propertyId&#x60; on availability and &#x60;listingId&#x60; on reservations).
     # @param from [Date] Start of the window (inclusive), ISO &#x60;YYYY-MM-DD&#x60;. Required — missing/malformed returns 422. &#x60;startDate&#x60; and &#x60;start_date&#x60; are accepted as aliases.
     # @param to [Date] End of the window (inclusive), ISO &#x60;YYYY-MM-DD&#x60;. Required — missing/malformed returns 422. &#x60;endDate&#x60; and &#x60;end_date&#x60; are accepted as aliases, or give &#x60;number_of_days&#x60; instead.
@@ -97,6 +97,8 @@ module Repull
     # @option opts [String] :source &#x60;stored&#x60; (default): Repull&#39;s calendar. &#x60;channel&#x60;: Booking.com live, per rate plan. (default to 'stored')
     # @option opts [Boolean] :room_level With &#x60;source&#x3D;channel&#x60;: &#x60;false&#x60; asks Booking.com for its per-rate-plan read instead of the room-level one. (default to true)
     # @option opts [String] :include With &#x60;source&#x3D;channel&#x60;, &#x60;include&#x3D;channel_data&#x60; adds Booking.com&#39;s answer as it came, under &#x60;channelData&#x60;.
+    # @option opts [String] :channel With &#x60;source&#x3D;channel&#x60;: which channel to read, when the listing is on both Booking.com and Vrbo.
+    # @option opts [String] :vrbo_listing_number With &#x60;source&#x3D;channel&#x60; on Vrbo, and with &#x60;channels: [\&quot;vrbo\&quot;]&#x60; writes: the Vrbo listing number, when the listing is linked to more than one Vrbo unit.
     # @option opts [String] :hotel_id With &#x60;source&#x3D;channel&#x60;: the Booking.com property, when the listing is published under several.
     # @return [GetAvailability200Response]
     def get_availability(property_id, from, to, opts = {})
@@ -105,7 +107,7 @@ module Repull
     end
 
     # Get property availability
-    # Channel-agnostic day-by-day availability calendar for a property over a date window. Returns a thin per-date shape — &#x60;{ date, available, price, minNights, availableUnits }&#x60; — projected from the property calendar. &#x60;availableUnits&#x60; is 1 or 0 for a single home, and the units left for a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing). On such a listing each day also carries &#x60;units: [{ id, available }]&#x60; — which unit is free that night, with the ids of the listing&#39;s &#x60;units[]&#x60; and a reservation&#39;s &#x60;unit&#x60;.  The &#x60;from&#x60; and &#x60;to&#x60; query params are **required** (ISO &#x60;YYYY-MM-DD&#x60;, inclusive) — omitting or malforming either returns 422. The window is capped at 366 days; longer ranges are truncated to the first 366 days.  **&#x60;days&#x60; contains only the dates we actually hold calendar data for.** Requested dates with no calendar row are listed in &#x60;coverage.missingDates&#x60; — their availability is unknown. Never treat a missing date as bookable: this endpoint deliberately does not synthesise availability, because a fabricated open date can be double-booked. A property with no calendar still returns a real 200 (&#x60;days: []&#x60;, every date in &#x60;coverage.missingDates&#x60;), never a 404 — 404 means the property id does not exist or belongs to a different workspace.  Each day carries availability, units left, price, min-nights, &#x60;maxNights&#x60;, &#x60;closedToArrival&#x60;, &#x60;closedToDeparture&#x60;, &#x60;availabilityType&#x60; (&#x60;available&#x60;, &#x60;booked&#x60; or &#x60;blocked&#x60;), the night&#39;s &#x60;notes&#x60; and &#x60;fullStayRequired&#x60;. The response also carries &#x60;storedWindow&#x60; (the first and last date Repull holds for the property) and, for a property on Airbnb, &#x60;dataFreshness&#x60; (when its Airbnb calendar was last synced). That is everything the Airbnb channel read (&#x60;GET /v1/channels/airbnb/listings/{id}/availability&#x60;) returned with dates, from the same rows. To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use &#x60;PUT /v1/availability/{propertyId}&#x60; (or &#x60;PATCH /v1/availability/batch&#x60;), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.  **&#x60;source&#x3D;channel&#x60;** reads Booking.com live for the listing&#39;s room instead of the stored calendar — the read &#x60;GET /v1/channels/booking/availability&#x60; makes, in one Booking.com call. Each day keeps the fields above and adds &#x60;roomsToSell&#x60;, &#x60;booked&#x60; and &#x60;rates&#x60;: per rate plan &#x60;ratePlanId&#x60; (&#x60;booking:&lt;id&gt;&#x60;), &#x60;price&#x60;, &#x60;occupancyPrices&#x60;, &#x60;closed&#x60;, &#x60;minNights&#x60;, &#x60;maxNights&#x60;, &#x60;minNightsArrival&#x60;, &#x60;maxNightsArrival&#x60;, &#x60;closedToArrival&#x60;, &#x60;closedToDeparture&#x60;, &#x60;booked&#x60;. The read is room level by default; &#x60;room_level&#x3D;false&#x60; asks Booking.com per rate plan. &#x60;include&#x3D;channel_data&#x60; adds Booking.com&#39;s answer as it came. A listing whose Booking.com room is not mapped answers &#x60;422 channel_source_not_available&#x60;, naming &#x60;POST /v1/channels/booking/listings/map&#x60;. For several listings (a whole Booking.com property in one Booking.com call) use &#x60;GET /v1/availability?listing_ids&#x3D;…&#x60;.
+    # Channel-agnostic day-by-day availability calendar for a property over a date window. Returns a thin per-date shape — &#x60;{ date, available, price, minNights, availableUnits }&#x60; — projected from the property calendar. &#x60;availableUnits&#x60; is 1 or 0 for a single home, and the units left for a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing). On such a listing each day also carries &#x60;units: [{ id, available }]&#x60; — which unit is free that night, with the ids of the listing&#39;s &#x60;units[]&#x60; and a reservation&#39;s &#x60;unit&#x60;.  The &#x60;from&#x60; and &#x60;to&#x60; query params are **required** (ISO &#x60;YYYY-MM-DD&#x60;, inclusive) — omitting or malforming either returns 422. The window is capped at 366 days; longer ranges are truncated to the first 366 days.  **&#x60;days&#x60; contains only the dates we actually hold calendar data for.** Requested dates with no calendar row are listed in &#x60;coverage.missingDates&#x60; — their availability is unknown. Never treat a missing date as bookable: this endpoint deliberately does not synthesise availability, because a fabricated open date can be double-booked. A property with no calendar still returns a real 200 (&#x60;days: []&#x60;, every date in &#x60;coverage.missingDates&#x60;), never a 404 — 404 means the property id does not exist or belongs to a different workspace.  Each day carries availability, units left, price, min-nights, &#x60;maxNights&#x60;, &#x60;closedToArrival&#x60;, &#x60;closedToDeparture&#x60;, &#x60;availabilityType&#x60; (&#x60;available&#x60;, &#x60;booked&#x60; or &#x60;blocked&#x60;), the night&#39;s &#x60;notes&#x60; and &#x60;fullStayRequired&#x60;. The response also carries &#x60;storedWindow&#x60; (the first and last date Repull holds for the property) and, for a property on Airbnb, &#x60;dataFreshness&#x60; (when its Airbnb calendar was last synced). That is everything the Airbnb channel read (&#x60;GET /v1/channels/airbnb/listings/{id}/availability&#x60;) returned with dates, from the same rows. To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use &#x60;PUT /v1/availability/{propertyId}&#x60; (or &#x60;PATCH /v1/availability/batch&#x60;), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.  **&#x60;source&#x3D;channel&#x60;** reads Booking.com live for the listing&#39;s room instead of the stored calendar — the read &#x60;GET /v1/channels/booking/availability&#x60; makes, in one Booking.com call. Each day keeps the fields above and adds &#x60;roomsToSell&#x60;, &#x60;booked&#x60; and &#x60;rates&#x60;: per rate plan &#x60;ratePlanId&#x60; (&#x60;booking:&lt;id&gt;&#x60;), &#x60;price&#x60;, &#x60;occupancyPrices&#x60;, &#x60;closed&#x60;, &#x60;minNights&#x60;, &#x60;maxNights&#x60;, &#x60;minNightsArrival&#x60;, &#x60;maxNightsArrival&#x60;, &#x60;closedToArrival&#x60;, &#x60;closedToDeparture&#x60;, &#x60;booked&#x60;. The read is room level by default; &#x60;room_level&#x3D;false&#x60; asks Booking.com per rate plan. &#x60;include&#x3D;channel_data&#x60; adds Booking.com&#39;s answer as it came. A listing whose Booking.com room is not mapped answers &#x60;422 channel_source_not_available&#x60;, naming &#x60;POST /v1/channels/booking/listings/map&#x60;. For several listings (a whole Booking.com property in one Booking.com call) use &#x60;GET /v1/availability?listing_ids&#x3D;…&#x60;.  On a **Vrbo** listing &#x60;source&#x3D;channel&#x60; reads Vrbo&#39;s calendar live — the read &#x60;GET /v1/channels/vrbo/listings/{id}/availability&#x60; makes, one Vrbo read for the window: each day has the fields above (&#x60;maxNights&#x60; is always &#x60;null&#x60;, Vrbo has none) plus &#x60;availabilityType&#x60;, &#x60;blockedBy&#x60; (&#x60;reservation&#x60;, &#x60;block&#x60;, &#x60;ical&#x60;) and &#x60;reservationRef&#x60;. When Vrbo does not return the bookings and blocks, &#x60;available&#x60; is &#x60;null&#x60; and &#x60;warning&#x60; says so. &#x60;include&#x3D;channel_data&#x60; adds Vrbo&#39;s answer. A listing on Booking.com and Vrbo needs &#x60;channel&#x3D;booking&#x60; or &#x60;channel&#x3D;vrbo&#x60; (&#x60;422 ambiguous_channel&#x60;).
     # @param property_id [Integer] Repull property id (equal to &#x60;listings.id&#x60;; the same integer used as &#x60;propertyId&#x60; on availability and &#x60;listingId&#x60; on reservations).
     # @param from [Date] Start of the window (inclusive), ISO &#x60;YYYY-MM-DD&#x60;. Required — missing/malformed returns 422. &#x60;startDate&#x60; and &#x60;start_date&#x60; are accepted as aliases.
     # @param to [Date] End of the window (inclusive), ISO &#x60;YYYY-MM-DD&#x60;. Required — missing/malformed returns 422. &#x60;endDate&#x60; and &#x60;end_date&#x60; are accepted as aliases, or give &#x60;number_of_days&#x60; instead.
@@ -114,6 +116,8 @@ module Repull
     # @option opts [String] :source &#x60;stored&#x60; (default): Repull&#39;s calendar. &#x60;channel&#x60;: Booking.com live, per rate plan. (default to 'stored')
     # @option opts [Boolean] :room_level With &#x60;source&#x3D;channel&#x60;: &#x60;false&#x60; asks Booking.com for its per-rate-plan read instead of the room-level one. (default to true)
     # @option opts [String] :include With &#x60;source&#x3D;channel&#x60;, &#x60;include&#x3D;channel_data&#x60; adds Booking.com&#39;s answer as it came, under &#x60;channelData&#x60;.
+    # @option opts [String] :channel With &#x60;source&#x3D;channel&#x60;: which channel to read, when the listing is on both Booking.com and Vrbo.
+    # @option opts [String] :vrbo_listing_number With &#x60;source&#x3D;channel&#x60; on Vrbo, and with &#x60;channels: [\&quot;vrbo\&quot;]&#x60; writes: the Vrbo listing number, when the listing is linked to more than one Vrbo unit.
     # @option opts [String] :hotel_id With &#x60;source&#x3D;channel&#x60;: the Booking.com property, when the listing is published under several.
     # @return [Array<(GetAvailability200Response, Integer, Hash)>] GetAvailability200Response data, response status code and response headers
     def get_availability_with_http_info(property_id, from, to, opts = {})
@@ -148,6 +152,10 @@ module Repull
       if @api_client.config.client_side_validation && opts[:'include'] && !allowable_values.include?(opts[:'include'])
         fail ArgumentError, "invalid value for \"include\", must be one of #{allowable_values}"
       end
+      allowable_values = ["booking", "vrbo"]
+      if @api_client.config.client_side_validation && opts[:'channel'] && !allowable_values.include?(opts[:'channel'])
+        fail ArgumentError, "invalid value for \"channel\", must be one of #{allowable_values}"
+      end
       # resource path
       local_var_path = '/v1/availability/{propertyId}'.sub('{propertyId}', CGI.escape(property_id.to_s))
 
@@ -159,6 +167,8 @@ module Repull
       query_params[:'source'] = opts[:'source'] if !opts[:'source'].nil?
       query_params[:'room_level'] = opts[:'room_level'] if !opts[:'room_level'].nil?
       query_params[:'include'] = opts[:'include'] if !opts[:'include'].nil?
+      query_params[:'channel'] = opts[:'channel'] if !opts[:'channel'].nil?
+      query_params[:'vrboListingNumber'] = opts[:'vrbo_listing_number'] if !opts[:'vrbo_listing_number'].nil?
       query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
 
       # header parameters
@@ -195,6 +205,157 @@ module Repull
       return data, status_code, headers
     end
 
+    # Get a channel calendar write job
+    # The status of a write `PUT /v1/availability/{propertyId}` with `channels: [\"vrbo\"]` queued — the URL is its `Location` header. Vrbo takes calendar writes at a pace of its own: `queued`, then `done`, `partial` (some nights not written; `stats` says which and why) or `failed`. Same answer as `GET /v1/channels/vrbo/listings/{id}/availability?jobId=`.
+    # @param property_id [Integer] 
+    # @param job_id [String] The &#x60;jobId&#x60; the write returned.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :vrbo_listing_number The Vrbo listing number, when the listing is linked to more than one Vrbo unit.
+    # @return [GetAvailabilityJob200Response]
+    def get_availability_job(property_id, job_id, opts = {})
+      data, _status_code, _headers = get_availability_job_with_http_info(property_id, job_id, opts)
+      data
+    end
+
+    # Get a channel calendar write job
+    # The status of a write &#x60;PUT /v1/availability/{propertyId}&#x60; with &#x60;channels: [\&quot;vrbo\&quot;]&#x60; queued — the URL is its &#x60;Location&#x60; header. Vrbo takes calendar writes at a pace of its own: &#x60;queued&#x60;, then &#x60;done&#x60;, &#x60;partial&#x60; (some nights not written; &#x60;stats&#x60; says which and why) or &#x60;failed&#x60;. Same answer as &#x60;GET /v1/channels/vrbo/listings/{id}/availability?jobId&#x3D;&#x60;.
+    # @param property_id [Integer] 
+    # @param job_id [String] The &#x60;jobId&#x60; the write returned.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :vrbo_listing_number The Vrbo listing number, when the listing is linked to more than one Vrbo unit.
+    # @return [Array<(GetAvailabilityJob200Response, Integer, Hash)>] GetAvailabilityJob200Response data, response status code and response headers
+    def get_availability_job_with_http_info(property_id, job_id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AvailabilityApi.get_availability_job ...'
+      end
+      # verify the required parameter 'property_id' is set
+      if @api_client.config.client_side_validation && property_id.nil?
+        fail ArgumentError, "Missing the required parameter 'property_id' when calling AvailabilityApi.get_availability_job"
+      end
+      # verify the required parameter 'job_id' is set
+      if @api_client.config.client_side_validation && job_id.nil?
+        fail ArgumentError, "Missing the required parameter 'job_id' when calling AvailabilityApi.get_availability_job"
+      end
+      # resource path
+      local_var_path = '/v1/availability/{propertyId}/jobs/{jobId}'.sub('{propertyId}', CGI.escape(property_id.to_s)).sub('{jobId}', CGI.escape(job_id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'vrboListingNumber'] = opts[:'vrbo_listing_number'] if !opts[:'vrbo_listing_number'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetAvailabilityJob200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AvailabilityApi.get_availability_job",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AvailabilityApi#get_availability_job\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Get the listing's base rates (Vrbo)
+    # Per night over a date range: the nightly rate, its weekday, the weekly (7–27 nights) and monthly (28+ nights) stay discounts and the minimum stay, read live from Vrbo. Same Vrbo calls and the same answer as `/v1/channels/vrbo/listings/{id}/rates`.
+    # @param id [String] Repull listing id (numeric string) of a listing linked to Vrbo.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :vrbo_listing_number The Vrbo listing number to work on, when the listing is linked to more than one Vrbo unit.
+    # @option opts [Date] :from First night (default today). &#x60;start&#x60; is accepted.
+    # @option opts [Date] :to Last night (default today + 13 days; at most 3 years). &#x60;end&#x60; is accepted.
+    # @option opts [String] :channel The channel whose base rates to read or write. Weekday base rates and stay discounts are Vrbo&#39;s; any other value is &#x60;422 channel_not_supported&#x60;. (default to 'vrbo')
+    # @return [GetVrboListingRates200Response]
+    def get_listing_base_rates(id, opts = {})
+      data, _status_code, _headers = get_listing_base_rates_with_http_info(id, opts)
+      data
+    end
+
+    # Get the listing&#39;s base rates (Vrbo)
+    # Per night over a date range: the nightly rate, its weekday, the weekly (7–27 nights) and monthly (28+ nights) stay discounts and the minimum stay, read live from Vrbo. Same Vrbo calls and the same answer as &#x60;/v1/channels/vrbo/listings/{id}/rates&#x60;.
+    # @param id [String] Repull listing id (numeric string) of a listing linked to Vrbo.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :vrbo_listing_number The Vrbo listing number to work on, when the listing is linked to more than one Vrbo unit.
+    # @option opts [Date] :from First night (default today). &#x60;start&#x60; is accepted.
+    # @option opts [Date] :to Last night (default today + 13 days; at most 3 years). &#x60;end&#x60; is accepted.
+    # @option opts [String] :channel The channel whose base rates to read or write. Weekday base rates and stay discounts are Vrbo&#39;s; any other value is &#x60;422 channel_not_supported&#x60;. (default to 'vrbo')
+    # @return [Array<(GetVrboListingRates200Response, Integer, Hash)>] GetVrboListingRates200Response data, response status code and response headers
+    def get_listing_base_rates_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AvailabilityApi.get_listing_base_rates ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AvailabilityApi.get_listing_base_rates"
+      end
+      allowable_values = ["vrbo"]
+      if @api_client.config.client_side_validation && opts[:'channel'] && !allowable_values.include?(opts[:'channel'])
+        fail ArgumentError, "invalid value for \"channel\", must be one of #{allowable_values}"
+      end
+      # resource path
+      local_var_path = '/v1/listings/{id}/base-rates'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'vrboListingNumber'] = opts[:'vrbo_listing_number'] if !opts[:'vrbo_listing_number'].nil?
+      query_params[:'from'] = opts[:'from'] if !opts[:'from'].nil?
+      query_params[:'to'] = opts[:'to'] if !opts[:'to'].nil?
+      query_params[:'channel'] = opts[:'channel'] if !opts[:'channel'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetVrboListingRates200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AvailabilityApi.get_listing_base_rates",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AvailabilityApi#get_listing_base_rates\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Get availability for several properties
     # The calendars of up to 50 listings in one call. Each entry of `data` is what `GET /v1/availability/{propertyId}` returns for that listing; a listing that cannot be read is listed in `errors` with the status and error it would get alone, and the others still answer.  With `source=channel`, listings in the same Booking.com property are read in ONE Booking.com call — a whole property costs what `GET /v1/channels/booking/availability` costs, not one call per room.
     # @param listing_ids [String] Comma-separated listing ids, at most 50.
@@ -206,6 +367,7 @@ module Repull
     # @option opts [Boolean] :room_level With &#x60;source&#x3D;channel&#x60;: &#x60;false&#x60; asks Booking.com for its per-rate-plan read. (default to true)
     # @option opts [String] :include With &#x60;source&#x3D;channel&#x60;: add Booking.com&#39;s answer as it came.
     # @option opts [String] :hotel_id With &#x60;source&#x3D;channel&#x60;: the Booking.com property, when a listing is published under several.
+    # @option opts [String] :channel With &#x60;source&#x3D;channel&#x60;: which channel to read for a listing on both Booking.com and Vrbo. Without it, such a listing is reported in &#x60;errors[]&#x60; (&#x60;ambiguous_channel&#x60;).
     # @return [AvailabilityList]
     def list_availability(listing_ids, from, to, opts = {})
       data, _status_code, _headers = list_availability_with_http_info(listing_ids, from, to, opts)
@@ -223,6 +385,7 @@ module Repull
     # @option opts [Boolean] :room_level With &#x60;source&#x3D;channel&#x60;: &#x60;false&#x60; asks Booking.com for its per-rate-plan read. (default to true)
     # @option opts [String] :include With &#x60;source&#x3D;channel&#x60;: add Booking.com&#39;s answer as it came.
     # @option opts [String] :hotel_id With &#x60;source&#x3D;channel&#x60;: the Booking.com property, when a listing is published under several.
+    # @option opts [String] :channel With &#x60;source&#x3D;channel&#x60;: which channel to read for a listing on both Booking.com and Vrbo. Without it, such a listing is reported in &#x60;errors[]&#x60; (&#x60;ambiguous_channel&#x60;).
     # @return [Array<(AvailabilityList, Integer, Hash)>] AvailabilityList data, response status code and response headers
     def list_availability_with_http_info(listing_ids, from, to, opts = {})
       if @api_client.config.debugging
@@ -256,6 +419,10 @@ module Repull
       if @api_client.config.client_side_validation && opts[:'include'] && !allowable_values.include?(opts[:'include'])
         fail ArgumentError, "invalid value for \"include\", must be one of #{allowable_values}"
       end
+      allowable_values = ["booking", "vrbo"]
+      if @api_client.config.client_side_validation && opts[:'channel'] && !allowable_values.include?(opts[:'channel'])
+        fail ArgumentError, "invalid value for \"channel\", must be one of #{allowable_values}"
+      end
       # resource path
       local_var_path = '/v1/availability'
 
@@ -269,6 +436,7 @@ module Repull
       query_params[:'room_level'] = opts[:'room_level'] if !opts[:'room_level'].nil?
       query_params[:'include'] = opts[:'include'] if !opts[:'include'].nil?
       query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+      query_params[:'channel'] = opts[:'channel'] if !opts[:'channel'].nil?
 
       # header parameters
       header_params = opts[:header_params] || {}
@@ -305,7 +473,7 @@ module Repull
     end
 
     # Set prices, block or unblock dates
-    # Writes the calendar for one property AND pushes to every connected channel in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.  The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.  **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: \"repull\"` for a channel booking).  **Airbnb only (`channels: [\"airbnb\"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: \"calendar\"`.  **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`\"2D\"`, `\"12H\"`, `\"1D6H\"`, at most `\"360D\"`; `\"0D\"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
+    # Writes the calendar for one property AND pushes to every connected channel in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.  The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.  **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: \"repull\"` for a channel booking).  **Airbnb only (`channels: [\"airbnb\"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: \"calendar\"`.  **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`\"2D\"`, `\"12H\"`, `\"1D6H\"`, at most `\"360D\"`; `\"0D\"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).  **Vrbo only (`channels: [\"vrbo\"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
     # @param property_id [Integer] 
     # @param update_availability_request [UpdateAvailabilityRequest] 
     # @param [Hash] opts the optional parameters
@@ -316,7 +484,7 @@ module Repull
     end
 
     # Set prices, block or unblock dates
-    # Writes the calendar for one property AND pushes to every connected channel in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.  The fields apply to every date in &#x60;dates&#x60;; to give nights different values, send one request per group of nights. &#x60;closedToArrival&#x60; and &#x60;closedToDeparture&#x60; reach Airbnb, Booking.com and Vrbo. &#x60;maxNights&#x60; reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.  **Nights a reservation holds are not opened.** &#x60;available: true&#x60; (or &#x60;availableUnits&#x60; above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in &#x60;keptClosed&#x60; with the reservation, and &#x60;warning&#x60; is set; every other night is applied as asked. To release a booked night, cancel the reservation: &#x60;POST /v1/reservations/{id}/cancel&#x60; (with &#x60;scope: \&quot;repull\&quot;&#x60; for a channel booking).  **Airbnb only (&#x60;channels: [\&quot;airbnb\&quot;]&#x60;).** Writes Airbnb&#39;s calendar without touching other channels, with everything Airbnb&#39;s calendar takes: date ranges (&#x60;startDate&#x60; + &#x60;endDate&#x60;, inclusive, or ranges inside &#x60;dates&#x60; as &#x60;2026-09-15:2026-09-20&#x60;), &#x60;busySubtype&#x60; on a blocked night (&#x60;BLOCKED_BY_HOST&#x60;, the default, or &#x60;OUTSIDE_RESERVATION&#x60;), &#x60;notes&#x60;, and several changes in one call (&#x60;operations[]&#x60;, each with its own dates). Fields per change: &#x60;available&#x60;, &#x60;price&#x60;, &#x60;minNights&#x60;, &#x60;maxNights&#x60; (-1 &#x3D; back to the listing default), &#x60;closedToArrival&#x60;, &#x60;closedToDeparture&#x60;, &#x60;availableUnits&#x60; (Airbnb multi-unit listings). Repull&#39;s calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull&#39;s calendar and is listed in &#x60;keptClosed&#x60;. Like any channel-only change, the next calendar push from Repull sends Repull&#39;s own values to Airbnb again. This replaces &#x60;PUT /v1/channels/airbnb/listings/{id}/availability&#x60; with &#x60;type: \&quot;calendar\&quot;&#x60;.  **One Booking.com rate plan.** With &#x60;ratePlanId&#x60; (&#x60;booking:&lt;id&gt;&#x60;) the write goes to that rate plan on Booking.com only — the write &#x60;PUT /v1/channels/booking/availability&#x60; makes, with the same answer under &#x60;rates&#x60; and &#x60;availability&#x60;: &#x60;price&#x60; or &#x60;occupancyPrices&#x60;, &#x60;minNights&#x60;, &#x60;maxNights&#x60;, &#x60;minNightsArrival&#x60;, &#x60;maxNightsArrival&#x60;, the advance booking window &#x60;minAdvanceRes&#x60; / &#x60;maxAdvanceRes&#x60; (&#x60;\&quot;2D\&quot;&#x60;, &#x60;\&quot;12H\&quot;&#x60;, &#x60;\&quot;1D6H\&quot;&#x60;, at most &#x60;\&quot;360D\&quot;&#x60;; &#x60;\&quot;0D\&quot;&#x60; removes it), &#x60;closedToArrival&#x60;, &#x60;closedToDeparture&#x60;, &#x60;available&#x60; / &#x60;closed&#x60; (stop-sell), &#x60;availableUnits&#x60; (rooms to sell), &#x60;currency&#x60; and &#x60;verify&#x60; (read back, default &#x60;true&#x60;). Repull&#39;s stored calendar is not changed by it. &#x60;occupancyPrices&#x60;, &#x60;minNightsArrival&#x60;, &#x60;maxNightsArrival&#x60;, &#x60;closed&#x60;, &#x60;currency&#x60; and &#x60;verify&#x60; need &#x60;ratePlanId&#x60;. A listing whose Booking.com room is not mapped answers &#x60;422 booking_room_not_mapped&#x60;, naming &#x60;POST /v1/channels/booking/listings/map&#x60;. Many listings and rate plans in one call: &#x60;PATCH /v1/availability/batch&#x60; with &#x60;items[]&#x60;. Occupancy rules (derived pricing) are on &#x60;PATCH /v1/listings/{id}/rate-plans/{ratePlanId}&#x60; (&#x60;occupancyRules&#x60;).
+    # Writes the calendar for one property AND pushes to every connected channel in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.  The fields apply to every date in &#x60;dates&#x60;; to give nights different values, send one request per group of nights. &#x60;closedToArrival&#x60; and &#x60;closedToDeparture&#x60; reach Airbnb, Booking.com and Vrbo. &#x60;maxNights&#x60; reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.  **Nights a reservation holds are not opened.** &#x60;available: true&#x60; (or &#x60;availableUnits&#x60; above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in &#x60;keptClosed&#x60; with the reservation, and &#x60;warning&#x60; is set; every other night is applied as asked. To release a booked night, cancel the reservation: &#x60;POST /v1/reservations/{id}/cancel&#x60; (with &#x60;scope: \&quot;repull\&quot;&#x60; for a channel booking).  **Airbnb only (&#x60;channels: [\&quot;airbnb\&quot;]&#x60;).** Writes Airbnb&#39;s calendar without touching other channels, with everything Airbnb&#39;s calendar takes: date ranges (&#x60;startDate&#x60; + &#x60;endDate&#x60;, inclusive, or ranges inside &#x60;dates&#x60; as &#x60;2026-09-15:2026-09-20&#x60;), &#x60;busySubtype&#x60; on a blocked night (&#x60;BLOCKED_BY_HOST&#x60;, the default, or &#x60;OUTSIDE_RESERVATION&#x60;), &#x60;notes&#x60;, and several changes in one call (&#x60;operations[]&#x60;, each with its own dates). Fields per change: &#x60;available&#x60;, &#x60;price&#x60;, &#x60;minNights&#x60;, &#x60;maxNights&#x60; (-1 &#x3D; back to the listing default), &#x60;closedToArrival&#x60;, &#x60;closedToDeparture&#x60;, &#x60;availableUnits&#x60; (Airbnb multi-unit listings). Repull&#39;s calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull&#39;s calendar and is listed in &#x60;keptClosed&#x60;. Like any channel-only change, the next calendar push from Repull sends Repull&#39;s own values to Airbnb again. This replaces &#x60;PUT /v1/channels/airbnb/listings/{id}/availability&#x60; with &#x60;type: \&quot;calendar\&quot;&#x60;.  **One Booking.com rate plan.** With &#x60;ratePlanId&#x60; (&#x60;booking:&lt;id&gt;&#x60;) the write goes to that rate plan on Booking.com only — the write &#x60;PUT /v1/channels/booking/availability&#x60; makes, with the same answer under &#x60;rates&#x60; and &#x60;availability&#x60;: &#x60;price&#x60; or &#x60;occupancyPrices&#x60;, &#x60;minNights&#x60;, &#x60;maxNights&#x60;, &#x60;minNightsArrival&#x60;, &#x60;maxNightsArrival&#x60;, the advance booking window &#x60;minAdvanceRes&#x60; / &#x60;maxAdvanceRes&#x60; (&#x60;\&quot;2D\&quot;&#x60;, &#x60;\&quot;12H\&quot;&#x60;, &#x60;\&quot;1D6H\&quot;&#x60;, at most &#x60;\&quot;360D\&quot;&#x60;; &#x60;\&quot;0D\&quot;&#x60; removes it), &#x60;closedToArrival&#x60;, &#x60;closedToDeparture&#x60;, &#x60;available&#x60; / &#x60;closed&#x60; (stop-sell), &#x60;availableUnits&#x60; (rooms to sell), &#x60;currency&#x60; and &#x60;verify&#x60; (read back, default &#x60;true&#x60;). Repull&#39;s stored calendar is not changed by it. &#x60;occupancyPrices&#x60;, &#x60;minNightsArrival&#x60;, &#x60;maxNightsArrival&#x60;, &#x60;closed&#x60;, &#x60;currency&#x60; and &#x60;verify&#x60; need &#x60;ratePlanId&#x60;. A listing whose Booking.com room is not mapped answers &#x60;422 booking_room_not_mapped&#x60;, naming &#x60;POST /v1/channels/booking/listings/map&#x60;. Many listings and rate plans in one call: &#x60;PATCH /v1/availability/batch&#x60; with &#x60;items[]&#x60;. Occupancy rules (derived pricing) are on &#x60;PATCH /v1/listings/{id}/rate-plans/{ratePlanId}&#x60; (&#x60;occupancyRules&#x60;).  **Vrbo only (&#x60;channels: [\&quot;vrbo\&quot;]&#x60;).** Queues the change on Vrbo alone — the write &#x60;PUT /v1/channels/vrbo/listings/{id}/availability&#x60; makes, with the same Vrbo calendar job: &#x60;operations[]&#x60; (or one change at the top level), each with &#x60;dates&#x60; or &#x60;startDate&#x60; + &#x60;endDate&#x60; and any of &#x60;available&#x60;, &#x60;price&#x60;, &#x60;minNights&#x60;, &#x60;closedToArrival&#x60;, &#x60;closedToDeparture&#x60;. Answers &#x60;202&#x60; with the &#x60;jobId&#x60; and a &#x60;Location&#x60; header: &#x60;GET /v1/availability/{propertyId}/jobs/{jobId}&#x60;. Repull&#39;s calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: &#x60;PUT /v1/listings/{id}/base-rates&#x60;.
     # @param property_id [Integer] 
     # @param update_availability_request [UpdateAvailabilityRequest] 
     # @param [Hash] opts the optional parameters
@@ -374,6 +542,90 @@ module Repull
       data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: AvailabilityApi#update_availability\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Set the listing's base rates (Vrbo)
+    # `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `weekdayPrices` (`{ sunday … saturday }`; `nightlyRates` is accepted), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). Written to Vrbo and read back. Nightly prices for every channel belong to `PUT /v1/availability/{propertyId}`, whose push to Vrbo may put back a price set here; use base rates for the weekday prices, the stay discounts and nights the calendar does not manage. Same Vrbo calls and the same answer as `/v1/channels/vrbo/listings/{id}/rates`. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
+    # @param id [String] Repull listing id (numeric string) of a listing linked to Vrbo.
+    # @param update_listing_base_rates_request [UpdateListingBaseRatesRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :vrbo_listing_number The Vrbo listing number to work on, when the listing is linked to more than one Vrbo unit.
+    # @option opts [String] :channel The channel whose base rates to read or write. Weekday base rates and stay discounts are Vrbo&#39;s; any other value is &#x60;422 channel_not_supported&#x60;. (default to 'vrbo')
+    # @return [UpdateVrboListingRates200Response]
+    def update_listing_base_rates(id, update_listing_base_rates_request, opts = {})
+      data, _status_code, _headers = update_listing_base_rates_with_http_info(id, update_listing_base_rates_request, opts)
+      data
+    end
+
+    # Set the listing&#39;s base rates (Vrbo)
+    # &#x60;startDate&#x60;, &#x60;endDate&#x60; (at most 3 years) and any of &#x60;nightlyRate&#x60; (one price), &#x60;weekdayPrices&#x60; (&#x60;{ sunday … saturday }&#x60;; &#x60;nightlyRates&#x60; is accepted), &#x60;weeklyDiscountPercent&#x60;, &#x60;monthlyDiscountPercent&#x60; (0–99). Written to Vrbo and read back. Nightly prices for every channel belong to &#x60;PUT /v1/availability/{propertyId}&#x60;, whose push to Vrbo may put back a price set here; use base rates for the weekday prices, the stay discounts and nights the calendar does not manage. Same Vrbo calls and the same answer as &#x60;/v1/channels/vrbo/listings/{id}/rates&#x60;. While the listing&#39;s calendar push is writing, the answer is &#x60;409 vrbo_calendar_busy&#x60; with &#x60;retry_after&#x60; and nothing is changed.
+    # @param id [String] Repull listing id (numeric string) of a listing linked to Vrbo.
+    # @param update_listing_base_rates_request [UpdateListingBaseRatesRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :vrbo_listing_number The Vrbo listing number to work on, when the listing is linked to more than one Vrbo unit.
+    # @option opts [String] :channel The channel whose base rates to read or write. Weekday base rates and stay discounts are Vrbo&#39;s; any other value is &#x60;422 channel_not_supported&#x60;. (default to 'vrbo')
+    # @return [Array<(UpdateVrboListingRates200Response, Integer, Hash)>] UpdateVrboListingRates200Response data, response status code and response headers
+    def update_listing_base_rates_with_http_info(id, update_listing_base_rates_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AvailabilityApi.update_listing_base_rates ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AvailabilityApi.update_listing_base_rates"
+      end
+      # verify the required parameter 'update_listing_base_rates_request' is set
+      if @api_client.config.client_side_validation && update_listing_base_rates_request.nil?
+        fail ArgumentError, "Missing the required parameter 'update_listing_base_rates_request' when calling AvailabilityApi.update_listing_base_rates"
+      end
+      allowable_values = ["vrbo"]
+      if @api_client.config.client_side_validation && opts[:'channel'] && !allowable_values.include?(opts[:'channel'])
+        fail ArgumentError, "invalid value for \"channel\", must be one of #{allowable_values}"
+      end
+      # resource path
+      local_var_path = '/v1/listings/{id}/base-rates'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'vrboListingNumber'] = opts[:'vrbo_listing_number'] if !opts[:'vrbo_listing_number'].nil?
+      query_params[:'channel'] = opts[:'channel'] if !opts[:'channel'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(update_listing_base_rates_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'UpdateVrboListingRates200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AvailabilityApi.update_listing_base_rates",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AvailabilityApi#update_listing_base_rates\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

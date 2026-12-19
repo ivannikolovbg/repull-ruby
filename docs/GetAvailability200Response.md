@@ -15,7 +15,8 @@ Repull::GetAvailability200Response.openapi_one_of
 # =>
 # [
 #   :'ChannelAvailability',
-#   :'PropertyAvailability'
+#   :'PropertyAvailability',
+#   :'VrboChannelAvailability'
 # ]
 ```
 
@@ -45,5 +46,6 @@ Repull::GetAvailability200Response.build(data_that_doesnt_match)
 
 - `ChannelAvailability`
 - `PropertyAvailability`
+- `VrboChannelAvailability`
 - `nil` (if no type matches)
 
