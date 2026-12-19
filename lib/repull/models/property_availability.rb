@@ -27,13 +27,20 @@ module Repull
 
     attr_accessor :coverage
 
+    attr_accessor :stored_window
+
+    # How recently the Airbnb calendar was synced into Repull's copy, as on every Airbnb read. `null` when the property is not on Airbnb.
+    attr_accessor :data_freshness
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'property_id' => :'propertyId',
         :'currency' => :'currency',
         :'days' => :'days',
-        :'coverage' => :'coverage'
+        :'coverage' => :'coverage',
+        :'stored_window' => :'storedWindow',
+        :'data_freshness' => :'dataFreshness'
       }
     end
 
@@ -53,13 +60,16 @@ module Repull
         :'property_id' => :'String',
         :'currency' => :'String',
         :'days' => :'Array<PropertyAvailabilityDay>',
-        :'coverage' => :'PropertyAvailabilityCoverage'
+        :'coverage' => :'PropertyAvailabilityCoverage',
+        :'stored_window' => :'PropertyAvailabilityStoredWindow',
+        :'data_freshness' => :'AirbnbDataFreshness'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'data_freshness'
       ])
     end
 
@@ -103,6 +113,14 @@ module Repull
         self.coverage = attributes[:'coverage']
       else
         self.coverage = nil
+      end
+
+      if attributes.key?(:'stored_window')
+        self.stored_window = attributes[:'stored_window']
+      end
+
+      if attributes.key?(:'data_freshness')
+        self.data_freshness = attributes[:'data_freshness']
       end
     end
 
@@ -189,7 +207,9 @@ module Repull
           property_id == o.property_id &&
           currency == o.currency &&
           days == o.days &&
-          coverage == o.coverage
+          coverage == o.coverage &&
+          stored_window == o.stored_window &&
+          data_freshness == o.data_freshness
     end
 
     # @see the `==` method
@@ -201,7 +221,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [property_id, currency, days, coverage].hash
+      [property_id, currency, days, coverage, stored_window, data_freshness].hash
     end
 
     # Builds the object from hash

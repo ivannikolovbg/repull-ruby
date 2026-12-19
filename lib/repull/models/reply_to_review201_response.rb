@@ -22,13 +22,45 @@ module Repull
     # The PMS the reply went through, when the review came from one.
     attr_accessor :pms
 
+    # The reply. Booking.com: as Booking.com holds it after the read-back.
     attr_accessor :response
+
+    # Booking.com: where the reply stands in Booking.com's moderation — `pending` right after sending (Booking.com approves replies before guests see them), `published` once approved. Same field as on `GET /v1/reviews/{id}`, which keeps it current.
+    attr_accessor :reply_status
+
+    # Booking.com: when Booking.com recorded `replyStatus` (approval time for `published`, send time for `pending`).
+    attr_accessor :reply_status_at
+
+    # Booking.com: `true` when the reply replaced one Booking.com had rejected (sent as an edit through the Extranet login).
+    attr_accessor :edited
 
     # Expedia: the Partner Central job posting the reply.
     attr_accessor :job_id
 
     # Expedia: `queued` — the reply is being posted through Partner Central.
     attr_accessor :status
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
@@ -37,6 +69,9 @@ module Repull
         :'platform' => :'platform',
         :'pms' => :'pms',
         :'response' => :'response',
+        :'reply_status' => :'replyStatus',
+        :'reply_status_at' => :'replyStatusAt',
+        :'edited' => :'edited',
         :'job_id' => :'jobId',
         :'status' => :'status'
       }
@@ -59,6 +94,9 @@ module Repull
         :'platform' => :'String',
         :'pms' => :'String',
         :'response' => :'String',
+        :'reply_status' => :'String',
+        :'reply_status_at' => :'Time',
+        :'edited' => :'Boolean',
         :'job_id' => :'String',
         :'status' => :'String'
       }
@@ -68,6 +106,8 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'pms',
+        :'reply_status',
+        :'reply_status_at',
         :'job_id',
       ])
     end
@@ -104,6 +144,18 @@ module Repull
         self.response = attributes[:'response']
       end
 
+      if attributes.key?(:'reply_status')
+        self.reply_status = attributes[:'reply_status']
+      end
+
+      if attributes.key?(:'reply_status_at')
+        self.reply_status_at = attributes[:'reply_status_at']
+      end
+
+      if attributes.key?(:'edited')
+        self.edited = attributes[:'edited']
+      end
+
       if attributes.key?(:'job_id')
         self.job_id = attributes[:'job_id']
       end
@@ -125,7 +177,19 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      reply_status_validator = EnumAttributeValidator.new('String', ["published", "pending", "rejected"])
+      return false unless reply_status_validator.valid?(@reply_status)
       true
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] reply_status Object to be assigned
+    def reply_status=(reply_status)
+      validator = EnumAttributeValidator.new('String', ["published", "pending", "rejected"])
+      unless validator.valid?(reply_status)
+        fail ArgumentError, "invalid value for \"reply_status\", must be one of #{validator.allowable_values}."
+      end
+      @reply_status = reply_status
     end
 
     # Checks equality by comparing each attribute.
@@ -137,6 +201,9 @@ module Repull
           platform == o.platform &&
           pms == o.pms &&
           response == o.response &&
+          reply_status == o.reply_status &&
+          reply_status_at == o.reply_status_at &&
+          edited == o.edited &&
           job_id == o.job_id &&
           status == o.status
     end
@@ -150,7 +217,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, platform, pms, response, job_id, status].hash
+      [id, platform, pms, response, reply_status, reply_status_at, edited, job_id, status].hash
     end
 
     # Builds the object from hash

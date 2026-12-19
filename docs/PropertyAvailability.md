@@ -8,6 +8,8 @@
 | **currency** | **String** | ISO 4217 currency code for the nightly prices in &#x60;days&#x60;. |  |
 | **days** | [**Array&lt;PropertyAvailabilityDay&gt;**](PropertyAvailabilityDay.md) | Per-date calendar for the requested window (capped at 366 days), ordered ascending by date. Contains only dates we hold data for — it may be shorter than the window, or empty. |  |
 | **coverage** | [**PropertyAvailabilityCoverage**](PropertyAvailabilityCoverage.md) |  |  |
+| **stored_window** | [**PropertyAvailabilityStoredWindow**](PropertyAvailabilityStoredWindow.md) |  | [optional] |
+| **data_freshness** | [**AirbnbDataFreshness**](AirbnbDataFreshness.md) | How recently the Airbnb calendar was synced into Repull&#39;s copy, as on every Airbnb read. &#x60;null&#x60; when the property is not on Airbnb. | [optional] |
 
 ## Example
 
@@ -18,7 +20,9 @@ instance = Repull::PropertyAvailability.new(
   property_id: 4118,
   currency: USD,
   days: null,
-  coverage: null
+  coverage: null,
+  stored_window: null,
+  data_freshness: null
 )
 ```
 

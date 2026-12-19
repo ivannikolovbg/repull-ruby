@@ -22,6 +22,8 @@
 | **private_feedback** | **String** | Private feedback the reviewer sent only to the host. | [optional] |
 | **is_reviewee_recommended** | **Boolean** | Did the reviewer recommend the reviewee? Used for guest-side reviews. | [optional] |
 | **response** | [**ReviewResponse**](ReviewResponse.md) |  | [optional] |
+| **reply_status** | **String** | Booking.com: where the reply in &#x60;response&#x60; stands in Booking.com&#39;s moderation — &#x60;pending&#x60; (sent, awaiting Booking.com&#39;s approval; guests do not see it yet), &#x60;published&#x60; (approved, shown on Booking.com) or &#x60;rejected&#x60; (Booking.com rejected it; send the edited text with &#x60;POST /v1/reviews/{id}/reply&#x60;). Booking.com gives no reason per rejected reply. Kept current by the review sync. &#x60;null&#x60; when there is no reply, or on channels that publish replies without moderation. | [optional] |
+| **reply_status_at** | **Time** | When Booking.com recorded &#x60;replyStatus&#x60;: the approval time for &#x60;published&#x60;, the time the reply was sent for &#x60;pending&#x60; and &#x60;rejected&#x60;. &#x60;null&#x60; when &#x60;replyStatus&#x60; is. | [optional] |
 | **submitted_at** | **Time** |  | [optional] |
 | **updated_at** | **Time** |  | [optional] |
 | **expires_at** | **Time** | When the review window closes (Airbnb has a 14-day window after checkout). | [optional] |
@@ -52,6 +54,8 @@ instance = Repull::Review.new(
   private_feedback: null,
   is_reviewee_recommended: null,
   response: null,
+  reply_status: null,
+  reply_status_at: null,
   submitted_at: null,
   updated_at: null,
   expires_at: null,

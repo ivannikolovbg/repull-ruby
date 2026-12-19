@@ -64,6 +64,12 @@ module Repull
 
     attr_accessor :response
 
+    # Booking.com: where the reply in `response` stands in Booking.com's moderation — `pending` (sent, awaiting Booking.com's approval; guests do not see it yet), `published` (approved, shown on Booking.com) or `rejected` (Booking.com rejected it; send the edited text with `POST /v1/reviews/{id}/reply`). Booking.com gives no reason per rejected reply. Kept current by the review sync. `null` when there is no reply, or on channels that publish replies without moderation.
+    attr_accessor :reply_status
+
+    # When Booking.com recorded `replyStatus`: the approval time for `published`, the time the reply was sent for `pending` and `rejected`. `null` when `replyStatus` is.
+    attr_accessor :reply_status_at
+
     attr_accessor :submitted_at
 
     attr_accessor :updated_at
@@ -97,6 +103,8 @@ module Repull
         :'private_feedback' => :'privateFeedback',
         :'is_reviewee_recommended' => :'isRevieweeRecommended',
         :'response' => :'response',
+        :'reply_status' => :'replyStatus',
+        :'reply_status_at' => :'replyStatusAt',
         :'submitted_at' => :'submittedAt',
         :'updated_at' => :'updatedAt',
         :'expires_at' => :'expiresAt',
@@ -136,6 +144,8 @@ module Repull
         :'private_feedback' => :'String',
         :'is_reviewee_recommended' => :'Boolean',
         :'response' => :'ReviewResponse',
+        :'reply_status' => :'String',
+        :'reply_status_at' => :'Time',
         :'submitted_at' => :'Time',
         :'updated_at' => :'Time',
         :'expires_at' => :'Time',
@@ -161,6 +171,8 @@ module Repull
         :'private_feedback',
         :'is_reviewee_recommended',
         :'response',
+        :'reply_status',
+        :'reply_status_at',
         :'submitted_at',
         :'updated_at',
         :'expires_at',
@@ -258,6 +270,14 @@ module Repull
         self.response = attributes[:'response']
       end
 
+      if attributes.key?(:'reply_status')
+        self.reply_status = attributes[:'reply_status']
+      end
+
+      if attributes.key?(:'reply_status_at')
+        self.reply_status_at = attributes[:'reply_status_at']
+      end
+
       if attributes.key?(:'submitted_at')
         self.submitted_at = attributes[:'submitted_at']
       end
@@ -317,6 +337,8 @@ module Repull
           private_feedback == o.private_feedback &&
           is_reviewee_recommended == o.is_reviewee_recommended &&
           response == o.response &&
+          reply_status == o.reply_status &&
+          reply_status_at == o.reply_status_at &&
           submitted_at == o.submitted_at &&
           updated_at == o.updated_at &&
           expires_at == o.expires_at &&
@@ -333,7 +355,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [account, id, external_id, platform, pms, listing_id, provider_property_id, reservation_id, reservation_confirmation_code, guest_id, guest_name, reviewer_role, rating, categories, public_review, private_feedback, is_reviewee_recommended, response, submitted_at, updated_at, expires_at, hidden, language].hash
+      [account, id, external_id, platform, pms, listing_id, provider_property_id, reservation_id, reservation_confirmation_code, guest_id, guest_name, reviewer_role, rating, categories, public_review, private_feedback, is_reviewee_recommended, response, reply_status, reply_status_at, submitted_at, updated_at, expires_at, hidden, language].hash
     end
 
     # Builds the object from hash

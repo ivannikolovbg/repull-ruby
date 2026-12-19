@@ -46,6 +46,9 @@ module Repull
     # The host's note on the night (Airbnb calendar notes). Null when none.
     attr_accessor :notes
 
+    # The calendar's full-stay-required flag on this night, as stored (the Airbnb channel read returned it inside `restrictions`). `false` when not set.
+    attr_accessor :full_stay_required
+
     # Only on a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing): each active unit and whether it is free that night. A unit is taken when a stay is on it, a room block covers it, or (for a unit that is a listing of its own) its own calendar is closed. Ids are the listing's `units[].id` and a reservation's `unit.id`.
     attr_accessor :units
 
@@ -62,6 +65,7 @@ module Repull
         :'closed_to_departure' => :'closedToDeparture',
         :'availability_type' => :'availabilityType',
         :'notes' => :'notes',
+        :'full_stay_required' => :'fullStayRequired',
         :'units' => :'units'
       }
     end
@@ -89,6 +93,7 @@ module Repull
         :'closed_to_departure' => :'Boolean',
         :'availability_type' => :'String',
         :'notes' => :'String',
+        :'full_stay_required' => :'Boolean',
         :'units' => :'Array<PropertyAvailabilityUnit>'
       }
     end
@@ -166,6 +171,10 @@ module Repull
 
       if attributes.key?(:'notes')
         self.notes = attributes[:'notes']
+      end
+
+      if attributes.key?(:'full_stay_required')
+        self.full_stay_required = attributes[:'full_stay_required']
       end
 
       if attributes.key?(:'units')
@@ -289,6 +298,7 @@ module Repull
           closed_to_departure == o.closed_to_departure &&
           availability_type == o.availability_type &&
           notes == o.notes &&
+          full_stay_required == o.full_stay_required &&
           units == o.units
     end
 
@@ -301,7 +311,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [date, available, price, min_nights, available_units, max_nights, closed_to_arrival, closed_to_departure, availability_type, notes, units].hash
+      [date, available, price, min_nights, available_units, max_nights, closed_to_arrival, closed_to_departure, availability_type, notes, full_stay_required, units].hash
     end
 
     # Builds the object from hash

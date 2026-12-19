@@ -14,6 +14,7 @@
 | **closed_to_departure** | **Boolean** | No departure on this date. | [optional] |
 | **availability_type** | **String** | Why the night is or isn&#39;t bookable: &#x60;available&#x60;, &#x60;booked&#x60; (a reservation holds it) or &#x60;blocked&#x60; (closed by the host or a rule). Null when not stored. | [optional] |
 | **notes** | **String** | The host&#39;s note on the night (Airbnb calendar notes). Null when none. | [optional] |
+| **full_stay_required** | **Boolean** | The calendar&#39;s full-stay-required flag on this night, as stored (the Airbnb channel read returned it inside &#x60;restrictions&#x60;). &#x60;false&#x60; when not set. | [optional] |
 | **units** | [**Array&lt;PropertyAvailabilityUnit&gt;**](PropertyAvailabilityUnit.md) | Only on a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing): each active unit and whether it is free that night. A unit is taken when a stay is on it, a room block covers it, or (for a unit that is a listing of its own) its own calendar is closed. Ids are the listing&#39;s &#x60;units[].id&#x60; and a reservation&#39;s &#x60;unit.id&#x60;. | [optional] |
 
 ## Example
@@ -32,6 +33,7 @@ instance = Repull::PropertyAvailabilityDay.new(
   closed_to_departure: false,
   availability_type: booked,
   notes: null,
+  full_stay_required: false,
   units: [{&quot;id&quot;:&quot;unit_a&quot;,&quot;available&quot;:true},{&quot;id&quot;:&quot;unit_b&quot;,&quot;available&quot;:false}]
 )
 ```
