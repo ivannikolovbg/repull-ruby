@@ -144,6 +144,63 @@ module Repull
       return data, status_code, headers
     end
 
+    # Channel sign-in health
+    # Component-level probe for hosts signing in to Vrbo and Booking.com through Repull, from real sign-in attempts in the last 60 minutes. Returns 503 when a sign-in stopped on a screen the connector does not recognise, or when sign-ins failing on Repull's or the channel's side reach 3 accounts or 30% of attempts (with at least 3 attempts). Wrong passwords and wrong or expired codes never count. Counts only — no account data. No auth required.
+    # @param [Hash] opts the optional parameters
+    # @return [Hash<String, Object>]
+    def get_channel_logins_health(opts = {})
+      data, _status_code, _headers = get_channel_logins_health_with_http_info(opts)
+      data
+    end
+
+    # Channel sign-in health
+    # Component-level probe for hosts signing in to Vrbo and Booking.com through Repull, from real sign-in attempts in the last 60 minutes. Returns 503 when a sign-in stopped on a screen the connector does not recognise, or when sign-ins failing on Repull&#39;s or the channel&#39;s side reach 3 accounts or 30% of attempts (with at least 3 attempts). Wrong passwords and wrong or expired codes never count. Counts only — no account data. No auth required.
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(Hash<String, Object>, Integer, Hash)>] Hash<String, Object> data, response status code and response headers
+    def get_channel_logins_health_with_http_info(opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: HealthApi.get_channel_logins_health ...'
+      end
+      # resource path
+      local_var_path = '/v1/health/channel-logins'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'Hash<String, Object>'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || []
+
+      new_options = opts.merge(
+        :operation => :"HealthApi.get_channel_logins_health",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: HealthApi#get_channel_logins_health\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # MCP server reachability
     # Component-level probe. `GET /v1/health` reports the API as a whole; this reports one dependency so an incident can be localised without guessing.
     # @param [Hash] opts the optional parameters

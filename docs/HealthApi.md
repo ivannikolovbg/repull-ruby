@@ -6,6 +6,7 @@ All URIs are relative to *https://api.repull.dev*
 | ------ | ------------ | ----------- |
 | [**get_auth_health**](HealthApi.md#get_auth_health) | **GET** /v1/health/auth | API-key authentication path health |
 | [**get_channel_health**](HealthApi.md#get_channel_health) | **GET** /v1/health/channels/{channel} | Per-channel connectivity health |
+| [**get_channel_logins_health**](HealthApi.md#get_channel_logins_health) | **GET** /v1/health/channel-logins | Channel sign-in health |
 | [**get_mcp_health**](HealthApi.md#get_mcp_health) | **GET** /v1/health/mcp | MCP server reachability |
 | [**get_webhooks_health**](HealthApi.md#get_webhooks_health) | **GET** /v1/health/webhooks | Webhook delivery pipeline health |
 
@@ -124,6 +125,67 @@ end
 ### Return type
 
 [**GetChannelHealth200Response**](GetChannelHealth200Response.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_channel_logins_health
+
+> Hash&lt;String, Object&gt; get_channel_logins_health
+
+Channel sign-in health
+
+Component-level probe for hosts signing in to Vrbo and Booking.com through Repull, from real sign-in attempts in the last 60 minutes. Returns 503 when a sign-in stopped on a screen the connector does not recognise, or when sign-ins failing on Repull's or the channel's side reach 3 accounts or 30% of attempts (with at least 3 attempts). Wrong passwords and wrong or expired codes never count. Counts only — no account data. No auth required.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+
+api_instance = Repull::HealthApi.new
+
+begin
+  # Channel sign-in health
+  result = api_instance.get_channel_logins_health
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling HealthApi->get_channel_logins_health: #{e}"
+end
+```
+
+#### Using the get_channel_logins_health_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(Hash&lt;String, Object&gt;, Integer, Hash)> get_channel_logins_health_with_http_info
+
+```ruby
+begin
+  # Channel sign-in health
+  data, status_code, headers = api_instance.get_channel_logins_health_with_http_info
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => Hash&lt;String, Object&gt;
+rescue Repull::ApiError => e
+  puts "Error when calling HealthApi->get_channel_logins_health_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+**Hash&lt;String, Object&gt;**
 
 ### Authorization
 
