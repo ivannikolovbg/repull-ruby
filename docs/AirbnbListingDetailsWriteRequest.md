@@ -13,6 +13,7 @@
 | **directions** | **String** | Directions to the property, shown to booked guests. | [optional] |
 | **wifi_network** | **String** | Wi-Fi network name. | [optional] |
 | **wifi_password** | **String** | Wi-Fi password. | [optional] |
+| **listing_nickname** | **String** | The listing&#39;s internal name in Airbnb — shown only to the host (in the listings list, calendar and reservations), never to guests. 1-40 characters; Airbnb refuses longer. Not the guest-facing title, which is &#x60;name&#x60; on &#x60;PUT …/descriptions&#x60;. Read it back as &#x60;listingNickname&#x60; on &#x60;GET …/details&#x60;. | [optional] |
 
 ## Example
 
@@ -28,7 +29,8 @@ instance = Repull::AirbnbListingDetailsWriteRequest.new(
   house_manual: null,
   directions: null,
   wifi_network: null,
-  wifi_password: null
+  wifi_password: null,
+  listing_nickname: Storgatan 12
 )
 ```
 

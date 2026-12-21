@@ -71,7 +71,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**update_airbnb_listing_availability**](AirbnbApi.md#update_airbnb_listing_availability) | **PUT** /v1/channels/airbnb/listings/{id}/availability | Update Airbnb availability |
 | [**update_airbnb_listing_cancellation**](AirbnbApi.md#update_airbnb_listing_cancellation) | **PUT** /v1/channels/airbnb/listings/{id}/cancellation | Update the Airbnb cancellation policy |
 | [**update_airbnb_listing_description**](AirbnbApi.md#update_airbnb_listing_description) | **PUT** /v1/channels/airbnb/listings/{id}/descriptions | Update an Airbnb description for one locale |
-| [**update_airbnb_listing_details**](AirbnbApi.md#update_airbnb_listing_details) | **PUT** /v1/channels/airbnb/listings/{id}/details | Update property type, quiet hours, check-in method, house manual, directions or Wi-Fi |
+| [**update_airbnb_listing_details**](AirbnbApi.md#update_airbnb_listing_details) | **PUT** /v1/channels/airbnb/listings/{id}/details | Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname |
 | [**update_airbnb_listing_fees**](AirbnbApi.md#update_airbnb_listing_fees) | **PUT** /v1/channels/airbnb/listings/{id}/fees | Update Airbnb fees |
 | [**update_airbnb_listing_permits**](AirbnbApi.md#update_airbnb_listing_permits) | **PUT** /v1/channels/airbnb/listings/{id}/permits | Answer Airbnb permit questions |
 | [**update_airbnb_listing_photo**](AirbnbApi.md#update_airbnb_listing_photo) | **PATCH** /v1/channels/airbnb/listings/{id}/photos | Update an Airbnb photo |
@@ -1948,7 +1948,7 @@ end
 
 Get Airbnb listing details
 
-What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.  **Pure DB read** from the local mirror, one entry per Airbnb connection.  Read `lockedFields` before a content write. Airbnb does not refuse a write to a locked attribute: it returns 200, reports the attribute as locked, and applies nothing — which is why a write can look successful and change nothing. Airbnb locks an attribute when the host edits it on Airbnb. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.  **Pure DB read** from the local mirror, one entry per Airbnb connection.  Read `lockedFields` before a content write. Airbnb does not refuse a write to a locked attribute: it returns 200, reports the attribute as locked, and applies nothing — which is why a write can look successful and change nothing. Airbnb locks an attribute when the host edits it on Airbnb. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 
 ### Examples
 
@@ -4887,9 +4887,9 @@ end
 
 > <AirbnbContentWriteResponse> update_airbnb_listing_details(id, airbnb_listing_details_write_request, opts)
 
-Update property type, quiet hours, check-in method, house manual, directions or Wi-Fi
+Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
 
-Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, or the Wi-Fi network and password. Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.  This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.  **A 200 does not by itself mean the change was applied.** `property_type_category`, `property_type_group`, `check_in_option`, `house_manual`, `directions`, `wifi_network` and `wifi_password` are among the attributes Airbnb locks on some listings: the write returns 200, and Airbnb applies nothing for the locked ones. The response reports `blockedFields` — the fields YOU sent that Airbnb dropped — and `blockedFields: []` is what a landed write looks like. `GET …/details` reports the same list as `lockedFields` so you can check first.  Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.  Send `Idempotency-Key` to make a retry safe.  **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
+Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.  This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.  **A 200 does not by itself mean the change was applied.** `property_type_category`, `property_type_group`, `check_in_option`, `house_manual`, `directions`, `wifi_network` and `wifi_password` are among the attributes Airbnb locks on some listings: the write returns 200, and Airbnb applies nothing for the locked ones. The response reports `blockedFields` — the fields YOU sent that Airbnb dropped — and `blockedFields: []` is what a landed write looks like. `GET …/details` reports the same list as `lockedFields` so you can check first.  Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.  Send `Idempotency-Key` to make a retry safe.  A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.  **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 
 ### Examples
 
@@ -4910,7 +4910,7 @@ opts = {
 }
 
 begin
-  # Update property type, quiet hours, check-in method, house manual, directions or Wi-Fi
+  # Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
   result = api_instance.update_airbnb_listing_details(id, airbnb_listing_details_write_request, opts)
   p result
 rescue Repull::ApiError => e
@@ -4926,7 +4926,7 @@ This returns an Array which contains the response data, status code and headers.
 
 ```ruby
 begin
-  # Update property type, quiet hours, check-in method, house manual, directions or Wi-Fi
+  # Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
   data, status_code, headers = api_instance.update_airbnb_listing_details_with_http_info(id, airbnb_listing_details_write_request, opts)
   p status_code # => 2xx
   p headers # => { ... }

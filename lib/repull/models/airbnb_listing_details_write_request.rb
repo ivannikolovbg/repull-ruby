@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # Update what kind of property this is, when the quiet hours are, how the guest gets in, the house manual, directions or Wi-Fi details. At least one field required. These are among the attributes Airbnb locks on established listings — see `blockedFields` on the response.
+  # Update what kind of property this is, when the quiet hours are, how the guest gets in, the house manual, directions, Wi-Fi details or the host-only listing nickname. At least one field required. These are among the attributes Airbnb locks on established listings — see `blockedFields` on the response.
   class AirbnbListingDetailsWriteRequest < ApiModelBase
     # The coarse building family.
     attr_accessor :property_type_group
@@ -42,6 +42,9 @@ module Repull
     # Wi-Fi password.
     attr_accessor :wifi_password
 
+    # The listing's internal name in Airbnb — shown only to the host (in the listings list, calendar and reservations), never to guests. 1-40 characters; Airbnb refuses longer. Not the guest-facing title, which is `name` on `PUT …/descriptions`. Read it back as `listingNickname` on `GET …/details`.
+    attr_accessor :listing_nickname
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -53,7 +56,8 @@ module Repull
         :'house_manual' => :'house_manual',
         :'directions' => :'directions',
         :'wifi_network' => :'wifi_network',
-        :'wifi_password' => :'wifi_password'
+        :'wifi_password' => :'wifi_password',
+        :'listing_nickname' => :'listing_nickname'
       }
     end
 
@@ -78,7 +82,8 @@ module Repull
         :'house_manual' => :'String',
         :'directions' => :'String',
         :'wifi_network' => :'String',
-        :'wifi_password' => :'String'
+        :'wifi_password' => :'String',
+        :'listing_nickname' => :'String'
       }
     end
 
@@ -88,7 +93,7 @@ module Repull
         :'house_manual',
         :'directions',
         :'wifi_network',
-        :'wifi_password'
+        :'wifi_password',
       ])
     end
 
@@ -145,6 +150,10 @@ module Repull
       if attributes.key?(:'wifi_password')
         self.wifi_password = attributes[:'wifi_password']
       end
+
+      if attributes.key?(:'listing_nickname')
+        self.listing_nickname = attributes[:'listing_nickname']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -172,6 +181,14 @@ module Repull
         invalid_properties.push('invalid value for "wifi_password", the character length must be smaller than or equal to 255.')
       end
 
+      if !@listing_nickname.nil? && @listing_nickname.to_s.length > 40
+        invalid_properties.push('invalid value for "listing_nickname", the character length must be smaller than or equal to 40.')
+      end
+
+      if !@listing_nickname.nil? && @listing_nickname.to_s.length < 1
+        invalid_properties.push('invalid value for "listing_nickname", the character length must be greater than or equal to 1.')
+      end
+
       invalid_properties
     end
 
@@ -184,6 +201,8 @@ module Repull
       return false if !@directions.nil? && @directions.to_s.length > 5000
       return false if !@wifi_network.nil? && @wifi_network.to_s.length > 255
       return false if !@wifi_password.nil? && @wifi_password.to_s.length > 255
+      return false if !@listing_nickname.nil? && @listing_nickname.to_s.length > 40
+      return false if !@listing_nickname.nil? && @listing_nickname.to_s.length < 1
       true
     end
 
@@ -241,6 +260,24 @@ module Repull
       @wifi_password = wifi_password
     end
 
+    # Custom attribute writer method with validation
+    # @param [Object] listing_nickname Value to be assigned
+    def listing_nickname=(listing_nickname)
+      if listing_nickname.nil?
+        fail ArgumentError, 'listing_nickname cannot be nil'
+      end
+
+      if listing_nickname.to_s.length > 40
+        fail ArgumentError, 'invalid value for "listing_nickname", the character length must be smaller than or equal to 40.'
+      end
+
+      if listing_nickname.to_s.length < 1
+        fail ArgumentError, 'invalid value for "listing_nickname", the character length must be greater than or equal to 1.'
+      end
+
+      @listing_nickname = listing_nickname
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
@@ -254,7 +291,8 @@ module Repull
           house_manual == o.house_manual &&
           directions == o.directions &&
           wifi_network == o.wifi_network &&
-          wifi_password == o.wifi_password
+          wifi_password == o.wifi_password &&
+          listing_nickname == o.listing_nickname
     end
 
     # @see the `==` method
@@ -266,7 +304,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [property_type_group, property_type_category, room_type_category, quiet_hours, check_in_option, house_manual, directions, wifi_network, wifi_password].hash
+      [property_type_group, property_type_category, room_type_category, quiet_hours, check_in_option, house_manual, directions, wifi_network, wifi_password, listing_nickname].hash
     end
 
     # Builds the object from hash

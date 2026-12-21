@@ -40,6 +40,7 @@ module Repull
     # `{ category, instruction }` — how the guest gets in.
     attr_accessor :check_in_option
 
+    # The listing's internal name in Airbnb — host-only, never shown to guests. Set it with `PUT …/details` and `listing_nickname`.
     attr_accessor :listing_nickname
 
     # Attributes Airbnb has locked from API updates on this listing, because the host edited them on Airbnb. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.
