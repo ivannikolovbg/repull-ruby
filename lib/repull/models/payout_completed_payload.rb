@@ -14,24 +14,29 @@ require 'date'
 require 'time'
 
 module Repull
-  # Payload for `payout.completed`: one Airbnb payout and every line it paid. `payout` and each of `lines` are `AirbnbTransaction` objects, identical — ids included — to what `GET /v1/channels/airbnb/transactions?payout_id=` returns, so you can deduplicate on `transactionId` across webhooks and reads. The lines' signed `amount`s sum to `payout.payout.paidOutAmount`.
+  # Payload for `payout.completed`: one payout a channel made to the host and every line it paid. Sent for Airbnb, Vrbo and Booking.com (Payments by Booking.com) payouts; `platform` says which. `lines` are exactly that channel's ledger rows for the payout — `AirbnbTransaction` (`GET /v1/channels/airbnb/transactions?payout_id=`), `VrboTransaction` (`GET /v1/channels/vrbo/transactions?payout_id=`) or `Transaction` (`GET /v1/channels/booking/transactions`, rows with that `payout.payoutId`) — ids included, so you can deduplicate on `transactionId` across webhooks and reads. `payout` is the payout's own row (Airbnb, Vrbo) or, for Booking.com, the bank transfer summed over the bookings sent (`transactionId` = `payout.payoutId`). The lines' signed `amount`s sum to `payout.payout.paidOutAmount`. Payouts stored before Vrbo and Booking.com events existed (2026-12-21) are never sent.
   class PayoutCompletedPayload < ApiModelBase
+    # Same as `platform`.
     attr_accessor :channel
 
-    # The Airbnb account (host id) that was paid.
+    # The channel that paid, as `GET /v1/transactions` names it (`booking` = Booking.com, however it is connected). Additive (2026-12-21): Airbnb events carry it too.
+    attr_accessor :platform
+
+    # The account that was paid: the Airbnb host id; the Vrbo account (`vrbo:…`, as `GET /v1/channels/vrbo/connection` names it); the Booking.com property (hotel) id, `null` when unknown.
     attr_accessor :account_id
 
     attr_accessor :account_name
 
     attr_accessor :payout
 
-    # In payout order (`payout.lineIndex`).
+    # In payout order (`payout.lineIndex`) for Airbnb and Vrbo. Same type as `payout`.
     attr_accessor :lines
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'channel' => :'channel',
+        :'platform' => :'platform',
         :'account_id' => :'accountId',
         :'account_name' => :'accountName',
         :'payout' => :'payout',
@@ -53,16 +58,18 @@ module Repull
     def self.openapi_types
       {
         :'channel' => :'String',
+        :'platform' => :'String',
         :'account_id' => :'String',
         :'account_name' => :'String',
-        :'payout' => :'AirbnbTransaction',
-        :'lines' => :'Array<AirbnbTransaction>'
+        :'payout' => :'PayoutCompletedPayloadPayout',
+        :'lines' => :'Array<PayoutCompletedPayloadLinesInner>'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'account_id',
         :'account_name',
       ])
     end
@@ -87,6 +94,12 @@ module Repull
         self.channel = attributes[:'channel']
       else
         self.channel = nil
+      end
+
+      if attributes.key?(:'platform')
+        self.platform = attributes[:'platform']
+      else
+        self.platform = nil
       end
 
       if attributes.key?(:'account_id')
@@ -123,8 +136,8 @@ module Repull
         invalid_properties.push('invalid value for "channel", channel cannot be nil.')
       end
 
-      if @account_id.nil?
-        invalid_properties.push('invalid value for "account_id", account_id cannot be nil.')
+      if @platform.nil?
+        invalid_properties.push('invalid value for "platform", platform cannot be nil.')
       end
 
       if @payout.nil?
@@ -143,7 +156,7 @@ module Repull
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
       return false if @channel.nil?
-      return false if @account_id.nil?
+      return false if @platform.nil?
       return false if @payout.nil?
       return false if @lines.nil?
       true
@@ -160,13 +173,13 @@ module Repull
     end
 
     # Custom attribute writer method with validation
-    # @param [Object] account_id Value to be assigned
-    def account_id=(account_id)
-      if account_id.nil?
-        fail ArgumentError, 'account_id cannot be nil'
+    # @param [Object] platform Value to be assigned
+    def platform=(platform)
+      if platform.nil?
+        fail ArgumentError, 'platform cannot be nil'
       end
 
-      @account_id = account_id
+      @platform = platform
     end
 
     # Custom attribute writer method with validation
@@ -195,6 +208,7 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           channel == o.channel &&
+          platform == o.platform &&
           account_id == o.account_id &&
           account_name == o.account_name &&
           payout == o.payout &&
@@ -210,7 +224,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [channel, account_id, account_name, payout, lines].hash
+      [channel, platform, account_id, account_name, payout, lines].hash
     end
 
     # Builds the object from hash
