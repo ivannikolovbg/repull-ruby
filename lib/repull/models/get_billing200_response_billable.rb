@@ -28,6 +28,14 @@ module Repull
     # Rooms across the billable listings. Each listing counts its physical rooms (for example a Booking.com room type's number of rooms, or a multi-unit listing's units), at least 1.
     attr_accessor :rooms
 
+    # Of `quantity`, the count (in `unit`) for listings connected to at least one booking channel (Airbnb, Booking.com, Vrbo, Expedia and other OTAs). A listing on both a channel and a PMS counts here.
+    attr_accessor :ota
+
+    # Of `quantity`, the count (in `unit`) for listings connected through a PMS only, with no booking channel. `ota + pms = quantity`.
+    attr_accessor :pms
+
+    attr_accessor :split
+
     # Only with `?include=listings`: each billable listing and the rooms it counts for. A sub-workspace sees its own listings; the plan owner sees every listing on the plan.
     attr_accessor :by_listing
 
@@ -60,6 +68,9 @@ module Repull
         :'quantity' => :'quantity',
         :'listings' => :'listings',
         :'rooms' => :'rooms',
+        :'ota' => :'ota',
+        :'pms' => :'pms',
+        :'split' => :'split',
         :'by_listing' => :'byListing'
       }
     end
@@ -81,6 +92,9 @@ module Repull
         :'quantity' => :'Integer',
         :'listings' => :'Integer',
         :'rooms' => :'Integer',
+        :'ota' => :'Integer',
+        :'pms' => :'Integer',
+        :'split' => :'GetBilling200ResponseBillableSplit',
         :'by_listing' => :'Array<GetBilling200ResponseBillableByListingInner>'
       }
     end
@@ -88,6 +102,7 @@ module Repull
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'split',
       ])
     end
 
@@ -121,6 +136,18 @@ module Repull
 
       if attributes.key?(:'rooms')
         self.rooms = attributes[:'rooms']
+      end
+
+      if attributes.key?(:'ota')
+        self.ota = attributes[:'ota']
+      end
+
+      if attributes.key?(:'pms')
+        self.pms = attributes[:'pms']
+      end
+
+      if attributes.key?(:'split')
+        self.split = attributes[:'split']
       end
 
       if attributes.key?(:'by_listing')
@@ -166,6 +193,9 @@ module Repull
           quantity == o.quantity &&
           listings == o.listings &&
           rooms == o.rooms &&
+          ota == o.ota &&
+          pms == o.pms &&
+          split == o.split &&
           by_listing == o.by_listing
     end
 
@@ -178,7 +208,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [unit, quantity, listings, rooms, by_listing].hash
+      [unit, quantity, listings, rooms, ota, pms, split, by_listing].hash
     end
 
     # Builds the object from hash

@@ -89,7 +89,7 @@ end
 
 Get plan and usage
 
-The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. Add `?include=listings` to see each billable listing and its rooms. Same numbers as `GET /v1/usage/tier`.
+The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. `billable.ota` and `billable.pms` split that count into channel-connected and PMS-only listings. Add `?include=listings` to see each billable listing, its rooms and how it is connected. Same numbers as `GET /v1/usage/tier`.
 
 ### Examples
 

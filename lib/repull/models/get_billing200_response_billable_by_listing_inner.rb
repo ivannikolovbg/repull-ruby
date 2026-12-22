@@ -21,12 +21,38 @@ module Repull
 
     attr_accessor :rooms
 
+    # `ota` when the listing is connected to a booking channel (even if also to a PMS), `pms` when only a PMS connects it.
+    attr_accessor :connectivity
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'listing_id' => :'listingId',
         :'name' => :'name',
-        :'rooms' => :'rooms'
+        :'rooms' => :'rooms',
+        :'connectivity' => :'connectivity'
       }
     end
 
@@ -45,7 +71,8 @@ module Repull
       {
         :'listing_id' => :'String',
         :'name' => :'String',
-        :'rooms' => :'Integer'
+        :'rooms' => :'Integer',
+        :'connectivity' => :'String'
       }
     end
 
@@ -83,6 +110,10 @@ module Repull
       if attributes.key?(:'rooms')
         self.rooms = attributes[:'rooms']
       end
+
+      if attributes.key?(:'connectivity')
+        self.connectivity = attributes[:'connectivity']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -102,6 +133,8 @@ module Repull
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
       return false if !@rooms.nil? && @rooms < 1
+      connectivity_validator = EnumAttributeValidator.new('String', ["ota", "pms"])
+      return false unless connectivity_validator.valid?(@connectivity)
       true
     end
 
@@ -119,6 +152,16 @@ module Repull
       @rooms = rooms
     end
 
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] connectivity Object to be assigned
+    def connectivity=(connectivity)
+      validator = EnumAttributeValidator.new('String', ["ota", "pms"])
+      unless validator.valid?(connectivity)
+        fail ArgumentError, "invalid value for \"connectivity\", must be one of #{validator.allowable_values}."
+      end
+      @connectivity = connectivity
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
@@ -126,7 +169,8 @@ module Repull
       self.class == o.class &&
           listing_id == o.listing_id &&
           name == o.name &&
-          rooms == o.rooms
+          rooms == o.rooms &&
+          connectivity == o.connectivity
     end
 
     # @see the `==` method
@@ -138,7 +182,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_id, name, rooms].hash
+      [listing_id, name, rooms, connectivity].hash
     end
 
     # Builds the object from hash

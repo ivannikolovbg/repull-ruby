@@ -84,7 +84,7 @@ module Repull
     end
 
     # Get plan and usage
-    # The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. Add `?include=listings` to see each billable listing and its rooms. Same numbers as `GET /v1/usage/tier`.
+    # The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. `billable.ota` and `billable.pms` split that count into channel-connected and PMS-only listings. Add `?include=listings` to see each billable listing, its rooms and how it is connected. Same numbers as `GET /v1/usage/tier`.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :include &#x60;listings&#x60; adds &#x60;billable.byListing&#x60;: each billable listing and the rooms it counts for.
     # @return [GetBilling200Response]
@@ -94,7 +94,7 @@ module Repull
     end
 
     # Get plan and usage
-    # The workspace&#39;s plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: &#x60;billingUnit&#x60; says whether the workspace is billed per listing or per room, and &#x60;billable&#x60; gives the count in that unit. Add &#x60;?include&#x3D;listings&#x60; to see each billable listing and its rooms. Same numbers as &#x60;GET /v1/usage/tier&#x60;.
+    # The workspace&#39;s plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: &#x60;billingUnit&#x60; says whether the workspace is billed per listing or per room, and &#x60;billable&#x60; gives the count in that unit. &#x60;billable.ota&#x60; and &#x60;billable.pms&#x60; split that count into channel-connected and PMS-only listings. Add &#x60;?include&#x3D;listings&#x60; to see each billable listing, its rooms and how it is connected. Same numbers as &#x60;GET /v1/usage/tier&#x60;.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :include &#x60;listings&#x60; adds &#x60;billable.byListing&#x60;: each billable listing and the rooms it counts for.
     # @return [Array<(GetBilling200Response, Integer, Hash)>] GetBilling200Response data, response status code and response headers
