@@ -20,13 +20,39 @@ module Repull
 
     attr_accessor :kept_closed
 
+    # Present only when Airbnb refused the write because the listing had no pricing model, and Repull set this model (Full access only) and applied the write.
+    attr_accessor :pricing_model_set
+
     attr_accessor :warning
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'success' => :'success',
         :'kept_closed' => :'keptClosed',
+        :'pricing_model_set' => :'pricingModelSet',
         :'warning' => :'warning'
       }
     end
@@ -46,6 +72,7 @@ module Repull
       {
         :'success' => :'Boolean',
         :'kept_closed' => :'Array<KeptClosedNight>',
+        :'pricing_model_set' => :'String',
         :'warning' => :'String'
       }
     end
@@ -82,6 +109,10 @@ module Repull
         end
       end
 
+      if attributes.key?(:'pricing_model_set')
+        self.pricing_model_set = attributes[:'pricing_model_set']
+      end
+
       if attributes.key?(:'warning')
         self.warning = attributes[:'warning']
       end
@@ -99,7 +130,19 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      pricing_model_set_validator = EnumAttributeValidator.new('String', ["STANDARD"])
+      return false unless pricing_model_set_validator.valid?(@pricing_model_set)
       true
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] pricing_model_set Object to be assigned
+    def pricing_model_set=(pricing_model_set)
+      validator = EnumAttributeValidator.new('String', ["STANDARD"])
+      unless validator.valid?(pricing_model_set)
+        fail ArgumentError, "invalid value for \"pricing_model_set\", must be one of #{validator.allowable_values}."
+      end
+      @pricing_model_set = pricing_model_set
     end
 
     # Checks equality by comparing each attribute.
@@ -109,6 +152,7 @@ module Repull
       self.class == o.class &&
           success == o.success &&
           kept_closed == o.kept_closed &&
+          pricing_model_set == o.pricing_model_set &&
           warning == o.warning
     end
 
@@ -121,7 +165,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [success, kept_closed, warning].hash
+      [success, kept_closed, pricing_model_set, warning].hash
     end
 
     # Builds the object from hash
