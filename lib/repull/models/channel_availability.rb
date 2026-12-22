@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # `GET /v1/availability/{propertyId}?source=channel`: the calendar Booking.com holds right now for the listing's room, read live in one Booking.com call. Each day has the same fields as the stored calendar, plus `roomsToSell`, `booked` and one entry per rate plan in `rates`.
+  # `GET /v1/availability/{propertyId}?source=channel`: the calendar Booking.com holds right now for the listing's room, read live (one Booking.com call per 31 days of the window — Booking.com answers at most 31 days per read). Each day has the same fields as the stored calendar, plus `roomsToSell`, `booked` and one entry per rate plan in `rates`.
   class ChannelAvailability < ApiModelBase
     attr_accessor :property_id
 

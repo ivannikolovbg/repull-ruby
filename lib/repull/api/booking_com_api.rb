@@ -506,11 +506,11 @@ module Repull
     end
 
     # Read current Booking.com rates/availability/restrictions
-    # **Deprecated** — use `GET /v1/availability?listing_ids=…&source=channel`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#booking-availability). It is removed only once no one calls it.  **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own rates and availability API, so it answers only for properties on the official Booking.com connection. To read a listing's calendar on any channel and connection type, use `GET /v1/availability/{propertyId}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.  Read the current rate, availability, and restriction state for a Booking.com property so you can reconcile before writing with the PUT on this path. Keyed by `property_id` (the Booking hotel id), symmetric with the PUT.  Proxies Booking's `getRoomRateAvailability` — the returned fields (price, rooms-to-sell, min/max stay, closed-to-arrival/departure, stop-sell) are whatever Booking.com emits for the window. A listing-id-keyed equivalent is available at `GET /v1/channels/booking/listings/{id}/pricing`.  `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.  Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # **Deprecated** — use `GET /v1/availability?listing_ids=…&source=channel`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#booking-availability). It is removed only once no one calls it.  **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own rates and availability API, so it answers only for properties on the official Booking.com connection. To read a listing's calendar on any channel and connection type, use `GET /v1/availability/{propertyId}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.  Read the current rate, availability, and restriction state for a Booking.com property so you can reconcile before writing with the PUT on this path. Keyed by `property_id` (the Booking hotel id), symmetric with the PUT.  Proxies Booking's `getRoomRateAvailability` — the returned fields (price, rooms-to-sell, min/max stay, closed-to-arrival/departure, stop-sell) are whatever Booking.com emits for the window. `number_of_days` can be up to 366: Booking.com answers at most 31 days per read, so a longer window is read in 31-day pieces and merged into one answer. A listing-id-keyed equivalent is available at `GET /v1/channels/booking/listings/{id}/pricing`.  `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.  Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param property_id [String] Booking.com hotel/property id.
     # @param [Hash] opts the optional parameters
-    # @option opts [Date] :start_date Window start (ISO YYYY-MM-DD).
-    # @option opts [Integer] :number_of_days Window length in days.
+    # @option opts [Date] :start_date Window start (ISO YYYY-MM-DD). Without it the window starts today.
+    # @option opts [Integer] :number_of_days Window length in days, 1 to 366. Booking.com itself answers at most 31 days per read: a longer window is read in consecutive 31-day Booking.com calls and merged, so &#x60;result&#x60; has every night of it in the same shape as a short read (each room once, its nights in date order). More than 366 returns &#x60;400 invalid_params&#x60;.
     # @option opts [String] :room_id Restrict to a single Booking.com room id.
     # @option opts [Boolean] :room_level Defaults to &#x60;true&#x60;: availability per room, which is how Booking.com keeps inventory. Send &#x60;false&#x60; for the per-rate read — its &#x60;roomsToSell&#x60; is often 0 for rooms that are on sale.
     # @return [BookingAvailabilityStateResponse]
@@ -520,11 +520,11 @@ module Repull
     end
 
     # Read current Booking.com rates/availability/restrictions
-    # **Deprecated** — use &#x60;GET /v1/availability?listing_ids&#x3D;…&amp;source&#x3D;channel&#x60;, which does the same for every channel. This endpoint keeps working; every response carries &#x60;Deprecation: true&#x60; and a &#x60;Link&#x60; to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#booking-availability). It is removed only once no one calls it.  **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com&#39;s own rates and availability API, so it answers only for properties on the official Booking.com connection. To read a listing&#39;s calendar on any channel and connection type, use &#x60;GET /v1/availability/{propertyId}&#x60;. For a property connected through the Booking.com Extranet login it answers &#x60;422 not_available_on_extranet&#x60; with the endpoint to use instead.  Read the current rate, availability, and restriction state for a Booking.com property so you can reconcile before writing with the PUT on this path. Keyed by &#x60;property_id&#x60; (the Booking hotel id), symmetric with the PUT.  Proxies Booking&#39;s &#x60;getRoomRateAvailability&#x60; — the returned fields (price, rooms-to-sell, min/max stay, closed-to-arrival/departure, stop-sell) are whatever Booking.com emits for the window. A listing-id-keyed equivalent is available at &#x60;GET /v1/channels/booking/listings/{id}/pricing&#x60;.  &#x60;property_id&#x60; must be a Booking.com property connected to this workspace (&#x60;GET /v1/channels/booking/properties&#x60; lists them). Any other id — including one connected to a different workspace — returns &#x60;404 not_found&#x60;, the same answer as an id that does not exist.  Returns &#x60;403 listing_inactive&#x60; when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # **Deprecated** — use &#x60;GET /v1/availability?listing_ids&#x3D;…&amp;source&#x3D;channel&#x60;, which does the same for every channel. This endpoint keeps working; every response carries &#x60;Deprecation: true&#x60; and a &#x60;Link&#x60; to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#booking-availability). It is removed only once no one calls it.  **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com&#39;s own rates and availability API, so it answers only for properties on the official Booking.com connection. To read a listing&#39;s calendar on any channel and connection type, use &#x60;GET /v1/availability/{propertyId}&#x60;. For a property connected through the Booking.com Extranet login it answers &#x60;422 not_available_on_extranet&#x60; with the endpoint to use instead.  Read the current rate, availability, and restriction state for a Booking.com property so you can reconcile before writing with the PUT on this path. Keyed by &#x60;property_id&#x60; (the Booking hotel id), symmetric with the PUT.  Proxies Booking&#39;s &#x60;getRoomRateAvailability&#x60; — the returned fields (price, rooms-to-sell, min/max stay, closed-to-arrival/departure, stop-sell) are whatever Booking.com emits for the window. &#x60;number_of_days&#x60; can be up to 366: Booking.com answers at most 31 days per read, so a longer window is read in 31-day pieces and merged into one answer. A listing-id-keyed equivalent is available at &#x60;GET /v1/channels/booking/listings/{id}/pricing&#x60;.  &#x60;property_id&#x60; must be a Booking.com property connected to this workspace (&#x60;GET /v1/channels/booking/properties&#x60; lists them). Any other id — including one connected to a different workspace — returns &#x60;404 not_found&#x60;, the same answer as an id that does not exist.  Returns &#x60;403 listing_inactive&#x60; when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param property_id [String] Booking.com hotel/property id.
     # @param [Hash] opts the optional parameters
-    # @option opts [Date] :start_date Window start (ISO YYYY-MM-DD).
-    # @option opts [Integer] :number_of_days Window length in days.
+    # @option opts [Date] :start_date Window start (ISO YYYY-MM-DD). Without it the window starts today.
+    # @option opts [Integer] :number_of_days Window length in days, 1 to 366. Booking.com itself answers at most 31 days per read: a longer window is read in consecutive 31-day Booking.com calls and merged, so &#x60;result&#x60; has every night of it in the same shape as a short read (each room once, its nights in date order). More than 366 returns &#x60;400 invalid_params&#x60;.
     # @option opts [String] :room_id Restrict to a single Booking.com room id.
     # @option opts [Boolean] :room_level Defaults to &#x60;true&#x60;: availability per room, which is how Booking.com keeps inventory. Send &#x60;false&#x60; for the per-rate read — its &#x60;roomsToSell&#x60; is often 0 for rooms that are on sale.
     # @return [Array<(BookingAvailabilityStateResponse, Integer, Hash)>] BookingAvailabilityStateResponse data, response status code and response headers
@@ -536,6 +536,14 @@ module Repull
       if @api_client.config.client_side_validation && property_id.nil?
         fail ArgumentError, "Missing the required parameter 'property_id' when calling BookingComApi.get_booking_availability"
       end
+      if @api_client.config.client_side_validation && !opts[:'number_of_days'].nil? && opts[:'number_of_days'] > 366
+        fail ArgumentError, 'invalid value for "opts[:"number_of_days"]" when calling BookingComApi.get_booking_availability, must be smaller than or equal to 366.'
+      end
+
+      if @api_client.config.client_side_validation && !opts[:'number_of_days'].nil? && opts[:'number_of_days'] < 1
+        fail ArgumentError, 'invalid value for "opts[:"number_of_days"]" when calling BookingComApi.get_booking_availability, must be greater than or equal to 1.'
+      end
+
       # resource path
       local_var_path = '/v1/channels/booking/availability'
 
@@ -790,7 +798,7 @@ module Repull
     # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. Resolved to a Booking.com hotel id via the workspace mapping.
     # @param [Hash] opts the optional parameters
     # @option opts [Date] :start_date 
-    # @option opts [Integer] :number_of_days 
+    # @option opts [Integer] :number_of_days Window length in days, 1 to 366. Booking.com answers at most 31 days per read: a longer window is read in consecutive 31-day Booking.com calls and merged into one answer. More than 366 returns &#x60;400 invalid_params&#x60;.
     # @option opts [String] :room_id 
     # @option opts [Boolean] :room_level Defaults to &#x60;true&#x60;: availability per room, which is how Booking.com keeps inventory. Send &#x60;false&#x60; for the per-rate read — its &#x60;roomsToSell&#x60; is often 0 for rooms that are on sale.
     # @option opts [String] :hotel_id Booking.com hotel id, when this listing is published under more than one property. Omit it and a read uses the oldest mapping (reporting the rest in &#x60;otherHotelIds&#x60;), while a write is refused with &#x60;409 ambiguous_booking_mapping&#x60; rather than guess. &#x60;GET /v1/channels/booking/properties&#x60; lists the valid ids.
@@ -805,7 +813,7 @@ module Repull
     # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. Resolved to a Booking.com hotel id via the workspace mapping.
     # @param [Hash] opts the optional parameters
     # @option opts [Date] :start_date 
-    # @option opts [Integer] :number_of_days 
+    # @option opts [Integer] :number_of_days Window length in days, 1 to 366. Booking.com answers at most 31 days per read: a longer window is read in consecutive 31-day Booking.com calls and merged into one answer. More than 366 returns &#x60;400 invalid_params&#x60;.
     # @option opts [String] :room_id 
     # @option opts [Boolean] :room_level Defaults to &#x60;true&#x60;: availability per room, which is how Booking.com keeps inventory. Send &#x60;false&#x60; for the per-rate read — its &#x60;roomsToSell&#x60; is often 0 for rooms that are on sale.
     # @option opts [String] :hotel_id Booking.com hotel id, when this listing is published under more than one property. Omit it and a read uses the oldest mapping (reporting the rest in &#x60;otherHotelIds&#x60;), while a write is refused with &#x60;409 ambiguous_booking_mapping&#x60; rather than guess. &#x60;GET /v1/channels/booking/properties&#x60; lists the valid ids.
@@ -818,6 +826,14 @@ module Repull
       if @api_client.config.client_side_validation && id.nil?
         fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.get_booking_listing_pricing"
       end
+      if @api_client.config.client_side_validation && !opts[:'number_of_days'].nil? && opts[:'number_of_days'] > 366
+        fail ArgumentError, 'invalid value for "opts[:"number_of_days"]" when calling BookingComApi.get_booking_listing_pricing, must be smaller than or equal to 366.'
+      end
+
+      if @api_client.config.client_side_validation && !opts[:'number_of_days'].nil? && opts[:'number_of_days'] < 1
+        fail ArgumentError, 'invalid value for "opts[:"number_of_days"]" when calling BookingComApi.get_booking_listing_pricing, must be greater than or equal to 1.'
+      end
+
       # resource path
       local_var_path = '/v1/channels/booking/listings/{id}/pricing'.sub('{id}', CGI.escape(id.to_s))
 
