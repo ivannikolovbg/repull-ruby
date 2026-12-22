@@ -14,12 +14,12 @@ require 'date'
 require 'time'
 
 module Repull
-  # One row of the unified transactions & payments ledger: a payout (`isPayout: true`) or a reservation charge / refund, on any channel. `platform` is normalized — `booking` is Booking.com however the account was connected (never `booking_extranet`). For a payout, `amount` is the net the host received, `grossAmount` the guest-paid gross, and `fees` the deductions (commission, payments service fee, processing fee).
+  # One row of the unified transactions & payments ledger: a payout (`isPayout: true`), a line it paid, a reservation charge / refund, an unpaid line or an Expedia invoice, on any channel. `platform` is normalized — `booking` is Booking.com however the account was connected (never `booking_extranet`). For a payout, `amount` is the net the host received, `grossAmount` the guest-paid gross (Booking.com), and `fees` the deductions (commission, payments service fee, processing fee). The channel's own fields are in `details`.
   class Transaction < ApiModelBase
-    # Stable id of the transaction (the underlying payment id). Upsert on it.
+    # Stable id of the transaction. Upsert on it. Airbnb rows: `c<workspace>:<the line's Airbnb ledger id>` (the ledger id alone is `details.airbnb.transactionId`); Expedia rows: `expedia:<property id>:payment:<id>` / `…:invoice:<number>`.
     attr_accessor :transaction_id
 
-    # Normalized channel: `airbnb`, `booking` (Booking.com, however connected — never `booking_extranet`), or `vrbo`.
+    # Normalized channel: `airbnb`, `booking` (Booking.com, however connected — never `booking_extranet`), `vrbo` or `expedia` (other sources, such as website payments, pass through as stored).
     attr_accessor :platform
 
     # Transaction type: `Payout`, `Reservation`, `Refund`, ….
@@ -28,10 +28,10 @@ module Repull
     # `true` when this is money that reached the host (a payout).
     attr_accessor :is_payout
 
-    # Normalized settlement status (`COMPLETED` / `UPCOMING`; the raw value passes through when it maps to neither).
+    # Normalized settlement status: `COMPLETED` (paid out), `RELEASED` (Airbnb released it and has not paid it out yet — the payout is held or accumulating toward the next one; it becomes `COMPLETED` under its payout), `UPCOMING` (not released / scheduled). The stored value passes through when it maps to none.
     attr_accessor :status
 
-    # Transaction / payout date (the channel's display form or ISO).
+    # Transaction / payout date: `YYYY-MM-DD`, an ISO timestamp (Airbnb), or Booking.com's display form.
     attr_accessor :date
 
     attr_accessor :currency
@@ -60,6 +60,12 @@ module Repull
 
     attr_accessor :synced_at
 
+    # The connected account this row belongs to — the same block as on reservations and webhooks (Airbnb: the host; Booking.com: the hotel's account; Vrbo: the sign-in; Expedia: the Partner Central login, `hotelId` the property). Filter on it with `?account=`. Null when it cannot be resolved.
+    attr_accessor :account
+
+    # The channel's own fields (always on `GET /v1/transactions`; not on the deprecated per-channel endpoints).
+    attr_accessor :details
+
     attr_accessor :booking_payments_api
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -82,6 +88,8 @@ module Repull
         :'on_inactive_listing' => :'onInactiveListing',
         :'collapsed_line_count' => :'collapsedLineCount',
         :'synced_at' => :'syncedAt',
+        :'account' => :'account',
+        :'details' => :'details',
         :'booking_payments_api' => :'bookingPaymentsApi'
       }
     end
@@ -116,6 +124,8 @@ module Repull
         :'on_inactive_listing' => :'Boolean',
         :'collapsed_line_count' => :'Integer',
         :'synced_at' => :'Time',
+        :'account' => :'RecordAccount',
+        :'details' => :'TransactionDetails',
         :'booking_payments_api' => :'TransactionBookingPaymentsApi'
       }
     end
@@ -136,6 +146,7 @@ module Repull
         :'listing_id',
         :'collapsed_line_count',
         :'synced_at',
+        :'account',
         :'booking_payments_api'
       ])
     end
@@ -234,6 +245,14 @@ module Repull
         self.synced_at = attributes[:'synced_at']
       end
 
+      if attributes.key?(:'account')
+        self.account = attributes[:'account']
+      end
+
+      if attributes.key?(:'details')
+        self.details = attributes[:'details']
+      end
+
       if attributes.key?(:'booking_payments_api')
         self.booking_payments_api = attributes[:'booking_payments_api']
       end
@@ -321,6 +340,8 @@ module Repull
           on_inactive_listing == o.on_inactive_listing &&
           collapsed_line_count == o.collapsed_line_count &&
           synced_at == o.synced_at &&
+          account == o.account &&
+          details == o.details &&
           booking_payments_api == o.booking_payments_api
     end
 
@@ -333,7 +354,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [transaction_id, platform, type, is_payout, status, date, currency, amount, gross_amount, fees, payout, confirmation_code, reservation_id, listing_id, on_inactive_listing, collapsed_line_count, synced_at, booking_payments_api].hash
+      [transaction_id, platform, type, is_payout, status, date, currency, amount, gross_amount, fees, payout, confirmation_code, reservation_id, listing_id, on_inactive_listing, collapsed_line_count, synced_at, account, details, booking_payments_api].hash
     end
 
     # Builds the object from hash

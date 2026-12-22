@@ -15,7 +15,7 @@ require 'time'
 
 module Repull
   class TransactionPayout < ApiModelBase
-    # Reference of the payout this row belongs to.
+    # Reference of the payout this row belongs to. A payout row carries its own reference, so a payout and the lines it paid share one value (group on it to reconcile a deposit).
     attr_accessor :payout_id
 
     attr_accessor :payout_date

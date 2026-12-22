@@ -6,6 +6,7 @@ All URIs are relative to *https://api.repull.dev*
 | ------ | ------------ | ----------- |
 | [**get_transaction_statement**](TransactionsApi.md#get_transaction_statement) | **GET** /v1/transactions/{id}/statement | Download the original payout statement |
 | [**list_transactions**](TransactionsApi.md#list_transactions) | **GET** /v1/transactions | List transactions &amp; payments (unified ledger) |
+| [**refresh_transactions**](TransactionsApi.md#refresh_transactions) | **POST** /v1/transactions/refresh | Refresh the transactions ledger from the channels |
 
 
 ## get_transaction_statement
@@ -85,11 +86,11 @@ end
 
 ## list_transactions
 
-> <ListBookingTransactions200Response> list_transactions(opts)
+> <ListTransactions200Response> list_transactions(opts)
 
 List transactions & payments (unified ledger)
 
-Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: \"covers_inactive_listings\"`). Activate the listings to see their rows.
+Every channel's money in one ledger: payouts that reached the host, the lines each payout paid (reservations, adjustments, resolutions, cancellation fees), reservation charges, refunds, unpaid lines and Expedia invoices — across Airbnb, Booking.com, Vrbo and Expedia. This is the one transactions read: the per-channel `/v1/channels/{airbnb,booking,vrbo,expedia}/transactions` endpoints are deprecated and return the same rows in their old shapes.  **Platform.** Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them.  **Channel fields.** Every row carries `details` with one block per channel — `airbnb`, `booking`, `vrbo`, `expedia` — and only the row's own channel is set (the others are `null`): Airbnb's host service fee, cleaning fee, guest, nights and line position; Booking.com's commission, payments service fee, statement and Payments API breakdown; Vrbo's property number, guest and bank account; Expedia's payment method and invoice balance. `account` is the connected account the row belongs to, the same block as on reservations and webhooks.  **Payouts.** A payout row's `amount` is the net the host received; the lines it paid share its `payout.payoutId` (group on it to reconcile a deposit). Airbnb and Vrbo lines sum to their payout exactly. `status`: `COMPLETED` (paid out), `RELEASED` (Airbnb released it, not paid out yet — the payout is held or accumulating) or `UPCOMING` (not released yet).  **Order and paging.** Newest first by the row's filed date (its payout's date when settled), then by channel, each payout followed by its lines. Cursor-paginated; `pagination.total` counts every row the filters match (`include_total=false` to skip it). `dataFreshness` says when each connected account's ledger was last refreshed; refresh with `POST /v1/transactions/refresh`.  Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; a payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: \"covers_inactive_listings\"`), and an Expedia property that sells an inactive listing is not served (its statements cannot be redacted). Activate the listings to see their rows.
 
 ### Examples
 
@@ -104,12 +105,19 @@ end
 
 api_instance = Repull::TransactionsApi.new
 opts = {
-  platform: 'airbnb', # String | Filter to one channel: `airbnb`, `booking` (Booking.com, however connected), or `vrbo`. Omit for all channels.
-  type: 'type_example', # String | Filter by transaction type, e.g. `Payout`, `Reservation`, `Refund`.
-  status: 'status_example', # String | Filter by raw status.
-  is_payout: true, # Boolean | When `true`, only payout rows (money that reached the host).
+  platform: 'airbnb', # String | Filter to one channel: `airbnb`, `booking` (Booking.com, however connected), `vrbo` or `expedia`. Omit for all channels.
+  account: 'airbnb:10000001', # String | One connected account, `provider:externalAccountId` — as in `account` on each row: `airbnb:<host id>`, `booking:<hotel id>`, `booking_extranet:<account id>`, `vrbo:<account id>`, `expedia:<property id>`. Implies its platform.
+  account_id: '10000001', # String | The same as `account`. A bare id (e.g. an Airbnb host id, as `/v1/channels/airbnb/transactions` took it) needs `platform`.
+  start_date: Date.parse('2013-10-20'), # Date | Inclusive lower bound on the row's filed date — its payout's date when settled, its own date otherwise. YYYY-MM-DD.
+  end_date: Date.parse('2013-10-20'), # Date | Inclusive upper bound, as `start_date`.
+  status: 'COMPLETED', # String | `COMPLETED`, `RELEASED` or `UPCOMING` (any case). Any other value matches the stored status exactly, as this filter did before.
+  type: 'type_example', # String | Transaction type, any case — e.g. `Payout`, `Reservation`, `Adjustment`, `Resolution Payout`, `Refund`, `Invoice`.
+  is_payout: true, # Boolean | When `true`, only payout rows (money that reached the host); `false` leaves them out.
+  payout_id: 'payout_id_example', # String | One payout: its payout row and every line it paid.
+  confirmation_code: 'confirmation_code_example', # String | Every row for one reservation — each installment, adjustment and resolution — by the channel's confirmation code.
   limit: 56, # Integer | Page size (default 100, max 500).
-  cursor: 'cursor_example' # String | Opaque pagination cursor from a previous `pagination.nextCursor`.
+  cursor: 'cursor_example', # String | Opaque pagination cursor from a previous `pagination.nextCursor`.
+  include_total: true # Boolean | `false` skips counting `pagination.total`. Default `true`.
 }
 
 begin
@@ -125,7 +133,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<ListBookingTransactions200Response>, Integer, Hash)> list_transactions_with_http_info(opts)
+> <Array(<ListTransactions200Response>, Integer, Hash)> list_transactions_with_http_info(opts)
 
 ```ruby
 begin
@@ -133,7 +141,7 @@ begin
   data, status_code, headers = api_instance.list_transactions_with_http_info(opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <ListBookingTransactions200Response>
+  p data # => <ListTransactions200Response>
 rescue Repull::ApiError => e
   puts "Error when calling TransactionsApi->list_transactions_with_http_info: #{e}"
 end
@@ -143,16 +151,23 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **platform** | **String** | Filter to one channel: &#x60;airbnb&#x60;, &#x60;booking&#x60; (Booking.com, however connected), or &#x60;vrbo&#x60;. Omit for all channels. | [optional] |
-| **type** | **String** | Filter by transaction type, e.g. &#x60;Payout&#x60;, &#x60;Reservation&#x60;, &#x60;Refund&#x60;. | [optional] |
-| **status** | **String** | Filter by raw status. | [optional] |
-| **is_payout** | **Boolean** | When &#x60;true&#x60;, only payout rows (money that reached the host). | [optional] |
+| **platform** | **String** | Filter to one channel: &#x60;airbnb&#x60;, &#x60;booking&#x60; (Booking.com, however connected), &#x60;vrbo&#x60; or &#x60;expedia&#x60;. Omit for all channels. | [optional] |
+| **account** | **String** | One connected account, &#x60;provider:externalAccountId&#x60; — as in &#x60;account&#x60; on each row: &#x60;airbnb:&lt;host id&gt;&#x60;, &#x60;booking:&lt;hotel id&gt;&#x60;, &#x60;booking_extranet:&lt;account id&gt;&#x60;, &#x60;vrbo:&lt;account id&gt;&#x60;, &#x60;expedia:&lt;property id&gt;&#x60;. Implies its platform. | [optional] |
+| **account_id** | **String** | The same as &#x60;account&#x60;. A bare id (e.g. an Airbnb host id, as &#x60;/v1/channels/airbnb/transactions&#x60; took it) needs &#x60;platform&#x60;. | [optional] |
+| **start_date** | **Date** | Inclusive lower bound on the row&#39;s filed date — its payout&#39;s date when settled, its own date otherwise. YYYY-MM-DD. | [optional] |
+| **end_date** | **Date** | Inclusive upper bound, as &#x60;start_date&#x60;. | [optional] |
+| **status** | **String** | &#x60;COMPLETED&#x60;, &#x60;RELEASED&#x60; or &#x60;UPCOMING&#x60; (any case). Any other value matches the stored status exactly, as this filter did before. | [optional] |
+| **type** | **String** | Transaction type, any case — e.g. &#x60;Payout&#x60;, &#x60;Reservation&#x60;, &#x60;Adjustment&#x60;, &#x60;Resolution Payout&#x60;, &#x60;Refund&#x60;, &#x60;Invoice&#x60;. | [optional] |
+| **is_payout** | **Boolean** | When &#x60;true&#x60;, only payout rows (money that reached the host); &#x60;false&#x60; leaves them out. | [optional] |
+| **payout_id** | **String** | One payout: its payout row and every line it paid. | [optional] |
+| **confirmation_code** | **String** | Every row for one reservation — each installment, adjustment and resolution — by the channel&#39;s confirmation code. | [optional] |
 | **limit** | **Integer** | Page size (default 100, max 500). | [optional] |
 | **cursor** | **String** | Opaque pagination cursor from a previous &#x60;pagination.nextCursor&#x60;. | [optional] |
+| **include_total** | **Boolean** | &#x60;false&#x60; skips counting &#x60;pagination.total&#x60;. Default &#x60;true&#x60;. | [optional][default to true] |
 
 ### Return type
 
-[**ListBookingTransactions200Response**](ListBookingTransactions200Response.md)
+[**ListTransactions200Response**](ListTransactions200Response.md)
 
 ### Authorization
 
@@ -161,5 +176,76 @@ end
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## refresh_transactions
+
+> <RefreshTransactions200Response> refresh_transactions(opts)
+
+Refresh the transactions ledger from the channels
+
+Read every connected account's transactions again from its channel — or one channel (`platform`) or one account (`account` / `account_id`) — and say per account what happened. The ledger `GET /v1/transactions` serves is kept up to date automatically (Airbnb hourly, Vrbo daily, Booking.com as payouts arrive); call this after a payout you expect has not shown up yet.  Each account reports one `status`:  - `refreshed` — read now, the ledger is current (Airbnb: its transactions API, inside this request). - `queued` — a browser read of the channel's payout pages was started and takes minutes (Vrbo, Booking.com Extranet, Expedia; Expedia returns its `jobId`). Read `GET /v1/transactions` again later; `dataFreshness` moves when it lands. - `skipped` — nothing to do, with the `reason`: `updated_by_booking` (Booking.com connectivity-API hotels: Booking.com sends payout changes as they happen), `reconnect_required` (the account's connection needs to be renewed), `listing_inactive` (an Expedia property that sells a listing inactive in Repull — its statements cannot be redacted), `no_mapped_hotels`, or `time_budget` (this request ran out of time before reaching the account — refresh it alone). - `failed` — the channel refused, with its `error` (`connection_reauth_required`, `airbnb_rate_limited`, …). One account failing never stops the others.  Body and query take the same fields; all are optional. `start_date` / `end_date` bound what is read (default: the last 12 months, and every unpaid line).
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::TransactionsApi.new
+opts = {
+  refresh_transactions_request: Repull::RefreshTransactionsRequest.new # RefreshTransactionsRequest | 
+}
+
+begin
+  # Refresh the transactions ledger from the channels
+  result = api_instance.refresh_transactions(opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling TransactionsApi->refresh_transactions: #{e}"
+end
+```
+
+#### Using the refresh_transactions_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<RefreshTransactions200Response>, Integer, Hash)> refresh_transactions_with_http_info(opts)
+
+```ruby
+begin
+  # Refresh the transactions ledger from the channels
+  data, status_code, headers = api_instance.refresh_transactions_with_http_info(opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <RefreshTransactions200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling TransactionsApi->refresh_transactions_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **refresh_transactions_request** | [**RefreshTransactionsRequest**](RefreshTransactionsRequest.md) |  | [optional] |
+
+### Return type
+
+[**RefreshTransactions200Response**](RefreshTransactions200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 

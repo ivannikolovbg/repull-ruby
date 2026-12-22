@@ -3125,7 +3125,7 @@ module Repull
     end
 
     # Payments from Expedia
-    # Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties. They are Expedia's own documents and cannot be redacted, so the call answers `403 listing_inactive` while the property sells a listing that is inactive in Repull — activate it to read them.
+    # **Deprecated** — use `GET /v1/transactions?platform=expedia (read again with POST /v1/transactions/refresh)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-transactions). It is removed only once no one calls it.  Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties. They are Expedia's own documents and cannot be redacted, so the call answers `403 listing_inactive` while the property sells a listing that is inactive in Repull — activate it to read them.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :property_id 
     # @option opts [Date] :start_date 
@@ -3138,7 +3138,7 @@ module Repull
     end
 
     # Payments from Expedia
-    # Payments, invoices and statements from Partner Central&#39;s accounting pages (default: the last 12 months), read live. Pass &#x60;propertyId&#x60; when the workspace has several Expedia properties. They are Expedia&#39;s own documents and cannot be redacted, so the call answers &#x60;403 listing_inactive&#x60; while the property sells a listing that is inactive in Repull — activate it to read them.
+    # **Deprecated** — use &#x60;GET /v1/transactions?platform&#x3D;expedia (read again with POST /v1/transactions/refresh)&#x60;, which does the same for every channel. This endpoint keeps working; every response carries &#x60;Deprecation: true&#x60; and a &#x60;Link&#x60; to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-transactions). It is removed only once no one calls it.  Payments, invoices and statements from Partner Central&#39;s accounting pages (default: the last 12 months), read live. Pass &#x60;propertyId&#x60; when the workspace has several Expedia properties. They are Expedia&#39;s own documents and cannot be redacted, so the call answers &#x60;403 listing_inactive&#x60; while the property sells a listing that is inactive in Repull — activate it to read them.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :property_id 
     # @option opts [Date] :start_date 
