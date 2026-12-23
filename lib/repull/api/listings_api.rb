@@ -828,21 +828,21 @@ module Repull
     # Progress of a Vrbo listing creation or update
     # For a push onto an existing Vrbo listing (`vrbo_push_…` job): each section with its status, Vrbo's refusals and what Vrbo stored; pushes are kept for a day. For a creation: each step Vrbo has finished, Vrbo's reason when it failed, the new Vrbo listing number once published, and photos Vrbo's review refused. When Vrbo has published the listing, this read links the new unit to the listing with calendar sync on and queues the whole calendar — poll until `linked` is true. A job is remembered while it runs and for a while after; an unknown job is `404` (publish again to resume).
     # @param id [Integer] Repull listing id
-    # @param job_id [String] &#x60;job.jobId&#x60; from the POST.
     # @param [Hash] opts the optional parameters
+    # @option opts [String] :job_id &#x60;job.jobId&#x60; from the POST. Leave it out to get the listing&#39;s latest creation, including one re-run after a failure, whose job id differs from the one you started (&#x60;404&#x60; when the listing was never sent to Vrbo). A push (&#x60;vrbo_push_…&#x60;) always needs its &#x60;jobId&#x60;.
     # @return [GetVrboPublishJob200Response]
-    def get_vrbo_publish_job(id, job_id, opts = {})
-      data, _status_code, _headers = get_vrbo_publish_job_with_http_info(id, job_id, opts)
+    def get_vrbo_publish_job(id, opts = {})
+      data, _status_code, _headers = get_vrbo_publish_job_with_http_info(id, opts)
       data
     end
 
     # Progress of a Vrbo listing creation or update
     # For a push onto an existing Vrbo listing (&#x60;vrbo_push_…&#x60; job): each section with its status, Vrbo&#39;s refusals and what Vrbo stored; pushes are kept for a day. For a creation: each step Vrbo has finished, Vrbo&#39;s reason when it failed, the new Vrbo listing number once published, and photos Vrbo&#39;s review refused. When Vrbo has published the listing, this read links the new unit to the listing with calendar sync on and queues the whole calendar — poll until &#x60;linked&#x60; is true. A job is remembered while it runs and for a while after; an unknown job is &#x60;404&#x60; (publish again to resume).
     # @param id [Integer] Repull listing id
-    # @param job_id [String] &#x60;job.jobId&#x60; from the POST.
     # @param [Hash] opts the optional parameters
+    # @option opts [String] :job_id &#x60;job.jobId&#x60; from the POST. Leave it out to get the listing&#39;s latest creation, including one re-run after a failure, whose job id differs from the one you started (&#x60;404&#x60; when the listing was never sent to Vrbo). A push (&#x60;vrbo_push_…&#x60;) always needs its &#x60;jobId&#x60;.
     # @return [Array<(GetVrboPublishJob200Response, Integer, Hash)>] GetVrboPublishJob200Response data, response status code and response headers
-    def get_vrbo_publish_job_with_http_info(id, job_id, opts = {})
+    def get_vrbo_publish_job_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ListingsApi.get_vrbo_publish_job ...'
       end
@@ -850,16 +850,12 @@ module Repull
       if @api_client.config.client_side_validation && id.nil?
         fail ArgumentError, "Missing the required parameter 'id' when calling ListingsApi.get_vrbo_publish_job"
       end
-      # verify the required parameter 'job_id' is set
-      if @api_client.config.client_side_validation && job_id.nil?
-        fail ArgumentError, "Missing the required parameter 'job_id' when calling ListingsApi.get_vrbo_publish_job"
-      end
       # resource path
       local_var_path = '/v1/listings/{id}/publish/vrbo'.sub('{id}', CGI.escape(id.to_s))
 
       # query parameters
       query_params = opts[:query_params] || {}
-      query_params[:'jobId'] = job_id
+      query_params[:'jobId'] = opts[:'job_id'] if !opts[:'job_id'].nil?
 
       # header parameters
       header_params = opts[:header_params] || {}

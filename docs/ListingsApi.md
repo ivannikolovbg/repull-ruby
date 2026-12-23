@@ -886,7 +886,7 @@ end
 
 ## get_vrbo_publish_job
 
-> <GetVrboPublishJob200Response> get_vrbo_publish_job(id, job_id)
+> <GetVrboPublishJob200Response> get_vrbo_publish_job(id, opts)
 
 Progress of a Vrbo listing creation or update
 
@@ -905,11 +905,13 @@ end
 
 api_instance = Repull::ListingsApi.new
 id = 56 # Integer | Repull listing id
-job_id = 'job_id_example' # String | `job.jobId` from the POST.
+opts = {
+  job_id: 'job_id_example' # String | `job.jobId` from the POST. Leave it out to get the listing's latest creation, including one re-run after a failure, whose job id differs from the one you started (`404` when the listing was never sent to Vrbo). A push (`vrbo_push_…`) always needs its `jobId`.
+}
 
 begin
   # Progress of a Vrbo listing creation or update
-  result = api_instance.get_vrbo_publish_job(id, job_id)
+  result = api_instance.get_vrbo_publish_job(id, opts)
   p result
 rescue Repull::ApiError => e
   puts "Error when calling ListingsApi->get_vrbo_publish_job: #{e}"
@@ -920,12 +922,12 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<GetVrboPublishJob200Response>, Integer, Hash)> get_vrbo_publish_job_with_http_info(id, job_id)
+> <Array(<GetVrboPublishJob200Response>, Integer, Hash)> get_vrbo_publish_job_with_http_info(id, opts)
 
 ```ruby
 begin
   # Progress of a Vrbo listing creation or update
-  data, status_code, headers = api_instance.get_vrbo_publish_job_with_http_info(id, job_id)
+  data, status_code, headers = api_instance.get_vrbo_publish_job_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
   p data # => <GetVrboPublishJob200Response>
@@ -939,7 +941,7 @@ end
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **id** | **Integer** | Repull listing id |  |
-| **job_id** | **String** | &#x60;job.jobId&#x60; from the POST. |  |
+| **job_id** | **String** | &#x60;job.jobId&#x60; from the POST. Leave it out to get the listing&#39;s latest creation, including one re-run after a failure, whose job id differs from the one you started (&#x60;404&#x60; when the listing was never sent to Vrbo). A push (&#x60;vrbo_push_…&#x60;) always needs its &#x60;jobId&#x60;. | [optional] |
 
 ### Return type
 
