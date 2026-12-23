@@ -5148,7 +5148,7 @@ end
 
 Update a photo
 
-Caption (alt text), label (`labels` id; null clears) and the room types the photo is on (`room_type_ids`; [] takes it off every room).
+Caption (alt text), label (`labels` id; null clears), the room types the photo is on (`room_type_ids`; [] takes it off every room) and `room_cover: true` — the photo becomes the cover of this listing's room type (`rooms[].roomCover` in GET), and is put on the room type if it is not on it yet.
 
 ### Examples
 

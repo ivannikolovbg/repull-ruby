@@ -5,7 +5,7 @@
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **dates** | **Array&lt;Date&gt;** |  |  |
-| **price** | **Float** | Nightly base price. | [optional] |
+| **price** | **Float** | Nightly base price. Expedia is sent it plus the property&#39;s Expedia markup. | [optional] |
 | **min_nights** | **Integer** |  | [optional] |
 | **max_nights** | **Integer** |  | [optional] |
 

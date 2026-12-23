@@ -17,7 +17,7 @@ module Repull
   class UpdateExpediaListingPricingRequest < ApiModelBase
     attr_accessor :dates
 
-    # Nightly base price.
+    # Nightly base price. Expedia is sent it plus the property's Expedia markup.
     attr_accessor :price
 
     attr_accessor :min_nights

@@ -5,7 +5,7 @@
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **dates** | **Array&lt;Date&gt;** |  |  |
-| **price** | **Float** | Nightly base price. | [optional] |
+| **price** | **Float** | Nightly base price. Expedia is sent it plus the property&#39;s Expedia markup. | [optional] |
 | **min_nights** | **Integer** |  | [optional] |
 | **max_nights** | **Integer** |  | [optional] |
 | **available** | **Boolean** | Open (true) or close (false) the nights: a closed unit is not counted in the room type&#39;s units. | [optional] |

@@ -23,13 +23,16 @@ module Repull
 
     attr_accessor :room_type_ids
 
+    attr_accessor :room_cover
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'photo_id' => :'photo_id',
         :'caption' => :'caption',
         :'label' => :'label',
-        :'room_type_ids' => :'room_type_ids'
+        :'room_type_ids' => :'room_type_ids',
+        :'room_cover' => :'room_cover'
       }
     end
 
@@ -49,7 +52,8 @@ module Repull
         :'photo_id' => :'String',
         :'caption' => :'String',
         :'label' => :'String',
-        :'room_type_ids' => :'Array<String>'
+        :'room_type_ids' => :'Array<String>',
+        :'room_cover' => :'Boolean'
       }
     end
 
@@ -95,6 +99,10 @@ module Repull
           self.room_type_ids = value
         end
       end
+
+      if attributes.key?(:'room_cover')
+        self.room_cover = attributes[:'room_cover']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -135,7 +143,8 @@ module Repull
           photo_id == o.photo_id &&
           caption == o.caption &&
           label == o.label &&
-          room_type_ids == o.room_type_ids
+          room_type_ids == o.room_type_ids &&
+          room_cover == o.room_cover
     end
 
     # @see the `==` method
@@ -147,7 +156,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [photo_id, caption, label, room_type_ids].hash
+      [photo_id, caption, label, room_type_ids, room_cover].hash
     end
 
     # Builds the object from hash

@@ -22,9 +22,10 @@ module Repull
 
     attr_accessor :available_units
 
-    # The price Expedia gets for this unit: the listing's Expedia price when set, else its base price.
+    # The price Expedia sells this unit's night at, as the Expedia push sends it: the listing's Expedia price when set, else its base price plus the property's Expedia markup (a 177 base with an 18% markup is 208.86).
     attr_accessor :price
 
+    # The calendar's nightly base price, before the Expedia markup.
     attr_accessor :base_price
 
     attr_accessor :min_nights

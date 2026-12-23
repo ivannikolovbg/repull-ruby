@@ -4938,7 +4938,7 @@ module Repull
     end
 
     # Update a photo
-    # Caption (alt text), label (`labels` id; null clears) and the room types the photo is on (`room_type_ids`; [] takes it off every room).
+    # Caption (alt text), label (`labels` id; null clears), the room types the photo is on (`room_type_ids`; [] takes it off every room) and `room_cover: true` — the photo becomes the cover of this listing's room type (`rooms[].roomCover` in GET), and is put on the room type if it is not on it yet.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param update_expedia_listing_photo_request [UpdateExpediaListingPhotoRequest] 
     # @param [Hash] opts the optional parameters
@@ -4950,7 +4950,7 @@ module Repull
     end
 
     # Update a photo
-    # Caption (alt text), label (&#x60;labels&#x60; id; null clears) and the room types the photo is on (&#x60;room_type_ids&#x60;; [] takes it off every room).
+    # Caption (alt text), label (&#x60;labels&#x60; id; null clears), the room types the photo is on (&#x60;room_type_ids&#x60;; [] takes it off every room) and &#x60;room_cover: true&#x60; — the photo becomes the cover of this listing&#39;s room type (&#x60;rooms[].roomCover&#x60; in GET), and is put on the room type if it is not on it yet.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param update_expedia_listing_photo_request [UpdateExpediaListingPhotoRequest] 
     # @param [Hash] opts the optional parameters
