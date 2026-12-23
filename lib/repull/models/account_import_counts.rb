@@ -28,6 +28,9 @@ module Repull
 
     attr_accessor :payments
 
+    # Expedia: bookings the import pulled that are on no listing yet because their units are not mapped (the import is then `partial` with reason `needs_mapping`). They land on their listings once the units are mapped. Not counted in `reservations`.
+    attr_accessor :unplaced_reservations
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -36,7 +39,8 @@ module Repull
         :'conversations' => :'conversations',
         :'messages' => :'messages',
         :'reviews' => :'reviews',
-        :'payments' => :'payments'
+        :'payments' => :'payments',
+        :'unplaced_reservations' => :'unplacedReservations'
       }
     end
 
@@ -58,7 +62,8 @@ module Repull
         :'conversations' => :'Integer',
         :'messages' => :'Integer',
         :'reviews' => :'Integer',
-        :'payments' => :'Integer'
+        :'payments' => :'Integer',
+        :'unplaced_reservations' => :'Integer'
       }
     end
 
@@ -107,6 +112,10 @@ module Repull
       if attributes.key?(:'payments')
         self.payments = attributes[:'payments']
       end
+
+      if attributes.key?(:'unplaced_reservations')
+        self.unplaced_reservations = attributes[:'unplaced_reservations']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -134,7 +143,8 @@ module Repull
           conversations == o.conversations &&
           messages == o.messages &&
           reviews == o.reviews &&
-          payments == o.payments
+          payments == o.payments &&
+          unplaced_reservations == o.unplaced_reservations
     end
 
     # @see the `==` method
@@ -146,7 +156,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listings, reservations, conversations, messages, reviews, payments].hash
+      [listings, reservations, conversations, messages, reviews, payments, unplaced_reservations].hash
     end
 
     # Builds the object from hash

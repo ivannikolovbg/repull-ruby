@@ -31,7 +31,7 @@ module Repull
 
     attr_accessor :counts
 
-    # `account.import.failed` only.
+    # `account.import.failed`: why it stopped. `account.import.completed` with `outcome: partial`: why it is not complete (`units_failed`, `needs_mapping`).
     attr_accessor :reason
 
     # Attribute mapping from ruby-style variable name to JSON key.
