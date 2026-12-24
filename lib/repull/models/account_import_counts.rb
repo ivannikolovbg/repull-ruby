@@ -28,7 +28,7 @@ module Repull
 
     attr_accessor :payments
 
-    # Expedia: bookings the import pulled that are on no listing yet because their units are not mapped (the import is then `partial` with reason `needs_mapping`). They land on their listings once the units are mapped. Not counted in `reservations`.
+    # Expedia: bookings the import pulled that are on no listing yet. The import is then `partial`: reason `needs_mapping` while units are left to map (they land on their listings once the units are mapped), or `unplaced_reservations` when every unit is mapped (nothing for the host to do). Not counted in `reservations`.
     attr_accessor :unplaced_reservations
 
     # Attribute mapping from ruby-style variable name to JSON key.

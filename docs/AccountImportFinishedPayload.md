@@ -12,7 +12,7 @@
 | **completed_at** | **Time** |  | [optional] |
 | **stages** | [**Array&lt;AccountImportStage&gt;**](AccountImportStage.md) |  | [optional] |
 | **counts** | [**AccountImportCounts**](AccountImportCounts.md) |  | [optional] |
-| **reason** | **String** | &#x60;account.import.failed&#x60;: why it stopped. &#x60;account.import.completed&#x60; with &#x60;outcome: partial&#x60;: why it is not complete (&#x60;units_failed&#x60;, &#x60;needs_mapping&#x60;). | [optional] |
+| **reason** | **String** | &#x60;account.import.failed&#x60;: why it stopped. &#x60;account.import.completed&#x60; with &#x60;outcome: partial&#x60;: why it is not complete (&#x60;units_failed&#x60;, &#x60;needs_mapping&#x60;, &#x60;unplaced_reservations&#x60;). | [optional] |
 
 ## Example
 

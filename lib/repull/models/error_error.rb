@@ -69,6 +69,8 @@ module Repull
     # Seconds the client should wait before retrying. Mirrors the `Retry-After` HTTP header. Present on rate-limit responses and on transient upstream failures that are safe to retry.
     attr_accessor :retry_after
 
+    attr_accessor :upstream
+
     # The plan the request was counted against. Present on quota refusals (`rate_limit_exceeded`, `daily_limit_exceeded`, `credits_exhausted`) and on `billing_required`.
     attr_accessor :tier
 
@@ -123,6 +125,7 @@ module Repull
         :'airbnb_listing_id' => :'airbnb_listing_id',
         :'sync_category' => :'sync_category',
         :'retry_after' => :'retry_after',
+        :'upstream' => :'upstream',
         :'tier' => :'tier',
         :'scope' => :'scope',
         :'limit' => :'limit',
@@ -169,6 +172,7 @@ module Repull
         :'airbnb_listing_id' => :'String',
         :'sync_category' => :'String',
         :'retry_after' => :'Integer',
+        :'upstream' => :'ErrorErrorUpstream',
         :'tier' => :'String',
         :'scope' => :'String',
         :'limit' => :'Integer',
@@ -295,6 +299,10 @@ module Repull
 
       if attributes.key?(:'retry_after')
         self.retry_after = attributes[:'retry_after']
+      end
+
+      if attributes.key?(:'upstream')
+        self.upstream = attributes[:'upstream']
       end
 
       if attributes.key?(:'tier')
@@ -459,6 +467,7 @@ module Repull
           airbnb_listing_id == o.airbnb_listing_id &&
           sync_category == o.sync_category &&
           retry_after == o.retry_after &&
+          upstream == o.upstream &&
           tier == o.tier &&
           scope == o.scope &&
           limit == o.limit &&
@@ -482,7 +491,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [code, message, fix, docs_url, request_id, field, value_received, valid_values, valid_params, endpoint, did_you_mean, previous_code, listing_ids, listings, listing_id, airbnb_listing_id, sync_category, retry_after, tier, scope, limit, used, resets_at, spend_cap_usd, spent_usd, billing_url, projected_monthly_requests, upgrade, credits, support].hash
+      [code, message, fix, docs_url, request_id, field, value_received, valid_values, valid_params, endpoint, did_you_mean, previous_code, listing_ids, listings, listing_id, airbnb_listing_id, sync_category, retry_after, upstream, tier, scope, limit, used, resets_at, spend_cap_usd, spent_usd, billing_url, projected_monthly_requests, upgrade, credits, support].hash
     end
 
     # Builds the object from hash

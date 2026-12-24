@@ -22,6 +22,7 @@
 | **airbnb_listing_id** | **String** | Airbnb&#39;s own id for that listing, so the host can find it in Airbnb. Present on &#x60;code: \&quot;listing_not_api_connected\&quot;&#x60; (HTTP 403). | [optional] |
 | **sync_category** | **String** | The listing&#39;s current Airbnb API sync category — why the write was refused. Present on &#x60;code: \&quot;listing_not_api_connected\&quot;&#x60; (HTTP 403). | [optional] |
 | **retry_after** | **Integer** | Seconds the client should wait before retrying. Mirrors the &#x60;Retry-After&#x60; HTTP header. Present on rate-limit responses and on transient upstream failures that are safe to retry. | [optional] |
+| **upstream** | [**ErrorErrorUpstream**](ErrorErrorUpstream.md) |  | [optional] |
 | **tier** | **String** | The plan the request was counted against. Present on quota refusals (&#x60;rate_limit_exceeded&#x60;, &#x60;daily_limit_exceeded&#x60;, &#x60;credits_exhausted&#x60;) and on &#x60;billing_required&#x60;. | [optional] |
 | **scope** | **String** | Which limit refused the request: &#x60;monthly&#x60; (the plan&#39;s request quota), &#x60;daily&#x60; (the daily loop guard), the daily AI quota, or &#x60;per_api_key&#x60; (the per-minute limiter: wait &#x60;Retry-After&#x60;, nothing else). | [optional] |
 | **limit** | **Integer** | The limit that was reached. Present on quota refusals. | [optional] |
@@ -59,6 +60,7 @@ instance = Repull::ErrorError.new(
   airbnb_listing_id: 22616426,
   sync_category: none,
   retry_after: 60,
+  upstream: null,
   tier: free,
   scope: monthly,
   limit: 1000,
