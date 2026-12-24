@@ -5,6 +5,7 @@
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **data** | [**GetAirbnbContentReviews200ResponseData**](GetAirbnbContentReviews200ResponseData.md) |  |  |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -12,7 +13,8 @@
 require 'repull'
 
 instance = Repull::GetAirbnbContentReviews200Response.new(
-  data: null
+  data: null,
+  import_notice: null
 )
 ```
 

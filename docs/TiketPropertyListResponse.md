@@ -5,6 +5,7 @@
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **properties** | [**Array&lt;TiketProperty&gt;**](TiketProperty.md) |  |  |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -12,7 +13,8 @@
 require 'repull'
 
 instance = Repull::TiketPropertyListResponse.new(
-  properties: null
+  properties: null,
+  import_notice: null
 )
 ```
 

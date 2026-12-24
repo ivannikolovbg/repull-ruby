@@ -1256,7 +1256,7 @@ end
 
 ## get_expedia_listing_amenities
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_amenities(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_amenities(id, opts)
 
 Read the amenities
 
@@ -1292,7 +1292,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_amenities_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_amenities_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -1300,7 +1300,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_amenities_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_amenities_with_http_info: #{e}"
 end
@@ -1315,7 +1315,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -1404,7 +1404,7 @@ end
 
 ## get_expedia_listing_booking_settings
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_booking_settings(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_booking_settings(id, opts)
 
 Read the booking settings
 
@@ -1440,7 +1440,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_booking_settings_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_booking_settings_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -1448,7 +1448,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_booking_settings_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_booking_settings_with_http_info: #{e}"
 end
@@ -1463,7 +1463,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -1477,7 +1477,7 @@ end
 
 ## get_expedia_listing_checkin_guide
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_checkin_guide(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_checkin_guide(id, opts)
 
 Read the check-in / check-out guide
 
@@ -1513,7 +1513,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_checkin_guide_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_checkin_guide_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -1521,7 +1521,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_checkin_guide_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_checkin_guide_with_http_info: #{e}"
 end
@@ -1536,7 +1536,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -1550,7 +1550,7 @@ end
 
 ## get_expedia_listing_checkout_guide
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_checkout_guide(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_checkout_guide(id, opts)
 
 Read the check-out instructions
 
@@ -1586,7 +1586,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_checkout_guide_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_checkout_guide_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -1594,7 +1594,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_checkout_guide_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_checkout_guide_with_http_info: #{e}"
 end
@@ -1609,7 +1609,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -1623,7 +1623,7 @@ end
 
 ## get_expedia_listing_closures
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_closures(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_closures(id, opts)
 
 Read the closures
 
@@ -1659,7 +1659,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_closures_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_closures_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -1667,7 +1667,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_closures_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_closures_with_http_info: #{e}"
 end
@@ -1682,7 +1682,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -1696,7 +1696,7 @@ end
 
 ## get_expedia_listing_connectivity
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_connectivity(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_connectivity(id, opts)
 
 Read the connectivity settings
 
@@ -1732,7 +1732,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_connectivity_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_connectivity_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -1740,7 +1740,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_connectivity_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_connectivity_with_http_info: #{e}"
 end
@@ -1755,7 +1755,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -1769,7 +1769,7 @@ end
 
 ## get_expedia_listing_content
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_content(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_content(id, opts)
 
 Read every content section of the Expedia property
 
@@ -1805,7 +1805,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_content_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_content_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -1813,7 +1813,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_content_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_content_with_http_info: #{e}"
 end
@@ -1828,7 +1828,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -1842,7 +1842,7 @@ end
 
 ## get_expedia_listing_descriptions
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_descriptions(id)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_descriptions(id)
 
 Descriptions (not editable on Expedia)
 
@@ -1875,7 +1875,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_descriptions_with_http_info(id)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_descriptions_with_http_info(id)
 
 ```ruby
 begin
@@ -1883,7 +1883,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_descriptions_with_http_info(id)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_descriptions_with_http_info: #{e}"
 end
@@ -1897,7 +1897,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -1911,7 +1911,7 @@ end
 
 ## get_expedia_listing_details
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_details(id)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_details(id)
 
 Read the property details
 
@@ -1944,7 +1944,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_details_with_http_info(id)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_details_with_http_info(id)
 
 ```ruby
 begin
@@ -1952,7 +1952,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_details_with_http_info(id)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_details_with_http_info: #{e}"
 end
@@ -1966,7 +1966,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -1980,7 +1980,7 @@ end
 
 ## get_expedia_listing_fees
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_fees(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_fees(id, opts)
 
 Read the fees
 
@@ -2016,7 +2016,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_fees_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_fees_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -2024,7 +2024,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_fees_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_fees_with_http_info: #{e}"
 end
@@ -2039,7 +2039,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -2053,7 +2053,7 @@ end
 
 ## get_expedia_listing_house_rules
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_house_rules(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_house_rules(id, opts)
 
 Read the house rules
 
@@ -2089,7 +2089,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_house_rules_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_house_rules_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -2097,7 +2097,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_house_rules_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_house_rules_with_http_info: #{e}"
 end
@@ -2112,7 +2112,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -2126,7 +2126,7 @@ end
 
 ## get_expedia_listing_location
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_location(id)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_location(id)
 
 Read the property location
 
@@ -2159,7 +2159,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_location_with_http_info(id)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_location_with_http_info(id)
 
 ```ruby
 begin
@@ -2167,7 +2167,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_location_with_http_info(id)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_location_with_http_info: #{e}"
 end
@@ -2181,7 +2181,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -2195,7 +2195,7 @@ end
 
 ## get_expedia_listing_payment_terms
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_payment_terms(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_payment_terms(id, opts)
 
 Read the payment terms
 
@@ -2231,7 +2231,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_payment_terms_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_payment_terms_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -2239,7 +2239,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_payment_terms_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_payment_terms_with_http_info: #{e}"
 end
@@ -2254,7 +2254,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -2268,7 +2268,7 @@ end
 
 ## get_expedia_listing_permits
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_permits(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_permits(id, opts)
 
 Read the registration / permits
 
@@ -2304,7 +2304,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_permits_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_permits_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -2312,7 +2312,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_permits_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_permits_with_http_info: #{e}"
 end
@@ -2327,7 +2327,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -2341,7 +2341,7 @@ end
 
 ## get_expedia_listing_points_of_interest
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_points_of_interest(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_points_of_interest(id, opts)
 
 Read the points of interest
 
@@ -2377,7 +2377,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_points_of_interest_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_points_of_interest_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -2385,7 +2385,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_points_of_interest_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_points_of_interest_with_http_info: #{e}"
 end
@@ -2400,7 +2400,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -2489,7 +2489,7 @@ end
 
 ## get_expedia_listing_quality
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_quality(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_quality(id, opts)
 
 Read the content score
 
@@ -2525,7 +2525,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_quality_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_quality_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -2533,7 +2533,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_quality_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_quality_with_http_info: #{e}"
 end
@@ -2548,7 +2548,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -2562,7 +2562,7 @@ end
 
 ## get_expedia_listing_rate_insights
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_rate_insights(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_rate_insights(id, opts)
 
 Read rate insights
 
@@ -2601,7 +2601,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_rate_insights_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_rate_insights_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -2609,7 +2609,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_rate_insights_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_rate_insights_with_http_info: #{e}"
 end
@@ -2627,7 +2627,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -2641,7 +2641,7 @@ end
 
 ## get_expedia_listing_rate_plan
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_rate_plan(id, rate_plan_id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_rate_plan(id, rate_plan_id, opts)
 
 Read a rate plan
 
@@ -2678,7 +2678,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_rate_plan_with_http_info(id, rate_plan_id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_rate_plan_with_http_info(id, rate_plan_id, opts)
 
 ```ruby
 begin
@@ -2686,7 +2686,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_rate_plan_with_http_info(id, rate_plan_id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_rate_plan_with_http_info: #{e}"
 end
@@ -2702,7 +2702,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -2716,7 +2716,7 @@ end
 
 ## get_expedia_listing_room
 
-> <CreateExpediaAlteration201Response> get_expedia_listing_room(id, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_listing_room(id, opts)
 
 Read the room type
 
@@ -2752,7 +2752,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_listing_room_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_listing_room_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -2760,7 +2760,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_listing_room_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_listing_room_with_http_info: #{e}"
 end
@@ -2775,7 +2775,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -2789,7 +2789,7 @@ end
 
 ## get_expedia_property
 
-> <ExpediaPropertyDetail> get_expedia_property(property_id)
+> <GetExpediaProperty200Response> get_expedia_property(property_id)
 
 Get an Expedia property
 
@@ -2822,7 +2822,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<ExpediaPropertyDetail>, Integer, Hash)> get_expedia_property_with_http_info(property_id)
+> <Array(<GetExpediaProperty200Response>, Integer, Hash)> get_expedia_property_with_http_info(property_id)
 
 ```ruby
 begin
@@ -2830,7 +2830,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_property_with_http_info(property_id)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <ExpediaPropertyDetail>
+  p data # => <GetExpediaProperty200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_property_with_http_info: #{e}"
 end
@@ -2844,7 +2844,7 @@ end
 
 ### Return type
 
-[**ExpediaPropertyDetail**](ExpediaPropertyDetail.md)
+[**GetExpediaProperty200Response**](GetExpediaProperty200Response.md)
 
 ### Authorization
 
@@ -2858,7 +2858,7 @@ end
 
 ## get_expedia_reservation
 
-> <CreateExpediaAlteration201Response> get_expedia_reservation(code, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_reservation(code, opts)
 
 Read an Expedia booking
 
@@ -2895,7 +2895,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_reservation_with_http_info(code, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_reservation_with_http_info(code, opts)
 
 ```ruby
 begin
@@ -2903,7 +2903,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_reservation_with_http_info(code, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_reservation_with_http_info: #{e}"
 end
@@ -2919,7 +2919,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -2933,7 +2933,7 @@ end
 
 ## get_expedia_reservation_access_instructions
 
-> <CreateExpediaAlteration201Response> get_expedia_reservation_access_instructions(code, opts)
+> <GetExpediaListingAmenities200Response> get_expedia_reservation_access_instructions(code, opts)
 
 Read the arrival instructions
 
@@ -2969,7 +2969,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> get_expedia_reservation_access_instructions_with_http_info(code, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> get_expedia_reservation_access_instructions_with_http_info(code, opts)
 
 ```ruby
 begin
@@ -2977,7 +2977,7 @@ begin
   data, status_code, headers = api_instance.get_expedia_reservation_access_instructions_with_http_info(code, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->get_expedia_reservation_access_instructions_with_http_info: #{e}"
 end
@@ -2992,7 +2992,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -3006,7 +3006,7 @@ end
 
 ## list_expedia_listing_cancellation_policies
 
-> <CreateExpediaAlteration201Response> list_expedia_listing_cancellation_policies(id, opts)
+> <GetExpediaListingAmenities200Response> list_expedia_listing_cancellation_policies(id, opts)
 
 List the cancellation policies
 
@@ -3042,7 +3042,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> list_expedia_listing_cancellation_policies_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> list_expedia_listing_cancellation_policies_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -3050,7 +3050,7 @@ begin
   data, status_code, headers = api_instance.list_expedia_listing_cancellation_policies_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->list_expedia_listing_cancellation_policies_with_http_info: #{e}"
 end
@@ -3065,7 +3065,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -3152,7 +3152,7 @@ end
 
 ## list_expedia_listing_rate_plans
 
-> <CreateExpediaAlteration201Response> list_expedia_listing_rate_plans(id, opts)
+> <GetExpediaListingAmenities200Response> list_expedia_listing_rate_plans(id, opts)
 
 List the rate plans
 
@@ -3189,7 +3189,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> list_expedia_listing_rate_plans_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> list_expedia_listing_rate_plans_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -3197,7 +3197,7 @@ begin
   data, status_code, headers = api_instance.list_expedia_listing_rate_plans_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->list_expedia_listing_rate_plans_with_http_info: #{e}"
 end
@@ -3213,7 +3213,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -3227,7 +3227,7 @@ end
 
 ## list_expedia_listing_videos
 
-> <CreateExpediaAlteration201Response> list_expedia_listing_videos(id, opts)
+> <GetExpediaListingAmenities200Response> list_expedia_listing_videos(id, opts)
 
 Read the property video
 
@@ -3263,7 +3263,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> list_expedia_listing_videos_with_http_info(id, opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> list_expedia_listing_videos_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -3271,7 +3271,7 @@ begin
   data, status_code, headers = api_instance.list_expedia_listing_videos_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->list_expedia_listing_videos_with_http_info: #{e}"
 end
@@ -3286,7 +3286,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 
@@ -3366,7 +3366,7 @@ This endpoint does not need any parameter.
 
 ## list_expedia_transactions
 
-> <CreateExpediaAlteration201Response> list_expedia_transactions(opts)
+> <GetExpediaListingAmenities200Response> list_expedia_transactions(opts)
 
 Payments from Expedia
 
@@ -3404,7 +3404,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<CreateExpediaAlteration201Response>, Integer, Hash)> list_expedia_transactions_with_http_info(opts)
+> <Array(<GetExpediaListingAmenities200Response>, Integer, Hash)> list_expedia_transactions_with_http_info(opts)
 
 ```ruby
 begin
@@ -3412,7 +3412,7 @@ begin
   data, status_code, headers = api_instance.list_expedia_transactions_with_http_info(opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <CreateExpediaAlteration201Response>
+  p data # => <GetExpediaListingAmenities200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ExpediaApi->list_expedia_transactions_with_http_info: #{e}"
 end
@@ -3429,7 +3429,7 @@ end
 
 ### Return type
 
-[**CreateExpediaAlteration201Response**](CreateExpediaAlteration201Response.md)
+[**GetExpediaListingAmenities200Response**](GetExpediaListingAmenities200Response.md)
 
 ### Authorization
 

@@ -13,6 +13,7 @@
 | **segments** | [**Array&lt;ListingSegment&gt;**](ListingSegment.md) |  | [optional] |
 | **quality_tiers** | [**Array&lt;ListingQualityTier&gt;**](ListingQualityTier.md) |  | [optional] |
 | **recommendations** | [**Array&lt;ListingSegmentRecommendation&gt;**](ListingSegmentRecommendation.md) |  | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -28,7 +29,8 @@ instance = Repull::ListingSegmentsResponse.new(
   total_comps_analyzed: null,
   segments: null,
   quality_tiers: null,
-  recommendations: null
+  recommendations: null,
+  import_notice: null
 )
 ```
 

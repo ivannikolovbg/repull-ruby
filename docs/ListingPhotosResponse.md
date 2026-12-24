@@ -6,6 +6,7 @@
 | ---- | ---- | ----------- | ----- |
 | **listing_id** | **String** |  | [optional] |
 | **photos** | [**Array&lt;ListingPhoto&gt;**](ListingPhoto.md) |  | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -14,7 +15,8 @@ require 'repull'
 
 instance = Repull::ListingPhotosResponse.new(
   listing_id: null,
-  photos: null
+  photos: null,
+  import_notice: null
 )
 ```
 

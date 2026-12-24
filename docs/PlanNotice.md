@@ -25,7 +25,7 @@ instance = Repull::PlanNotice.new(
   active_listing_count: 12,
   listings_held_back: 40,
   active_listing_limit: 3,
-  message: 40 more connected listings are held inactive because your plan allows 3 active listings. They stay connected and keep syncing. Upgrade to Starter ($99 a month, 10 listings included), then choose which listings to switch on: $5 a month per listing from the 11th to the 100th: https://repull.dev/dashboard/billing?upgrade&#x3D;starter,
+  message: 40 more connected listings are held inactive because your plan allows 3 active listings. They stay connected and keep syncing. All data for listings above your plan&#39;s active-listing limit (reservations, messages, calendar, transactions, payouts, reviews) is hidden until they&#39;re activated. Upgrade to Starter ($99 a month, 10 listings included), then choose which listings to switch on: $5 a month per listing from the 11th to the 100th: https://repull.dev/dashboard/billing?upgrade&#x3D;starter,
   fix: null,
   billing_url: https://repull.dev/dashboard/billing,
   starter_listings: 3,

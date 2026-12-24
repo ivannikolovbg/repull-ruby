@@ -12,7 +12,7 @@ All URIs are relative to *https://api.repull.dev*
 
 ## get_review
 
-> <Review> get_review(id, opts)
+> <GetReview200Response> get_review(id, opts)
 
 Get review
 
@@ -48,7 +48,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Review>, Integer, Hash)> get_review_with_http_info(id, opts)
+> <Array(<GetReview200Response>, Integer, Hash)> get_review_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -56,7 +56,7 @@ begin
   data, status_code, headers = api_instance.get_review_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Review>
+  p data # => <GetReview200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ReviewsApi->get_review_with_http_info: #{e}"
 end
@@ -71,7 +71,7 @@ end
 
 ### Return type
 
-[**Review**](Review.md)
+[**GetReview200Response**](GetReview200Response.md)
 
 ### Authorization
 

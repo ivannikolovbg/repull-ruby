@@ -6,6 +6,7 @@
 | ---- | ---- | ----------- | ----- |
 | **data** | [**Array&lt;ListInquiries200ResponseDataInner&gt;**](ListInquiries200ResponseDataInner.md) |  |  |
 | **pagination** | [**Pagination**](Pagination.md) |  |  |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -14,7 +15,8 @@ require 'repull'
 
 instance = Repull::ListInquiries200Response.new(
   data: null,
-  pagination: null
+  pagination: null,
+  import_notice: null
 )
 ```
 

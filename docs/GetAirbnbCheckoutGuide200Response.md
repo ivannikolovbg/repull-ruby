@@ -11,6 +11,7 @@
 | **requests_synced_at** | **Time** | When Repull last read these fields from Airbnb. | [optional] |
 | **data** | [**Array&lt;GetAirbnbCheckoutGuide200ResponseDataInner&gt;**](GetAirbnbCheckoutGuide200ResponseDataInner.md) |  |  |
 | **data_freshness** | [**AirbnbDataFreshness**](AirbnbDataFreshness.md) |  |  |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -24,7 +25,8 @@ instance = Repull::GetAirbnbCheckoutGuide200Response.new(
   requests_source: null,
   requests_synced_at: null,
   data: null,
-  data_freshness: null
+  data_freshness: null,
+  import_notice: null
 )
 ```
 

@@ -17,6 +17,7 @@
 | **attributes** | [**GetAirbnbProperty200ResponseAttributes**](GetAirbnbProperty200ResponseAttributes.md) |  | [optional] |
 | **descriptions** | [**GetAirbnbProperty200ResponseDescriptions**](GetAirbnbProperty200ResponseDescriptions.md) |  | [optional] |
 | **spaces** | [**Array&lt;GetAirbnbProperty200ResponseSpacesInner&gt;**](GetAirbnbProperty200ResponseSpacesInner.md) |  | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -36,7 +37,8 @@ instance = Repull::GetAirbnbProperty200Response.new(
   rooms: null,
   attributes: null,
   descriptions: null,
-  spaces: null
+  spaces: null,
+  import_notice: null
 )
 ```
 

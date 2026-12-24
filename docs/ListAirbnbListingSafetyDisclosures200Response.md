@@ -6,6 +6,7 @@
 | ---- | ---- | ----------- | ----- |
 | **data** | [**AirbnbSafetyDisclosuresResponse**](AirbnbSafetyDisclosuresResponse.md) |  |  |
 | **data_freshness** | [**AirbnbDataFreshness**](AirbnbDataFreshness.md) |  |  |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -14,7 +15,8 @@ require 'repull'
 
 instance = Repull::ListAirbnbListingSafetyDisclosures200Response.new(
   data: null,
-  data_freshness: null
+  data_freshness: null,
+  import_notice: null
 )
 ```
 

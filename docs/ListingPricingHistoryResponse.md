@@ -6,6 +6,7 @@
 | ---- | ---- | ----------- | ----- |
 | **data** | [**Array&lt;ListingPricingHistoryEntry&gt;**](ListingPricingHistoryEntry.md) |  | [optional] |
 | **pagination** | [**Pagination**](Pagination.md) |  | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -14,7 +15,8 @@ require 'repull'
 
 instance = Repull::ListingPricingHistoryResponse.new(
   data: null,
-  pagination: null
+  pagination: null,
+  import_notice: null
 )
 ```
 

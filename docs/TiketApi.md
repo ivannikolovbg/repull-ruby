@@ -253,7 +253,7 @@ end
 
 ## get_tiket_property
 
-> <TiketProperty> get_tiket_property(id, opts)
+> <GetTiketProperty200Response> get_tiket_property(id, opts)
 
 Get a tiket.com property
 
@@ -289,7 +289,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<TiketProperty>, Integer, Hash)> get_tiket_property_with_http_info(id, opts)
+> <Array(<GetTiketProperty200Response>, Integer, Hash)> get_tiket_property_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -297,7 +297,7 @@ begin
   data, status_code, headers = api_instance.get_tiket_property_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <TiketProperty>
+  p data # => <GetTiketProperty200Response>
 rescue Repull::ApiError => e
   puts "Error when calling TiketApi->get_tiket_property_with_http_info: #{e}"
 end
@@ -312,7 +312,7 @@ end
 
 ### Return type
 
-[**TiketProperty**](TiketProperty.md)
+[**GetTiketProperty200Response**](GetTiketProperty200Response.md)
 
 ### Authorization
 

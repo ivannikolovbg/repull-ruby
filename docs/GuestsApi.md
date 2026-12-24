@@ -85,7 +85,7 @@ end
 
 ## get_guest
 
-> <GuestProfile> get_guest(id, opts)
+> <GetGuest200Response> get_guest(id, opts)
 
 Get guest profile
 
@@ -121,7 +121,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<GuestProfile>, Integer, Hash)> get_guest_with_http_info(id, opts)
+> <Array(<GetGuest200Response>, Integer, Hash)> get_guest_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -129,7 +129,7 @@ begin
   data, status_code, headers = api_instance.get_guest_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <GuestProfile>
+  p data # => <GetGuest200Response>
 rescue Repull::ApiError => e
   puts "Error when calling GuestsApi->get_guest_with_http_info: #{e}"
 end
@@ -144,7 +144,7 @@ end
 
 ### Return type
 
-[**GuestProfile**](GuestProfile.md)
+[**GetGuest200Response**](GetGuest200Response.md)
 
 ### Authorization
 

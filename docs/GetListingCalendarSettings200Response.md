@@ -19,6 +19,7 @@
 | **check_out_days** | **Array&lt;Integer&gt;** | Weekdays a stay may end on. All seven &#x3D; any day. | [optional] |
 | **min_nights_by_weekday** | [**Array&lt;GetListingCalendarSettings200ResponseMinNightsByWeekdayInner&gt;**](GetListingCalendarSettings200ResponseMinNightsByWeekdayInner.md) | Minimum stay for stays starting on a given weekday. | [optional] |
 | **updated_at** | **Time** | When Repull last stored these settings. | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -40,7 +41,8 @@ instance = Repull::GetListingCalendarSettings200Response.new(
   check_in_days: null,
   check_out_days: null,
   min_nights_by_weekday: [{&quot;day&quot;:5,&quot;minNights&quot;:2},{&quot;day&quot;:6,&quot;minNights&quot;:2}],
-  updated_at: null
+  updated_at: null,
+  import_notice: null
 )
 ```
 

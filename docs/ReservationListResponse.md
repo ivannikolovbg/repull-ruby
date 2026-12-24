@@ -6,6 +6,7 @@
 | ---- | ---- | ----------- | ----- |
 | **data** | [**Array&lt;Reservation&gt;**](Reservation.md) |  | [optional] |
 | **pagination** | [**Pagination**](Pagination.md) |  | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -14,7 +15,8 @@ require 'repull'
 
 instance = Repull::ReservationListResponse.new(
   data: null,
-  pagination: null
+  pagination: null,
+  import_notice: null
 )
 ```
 

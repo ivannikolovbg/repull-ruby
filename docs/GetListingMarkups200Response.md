@@ -10,6 +10,7 @@
 | **booking** | [**Array&lt;GetListingMarkups200ResponseBookingInner&gt;**](GetListingMarkups200ResponseBookingInner.md) |  | [optional] |
 | **vrbo** | [**Array&lt;GetListingMarkups200ResponseVrboInner&gt;**](GetListingMarkups200ResponseVrboInner.md) |  | [optional] |
 | **expedia** | [**Array&lt;GetListingMarkups200ResponseExpediaInner&gt;**](GetListingMarkups200ResponseExpediaInner.md) | Expedia markups (Beta) — one per Expedia property, shared by every listing priced through it (like Booking.com). | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -22,7 +23,8 @@ instance = Repull::GetListingMarkups200Response.new(
   airbnb: null,
   booking: null,
   vrbo: null,
-  expedia: null
+  expedia: null,
+  import_notice: null
 )
 ```
 

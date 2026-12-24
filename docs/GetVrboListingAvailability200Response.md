@@ -9,6 +9,7 @@
 | **warning** | **String** | Set when Vrbo did not return the bookings and blocks for the range. | [optional] |
 | **data_freshness** | **Hash&lt;String, Object&gt;** |  | [optional] |
 | **vrbo_listing_number** | **String** |  | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -20,7 +21,8 @@ instance = Repull::GetVrboListingAvailability200Response.new(
   range: null,
   warning: null,
   data_freshness: null,
-  vrbo_listing_number: null
+  vrbo_listing_number: null,
+  import_notice: null
 )
 ```
 

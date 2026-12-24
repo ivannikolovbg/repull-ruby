@@ -16,6 +16,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**get_listing_markups**](ListingsApi.md#get_listing_markups) | **GET** /v1/listings/{id}/markups | Get a listing&#39;s channel markups |
 | [**get_listing_publish_expedia**](ListingsApi.md#get_listing_publish_expedia) | **GET** /v1/listings/{id}/publish/expedia | Follow an Expedia publish |
 | [**get_listing_publish_status**](ListingsApi.md#get_listing_publish_status) | **GET** /v1/listings/{id}/publish-status | Per-channel publish status |
+| [**get_listing_quality**](ListingsApi.md#get_listing_quality) | **GET** /v1/listings/{id}/quality | Get a listing&#39;s quality on every channel |
 | [**get_vrbo_publish_job**](ListingsApi.md#get_vrbo_publish_job) | **GET** /v1/listings/{id}/publish/vrbo | Progress of a Vrbo listing creation or update |
 | [**list_listing_photos**](ListingsApi.md#list_listing_photos) | **GET** /v1/listings/{id}/photos | List a listing&#39;s stored photos |
 | [**list_listing_units**](ListingsApi.md#list_listing_units) | **GET** /v1/listings/{id}/units | List a listing&#39;s units |
@@ -391,7 +392,7 @@ end
 
 ## get_listing
 
-> <Listing> get_listing(id, opts)
+> <GetListing200Response> get_listing(id, opts)
 
 Get a listing
 
@@ -428,7 +429,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Listing>, Integer, Hash)> get_listing_with_http_info(id, opts)
+> <Array(<GetListing200Response>, Integer, Hash)> get_listing_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -436,7 +437,7 @@ begin
   data, status_code, headers = api_instance.get_listing_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Listing>
+  p data # => <GetListing200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ListingsApi->get_listing_with_http_info: #{e}"
 end
@@ -452,7 +453,7 @@ end
 
 ### Return type
 
-[**Listing**](Listing.md)
+[**GetListing200Response**](GetListing200Response.md)
 
 ### Authorization
 
@@ -873,6 +874,83 @@ end
 ### Return type
 
 [**ListingPublishStatusResponse**](ListingPublishStatusResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_listing_quality
+
+> <GetListingQuality200Response> get_listing_quality(id, opts)
+
+Get a listing's quality on every channel
+
+The listing's quality on each channel it is connected to — Airbnb, Booking.com and Expedia — in one call. Each channel's entry is exactly what that channel's own quality route answers (`GET /v1/channels/airbnb/listings/{id}/quality`, `GET /v1/channels/booking/listings/{id}/quality`, `GET /v1/channels/expedia/listings/{id}/quality`), with a `status`.  A channel the listing is connected to is never left out: when it cannot be read its entry is `status: \"unavailable\"` with the channel's error (code, message, fix) and the HTTP status it answered with. Expedia's read is a Partner Central job: when it is still running its entry is `status: \"pending\"` with `jobId` and `poll` (`?wait=false` queues it and answers at once). Channels the listing is not on are listed in `notConnected`. Vrbo has no quality read.  Returns `403 listing_inactive` when the listing is inactive.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ListingsApi.new
+id = 56 # Integer | Repull listing id.
+opts = {
+  hotel_id: 'hotel_id_example', # String | Booking.com hotel id, when the listing is published under more than one Booking.com property.
+  type: 'all', # String | Airbnb's slice, as on `GET /v1/channels/airbnb/listings/{id}/quality`.
+  wait: true # Boolean | `false`: queue Expedia's Partner Central read and answer at once (its entry is then `pending`).
+}
+
+begin
+  # Get a listing's quality on every channel
+  result = api_instance.get_listing_quality(id, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->get_listing_quality: #{e}"
+end
+```
+
+#### Using the get_listing_quality_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<GetListingQuality200Response>, Integer, Hash)> get_listing_quality_with_http_info(id, opts)
+
+```ruby
+begin
+  # Get a listing's quality on every channel
+  data, status_code, headers = api_instance.get_listing_quality_with_http_info(id, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <GetListingQuality200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->get_listing_quality_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Repull listing id. |  |
+| **hotel_id** | **String** | Booking.com hotel id, when the listing is published under more than one Booking.com property. | [optional] |
+| **type** | **String** | Airbnb&#39;s slice, as on &#x60;GET /v1/channels/airbnb/listings/{id}/quality&#x60;. | [optional][default to &#39;all&#39;] |
+| **wait** | **Boolean** | &#x60;false&#x60;: queue Expedia&#39;s Partner Central read and answer at once (its entry is then &#x60;pending&#x60;). | [optional] |
+
+### Return type
+
+[**GetListingQuality200Response**](GetListingQuality200Response.md)
 
 ### Authorization
 
@@ -1332,7 +1410,7 @@ end
 
 Publish a listing to Airbnb
 
-Push a Repull listing's canonical content to Airbnb. Pass `airbnbConnectionId` to update an already-mapped Airbnb listing, or `hostId` to create a brand-new Airbnb listing under that host.  **A publish is not one call to Airbnb.** It is up to eight independent ones — details, description, amenities, rooms, policies, photos, pricing, checkout_tasks — and each can fail on its own. `result.published` is true only when every attempted section landed; `result.sections` lists the ones that did and `result.errors[]` carries Airbnb's own reason, per section, for the ones that did not. **A partial publish is normal and is not rolled back**: what succeeded stays applied. Publish again once you have fixed the failing sections — a re-publish of an unchanged section is harmless.  `result.live` is a different question from `result.published`. `published` is about CONTENT — every attempted section landed. `live` is about whether the listing takes bookings: it is true only when activation was actually performed and succeeded. A create can land all eight sections and still leave the listing inactive, because activation is skipped when instant-booking cannot be confirmed to be off — so `published: true` with `live: false` is a real and common outcome, and `result.warnings` says why. `live` is ABSENT, not `false`, when activation was never part of the operation: publishing to an already-mapped listing updates content and activates nothing. Only treat a listing as not-live when `live` is present and false.  `result.warnings[]` lists steps that failed WITHOUT failing the publish — optional work the push carried on past. They were previously swallowed, so the only sign of one was a listing that was somehow not quite right afterwards. A publish can be `published: true` and still carry warnings; read them before concluding nothing needs doing.  `result.lockedFields` names the fields Airbnb has locked on this listing because the host edited them on Airbnb. Retrying unchanged does not help: Airbnb answers 200 and applies nothing. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.  **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).  `force: true` re-pushes every section, ignoring dirty-field tracking. Without it only the sections changed since the last successful publish are sent.  Send `Idempotency-Key` to make a retry safe: a timeout on a publish otherwise leaves you unable to tell whether it ran.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+Push a Repull listing's canonical content to Airbnb. Pass `airbnbConnectionId` to update an already-mapped Airbnb listing, or `hostId` to create a brand-new Airbnb listing under that host.  **A publish is not one call to Airbnb.** It is up to eight independent ones — details, description, amenities, rooms, policies, photos, pricing, checkout_tasks — and each can fail on its own. `result.published` is true only when every attempted section landed; `result.sections` lists the ones that did and `result.errors[]` carries Airbnb's own reason, per section, for the ones that did not. **A partial publish is normal and is not rolled back**: what succeeded stays applied. Publish again once you have fixed the failing sections — a re-publish of an unchanged section is harmless.  `result.live` is a different question from `result.published`. `published` is about CONTENT — every attempted section landed. `live` is about whether the listing takes bookings: it is true only when activation was actually performed and succeeded. A create can land all eight sections and still leave the listing inactive, because activation is skipped when instant-booking cannot be confirmed to be off — so `published: true` with `live: false` is a real and common outcome, and `result.warnings` says why. `live` is ABSENT, not `false`, when activation was never part of the operation: publishing to an already-mapped listing updates content and activates nothing. Only treat a listing as not-live when `live` is present and false.  `result.warnings[]` lists steps that failed WITHOUT failing the publish — optional work the push carried on past. They were previously swallowed, so the only sign of one was a listing that was somehow not quite right afterwards. A publish can be `published: true` and still carry warnings; read them before concluding nothing needs doing.  `result.lockedFields` names the fields Airbnb has locked on this listing because the host edited them on Airbnb. Retrying unchanged does not help: Airbnb answers 200 and applies nothing. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.  **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).  **Photos on a listing already on Airbnb follow the listing's own** (`PUT /v1/listings/{id}/content`): new photos are uploaded, photos the listing no longer has are deleted, and the listing's order is applied with its cover (the listing's thumbnail, else its first photo) first. Only photos Repull uploaded, or matched to one of the listing's photos, are ever deleted; a photo the host added on Airbnb is never deleted and stays after the listing's. `result.photos` reports uploads, deletions, order, cover and every photo step that failed.  `force: true` re-pushes every section, ignoring dirty-field tracking. Without it only the sections changed since the last successful publish are sent.  Send `Idempotency-Key` to make a retry safe: a timeout on a publish otherwise leaves you unable to tell whether it ran.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 
 ### Examples
 
@@ -1407,7 +1485,7 @@ end
 
 Publish a listing to Booking.com
 
-Push a Repull listing's content to Booking.com. The listing must already be mapped to a Booking.com property + room — claim the hotel through the Connect Booking flow, then map its rooms with `POST /v1/connect/booking/map-rooms`.  **Which property the content lands in.** A listing can be mapped to more than one Booking.com property; the same unit re-listed under a new property keeps its old mapping, and workspaces routinely sit on five or six. When the listing has exactly one property you need send nothing. When it has several, name one with `hotelId` in the body (or `?hotel_id=` — the same value, accepted either way, body wins if you send both). Omit it on such a listing and the push is refused with **`409 ambiguous_booking_mapping`**, listing the candidate ids: content pushed into a property chosen for you lands on the wrong listing and reports success, which is worse than a refusal. `GET /v1/channels/booking/properties` lists every property with the listings mapped under it. Naming a property this listing is not mapped to is a `404` that names the ones it is.  The property that actually received the content comes back as `result.hotelId`.  **A publish is not one call to Booking.com.** It is several independent Content API calls — details, description, amenities, rooms, photos, pricing — and each can fail on its own. `result.published` is true only when every attempted section landed; `result.sections` lists the ones that did and `result.errors[]` carries Booking.com's own reason, per section, for the ones that did not. A property whose Content API credentials do not cover a section answers 403 for that section alone. **A partial publish is normal and is not rolled back**: what succeeded stays applied. Fix the failing sections and publish again — re-publishing an unchanged section is harmless.  A listing with no Booking.com property mapped at all is not an error: the call returns `result.published: false` with `result.reason` and `result.hotelId: null`, and nothing is pushed.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.  A listing with no Booking.com room linked is refused with `409 listing_not_on_booking` and the next step, rather than answered with `published: false`.
+Push a Repull listing's content to Booking.com. The listing must already be mapped to a Booking.com property + room — claim the hotel through the Connect Booking flow, then map its rooms with `POST /v1/connect/booking/map-rooms`.  **Which property the content lands in.** A listing can be mapped to more than one Booking.com property; the same unit re-listed under a new property keeps its old mapping, and workspaces routinely sit on five or six. When the listing has exactly one property you need send nothing. When it has several, name one with `hotelId` in the body (or `?hotel_id=` — the same value, accepted either way, body wins if you send both). Omit it on such a listing and the push is refused with **`409 ambiguous_booking_mapping`**, listing the candidate ids: content pushed into a property chosen for you lands on the wrong listing and reports success, which is worse than a refusal. `GET /v1/channels/booking/properties` lists every property with the listings mapped under it. Naming a property this listing is not mapped to is a `404` that names the ones it is.  The property that actually received the content comes back as `result.hotelId`.  **A publish is not one call to Booking.com.** It is several independent Content API calls — details, description, amenities, rooms, photos, pricing — and each can fail on its own. `result.published` is true only when every attempted section landed; `result.sections` lists the ones that did and `result.errors[]` carries Booking.com's own reason, per section, for the ones that did not. A property whose Content API credentials do not cover a section answers 403 for that section alone. **A partial publish is normal and is not rolled back**: what succeeded stays applied. Fix the failing sections and publish again — re-publishing an unchanged section is harmless.  **Photos follow the listing's own.** New photos are uploaded; photos the listing no longer has are deleted (only photos Repull uploaded or matched to one of the listing's photos — never a photo the host added on Booking.com, and never one another listing on the property uses); the listing's photos are put in this listing's room gallery in the listing's order. When no other listing shares the property, the listing's cover becomes the property's main photo and the property gallery follows the listing's order (smart ordering is turned off for that); on a shared property those are left alone and `result.photos.skipped` says so. Booking.com gives an uploaded photo its id only after processing it (seconds to minutes), so new photos get their position on the **next** publish: `result.photos.pending` counts them and `result.warnings` says so.  A listing with no Booking.com property mapped at all is not an error: the call returns `result.published: false` with `result.reason` and `result.hotelId: null`, and nothing is pushed.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.  A listing with no Booking.com room linked is refused with `409 listing_not_on_booking` and the next step, rather than answered with `published: false`.
 
 ### Examples
 
@@ -1482,7 +1560,7 @@ end
 
 Create or update a listing on Vrbo
 
-**A listing not yet on Vrbo** is created there; **a listing already linked to a Vrbo listing** gets its content pushed onto that listing (`mode: update`, below).  Creates the listing on Vrbo in the host's connected Vrbo account, from the listing's content: title (the headline) and description, property type, rooms and beds (bathroom types, living-room sofa beds), amenities, photos with their captions, house rules (guests, minimum age, children, pets, smoking, events), check-in and check-out times, minimum stay, advance notice and booking window, the nightly price, cleaning, pet and extra-guest fees, the cancellation policy and the licence number. Vrbo's automatic new-listing discount is turned off so the listing sells at your prices.  **It is a job.** Vrbo's onboarding takes 5–15 minutes (photos go up one at a time), so this answers `202` with `job.jobId`. Poll `GET /v1/listings/{id}/publish/vrbo?jobId=` for each finished step. When Vrbo has published the listing, that read links the new Vrbo unit to the listing with calendar sync on and queues the whole calendar (prices, availability, minimum stay) to Vrbo: **keep polling until `linked` is true.** The same read then starts `followUp`: the push of the fields only Vrbo shows (`vrbo` in the listing content). The field-by-field map is at https://repull.dev/docs/channels/vrbo/listing-content#vrbo-field-map.  **Which text goes where.** Headline: `title` (10–80 characters; Vrbo refuses `|`). Internal property name: `vrbo.propertyName` (else the title). Description: `vrbo.description` when sent, else the listing's `description`, else the listing's summary sections.  **Which account.** A workspace with one Vrbo account needs nothing. With several, name it with `accountId` (`\"vrbo:13\"`, as the connection id). An account connected with messaging access is refused with `403 vrbo_messaging_access`.  **Missing content** (street address, city, photos, nightly price, description) is refused with `422 listing_incomplete` naming what is missing. A run that failed part-way leaves an unpublished Vrbo property: publishing again completes it instead of creating a second one.  **Update (listing already on Vrbo).** Write the content with `PUT /v1/listings/{id}/content`, then publish: the listing's content is pushed onto its existing Vrbo listing, section by section — headline and description, property type, amenities, house rules (check-in/out, guests, children, pets, smoking, events), booking settings (instant book, minimum stay, notice, booking window), cancellation policy, cleaning/pet/extra-guest fees, the base rate (with the unit's markup) and the weekly and monthly stay discounts over the booking window (`rates`; the nights keep the prices Vrbo has). Rates and the base rate share Vrbo's calendar quota with the listing's calendar push: when it is writing, those steps wait for it (up to 3 minutes) and try once more, else they end `failed` with `vrbo_calendar_busy` — publish again later. Each write is partial (a field the content has no value for is left alone) and is read back from Vrbo. The fields only Vrbo shows — sent as `vrbo` in `PUT /v1/listings/{id}/content` — are pushed too: the internal property name (`details`), the minimum age and custom rules (`house-rules`), the host's own Vrbo amenity values (`amenities`), `story`, `additional-info`, `location` and the welcome guide (`checkin-guide`); the security deposit goes as `protection`. **Rooms** are pushed only when named (`sections: [\"rooms\"]`): the bedrooms and their beds, the bathroom types (full / half), and living rooms or offices with beds (a sofa bed) are made to match the listing's rooms. Photos and permits are not replaced on an existing listing (`skipped` says so): edit them with `/v1/channels/vrbo/listings/{id}/photos` and `…/permits`. It is a job too (a few minutes: Vrbo calls are spaced ~3 s apart per account): poll `GET ?jobId=` — each entry of `job.sections` has its `status`, Vrbo's refusals and what Vrbo stored. Limit it with `sections` (e.g. `[\"descriptions\", \"fees\"]`); name the Vrbo listing with `vrboListingNumber` when the listing is linked to several. One push per listing at a time (`409 vrbo_push_running`). Needs full access (`403 vrbo_messaging_access` otherwise).  Prices, availability and minimum stay per night always go through the calendar: `PUT /v1/availability/{propertyId}`.
+**A listing not yet on Vrbo** is created there; **a listing already linked to a Vrbo listing** gets its content pushed onto that listing (`mode: update`, below).  Creates the listing on Vrbo in the host's connected Vrbo account, from the listing's content: title (the headline) and description, property type, rooms and beds (bathroom types, living-room sofa beds), amenities, photos with their captions, house rules (guests, minimum age, children, pets, smoking, events), check-in and check-out times, minimum stay, advance notice and booking window, the nightly price, cleaning, pet and extra-guest fees, the cancellation policy and the licence number. Vrbo's automatic new-listing discount is turned off so the listing sells at your prices.  **It is a job.** Vrbo's onboarding takes 5–15 minutes (photos go up one at a time), so this answers `202` with `job.jobId`. Poll `GET /v1/listings/{id}/publish/vrbo?jobId=` for each finished step. When Vrbo has published the listing, that read links the new Vrbo unit to the listing with calendar sync on and queues the whole calendar (prices, availability, minimum stay) to Vrbo: **keep polling until `linked` is true.** The same read then starts `followUp`: the push of the fields only Vrbo shows (`vrbo` in the listing content). The field-by-field map is at https://repull.dev/docs/channels/vrbo/listing-content#vrbo-field-map.  **Which text goes where.** Headline: `title` (10–80 characters; Vrbo refuses `|`). Internal property name: `vrbo.propertyName` (else the title). Description: `vrbo.description` when sent, else the listing's `description`, else the listing's summary sections.  **Which account.** A workspace with one Vrbo account needs nothing. With several, name it with `accountId` (`\"vrbo:13\"`, as the connection id). An account connected with messaging access is refused with `403 vrbo_messaging_access`.  **Missing content** (street address, city, photos, nightly price, description) is refused with `422 listing_incomplete` naming what is missing. A run that failed part-way leaves an unpublished Vrbo property: publishing again completes it instead of creating a second one.  **Update (listing already on Vrbo).** Write the content with `PUT /v1/listings/{id}/content`, then publish: the listing's content is pushed onto its existing Vrbo listing, section by section — headline and description, property type, amenities, house rules (check-in/out, guests, children, pets, smoking, events), booking settings (instant book, minimum stay, notice, booking window), cancellation policy, cleaning/pet/extra-guest fees, the base rate (with the unit's markup) and the weekly and monthly stay discounts over the booking window (`rates`; the nights keep the prices Vrbo has). Rates and the base rate share Vrbo's calendar quota with the listing's calendar push: when it is writing, those steps wait for it (up to 3 minutes) and try once more, else they end `failed` with `vrbo_calendar_busy` — publish again later. Each write is partial (a field the content has no value for is left alone) and is read back from Vrbo. The fields only Vrbo shows — sent as `vrbo` in `PUT /v1/listings/{id}/content` — are pushed too: the internal property name (`details`), the minimum age and custom rules (`house-rules`), the host's own Vrbo amenity values (`amenities`), `story`, `additional-info`, `location` and the welcome guide (`checkin-guide`); the security deposit goes as `protection`. **Rooms** are pushed only when named (`sections: [\"rooms\"]`): the bedrooms and their beds, the bathroom types (full / half), and living rooms or offices with beds (a sofa bed) are made to match the listing's rooms. **Photos** follow the listing on every push (`photos` section): the listing's new photos are added, the ones it no longer has are deleted, and the listing's order is applied with its cover first. Only photos Repull added to Vrbo, or matched to one of the listing's photos, are ever deleted — a photo the host added on Vrbo is never deleted, and stays after the listing's. On a Vrbo listing Repull has no photo record for yet (linked from Vrbo, or created before Dec 2026) a default push leaves Vrbo's photos as they are and its `photos` step says so; publish once with `sections: [\"photos\"]` to replace Vrbo's photos with the listing's (added first; Vrbo's earlier photos are removed only when every add succeeded), and later pushes keep them in step. Permits are not replaced on an existing listing (`skipped` says so): edit them with `…/permits`. It is a job too (a few minutes: Vrbo calls are spaced ~3 s apart per account): poll `GET ?jobId=` — each entry of `job.sections` has its `status`, Vrbo's refusals and what Vrbo stored. Limit it with `sections` (e.g. `[\"descriptions\", \"fees\"]`); name the Vrbo listing with `vrboListingNumber` when the listing is linked to several. One push per listing at a time (`409 vrbo_push_running`). Needs full access (`403 vrbo_messaging_access` otherwise).  Prices, availability and minimum stay per night always go through the calendar: `PUT /v1/availability/{propertyId}`.
 
 ### Examples
 
@@ -2061,7 +2139,7 @@ end
 
 ## update_listing_calendar_settings
 
-> <GetListingCalendarSettings200Response> update_listing_calendar_settings(id, update_listing_calendar_settings_request)
+> <UpdateListingCalendarSettings200Response> update_listing_calendar_settings(id, update_listing_calendar_settings_request)
 
 Update a listing's calendar settings
 
@@ -2095,7 +2173,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<GetListingCalendarSettings200Response>, Integer, Hash)> update_listing_calendar_settings_with_http_info(id, update_listing_calendar_settings_request)
+> <Array(<UpdateListingCalendarSettings200Response>, Integer, Hash)> update_listing_calendar_settings_with_http_info(id, update_listing_calendar_settings_request)
 
 ```ruby
 begin
@@ -2103,7 +2181,7 @@ begin
   data, status_code, headers = api_instance.update_listing_calendar_settings_with_http_info(id, update_listing_calendar_settings_request)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <GetListingCalendarSettings200Response>
+  p data # => <UpdateListingCalendarSettings200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ListingsApi->update_listing_calendar_settings_with_http_info: #{e}"
 end
@@ -2118,7 +2196,7 @@ end
 
 ### Return type
 
-[**GetListingCalendarSettings200Response**](GetListingCalendarSettings200Response.md)
+[**UpdateListingCalendarSettings200Response**](UpdateListingCalendarSettings200Response.md)
 
 ### Authorization
 

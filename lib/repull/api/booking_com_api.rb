@@ -1,7 +1,7 @@
 =begin
 #Repull API
 
-#The unified API for vacation rental tech. Connect Airbnb, Booking.com, Vrbo and more channels, plus 15 PMS platforms, through one REST API.  ## Designed for AI agents Every error response on this API includes machine-parseable fields so an LLM (Claude in MCP, Cursor, Cline, GPT, etc.) can self-recover without escalating to a human: - `error.code` — stable string identifier (e.g. `invalid_params`, `rate_limit_exceeded`) - `error.message` — human-readable cause - `error.fix` — exact recovery steps (e.g. \"Pass `check_in_after` as ISO 8601: `?check_in_after=2026-01-15`\") - `error.docs_url` — link to the canonical write-up at `https://repull.dev/docs/errors/{code}` - `error.request_id` — id to correlate with server-side logs - `error.field` / `error.value_received` / `error.valid_values` / `error.did_you_mean` — when the error is parameter-specific - `error.retry_after` — seconds to wait before retrying (rate-limit + transient upstream)  `Access-Control-Expose-Headers` lists `x-request-id` and the `X-RateLimit-*` family so browsers can read them on cross-origin responses.  ## Quick Start 1. Get an API key at https://repull.dev/dashboard 2. Connect a PMS: `POST /v1/connect/{provider}` 3. List properties: `GET /v1/properties` 4. Get reservations: `GET /v1/reservations`  ## Authentication All requests require a Bearer token: ``` Authorization: Bearer sk_live_YOUR_API_KEY ```  ## Request Correlation (X-Request-ID) Every response carries an `X-Request-ID` header, e.g. `X-Request-ID: req_01HXY...`. Include this id in support tickets and bug reports — we can trace the full request lifecycle (auth, rate limit, handler, downstream calls, log row) from a single id.  You may set the header on the inbound request to forward your own trace id; we will echo it back instead of generating a new one. Accepted format: `^[\\\\w.-]{1,128}$`.  The id is also embedded in error envelopes as `request_id` so server-side log diffs work even when the response headers are stripped by an intermediate proxy.  ## Rate Limits The public API enforces a per-API-key sliding-window rate limit on top of the per-tier monthly + daily-AI quotas.  **Default policy:** 600 requests per 60 seconds, per API key. Sliding window — there is no fixed-minute boundary you can burst across.  Every response includes:  | Header | Meaning | |---|---| | `X-RateLimit-Limit` | Requests permitted in the current window. | | `X-RateLimit-Remaining` | Requests left in the current window after this call. | | `X-RateLimit-Reset` | Unix epoch (seconds) when the next slot opens. | | `X-RateLimit-Policy` | Machine-readable policy descriptor, e.g. `600;w=60`. | | `Retry-After` | Seconds to wait before retrying. **Only present on 429 responses.** |  **On 429 (rate_limit_exceeded):** the response body matches the standard error envelope with `code: \"rate_limit_exceeded\"`, plus `limit`, `window_seconds`, `retry_after`, and `request_id` fields. SDKs MUST honor `Retry-After` and use exponential backoff with jitter on subsequent retries — never a tight loop.  Recommended backoff: ``` sleep_ms = (Retry-After * 1000) + random(0..250) ```  Monthly + daily-AI tier quotas (`free`, `starter`, `custom`) are enforced separately and also surface as 429s; they include `tier`, `scope`, `limit`, `used` and `resets_at` fields.  **The way past a request quota.** The monthly quota refusal (`429 rate_limit_exceeded` with `scope: \"monthly\"`), `402 credits_exhausted` and `429 daily_limit_exceeded` also carry `upgrade` (the cheapest plan that covers your usage: its exact monthly price for your listings, its request quotas and a `checkout_url` that opens checkout for that price; `plan: \"custom\"` with a `contact_email` when no self-serve plan covers it), `credits` (pay-as-you-go: `usd_per_1000_requests`, `top_up_url`, your `balance_usd`), `resets_at` and `projected_monthly_requests`. The per-minute 429 (`scope: \"per_api_key\"`) carries none of these: wait `Retry-After`.  **Monthly spend cap.** You can cap what you spend each month on requests beyond your plan (`PUT /v1/usage/spend-cap`, or Dashboard → Billing). Once the cap is reached, requests past the quota get **`402 spend_cap_reached`** (with `spend_cap_usd`, `spent_usd` and `resets_at`) until you raise or remove the cap, or the month resets. Usage, billing, Connect and webhook deliveries are never blocked. `GET /v1/usage/summary` reports it as `spendCap`.  **Billing required.** An account can be marked as needing a paid plan for how it uses Repull. While its plan is Free, or its paid plan has an unpaid invoice, its API requests get **`402 billing_required`** with `billing_url` (where to pay), and its webhook deliveries are paused, until the plan is paid; requests resume within a minute of payment and the held webhook events are delivered then. Billing (`GET`/`POST /v1/billing`), usage, health and read-only Connect calls keep working, and connections keep syncing meanwhile.  ## Plan listing limits Each plan includes a number of **active listings**:  | Tier | Active listings | |---|---| | `free` | 3 | | `starter` | no cap: 10 included, then billed per listing | | `custom` | no cap |  Going over the plan never blocks your API calls. Listings beyond the plan are **held back**: they stay connected and keep syncing, but they are not served. A held-back listing answers `403 listing_inactive` with `reason: \"plan_limit\"`, and collection routes leave it out. Every JSON response then carries a `planNotice` and the `X-Repull-Listings-Held-Back` header, so you know there is more to see.  Choose which listings are active with `POST /v1/listings/status`. Upgrading at `https://repull.dev/dashboard/billing` lifts the cap but does not switch held-back listings on: you choose which to activate afterwards, with the same call or from the dashboard, and each one you switch on is billed from then.  Only a call that would itself take you over the plan is refused, with **`402 listings_limit_exceeded`**: activating listings (`PATCH /v1/listings/{id}` with `{ \"active\": true }`, `POST /v1/listings/status`) or creating one (`POST /v1/listings`). Nothing else changes. The envelope carries the tier, the limit, the active count and an upgrade link next to the standard `code` / `message` / `fix` / `docs_url` / `request_id`.  If an account has more active listings than its plan (for example after a downgrade), calls are still served and `planNotice` says so (code \"listings_over_plan\").  ## Failed payments If your plan's renewal payment fails, nothing is blocked: your API calls keep working while Stripe retries the card. Every successful JSON response then carries a `billingNotice` (code `payment_failed`) with the amount, when it failed, the next automatic retry (`nextRetryAt`) and `payUrl`, the invoice to pay. It disappears once the invoice is paid.
+#The unified API for vacation rental tech. Connect Airbnb, Booking.com, Vrbo and more channels, plus 15 PMS platforms, through one REST API.  ## Designed for AI agents Every error response on this API includes machine-parseable fields so an LLM (Claude in MCP, Cursor, Cline, GPT, etc.) can self-recover without escalating to a human: - `error.code` — stable string identifier (e.g. `invalid_params`, `rate_limit_exceeded`) - `error.message` — human-readable cause - `error.fix` — exact recovery steps (e.g. \"Pass `check_in_after` as ISO 8601: `?check_in_after=2026-01-15`\") - `error.docs_url` — link to the canonical write-up at `https://repull.dev/docs/errors/{code}` - `error.request_id` — id to correlate with server-side logs - `error.field` / `error.value_received` / `error.valid_values` / `error.did_you_mean` — when the error is parameter-specific - `error.retry_after` — seconds to wait before retrying (rate-limit + transient upstream)  `Access-Control-Expose-Headers` lists `x-request-id` and the `X-RateLimit-*` family so browsers can read them on cross-origin responses.  ## Quick Start 1. Get an API key at https://repull.dev/dashboard 2. Connect a PMS: `POST /v1/connect/{provider}` 3. List properties: `GET /v1/properties` 4. Get reservations: `GET /v1/reservations`  ## Authentication All requests require a Bearer token: ``` Authorization: Bearer sk_live_YOUR_API_KEY ```  ## Request Correlation (X-Request-ID) Every response carries an `X-Request-ID` header, e.g. `X-Request-ID: req_01HXY...`. Include this id in support tickets and bug reports — we can trace the full request lifecycle (auth, rate limit, handler, downstream calls, log row) from a single id.  You may set the header on the inbound request to forward your own trace id; we will echo it back instead of generating a new one. Accepted format: `^[\\\\w.-]{1,128}$`.  The id is also embedded in error envelopes as `request_id` so server-side log diffs work even when the response headers are stripped by an intermediate proxy.  ## Rate Limits The public API enforces a per-API-key sliding-window rate limit on top of the per-tier monthly + daily-AI quotas.  **Default policy:** 600 requests per 60 seconds, per API key. Sliding window — there is no fixed-minute boundary you can burst across.  Every response includes:  | Header | Meaning | |---|---| | `X-RateLimit-Limit` | Requests permitted in the current window. | | `X-RateLimit-Remaining` | Requests left in the current window after this call. | | `X-RateLimit-Reset` | Unix epoch (seconds) when the next slot opens. | | `X-RateLimit-Policy` | Machine-readable policy descriptor, e.g. `600;w=60`. | | `Retry-After` | Seconds to wait before retrying. **Only present on 429 responses.** |  **On 429 (rate_limit_exceeded):** the response body matches the standard error envelope with `code: \"rate_limit_exceeded\"`, plus `limit`, `window_seconds`, `retry_after`, and `request_id` fields. SDKs MUST honor `Retry-After` and use exponential backoff with jitter on subsequent retries — never a tight loop.  Recommended backoff: ``` sleep_ms = (Retry-After * 1000) + random(0..250) ```  Monthly + daily-AI tier quotas (`free`, `starter`, `custom`) are enforced separately and also surface as 429s; they include `tier`, `scope`, `limit`, `used` and `resets_at` fields.  **The way past a request quota.** The monthly quota refusal (`429 rate_limit_exceeded` with `scope: \"monthly\"`), `402 credits_exhausted` and `429 daily_limit_exceeded` also carry `upgrade` (the cheapest plan that covers your usage: its exact monthly price for your listings, its request quotas and a `checkout_url` that opens checkout for that price; `plan: \"custom\"` with a `contact_email` when no self-serve plan covers it), `credits` (pay-as-you-go: `usd_per_1000_requests`, `top_up_url`, your `balance_usd`), `resets_at` and `projected_monthly_requests`. The per-minute 429 (`scope: \"per_api_key\"`) carries none of these: wait `Retry-After`.  **Monthly spend cap.** You can cap what you spend each month on requests beyond your plan (`PUT /v1/usage/spend-cap`, or Dashboard → Billing). Once the cap is reached, requests past the quota get **`402 spend_cap_reached`** (with `spend_cap_usd`, `spent_usd` and `resets_at`) until you raise or remove the cap, or the month resets. Usage, billing, Connect and webhook deliveries are never blocked. `GET /v1/usage/summary` reports it as `spendCap`.  **Billing required.** An account can be marked as needing a paid plan for how it uses Repull. While its plan is Free, or its paid plan has an unpaid invoice, its API requests get **`402 billing_required`** with `billing_url` (where to pay), and its webhook deliveries are paused, until the plan is paid; requests resume within a minute of payment and the held webhook events are delivered then. Billing (`GET`/`POST /v1/billing`), usage, health and read-only Connect calls keep working, and connections keep syncing meanwhile.  ## Plan listing limits Each plan includes a number of **active listings**:  | Tier | Active listings | |---|---| | `free` | 3 | | `starter` | no cap: 10 included, then billed per listing | | `custom` | no cap |  Going over the plan never blocks your API calls. Listings beyond the plan are **held back**: they stay connected and keep syncing, but they are not served: all their data (reservations, messages, calendar, transactions, payouts, reviews) is hidden until they are activated. A held-back listing answers `403 listing_inactive` with `reason: \"plan_limit\"`, and collection routes leave it out. Every JSON response then carries a `planNotice` and the `X-Repull-Listings-Held-Back` header, so you know there is more to see.  Choose which listings are active with `POST /v1/listings/status`. Upgrading at `https://repull.dev/dashboard/billing` lifts the cap but does not switch held-back listings on: you choose which to activate afterwards, with the same call or from the dashboard, and each one you switch on is billed from then.  Only a call that would itself take you over the plan is refused, with **`402 listings_limit_exceeded`**: activating listings (`PATCH /v1/listings/{id}` with `{ \"active\": true }`, `POST /v1/listings/status`) or creating one (`POST /v1/listings`). Nothing else changes. The envelope carries the tier, the limit, the active count and an upgrade link next to the standard `code` / `message` / `fix` / `docs_url` / `request_id`.  If an account has more active listings than its plan (for example after a downgrade), calls are still served and `planNotice` says so (code \"listings_over_plan\").  ## Imports in progress While a connected account is still being imported (right after connecting, a room mapping or a reconnect), every data read — reservations, conversations and messages, listings, calendar, transactions and payouts, reviews, guests, summaries — carries an `importNotice` saying which account, what is still importing and how far it is, and its `dataFreshness` says `reason: \"importing\"`. Lists and totals in those responses are not final. The notice disappears when the import completes (`account.import.completed`).  ## Failed payments If your plan's renewal payment fails, nothing is blocked: your API calls keep working while Stripe retries the card. Every successful JSON response then carries a `billingNotice` (code `payment_failed`) with the amount, when it failed, the next automatic retry (`nextRetryAt`) and `payUrl`, the invoice to pay. It disappears once the invoice is paid.
 
 The version of the OpenAPI document: 1.0.0
 
@@ -83,6 +83,83 @@ module Repull
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: BookingComApi#acknowledge_booking_reservations\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Add photos to Booking.com
+    # Add 1–20 photos from hosted http(s) image URLs (JPEG or PNG) Booking.com downloads, each with optional `tag_ids`. Booking.com processes them in the background (seconds to minutes); they then appear in `GET …/photos`. Put one in this listing's room gallery with `PATCH …/photos` `{ photo_id, room_gallery: true }`, make it the main photo with `PUT …/photos/cover`, move it with `PUT …/photos/order`.  Booking.com photos have no caption and Booking.com takes no image data: `caption` and `image` are refused with `422` naming the field.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param add_booking_listing_photos_request [AddBookingListingPhotosRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [AddBookingListingPhotos201Response]
+    def add_booking_listing_photos(id, add_booking_listing_photos_request, opts = {})
+      data, _status_code, _headers = add_booking_listing_photos_with_http_info(id, add_booking_listing_photos_request, opts)
+      data
+    end
+
+    # Add photos to Booking.com
+    # Add 1–20 photos from hosted http(s) image URLs (JPEG or PNG) Booking.com downloads, each with optional &#x60;tag_ids&#x60;. Booking.com processes them in the background (seconds to minutes); they then appear in &#x60;GET …/photos&#x60;. Put one in this listing&#39;s room gallery with &#x60;PATCH …/photos&#x60; &#x60;{ photo_id, room_gallery: true }&#x60;, make it the main photo with &#x60;PUT …/photos/cover&#x60;, move it with &#x60;PUT …/photos/order&#x60;.  Booking.com photos have no caption and Booking.com takes no image data: &#x60;caption&#x60; and &#x60;image&#x60; are refused with &#x60;422&#x60; naming the field.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param add_booking_listing_photos_request [AddBookingListingPhotosRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [Array<(AddBookingListingPhotos201Response, Integer, Hash)>] AddBookingListingPhotos201Response data, response status code and response headers
+    def add_booking_listing_photos_with_http_info(id, add_booking_listing_photos_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.add_booking_listing_photos ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.add_booking_listing_photos"
+      end
+      # verify the required parameter 'add_booking_listing_photos_request' is set
+      if @api_client.config.client_side_validation && add_booking_listing_photos_request.nil?
+        fail ArgumentError, "Missing the required parameter 'add_booking_listing_photos_request' when calling BookingComApi.add_booking_listing_photos"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/listings/{id}/photos'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(add_booking_listing_photos_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'AddBookingListingPhotos201Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.add_booking_listing_photos",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#add_booking_listing_photos\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -441,6 +518,79 @@ module Repull
       return data, status_code, headers
     end
 
+    # Delete Booking.com photos
+    # Delete photos by `photoId` (comma-separated for several). A photo is deleted from the PROPERTY, so from every room's gallery too. Every id is checked first: one that is not on the property refuses the whole call with `404` and nothing is deleted. Booking.com refuses to delete the main photo while the property is open — set another one with `PUT …/photos/cover` first. Each photo is reported; some refused is `200` with `errors`, all refused is `422 booking_rejected`.  Booking.com keeps photos per PROPERTY; each room — the unit a Repull listing is mapped to — has its own gallery drawn from them. So every photo of the property is listed, and `inRoomGallery` marks the ones in this listing's room gallery (Expedia's `onRoomType`). Photo ids are the `id`s of `GET …/photos`; a photo that is not on this listing's property is refused with `404` before anything is sent.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param photo_id [String] The &#x60;id&#x60; of the photo to delete (comma-separated for several).
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [DeleteBookingListingPhotos200Response]
+    def delete_booking_listing_photos(id, photo_id, opts = {})
+      data, _status_code, _headers = delete_booking_listing_photos_with_http_info(id, photo_id, opts)
+      data
+    end
+
+    # Delete Booking.com photos
+    # Delete photos by &#x60;photoId&#x60; (comma-separated for several). A photo is deleted from the PROPERTY, so from every room&#39;s gallery too. Every id is checked first: one that is not on the property refuses the whole call with &#x60;404&#x60; and nothing is deleted. Booking.com refuses to delete the main photo while the property is open — set another one with &#x60;PUT …/photos/cover&#x60; first. Each photo is reported; some refused is &#x60;200&#x60; with &#x60;errors&#x60;, all refused is &#x60;422 booking_rejected&#x60;.  Booking.com keeps photos per PROPERTY; each room — the unit a Repull listing is mapped to — has its own gallery drawn from them. So every photo of the property is listed, and &#x60;inRoomGallery&#x60; marks the ones in this listing&#39;s room gallery (Expedia&#39;s &#x60;onRoomType&#x60;). Photo ids are the &#x60;id&#x60;s of &#x60;GET …/photos&#x60;; a photo that is not on this listing&#39;s property is refused with &#x60;404&#x60; before anything is sent.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param photo_id [String] The &#x60;id&#x60; of the photo to delete (comma-separated for several).
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [Array<(DeleteBookingListingPhotos200Response, Integer, Hash)>] DeleteBookingListingPhotos200Response data, response status code and response headers
+    def delete_booking_listing_photos_with_http_info(id, photo_id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.delete_booking_listing_photos ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.delete_booking_listing_photos"
+      end
+      # verify the required parameter 'photo_id' is set
+      if @api_client.config.client_side_validation && photo_id.nil?
+        fail ArgumentError, "Missing the required parameter 'photo_id' when calling BookingComApi.delete_booking_listing_photos"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/listings/{id}/photos'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'photoId'] = photo_id
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'DeleteBookingListingPhotos200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.delete_booking_listing_photos",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#delete_booking_listing_photos\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Unsubscribe from a Booking.com notification
     # **Not available through the API — always returns `403 forbidden`.** Booking.com notification subscriptions belong to the Repull platform account that every workspace shares: they are per notification type, not per property, so reading or changing them would affect every workspace. Booking.com events for your own properties are delivered through Repull webhooks — subscribe with `POST /v1/webhooks`.
     # @param notification_type [String] Booking.com CNS notification type to unsubscribe.
@@ -654,7 +804,7 @@ module Repull
     end
 
     # Get Booking.com content
-    # Read one kind of content for a Booking.com property, straight from Booking.com.  | `type` | What it is | |---|---| | `photos` | The property's photos. Add `room_id` to read one room's gallery. | | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). | | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. | | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. | | `policies` | Cancellation and prepayment policies. | | `licences` | The region's licence rules and the licence on file. | | `checkin_methods` | How guests get in (holiday homes). | | `contacts` | Who Booking.com contacts about the property. |  `amenities` is accepted as another name for `facilities`, and `descriptions` for `description`.  **Properties connected through the Booking.com Extranet login.** Booking.com's content API does not answer for them, so `facilities` and `policies` come from what Repull reads off the Extranet once a day, in the same shape, with `source: \"extranet\"` and `readAt`. Facilities list only what is present, with each one's `name` and `category`; `room_id` returns that room's amenities. Policies add each policy's `name`, `prepaymentDescription`, `nonRefundable` and the `ratePlans` that use it (`policyCode` is null), and the response adds `rules`: check-in and check-out times, house rules, children, age limit, internet, parking, damage deposit, extra charges, accepted cards and how guests get in. Other types, and every write, answer `422 not_available_on_extranet`; before the first read, `409 content_not_synced`. Neither means the connection needs reconnecting.  `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.  Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Read one kind of content for a Booking.com property, straight from Booking.com.  | `type` | What it is | |---|---| | `photos` | The property's photos, across every page of Booking.com's photo list (if Repull has to stop early the answer says `truncated: true` with `truncatedReason`). Add `room_id` to read one room's gallery. To delete photos, set the order, the main photo or tags, use `/v1/channels/booking/listings/{id}/photos` (and `/photos/order`, `/photos/cover`), the same photo routes Airbnb and Vrbo have. | | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). | | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. | | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. | | `policies` | Cancellation and prepayment policies. | | `licences` | The region's licence rules and the licence on file. | | `checkin_methods` | How guests get in (holiday homes). | | `contacts` | Who Booking.com contacts about the property. |  `amenities` is accepted as another name for `facilities`, and `descriptions` for `description`.  **Properties connected through the Booking.com Extranet login.** Booking.com's content API does not answer for them, so `facilities` and `policies` come from what Repull reads off the Extranet once a day, in the same shape, with `source: \"extranet\"` and `readAt`. Facilities list only what is present, with each one's `name` and `category`; `room_id` returns that room's amenities. Policies add each policy's `name`, `prepaymentDescription`, `nonRefundable` and the `ratePlans` that use it (`policyCode` is null), and the response adds `rules`: check-in and check-out times, house rules, children, age limit, internet, parking, damage deposit, extra charges, accepted cards and how guests get in. Other types, and every write, answer `422 not_available_on_extranet`; before the first read, `409 content_not_synced`. Neither means the connection needs reconnecting.  `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.  Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param property_id [String] Booking.com property id.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :type Which content to read. (default to 'photos')
@@ -666,7 +816,7 @@ module Repull
     end
 
     # Get Booking.com content
-    # Read one kind of content for a Booking.com property, straight from Booking.com.  | &#x60;type&#x60; | What it is | |---|---| | &#x60;photos&#x60; | The property&#39;s photos. Add &#x60;room_id&#x60; to read one room&#39;s gallery. | | &#x60;facilities&#x60; | Property facilities, or a room&#39;s with &#x60;room_id&#x60; (Booking.com&#39;s ids — &#x60;GET&#x60; returns them). | | &#x60;description&#x60; | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. | | &#x60;settings&#x60; | House rules, pets, children, damage deposit, invoice recipient, booking model. | | &#x60;policies&#x60; | Cancellation and prepayment policies. | | &#x60;licences&#x60; | The region&#39;s licence rules and the licence on file. | | &#x60;checkin_methods&#x60; | How guests get in (holiday homes). | | &#x60;contacts&#x60; | Who Booking.com contacts about the property. |  &#x60;amenities&#x60; is accepted as another name for &#x60;facilities&#x60;, and &#x60;descriptions&#x60; for &#x60;description&#x60;.  **Properties connected through the Booking.com Extranet login.** Booking.com&#39;s content API does not answer for them, so &#x60;facilities&#x60; and &#x60;policies&#x60; come from what Repull reads off the Extranet once a day, in the same shape, with &#x60;source: \&quot;extranet\&quot;&#x60; and &#x60;readAt&#x60;. Facilities list only what is present, with each one&#39;s &#x60;name&#x60; and &#x60;category&#x60;; &#x60;room_id&#x60; returns that room&#39;s amenities. Policies add each policy&#39;s &#x60;name&#x60;, &#x60;prepaymentDescription&#x60;, &#x60;nonRefundable&#x60; and the &#x60;ratePlans&#x60; that use it (&#x60;policyCode&#x60; is null), and the response adds &#x60;rules&#x60;: check-in and check-out times, house rules, children, age limit, internet, parking, damage deposit, extra charges, accepted cards and how guests get in. Other types, and every write, answer &#x60;422 not_available_on_extranet&#x60;; before the first read, &#x60;409 content_not_synced&#x60;. Neither means the connection needs reconnecting.  &#x60;property_id&#x60; must be a Booking.com property connected to this workspace (&#x60;GET /v1/channels/booking/properties&#x60; lists them). Any other id — including one connected to a different workspace — returns &#x60;404 not_found&#x60;, the same answer as an id that does not exist.  Returns &#x60;403 listing_inactive&#x60; when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Read one kind of content for a Booking.com property, straight from Booking.com.  | &#x60;type&#x60; | What it is | |---|---| | &#x60;photos&#x60; | The property&#39;s photos, across every page of Booking.com&#39;s photo list (if Repull has to stop early the answer says &#x60;truncated: true&#x60; with &#x60;truncatedReason&#x60;). Add &#x60;room_id&#x60; to read one room&#39;s gallery. To delete photos, set the order, the main photo or tags, use &#x60;/v1/channels/booking/listings/{id}/photos&#x60; (and &#x60;/photos/order&#x60;, &#x60;/photos/cover&#x60;), the same photo routes Airbnb and Vrbo have. | | &#x60;facilities&#x60; | Property facilities, or a room&#39;s with &#x60;room_id&#x60; (Booking.com&#39;s ids — &#x60;GET&#x60; returns them). | | &#x60;description&#x60; | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. | | &#x60;settings&#x60; | House rules, pets, children, damage deposit, invoice recipient, booking model. | | &#x60;policies&#x60; | Cancellation and prepayment policies. | | &#x60;licences&#x60; | The region&#39;s licence rules and the licence on file. | | &#x60;checkin_methods&#x60; | How guests get in (holiday homes). | | &#x60;contacts&#x60; | Who Booking.com contacts about the property. |  &#x60;amenities&#x60; is accepted as another name for &#x60;facilities&#x60;, and &#x60;descriptions&#x60; for &#x60;description&#x60;.  **Properties connected through the Booking.com Extranet login.** Booking.com&#39;s content API does not answer for them, so &#x60;facilities&#x60; and &#x60;policies&#x60; come from what Repull reads off the Extranet once a day, in the same shape, with &#x60;source: \&quot;extranet\&quot;&#x60; and &#x60;readAt&#x60;. Facilities list only what is present, with each one&#39;s &#x60;name&#x60; and &#x60;category&#x60;; &#x60;room_id&#x60; returns that room&#39;s amenities. Policies add each policy&#39;s &#x60;name&#x60;, &#x60;prepaymentDescription&#x60;, &#x60;nonRefundable&#x60; and the &#x60;ratePlans&#x60; that use it (&#x60;policyCode&#x60; is null), and the response adds &#x60;rules&#x60;: check-in and check-out times, house rules, children, age limit, internet, parking, damage deposit, extra charges, accepted cards and how guests get in. Other types, and every write, answer &#x60;422 not_available_on_extranet&#x60;; before the first read, &#x60;409 content_not_synced&#x60;. Neither means the connection needs reconnecting.  &#x60;property_id&#x60; must be a Booking.com property connected to this workspace (&#x60;GET /v1/channels/booking/properties&#x60; lists them). Any other id — including one connected to a different workspace — returns &#x60;404 not_found&#x60;, the same answer as an id that does not exist.  Returns &#x60;403 listing_inactive&#x60; when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param property_id [String] Booking.com property id.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :type Which content to read. (default to 'photos')
@@ -732,7 +882,7 @@ module Repull
     # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The host profile of the Booking.com property this listing is published under.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. A read without it uses the oldest mapping (the rest are in &#x60;otherHotelIds&#x60;); a write without it is refused with &#x60;409 ambiguous_booking_mapping&#x60;.
-    # @return [BookingHostProfile]
+    # @return [GetBookingHostProfile200Response]
     def get_booking_host_profile(id, opts = {})
       data, _status_code, _headers = get_booking_host_profile_with_http_info(id, opts)
       data
@@ -743,7 +893,7 @@ module Repull
     # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The host profile of the Booking.com property this listing is published under.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. A read without it uses the oldest mapping (the rest are in &#x60;otherHotelIds&#x60;); a write without it is refused with &#x60;409 ambiguous_booking_mapping&#x60;.
-    # @return [Array<(BookingHostProfile, Integer, Hash)>] BookingHostProfile data, response status code and response headers
+    # @return [Array<(GetBookingHostProfile200Response, Integer, Hash)>] GetBookingHostProfile200Response data, response status code and response headers
     def get_booking_host_profile_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: BookingComApi.get_booking_host_profile ...'
@@ -771,7 +921,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'BookingHostProfile'
+      return_type = opts[:debug_return_type] || 'GetBookingHostProfile200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -789,6 +939,72 @@ module Repull
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: BookingComApi#get_booking_host_profile\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Get the Booking.com room details
+    # The size (`interiorSize`, as on Vrbo) and the floors of the Booking.com room (unit) this listing is mapped to. Read live from Booking.com's Rooms API.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [GetBookingListingDetails200Response]
+    def get_booking_listing_details(id, opts = {})
+      data, _status_code, _headers = get_booking_listing_details_with_http_info(id, opts)
+      data
+    end
+
+    # Get the Booking.com room details
+    # The size (&#x60;interiorSize&#x60;, as on Vrbo) and the floors of the Booking.com room (unit) this listing is mapped to. Read live from Booking.com&#39;s Rooms API.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [Array<(GetBookingListingDetails200Response, Integer, Hash)>] GetBookingListingDetails200Response data, response status code and response headers
+    def get_booking_listing_details_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.get_booking_listing_details ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.get_booking_listing_details"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/listings/{id}/details'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetBookingListingDetails200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.get_booking_listing_details",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#get_booking_listing_details\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -875,6 +1091,138 @@ module Repull
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: BookingComApi#get_booking_listing_pricing\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Get Booking.com listing quality
+    # The quality of the listing's Booking.com property in the shape Expedia's quality uses — `score` / `outOf` (Booking.com's page score, with the area average), `nextSteps` (the page-score steps not done yet, then Booking.com's opportunities in its priority order) and `subscores` (page score, quality rating, review score and work-friendly score as percentages) — plus Booking.com's full Property Scores and Opportunities answers. Read live, read-only.  When one of the two reads fails and the other answers, the answer is `200` with the failed part in `unavailable` and Booking.com's reason; when both fail it is the error (`403 insufficient_access` with Booking.com's reason, …) — never an empty answer.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [GetBookingListingQuality200Response]
+    def get_booking_listing_quality(id, opts = {})
+      data, _status_code, _headers = get_booking_listing_quality_with_http_info(id, opts)
+      data
+    end
+
+    # Get Booking.com listing quality
+    # The quality of the listing&#39;s Booking.com property in the shape Expedia&#39;s quality uses — &#x60;score&#x60; / &#x60;outOf&#x60; (Booking.com&#39;s page score, with the area average), &#x60;nextSteps&#x60; (the page-score steps not done yet, then Booking.com&#39;s opportunities in its priority order) and &#x60;subscores&#x60; (page score, quality rating, review score and work-friendly score as percentages) — plus Booking.com&#39;s full Property Scores and Opportunities answers. Read live, read-only.  When one of the two reads fails and the other answers, the answer is &#x60;200&#x60; with the failed part in &#x60;unavailable&#x60; and Booking.com&#39;s reason; when both fail it is the error (&#x60;403 insufficient_access&#x60; with Booking.com&#39;s reason, …) — never an empty answer.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [Array<(GetBookingListingQuality200Response, Integer, Hash)>] GetBookingListingQuality200Response data, response status code and response headers
+    def get_booking_listing_quality_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.get_booking_listing_quality ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.get_booking_listing_quality"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/listings/{id}/quality'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetBookingListingQuality200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.get_booking_listing_quality",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#get_booking_listing_quality\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Get the Booking.com rooms
+    # The bedrooms and living rooms, with their beds, of the Booking.com room (unit) this listing is mapped to, in Airbnb's room fields (`roomNumber`, `roomType`, `beds[{type, quantity}]`) with Booking.com's own names next to them. Read live from Booking.com's Rooms API.  Bathrooms, occupancy and the room's name are on `GET /v1/channels/booking/properties/{id}/rooms/{roomId}`; the size and floors on `GET …/details`. A listing mapped to the property as a whole (not to a room) answers `404`.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [GetBookingListingRooms200Response]
+    def get_booking_listing_rooms(id, opts = {})
+      data, _status_code, _headers = get_booking_listing_rooms_with_http_info(id, opts)
+      data
+    end
+
+    # Get the Booking.com rooms
+    # The bedrooms and living rooms, with their beds, of the Booking.com room (unit) this listing is mapped to, in Airbnb&#39;s room fields (&#x60;roomNumber&#x60;, &#x60;roomType&#x60;, &#x60;beds[{type, quantity}]&#x60;) with Booking.com&#39;s own names next to them. Read live from Booking.com&#39;s Rooms API.  Bathrooms, occupancy and the room&#39;s name are on &#x60;GET /v1/channels/booking/properties/{id}/rooms/{roomId}&#x60;; the size and floors on &#x60;GET …/details&#x60;. A listing mapped to the property as a whole (not to a room) answers &#x60;404&#x60;.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [Array<(GetBookingListingRooms200Response, Integer, Hash)>] GetBookingListingRooms200Response data, response status code and response headers
+    def get_booking_listing_rooms_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.get_booking_listing_rooms ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.get_booking_listing_rooms"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/listings/{id}/rooms'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetBookingListingRooms200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.get_booking_listing_rooms",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#get_booking_listing_rooms\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -1017,7 +1365,7 @@ module Repull
     # List Booking.com conversations
     # **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own messaging API, so it answers only for properties on the official Booking.com connection. To read guest messages from every channel and connection type, use `GET /v1/conversations` (`platform=booking` for Booking.com only) and `GET /v1/conversations/{id}/messages`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.  List Booking.com guest conversations. Cursor-paginated. Use the messaging POST to send a reply.  Scoped to this workspace. With `property_id`, the property must be connected to this workspace — any other id returns `404 not_found`. Without it, only messages for this workspace's own Booking.com properties are returned.  Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param [Hash] opts the optional parameters
-    # @return [Array<BookingConversation>]
+    # @return [ListBookingConversations200Response]
     def list_booking_conversations(opts = {})
       data, _status_code, _headers = list_booking_conversations_with_http_info(opts)
       data
@@ -1026,7 +1374,7 @@ module Repull
     # List Booking.com conversations
     # **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com&#39;s own messaging API, so it answers only for properties on the official Booking.com connection. To read guest messages from every channel and connection type, use &#x60;GET /v1/conversations&#x60; (&#x60;platform&#x3D;booking&#x60; for Booking.com only) and &#x60;GET /v1/conversations/{id}/messages&#x60;. For a property connected through the Booking.com Extranet login it answers &#x60;422 not_available_on_extranet&#x60; with the endpoint to use instead.  List Booking.com guest conversations. Cursor-paginated. Use the messaging POST to send a reply.  Scoped to this workspace. With &#x60;property_id&#x60;, the property must be connected to this workspace — any other id returns &#x60;404 not_found&#x60;. Without it, only messages for this workspace&#39;s own Booking.com properties are returned.  Returns &#x60;403 listing_inactive&#x60; when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param [Hash] opts the optional parameters
-    # @return [Array<(Array<BookingConversation>, Integer, Hash)>] Array<BookingConversation> data, response status code and response headers
+    # @return [Array<(ListBookingConversations200Response, Integer, Hash)>] ListBookingConversations200Response data, response status code and response headers
     def list_booking_conversations_with_http_info(opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: BookingComApi.list_booking_conversations ...'
@@ -1049,7 +1397,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'Array<BookingConversation>'
+      return_type = opts[:debug_return_type] || 'ListBookingConversations200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1071,11 +1419,77 @@ module Repull
       return data, status_code, headers
     end
 
+    # List the Booking.com photos
+    # The photos of the listing's Booking.com property, every page of Booking.com's list, each with its tags, whether it is the main photo (`cover`), its position (`rank`) and whether it is in this listing's room gallery. Also the property gallery (order, main photo, smart ordering), the room gallery and Booking.com's tag list. Read live from Booking.com's Photo API.  Booking.com keeps photos per PROPERTY; each room — the unit a Repull listing is mapped to — has its own gallery drawn from them. So every photo of the property is listed, and `inRoomGallery` marks the ones in this listing's room gallery (Expedia's `onRoomType`). Photo ids are the `id`s of `GET …/photos`; a photo that is not on this listing's property is refused with `404` before anything is sent.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [ListBookingListingPhotos200Response]
+    def list_booking_listing_photos(id, opts = {})
+      data, _status_code, _headers = list_booking_listing_photos_with_http_info(id, opts)
+      data
+    end
+
+    # List the Booking.com photos
+    # The photos of the listing&#39;s Booking.com property, every page of Booking.com&#39;s list, each with its tags, whether it is the main photo (&#x60;cover&#x60;), its position (&#x60;rank&#x60;) and whether it is in this listing&#39;s room gallery. Also the property gallery (order, main photo, smart ordering), the room gallery and Booking.com&#39;s tag list. Read live from Booking.com&#39;s Photo API.  Booking.com keeps photos per PROPERTY; each room — the unit a Repull listing is mapped to — has its own gallery drawn from them. So every photo of the property is listed, and &#x60;inRoomGallery&#x60; marks the ones in this listing&#39;s room gallery (Expedia&#39;s &#x60;onRoomType&#x60;). Photo ids are the &#x60;id&#x60;s of &#x60;GET …/photos&#x60;; a photo that is not on this listing&#39;s property is refused with &#x60;404&#x60; before anything is sent.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [Array<(ListBookingListingPhotos200Response, Integer, Hash)>] ListBookingListingPhotos200Response data, response status code and response headers
+    def list_booking_listing_photos_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.list_booking_listing_photos ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.list_booking_listing_photos"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/listings/{id}/photos'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ListBookingListingPhotos200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.list_booking_listing_photos",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#list_booking_listing_photos\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # List Booking.com properties
     # List every Booking.com property this workspace holds. Each property is returned ONCE, with the Repull listings mapped under it.  A Booking.com property is a building; its rooms are what guests book, and each room is mapped to one Repull listing — so one property routinely carries many listings. `listings[].roomBookingId` is the Booking.com room id an ARI write takes.  A property whose rooms are not mapped yet is still listed, with `mappingStatus: \"unmapped\"` and an empty `listings` array. That is a real mid-onboarding state, not an error: finish `POST /v1/connect/booking/map-rooms` and the listings appear. Such a property used to be dropped silently, which made a mapped-but-unreadable workspace indistinguishable from one with no Booking connection at all.  Inactive listings are left out of `listings` unless `?status=inactive|all` asks for them; they then appear with identity fields only (`listingId`, `name`, `city`, `status`, `inactiveReason`, room). `mappingStatus` counts every mapped listing, inactive ones included, so a property whose listings are all inactive is still `mapped`.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :status &#x60;active&#x60; (default) leaves inactive listings out. &#x60;inactive&#x60; returns only them and &#x60;all&#x60; returns both. An inactive listing comes back with identity fields only (ids, &#x60;name&#x60;, &#x60;city&#x60;, &#x60;status&#x60;, &#x60;inactiveReason&#x60;, its account), which is enough to show what can be activated. Every row carries &#x60;status&#x60;. (default to 'active')
-    # @return [Array<BookingProperty>]
+    # @return [ListBookingProperties200Response]
     def list_booking_properties(opts = {})
       data, _status_code, _headers = list_booking_properties_with_http_info(opts)
       data
@@ -1085,7 +1499,7 @@ module Repull
     # List every Booking.com property this workspace holds. Each property is returned ONCE, with the Repull listings mapped under it.  A Booking.com property is a building; its rooms are what guests book, and each room is mapped to one Repull listing — so one property routinely carries many listings. &#x60;listings[].roomBookingId&#x60; is the Booking.com room id an ARI write takes.  A property whose rooms are not mapped yet is still listed, with &#x60;mappingStatus: \&quot;unmapped\&quot;&#x60; and an empty &#x60;listings&#x60; array. That is a real mid-onboarding state, not an error: finish &#x60;POST /v1/connect/booking/map-rooms&#x60; and the listings appear. Such a property used to be dropped silently, which made a mapped-but-unreadable workspace indistinguishable from one with no Booking connection at all.  Inactive listings are left out of &#x60;listings&#x60; unless &#x60;?status&#x3D;inactive|all&#x60; asks for them; they then appear with identity fields only (&#x60;listingId&#x60;, &#x60;name&#x60;, &#x60;city&#x60;, &#x60;status&#x60;, &#x60;inactiveReason&#x60;, room). &#x60;mappingStatus&#x60; counts every mapped listing, inactive ones included, so a property whose listings are all inactive is still &#x60;mapped&#x60;.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :status &#x60;active&#x60; (default) leaves inactive listings out. &#x60;inactive&#x60; returns only them and &#x60;all&#x60; returns both. An inactive listing comes back with identity fields only (ids, &#x60;name&#x60;, &#x60;city&#x60;, &#x60;status&#x60;, &#x60;inactiveReason&#x60;, its account), which is enough to show what can be activated. Every row carries &#x60;status&#x60;. (default to 'active')
-    # @return [Array<(Array<BookingProperty>, Integer, Hash)>] Array<BookingProperty> data, response status code and response headers
+    # @return [Array<(ListBookingProperties200Response, Integer, Hash)>] ListBookingProperties200Response data, response status code and response headers
     def list_booking_properties_with_http_info(opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: BookingComApi.list_booking_properties ...'
@@ -1113,7 +1527,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'Array<BookingProperty>'
+      return_type = opts[:debug_return_type] || 'ListBookingProperties200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1775,6 +2189,83 @@ module Repull
       return data, status_code, headers
     end
 
+    # Reorder the Booking.com photos
+    # Put the photos in this order, first photo first. Photos left out keep their order after the ones sent (as on Airbnb and Vrbo), so moving one photo to the front is `{\"photo_ids\": [\"<id>\"]}`. Booking.com ignores a manual order while its smart ordering is on, so Repull turns smart ordering off first and says so in `note`. `room_gallery: true` orders this listing's room gallery instead (rooms have no smart ordering). Duplicates, and ids not in that gallery, are refused before anything is sent. Re-sending the order already in place sends nothing.  Booking.com keeps photos per PROPERTY; each room — the unit a Repull listing is mapped to — has its own gallery drawn from them. So every photo of the property is listed, and `inRoomGallery` marks the ones in this listing's room gallery (Expedia's `onRoomType`). Photo ids are the `id`s of `GET …/photos`; a photo that is not on this listing's property is refused with `404` before anything is sent.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param reorder_booking_listing_photos_request [ReorderBookingListingPhotosRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [ReorderBookingListingPhotos200Response]
+    def reorder_booking_listing_photos(id, reorder_booking_listing_photos_request, opts = {})
+      data, _status_code, _headers = reorder_booking_listing_photos_with_http_info(id, reorder_booking_listing_photos_request, opts)
+      data
+    end
+
+    # Reorder the Booking.com photos
+    # Put the photos in this order, first photo first. Photos left out keep their order after the ones sent (as on Airbnb and Vrbo), so moving one photo to the front is &#x60;{\&quot;photo_ids\&quot;: [\&quot;&lt;id&gt;\&quot;]}&#x60;. Booking.com ignores a manual order while its smart ordering is on, so Repull turns smart ordering off first and says so in &#x60;note&#x60;. &#x60;room_gallery: true&#x60; orders this listing&#39;s room gallery instead (rooms have no smart ordering). Duplicates, and ids not in that gallery, are refused before anything is sent. Re-sending the order already in place sends nothing.  Booking.com keeps photos per PROPERTY; each room — the unit a Repull listing is mapped to — has its own gallery drawn from them. So every photo of the property is listed, and &#x60;inRoomGallery&#x60; marks the ones in this listing&#39;s room gallery (Expedia&#39;s &#x60;onRoomType&#x60;). Photo ids are the &#x60;id&#x60;s of &#x60;GET …/photos&#x60;; a photo that is not on this listing&#39;s property is refused with &#x60;404&#x60; before anything is sent.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param reorder_booking_listing_photos_request [ReorderBookingListingPhotosRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [Array<(ReorderBookingListingPhotos200Response, Integer, Hash)>] ReorderBookingListingPhotos200Response data, response status code and response headers
+    def reorder_booking_listing_photos_with_http_info(id, reorder_booking_listing_photos_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.reorder_booking_listing_photos ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.reorder_booking_listing_photos"
+      end
+      # verify the required parameter 'reorder_booking_listing_photos_request' is set
+      if @api_client.config.client_side_validation && reorder_booking_listing_photos_request.nil?
+        fail ArgumentError, "Missing the required parameter 'reorder_booking_listing_photos_request' when calling BookingComApi.reorder_booking_listing_photos"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/listings/{id}/photos/order'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(reorder_booking_listing_photos_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ReorderBookingListingPhotos200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.reorder_booking_listing_photos",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#reorder_booking_listing_photos\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Reply to Booking.com review
     # **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own reviews API, so it works only for properties on the official Booking.com connection. To reply on any channel and connection type, use `POST /v1/reviews/{id}/reply`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.  Post a public host reply to a guest review on Booking.com. Booking allows one host reply per review — repeated POSTs are rejected by upstream.  Booking.com does NOT support host-authored reviews of guests via the API (platform-level limitation), so this endpoint is reply-only.  `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.  Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param reply_booking_review_request [ReplyBookingReviewRequest] 
@@ -1907,6 +2398,83 @@ module Repull
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: BookingComApi#send_booking_message\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Set the Booking.com cover photo
+    # Make one photo the main photo of the listing's Booking.com property — the photo guests see first. The gallery is read back. Sending the photo that already is the main photo changes nothing (`changed: false`).  Booking.com keeps photos per PROPERTY; each room — the unit a Repull listing is mapped to — has its own gallery drawn from them. So every photo of the property is listed, and `inRoomGallery` marks the ones in this listing's room gallery (Expedia's `onRoomType`). Photo ids are the `id`s of `GET …/photos`; a photo that is not on this listing's property is refused with `404` before anything is sent.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param set_vrbo_listing_cover_photo_request [SetVrboListingCoverPhotoRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [SetBookingListingCoverPhoto200Response]
+    def set_booking_listing_cover_photo(id, set_vrbo_listing_cover_photo_request, opts = {})
+      data, _status_code, _headers = set_booking_listing_cover_photo_with_http_info(id, set_vrbo_listing_cover_photo_request, opts)
+      data
+    end
+
+    # Set the Booking.com cover photo
+    # Make one photo the main photo of the listing&#39;s Booking.com property — the photo guests see first. The gallery is read back. Sending the photo that already is the main photo changes nothing (&#x60;changed: false&#x60;).  Booking.com keeps photos per PROPERTY; each room — the unit a Repull listing is mapped to — has its own gallery drawn from them. So every photo of the property is listed, and &#x60;inRoomGallery&#x60; marks the ones in this listing&#39;s room gallery (Expedia&#39;s &#x60;onRoomType&#x60;). Photo ids are the &#x60;id&#x60;s of &#x60;GET …/photos&#x60;; a photo that is not on this listing&#39;s property is refused with &#x60;404&#x60; before anything is sent.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param set_vrbo_listing_cover_photo_request [SetVrboListingCoverPhotoRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [Array<(SetBookingListingCoverPhoto200Response, Integer, Hash)>] SetBookingListingCoverPhoto200Response data, response status code and response headers
+    def set_booking_listing_cover_photo_with_http_info(id, set_vrbo_listing_cover_photo_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.set_booking_listing_cover_photo ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.set_booking_listing_cover_photo"
+      end
+      # verify the required parameter 'set_vrbo_listing_cover_photo_request' is set
+      if @api_client.config.client_side_validation && set_vrbo_listing_cover_photo_request.nil?
+        fail ArgumentError, "Missing the required parameter 'set_vrbo_listing_cover_photo_request' when calling BookingComApi.set_booking_listing_cover_photo"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/listings/{id}/photos/cover'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(set_vrbo_listing_cover_photo_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'SetBookingListingCoverPhoto200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.set_booking_listing_cover_photo",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#set_booking_listing_cover_photo\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -2048,7 +2616,7 @@ module Repull
     end
 
     # Update Booking.com content
-    # Write one kind of content to a Booking.com property only. Nothing on the canonical listing or on Airbnb changes. To send the listing's own content to every channel instead, use `PUT /v1/listings/{id}/content` and publish.  | `type` | What it is | |---|---| | `photos` | The property's photos. Add `room_id` to read one room's gallery. | | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). | | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. | | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. | | `policies` | Cancellation and prepayment policies. | | `licences` | The region's licence rules and the licence on file. | | `checkin_methods` | How guests get in (holiday homes). | | `contacts` | Who Booking.com contacts about the property. |  `amenities` is accepted as another name for `facilities`, and `descriptions` for `description`.  What each `type` takes:  - `description`: `text`, optional `language` (default `en`). - `facilities`: `facilities: [{ facilityId | roomFacilityId, state: \"PRESENT\" | \"MISSING\", instances? }]` — the ids `GET ?type=facilities` returns. Facilities you do not send stay as they are. - `photos`: `photos: [{ url }]`, uploaded in the background. With `room_id`, send `photo_ids` instead to add photos that have finished processing to that room. - `settings`: `settings: { <block>: {…} }`, for example `{ \"pets\": { \"pets_allowed\": \"PETS_ALLOWED\" } }`. Each block is written separately and reported in `results`. Setting `pets_allowed` to `PETS_NOT_ALLOWED` also removes the property's pet fee (`results.pets.petFeeRemoved`) and sets `policies.booking.allowsPets` to `false` on the listings mapped to it, so a later push does not add a pet fee back. - `policies`: `policyCode` (152 = free cancellation at any time, 1 = non-refundable, …), optional `prepaymentRequired`; add `policyId` to change an existing policy. A property holds at most 7 policies and none can be deleted. - `licences`: `variantId` and `contentData: [{ name, value }]`, from the rules `GET ?type=licences` returns; optional `room_id`. - `checkin_methods`: `methods: [{ checkin_method }]`, using a name from `GET ?type=checkin_methods` `available`. - `contacts`: `contacts: [...]` in Booking.com's contact shape.  If Booking.com refuses the write, the response is `422 booking_rejected` with Booking.com's reason, even when Booking.com answered HTTP 200. Resending the same body will be refused again.  `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.  Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Write one kind of content to a Booking.com property only. Nothing on the canonical listing or on Airbnb changes. To send the listing's own content to every channel instead, use `PUT /v1/listings/{id}/content` and publish.  | `type` | What it is | |---|---| | `photos` | The property's photos, across every page of Booking.com's photo list (if Repull has to stop early the answer says `truncated: true` with `truncatedReason`). Add `room_id` to read one room's gallery. To delete photos, set the order, the main photo or tags, use `/v1/channels/booking/listings/{id}/photos` (and `/photos/order`, `/photos/cover`), the same photo routes Airbnb and Vrbo have. | | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). | | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. | | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. | | `policies` | Cancellation and prepayment policies. | | `licences` | The region's licence rules and the licence on file. | | `checkin_methods` | How guests get in (holiday homes). | | `contacts` | Who Booking.com contacts about the property. |  `amenities` is accepted as another name for `facilities`, and `descriptions` for `description`.  What each `type` takes:  - `description`: `text`, optional `language` (default `en`). - `facilities`: `facilities: [{ facilityId | roomFacilityId, state: \"PRESENT\" | \"MISSING\", instances? }]` — the ids `GET ?type=facilities` returns. Facilities you do not send stay as they are. - `photos`: `photos: [{ url }]`, uploaded in the background. With `room_id`, send `photo_ids` instead to add photos that have finished processing to that room. - `settings`: `settings: { <block>: {…} }`, for example `{ \"pets\": { \"pets_allowed\": \"PETS_ALLOWED\" } }`. Each block is written separately and reported in `results`. Setting `pets_allowed` to `PETS_NOT_ALLOWED` also removes the property's pet fee (`results.pets.petFeeRemoved`) and sets `policies.booking.allowsPets` to `false` on the listings mapped to it, so a later push does not add a pet fee back. - `policies`: `policyCode` (152 = free cancellation at any time, 1 = non-refundable, …), optional `prepaymentRequired`; add `policyId` to change an existing policy. A property holds at most 7 policies and none can be deleted. - `licences`: `variantId` and `contentData: [{ name, value }]`, from the rules `GET ?type=licences` returns; optional `room_id`. - `checkin_methods`: `methods: [{ checkin_method }]`, using a name from `GET ?type=checkin_methods` `available`. - `contacts`: `contacts: [...]` in Booking.com's contact shape.  If Booking.com refuses the write, the response is `422 booking_rejected` with Booking.com's reason, even when Booking.com answered HTTP 200. Resending the same body will be refused again.  `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.  Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param update_booking_content_request [UpdateBookingContentRequest] 
     # @param [Hash] opts the optional parameters
     # @return [nil]
@@ -2058,7 +2626,7 @@ module Repull
     end
 
     # Update Booking.com content
-    # Write one kind of content to a Booking.com property only. Nothing on the canonical listing or on Airbnb changes. To send the listing&#39;s own content to every channel instead, use &#x60;PUT /v1/listings/{id}/content&#x60; and publish.  | &#x60;type&#x60; | What it is | |---|---| | &#x60;photos&#x60; | The property&#39;s photos. Add &#x60;room_id&#x60; to read one room&#39;s gallery. | | &#x60;facilities&#x60; | Property facilities, or a room&#39;s with &#x60;room_id&#x60; (Booking.com&#39;s ids — &#x60;GET&#x60; returns them). | | &#x60;description&#x60; | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. | | &#x60;settings&#x60; | House rules, pets, children, damage deposit, invoice recipient, booking model. | | &#x60;policies&#x60; | Cancellation and prepayment policies. | | &#x60;licences&#x60; | The region&#39;s licence rules and the licence on file. | | &#x60;checkin_methods&#x60; | How guests get in (holiday homes). | | &#x60;contacts&#x60; | Who Booking.com contacts about the property. |  &#x60;amenities&#x60; is accepted as another name for &#x60;facilities&#x60;, and &#x60;descriptions&#x60; for &#x60;description&#x60;.  What each &#x60;type&#x60; takes:  - &#x60;description&#x60;: &#x60;text&#x60;, optional &#x60;language&#x60; (default &#x60;en&#x60;). - &#x60;facilities&#x60;: &#x60;facilities: [{ facilityId | roomFacilityId, state: \&quot;PRESENT\&quot; | \&quot;MISSING\&quot;, instances? }]&#x60; — the ids &#x60;GET ?type&#x3D;facilities&#x60; returns. Facilities you do not send stay as they are. - &#x60;photos&#x60;: &#x60;photos: [{ url }]&#x60;, uploaded in the background. With &#x60;room_id&#x60;, send &#x60;photo_ids&#x60; instead to add photos that have finished processing to that room. - &#x60;settings&#x60;: &#x60;settings: { &lt;block&gt;: {…} }&#x60;, for example &#x60;{ \&quot;pets\&quot;: { \&quot;pets_allowed\&quot;: \&quot;PETS_ALLOWED\&quot; } }&#x60;. Each block is written separately and reported in &#x60;results&#x60;. Setting &#x60;pets_allowed&#x60; to &#x60;PETS_NOT_ALLOWED&#x60; also removes the property&#39;s pet fee (&#x60;results.pets.petFeeRemoved&#x60;) and sets &#x60;policies.booking.allowsPets&#x60; to &#x60;false&#x60; on the listings mapped to it, so a later push does not add a pet fee back. - &#x60;policies&#x60;: &#x60;policyCode&#x60; (152 &#x3D; free cancellation at any time, 1 &#x3D; non-refundable, …), optional &#x60;prepaymentRequired&#x60;; add &#x60;policyId&#x60; to change an existing policy. A property holds at most 7 policies and none can be deleted. - &#x60;licences&#x60;: &#x60;variantId&#x60; and &#x60;contentData: [{ name, value }]&#x60;, from the rules &#x60;GET ?type&#x3D;licences&#x60; returns; optional &#x60;room_id&#x60;. - &#x60;checkin_methods&#x60;: &#x60;methods: [{ checkin_method }]&#x60;, using a name from &#x60;GET ?type&#x3D;checkin_methods&#x60; &#x60;available&#x60;. - &#x60;contacts&#x60;: &#x60;contacts: [...]&#x60; in Booking.com&#39;s contact shape.  If Booking.com refuses the write, the response is &#x60;422 booking_rejected&#x60; with Booking.com&#39;s reason, even when Booking.com answered HTTP 200. Resending the same body will be refused again.  &#x60;property_id&#x60; must be a Booking.com property connected to this workspace (&#x60;GET /v1/channels/booking/properties&#x60; lists them). Any other id — including one connected to a different workspace — returns &#x60;404 not_found&#x60;, the same answer as an id that does not exist.  Returns &#x60;403 listing_inactive&#x60; when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+    # Write one kind of content to a Booking.com property only. Nothing on the canonical listing or on Airbnb changes. To send the listing&#39;s own content to every channel instead, use &#x60;PUT /v1/listings/{id}/content&#x60; and publish.  | &#x60;type&#x60; | What it is | |---|---| | &#x60;photos&#x60; | The property&#39;s photos, across every page of Booking.com&#39;s photo list (if Repull has to stop early the answer says &#x60;truncated: true&#x60; with &#x60;truncatedReason&#x60;). Add &#x60;room_id&#x60; to read one room&#39;s gallery. To delete photos, set the order, the main photo or tags, use &#x60;/v1/channels/booking/listings/{id}/photos&#x60; (and &#x60;/photos/order&#x60;, &#x60;/photos/cover&#x60;), the same photo routes Airbnb and Vrbo have. | | &#x60;facilities&#x60; | Property facilities, or a room&#39;s with &#x60;room_id&#x60; (Booking.com&#39;s ids — &#x60;GET&#x60; returns them). | | &#x60;description&#x60; | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. | | &#x60;settings&#x60; | House rules, pets, children, damage deposit, invoice recipient, booking model. | | &#x60;policies&#x60; | Cancellation and prepayment policies. | | &#x60;licences&#x60; | The region&#39;s licence rules and the licence on file. | | &#x60;checkin_methods&#x60; | How guests get in (holiday homes). | | &#x60;contacts&#x60; | Who Booking.com contacts about the property. |  &#x60;amenities&#x60; is accepted as another name for &#x60;facilities&#x60;, and &#x60;descriptions&#x60; for &#x60;description&#x60;.  What each &#x60;type&#x60; takes:  - &#x60;description&#x60;: &#x60;text&#x60;, optional &#x60;language&#x60; (default &#x60;en&#x60;). - &#x60;facilities&#x60;: &#x60;facilities: [{ facilityId | roomFacilityId, state: \&quot;PRESENT\&quot; | \&quot;MISSING\&quot;, instances? }]&#x60; — the ids &#x60;GET ?type&#x3D;facilities&#x60; returns. Facilities you do not send stay as they are. - &#x60;photos&#x60;: &#x60;photos: [{ url }]&#x60;, uploaded in the background. With &#x60;room_id&#x60;, send &#x60;photo_ids&#x60; instead to add photos that have finished processing to that room. - &#x60;settings&#x60;: &#x60;settings: { &lt;block&gt;: {…} }&#x60;, for example &#x60;{ \&quot;pets\&quot;: { \&quot;pets_allowed\&quot;: \&quot;PETS_ALLOWED\&quot; } }&#x60;. Each block is written separately and reported in &#x60;results&#x60;. Setting &#x60;pets_allowed&#x60; to &#x60;PETS_NOT_ALLOWED&#x60; also removes the property&#39;s pet fee (&#x60;results.pets.petFeeRemoved&#x60;) and sets &#x60;policies.booking.allowsPets&#x60; to &#x60;false&#x60; on the listings mapped to it, so a later push does not add a pet fee back. - &#x60;policies&#x60;: &#x60;policyCode&#x60; (152 &#x3D; free cancellation at any time, 1 &#x3D; non-refundable, …), optional &#x60;prepaymentRequired&#x60;; add &#x60;policyId&#x60; to change an existing policy. A property holds at most 7 policies and none can be deleted. - &#x60;licences&#x60;: &#x60;variantId&#x60; and &#x60;contentData: [{ name, value }]&#x60;, from the rules &#x60;GET ?type&#x3D;licences&#x60; returns; optional &#x60;room_id&#x60;. - &#x60;checkin_methods&#x60;: &#x60;methods: [{ checkin_method }]&#x60;, using a name from &#x60;GET ?type&#x3D;checkin_methods&#x60; &#x60;available&#x60;. - &#x60;contacts&#x60;: &#x60;contacts: [...]&#x60; in Booking.com&#39;s contact shape.  If Booking.com refuses the write, the response is &#x60;422 booking_rejected&#x60; with Booking.com&#39;s reason, even when Booking.com answered HTTP 200. Resending the same body will be refused again.  &#x60;property_id&#x60; must be a Booking.com property connected to this workspace (&#x60;GET /v1/channels/booking/properties&#x60; lists them). Any other id — including one connected to a different workspace — returns &#x60;404 not_found&#x60;, the same answer as an id that does not exist.  Returns &#x60;403 listing_inactive&#x60; when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param update_booking_content_request [UpdateBookingContentRequest] 
     # @param [Hash] opts the optional parameters
     # @return [Array<(nil, Integer, Hash)>] nil, response status code and response headers
@@ -2192,6 +2760,160 @@ module Repull
       return data, status_code, headers
     end
 
+    # Set the Booking.com room size and floors
+    # Set the room's size (`interiorSize: { value, unit: sqm | sqft }`, as on Vrbo) and the floors it is on (`floors`, 0 = ground floor). Only what differs from Booking.com is sent, one part at a time, so a refused part does not stop the other: some refused is `200` with `errors`, all refused is `422 booking_rejected`. The answer is read back from Booking.com.  What lands is also stored on the listing, so a later `POST /v1/listings/{id}/publish/booking` sends the same instead of reverting it (`storedOnListingId`). The size goes to `details.propertySize`, the lowest floor to `details.listingFloor`.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param update_booking_listing_details_request [UpdateBookingListingDetailsRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [UpdateBookingListingDetails200Response]
+    def update_booking_listing_details(id, update_booking_listing_details_request, opts = {})
+      data, _status_code, _headers = update_booking_listing_details_with_http_info(id, update_booking_listing_details_request, opts)
+      data
+    end
+
+    # Set the Booking.com room size and floors
+    # Set the room&#39;s size (&#x60;interiorSize: { value, unit: sqm | sqft }&#x60;, as on Vrbo) and the floors it is on (&#x60;floors&#x60;, 0 &#x3D; ground floor). Only what differs from Booking.com is sent, one part at a time, so a refused part does not stop the other: some refused is &#x60;200&#x60; with &#x60;errors&#x60;, all refused is &#x60;422 booking_rejected&#x60;. The answer is read back from Booking.com.  What lands is also stored on the listing, so a later &#x60;POST /v1/listings/{id}/publish/booking&#x60; sends the same instead of reverting it (&#x60;storedOnListingId&#x60;). The size goes to &#x60;details.propertySize&#x60;, the lowest floor to &#x60;details.listingFloor&#x60;.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param update_booking_listing_details_request [UpdateBookingListingDetailsRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [Array<(UpdateBookingListingDetails200Response, Integer, Hash)>] UpdateBookingListingDetails200Response data, response status code and response headers
+    def update_booking_listing_details_with_http_info(id, update_booking_listing_details_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.update_booking_listing_details ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.update_booking_listing_details"
+      end
+      # verify the required parameter 'update_booking_listing_details_request' is set
+      if @api_client.config.client_side_validation && update_booking_listing_details_request.nil?
+        fail ArgumentError, "Missing the required parameter 'update_booking_listing_details_request' when calling BookingComApi.update_booking_listing_details"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/listings/{id}/details'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(update_booking_listing_details_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'UpdateBookingListingDetails200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.update_booking_listing_details",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#update_booking_listing_details\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Update a Booking.com photo
+    # Change one photo: its tags (`tag_ids` replaces them; `[]` removes them all) and whether it is in this listing's room gallery (`room_gallery: true` puts it in, `false` takes it out — the photo stays on the property). Each part is sent on its own: when one is refused and the other lands the answer is `200` with `errors`; when nothing lands it is `422 booking_rejected`. The answer is the photo as Booking.com now has it.  Booking.com keeps photos per PROPERTY; each room — the unit a Repull listing is mapped to — has its own gallery drawn from them. So every photo of the property is listed, and `inRoomGallery` marks the ones in this listing's room gallery (Expedia's `onRoomType`). Photo ids are the `id`s of `GET …/photos`; a photo that is not on this listing's property is refused with `404` before anything is sent.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param update_booking_listing_photo_request [UpdateBookingListingPhotoRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [UpdateBookingListingPhoto200Response]
+    def update_booking_listing_photo(id, update_booking_listing_photo_request, opts = {})
+      data, _status_code, _headers = update_booking_listing_photo_with_http_info(id, update_booking_listing_photo_request, opts)
+      data
+    end
+
+    # Update a Booking.com photo
+    # Change one photo: its tags (&#x60;tag_ids&#x60; replaces them; &#x60;[]&#x60; removes them all) and whether it is in this listing&#39;s room gallery (&#x60;room_gallery: true&#x60; puts it in, &#x60;false&#x60; takes it out — the photo stays on the property). Each part is sent on its own: when one is refused and the other lands the answer is &#x60;200&#x60; with &#x60;errors&#x60;; when nothing lands it is &#x60;422 booking_rejected&#x60;. The answer is the photo as Booking.com now has it.  Booking.com keeps photos per PROPERTY; each room — the unit a Repull listing is mapped to — has its own gallery drawn from them. So every photo of the property is listed, and &#x60;inRoomGallery&#x60; marks the ones in this listing&#39;s room gallery (Expedia&#39;s &#x60;onRoomType&#x60;). Photo ids are the &#x60;id&#x60;s of &#x60;GET …/photos&#x60;; a photo that is not on this listing&#39;s property is refused with &#x60;404&#x60; before anything is sent.
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param update_booking_listing_photo_request [UpdateBookingListingPhotoRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [Array<(UpdateBookingListingPhoto200Response, Integer, Hash)>] UpdateBookingListingPhoto200Response data, response status code and response headers
+    def update_booking_listing_photo_with_http_info(id, update_booking_listing_photo_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.update_booking_listing_photo ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.update_booking_listing_photo"
+      end
+      # verify the required parameter 'update_booking_listing_photo_request' is set
+      if @api_client.config.client_side_validation && update_booking_listing_photo_request.nil?
+        fail ArgumentError, "Missing the required parameter 'update_booking_listing_photo_request' when calling BookingComApi.update_booking_listing_photo"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/listings/{id}/photos'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(update_booking_listing_photo_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'UpdateBookingListingPhoto200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.update_booking_listing_photo",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PATCH, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#update_booking_listing_photo\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Update Booking.com pricing for a listing
     # Writes nightly prices for a listing's Booking.com room + rate plan. Each update needs `roomId` + `rateId` + `dateRange` + `price` + `currency`; `dateRange` is inclusive at both ends, so `start` equal to `end` writes exactly one night.  **Occupancy.** Booking.com stores a rate amount against the party size the rate plan prices. Send `occupancy` and that is what is used; omit it and it is resolved from Booking.com's own data for that (room, rate plan) and echoed back in `occupancy[]` with its `source`. When it cannot be resolved the write is refused with `422` naming `updates[N].occupancy` — a price is never sent at a guessed party size, because Booking.com declines such an amount without saying so.  **Inventory is a separate write.** `roomsToSell` on a rate update returns `422 inventory_not_in_rate_update`; use `PUT /v1/channels/booking/availability` with `type: \"availability\"`.  **Restrictions ride along, on their own wire.** Send `restrictions` with the price and Booking.com receives two writes; the response reports each separately in `price` and `restrictions`, each with its own state, read-back and — when refused — Booking.com's own reason. `minStay`, `maxStay`, `minStayArrival`, `maxStayArrival`, `closedToArrival`, `closedToDeparture` and the advance booking window `minAdvanceRes` / `maxAdvanceRes` are written and read back. The advance window is a string in Booking.com's format — days and/or hours as `nD`, `nH` or `nDnH` (`\"2D\"`, `\"12H\"`, `\"1D6H\"`), at most `\"360D\"`; `\"0D\"` removes it; any other value is `422 restriction_out_of_range`. Booking.com keeps the window per night beside the night's own open/closed status, so Repull reads each night first and writes it back with its own status — a closed night stays closed. `exactStayArrival` is refused with `422 restriction_not_supported`; set it on the rate plan in the Extranet. Nothing you send is silently ignored.  **The response says what is known.** Booking.com acknowledges a write without per-date status, so the affected nights are read back — prices and restrictions out of the same read — and `applied` reports `verified`, `mismatch`, `partial`, `rejected` or `unverified`. `partial` means one half landed and the other did not, which is never reported as a total failure. Send `verify: false` to skip the read-back; `applied` is then `unverified`. Booking.com stores a 1-night minimum as no minimum, so `minStay: 1` reads back as `0` and still counts as applied.  `id` is a Repull listing id. When it is published under several Booking.com properties this returns `409 ambiguous_booking_mapping` and pushes nothing — name the property with `?hotel_id=` instead.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
     # @param id [Integer] Repull listing id — NOT a Booking.com hotel id.
@@ -2265,6 +2987,83 @@ module Repull
       data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: BookingComApi#update_booking_listing_pricing\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Set the Booking.com rooms
+    # Set the bedrooms and living rooms with their beds — Airbnb's `room_type` and `beds[{type, quantity}]`. Booking.com sub-rooms have no ids of their own, so this is the whole layout (like Expedia's room-type `spaces`): it replaces what Booking.com has, and each room gets exactly the beds sent. A single-room unit type takes one `studio`; an Apartment, Holiday Home and the like take bedrooms and living rooms; a layout of the other kind is refused with `422 invalid_params` before anything is sent. The layout already in place sends nothing (`changed: false`). The answer is the layout read back from Booking.com; `previous` is the one before.  What lands is also stored on the listing, so a later `POST /v1/listings/{id}/publish/booking` sends the same instead of reverting it (`storedOnListingId`).
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param update_booking_listing_rooms_request [UpdateBookingListingRoomsRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [UpdateBookingListingRooms200Response]
+    def update_booking_listing_rooms(id, update_booking_listing_rooms_request, opts = {})
+      data, _status_code, _headers = update_booking_listing_rooms_with_http_info(id, update_booking_listing_rooms_request, opts)
+      data
+    end
+
+    # Set the Booking.com rooms
+    # Set the bedrooms and living rooms with their beds — Airbnb&#39;s &#x60;room_type&#x60; and &#x60;beds[{type, quantity}]&#x60;. Booking.com sub-rooms have no ids of their own, so this is the whole layout (like Expedia&#39;s room-type &#x60;spaces&#x60;): it replaces what Booking.com has, and each room gets exactly the beds sent. A single-room unit type takes one &#x60;studio&#x60;; an Apartment, Holiday Home and the like take bedrooms and living rooms; a layout of the other kind is refused with &#x60;422 invalid_params&#x60; before anything is sent. The layout already in place sends nothing (&#x60;changed: false&#x60;). The answer is the layout read back from Booking.com; &#x60;previous&#x60; is the one before.  What lands is also stored on the listing, so a later &#x60;POST /v1/listings/{id}/publish/booking&#x60; sends the same instead of reverting it (&#x60;storedOnListingId&#x60;).
+    # @param id [Integer] Repull listing id — NOT a Booking.com hotel id. The listing&#39;s Booking.com property (and the room it is mapped to).
+    # @param update_booking_listing_rooms_request [UpdateBookingListingRoomsRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (&#x60;409 ambiguous_booking_mapping&#x60;).
+    # @return [Array<(UpdateBookingListingRooms200Response, Integer, Hash)>] UpdateBookingListingRooms200Response data, response status code and response headers
+    def update_booking_listing_rooms_with_http_info(id, update_booking_listing_rooms_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: BookingComApi.update_booking_listing_rooms ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling BookingComApi.update_booking_listing_rooms"
+      end
+      # verify the required parameter 'update_booking_listing_rooms_request' is set
+      if @api_client.config.client_side_validation && update_booking_listing_rooms_request.nil?
+        fail ArgumentError, "Missing the required parameter 'update_booking_listing_rooms_request' when calling BookingComApi.update_booking_listing_rooms"
+      end
+      # resource path
+      local_var_path = '/v1/channels/booking/listings/{id}/rooms'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'hotel_id'] = opts[:'hotel_id'] if !opts[:'hotel_id'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(update_booking_listing_rooms_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'UpdateBookingListingRooms200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"BookingComApi.update_booking_listing_rooms",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: BookingComApi#update_booking_listing_rooms\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

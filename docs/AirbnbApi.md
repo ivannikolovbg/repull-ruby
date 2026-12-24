@@ -160,7 +160,7 @@ nil (empty response body)
 
 ## add_airbnb_property_photos
 
-> <ListAirbnbPropertyPhotos200Response> add_airbnb_property_photos(id, add_airbnb_property_photos_request)
+> <AddAirbnbPropertyPhotos201Response> add_airbnb_property_photos(id, add_airbnb_property_photos_request)
 
 Add photos to an Airbnb property
 
@@ -194,7 +194,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<ListAirbnbPropertyPhotos200Response>, Integer, Hash)> add_airbnb_property_photos_with_http_info(id, add_airbnb_property_photos_request)
+> <Array(<AddAirbnbPropertyPhotos201Response>, Integer, Hash)> add_airbnb_property_photos_with_http_info(id, add_airbnb_property_photos_request)
 
 ```ruby
 begin
@@ -202,7 +202,7 @@ begin
   data, status_code, headers = api_instance.add_airbnb_property_photos_with_http_info(id, add_airbnb_property_photos_request)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <ListAirbnbPropertyPhotos200Response>
+  p data # => <AddAirbnbPropertyPhotos201Response>
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->add_airbnb_property_photos_with_http_info: #{e}"
 end
@@ -217,7 +217,7 @@ end
 
 ### Return type
 
-[**ListAirbnbPropertyPhotos200Response**](ListAirbnbPropertyPhotos200Response.md)
+[**AddAirbnbPropertyPhotos201Response**](AddAirbnbPropertyPhotos201Response.md)
 
 ### Authorization
 
@@ -1023,7 +1023,7 @@ end
 
 ## delete_airbnb_property_photo
 
-> <ListAirbnbPropertyPhotos200Response> delete_airbnb_property_photo(id, opts)
+> <AddAirbnbPropertyPhotos201Response> delete_airbnb_property_photo(id, opts)
 
 Delete an Airbnb property photo
 
@@ -1059,7 +1059,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<ListAirbnbPropertyPhotos200Response>, Integer, Hash)> delete_airbnb_property_photo_with_http_info(id, opts)
+> <Array(<AddAirbnbPropertyPhotos201Response>, Integer, Hash)> delete_airbnb_property_photo_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -1067,7 +1067,7 @@ begin
   data, status_code, headers = api_instance.delete_airbnb_property_photo_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <ListAirbnbPropertyPhotos200Response>
+  p data # => <AddAirbnbPropertyPhotos201Response>
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->delete_airbnb_property_photo_with_http_info: #{e}"
 end
@@ -1082,7 +1082,7 @@ end
 
 ### Return type
 
-[**ListAirbnbPropertyPhotos200Response**](ListAirbnbPropertyPhotos200Response.md)
+[**AddAirbnbPropertyPhotos201Response**](AddAirbnbPropertyPhotos201Response.md)
 
 ### Authorization
 
@@ -1665,7 +1665,7 @@ end
 
 ## get_airbnb_listing
 
-> <AirbnbListing> get_airbnb_listing(id, opts)
+> <GetAirbnbListing200Response> get_airbnb_listing(id, opts)
 
 Get Airbnb listing
 
@@ -1701,7 +1701,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<AirbnbListing>, Integer, Hash)> get_airbnb_listing_with_http_info(id, opts)
+> <Array(<GetAirbnbListing200Response>, Integer, Hash)> get_airbnb_listing_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -1709,7 +1709,7 @@ begin
   data, status_code, headers = api_instance.get_airbnb_listing_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <AirbnbListing>
+  p data # => <GetAirbnbListing200Response>
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->get_airbnb_listing_with_http_info: #{e}"
 end
@@ -1724,7 +1724,7 @@ end
 
 ### Return type
 
-[**AirbnbListing**](AirbnbListing.md)
+[**GetAirbnbListing200Response**](GetAirbnbListing200Response.md)
 
 ### Authorization
 
@@ -4098,7 +4098,7 @@ end
 
 ## set_airbnb_listing_contract_reasons
 
-> <GetAirbnbListingContract200Response> set_airbnb_listing_contract_reasons(id, set_airbnb_listing_contract_reasons_request)
+> <SetAirbnbListingContractReasons200Response> set_airbnb_listing_contract_reasons(id, set_airbnb_listing_contract_reasons_request)
 
 Set Airbnb listing contract reasons
 
@@ -4132,7 +4132,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<GetAirbnbListingContract200Response>, Integer, Hash)> set_airbnb_listing_contract_reasons_with_http_info(id, set_airbnb_listing_contract_reasons_request)
+> <Array(<SetAirbnbListingContractReasons200Response>, Integer, Hash)> set_airbnb_listing_contract_reasons_with_http_info(id, set_airbnb_listing_contract_reasons_request)
 
 ```ruby
 begin
@@ -4140,7 +4140,7 @@ begin
   data, status_code, headers = api_instance.set_airbnb_listing_contract_reasons_with_http_info(id, set_airbnb_listing_contract_reasons_request)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <GetAirbnbListingContract200Response>
+  p data # => <SetAirbnbListingContractReasons200Response>
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->set_airbnb_listing_contract_reasons_with_http_info: #{e}"
 end
@@ -4155,7 +4155,7 @@ end
 
 ### Return type
 
-[**GetAirbnbListingContract200Response**](GetAirbnbListingContract200Response.md)
+[**SetAirbnbListingContractReasons200Response**](SetAirbnbListingContractReasons200Response.md)
 
 ### Authorization
 
@@ -5539,7 +5539,7 @@ end
 
 ## update_airbnb_property_photo
 
-> <ListAirbnbPropertyPhotos200Response> update_airbnb_property_photo(id, update_airbnb_property_photo_request)
+> <AddAirbnbPropertyPhotos201Response> update_airbnb_property_photo(id, update_airbnb_property_photo_request)
 
 Update an Airbnb property photo
 
@@ -5573,7 +5573,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<ListAirbnbPropertyPhotos200Response>, Integer, Hash)> update_airbnb_property_photo_with_http_info(id, update_airbnb_property_photo_request)
+> <Array(<AddAirbnbPropertyPhotos201Response>, Integer, Hash)> update_airbnb_property_photo_with_http_info(id, update_airbnb_property_photo_request)
 
 ```ruby
 begin
@@ -5581,7 +5581,7 @@ begin
   data, status_code, headers = api_instance.update_airbnb_property_photo_with_http_info(id, update_airbnb_property_photo_request)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <ListAirbnbPropertyPhotos200Response>
+  p data # => <AddAirbnbPropertyPhotos201Response>
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->update_airbnb_property_photo_with_http_info: #{e}"
 end
@@ -5596,7 +5596,7 @@ end
 
 ### Return type
 
-[**ListAirbnbPropertyPhotos200Response**](ListAirbnbPropertyPhotos200Response.md)
+[**AddAirbnbPropertyPhotos201Response**](AddAirbnbPropertyPhotos201Response.md)
 
 ### Authorization
 

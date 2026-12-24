@@ -6,6 +6,7 @@
 | ---- | ---- | ----------- | ----- |
 | **property_id** | **String** |  | [optional] |
 | **photos** | [**Array&lt;ListAirbnbPropertyPhotos200ResponsePhotosInner&gt;**](ListAirbnbPropertyPhotos200ResponsePhotosInner.md) |  | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -14,7 +15,8 @@ require 'repull'
 
 instance = Repull::ListAirbnbPropertyPhotos200Response.new(
   property_id: null,
-  photos: null
+  photos: null,
+  import_notice: null
 )
 ```
 

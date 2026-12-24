@@ -327,7 +327,7 @@ end
 
 ## list_availability
 
-> <AvailabilityList> list_availability(listing_ids, from, to, opts)
+> <ListAvailability200Response> list_availability(listing_ids, from, to, opts)
 
 Get availability for several properties
 
@@ -370,7 +370,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<AvailabilityList>, Integer, Hash)> list_availability_with_http_info(listing_ids, from, to, opts)
+> <Array(<ListAvailability200Response>, Integer, Hash)> list_availability_with_http_info(listing_ids, from, to, opts)
 
 ```ruby
 begin
@@ -378,7 +378,7 @@ begin
   data, status_code, headers = api_instance.list_availability_with_http_info(listing_ids, from, to, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <AvailabilityList>
+  p data # => <ListAvailability200Response>
 rescue Repull::ApiError => e
   puts "Error when calling AvailabilityApi->list_availability_with_http_info: #{e}"
 end
@@ -400,7 +400,7 @@ end
 
 ### Return type
 
-[**AvailabilityList**](AvailabilityList.md)
+[**ListAvailability200Response**](ListAvailability200Response.md)
 
 ### Authorization
 

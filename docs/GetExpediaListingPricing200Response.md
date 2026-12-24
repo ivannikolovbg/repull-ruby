@@ -12,6 +12,7 @@
 | **days** | [**Array&lt;GetExpediaListingPricing200ResponseDaysInner&gt;**](GetExpediaListingPricing200ResponseDaysInner.md) |  | [optional] |
 | **coverage** | [**GetExpediaListingAvailability200ResponseCoverage**](GetExpediaListingAvailability200ResponseCoverage.md) |  | [optional] |
 | **warning** | **String** |  | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -26,7 +27,8 @@ instance = Repull::GetExpediaListingPricing200Response.new(
   range: null,
   days: null,
   coverage: null,
-  warning: null
+  warning: null,
+  import_notice: null
 )
 ```
 

@@ -1,7 +1,7 @@
 =begin
 #Repull API
 
-#The unified API for vacation rental tech. Connect Airbnb, Booking.com, Vrbo and more channels, plus 15 PMS platforms, through one REST API.  ## Designed for AI agents Every error response on this API includes machine-parseable fields so an LLM (Claude in MCP, Cursor, Cline, GPT, etc.) can self-recover without escalating to a human: - `error.code` — stable string identifier (e.g. `invalid_params`, `rate_limit_exceeded`) - `error.message` — human-readable cause - `error.fix` — exact recovery steps (e.g. \"Pass `check_in_after` as ISO 8601: `?check_in_after=2026-01-15`\") - `error.docs_url` — link to the canonical write-up at `https://repull.dev/docs/errors/{code}` - `error.request_id` — id to correlate with server-side logs - `error.field` / `error.value_received` / `error.valid_values` / `error.did_you_mean` — when the error is parameter-specific - `error.retry_after` — seconds to wait before retrying (rate-limit + transient upstream)  `Access-Control-Expose-Headers` lists `x-request-id` and the `X-RateLimit-*` family so browsers can read them on cross-origin responses.  ## Quick Start 1. Get an API key at https://repull.dev/dashboard 2. Connect a PMS: `POST /v1/connect/{provider}` 3. List properties: `GET /v1/properties` 4. Get reservations: `GET /v1/reservations`  ## Authentication All requests require a Bearer token: ``` Authorization: Bearer sk_live_YOUR_API_KEY ```  ## Request Correlation (X-Request-ID) Every response carries an `X-Request-ID` header, e.g. `X-Request-ID: req_01HXY...`. Include this id in support tickets and bug reports — we can trace the full request lifecycle (auth, rate limit, handler, downstream calls, log row) from a single id.  You may set the header on the inbound request to forward your own trace id; we will echo it back instead of generating a new one. Accepted format: `^[\\\\w.-]{1,128}$`.  The id is also embedded in error envelopes as `request_id` so server-side log diffs work even when the response headers are stripped by an intermediate proxy.  ## Rate Limits The public API enforces a per-API-key sliding-window rate limit on top of the per-tier monthly + daily-AI quotas.  **Default policy:** 600 requests per 60 seconds, per API key. Sliding window — there is no fixed-minute boundary you can burst across.  Every response includes:  | Header | Meaning | |---|---| | `X-RateLimit-Limit` | Requests permitted in the current window. | | `X-RateLimit-Remaining` | Requests left in the current window after this call. | | `X-RateLimit-Reset` | Unix epoch (seconds) when the next slot opens. | | `X-RateLimit-Policy` | Machine-readable policy descriptor, e.g. `600;w=60`. | | `Retry-After` | Seconds to wait before retrying. **Only present on 429 responses.** |  **On 429 (rate_limit_exceeded):** the response body matches the standard error envelope with `code: \"rate_limit_exceeded\"`, plus `limit`, `window_seconds`, `retry_after`, and `request_id` fields. SDKs MUST honor `Retry-After` and use exponential backoff with jitter on subsequent retries — never a tight loop.  Recommended backoff: ``` sleep_ms = (Retry-After * 1000) + random(0..250) ```  Monthly + daily-AI tier quotas (`free`, `starter`, `custom`) are enforced separately and also surface as 429s; they include `tier`, `scope`, `limit`, `used` and `resets_at` fields.  **The way past a request quota.** The monthly quota refusal (`429 rate_limit_exceeded` with `scope: \"monthly\"`), `402 credits_exhausted` and `429 daily_limit_exceeded` also carry `upgrade` (the cheapest plan that covers your usage: its exact monthly price for your listings, its request quotas and a `checkout_url` that opens checkout for that price; `plan: \"custom\"` with a `contact_email` when no self-serve plan covers it), `credits` (pay-as-you-go: `usd_per_1000_requests`, `top_up_url`, your `balance_usd`), `resets_at` and `projected_monthly_requests`. The per-minute 429 (`scope: \"per_api_key\"`) carries none of these: wait `Retry-After`.  **Monthly spend cap.** You can cap what you spend each month on requests beyond your plan (`PUT /v1/usage/spend-cap`, or Dashboard → Billing). Once the cap is reached, requests past the quota get **`402 spend_cap_reached`** (with `spend_cap_usd`, `spent_usd` and `resets_at`) until you raise or remove the cap, or the month resets. Usage, billing, Connect and webhook deliveries are never blocked. `GET /v1/usage/summary` reports it as `spendCap`.  **Billing required.** An account can be marked as needing a paid plan for how it uses Repull. While its plan is Free, or its paid plan has an unpaid invoice, its API requests get **`402 billing_required`** with `billing_url` (where to pay), and its webhook deliveries are paused, until the plan is paid; requests resume within a minute of payment and the held webhook events are delivered then. Billing (`GET`/`POST /v1/billing`), usage, health and read-only Connect calls keep working, and connections keep syncing meanwhile.  ## Plan listing limits Each plan includes a number of **active listings**:  | Tier | Active listings | |---|---| | `free` | 3 | | `starter` | no cap: 10 included, then billed per listing | | `custom` | no cap |  Going over the plan never blocks your API calls. Listings beyond the plan are **held back**: they stay connected and keep syncing, but they are not served. A held-back listing answers `403 listing_inactive` with `reason: \"plan_limit\"`, and collection routes leave it out. Every JSON response then carries a `planNotice` and the `X-Repull-Listings-Held-Back` header, so you know there is more to see.  Choose which listings are active with `POST /v1/listings/status`. Upgrading at `https://repull.dev/dashboard/billing` lifts the cap but does not switch held-back listings on: you choose which to activate afterwards, with the same call or from the dashboard, and each one you switch on is billed from then.  Only a call that would itself take you over the plan is refused, with **`402 listings_limit_exceeded`**: activating listings (`PATCH /v1/listings/{id}` with `{ \"active\": true }`, `POST /v1/listings/status`) or creating one (`POST /v1/listings`). Nothing else changes. The envelope carries the tier, the limit, the active count and an upgrade link next to the standard `code` / `message` / `fix` / `docs_url` / `request_id`.  If an account has more active listings than its plan (for example after a downgrade), calls are still served and `planNotice` says so (code \"listings_over_plan\").  ## Failed payments If your plan's renewal payment fails, nothing is blocked: your API calls keep working while Stripe retries the card. Every successful JSON response then carries a `billingNotice` (code `payment_failed`) with the amount, when it failed, the next automatic retry (`nextRetryAt`) and `payUrl`, the invoice to pay. It disappears once the invoice is paid.
+#The unified API for vacation rental tech. Connect Airbnb, Booking.com, Vrbo and more channels, plus 15 PMS platforms, through one REST API.  ## Designed for AI agents Every error response on this API includes machine-parseable fields so an LLM (Claude in MCP, Cursor, Cline, GPT, etc.) can self-recover without escalating to a human: - `error.code` — stable string identifier (e.g. `invalid_params`, `rate_limit_exceeded`) - `error.message` — human-readable cause - `error.fix` — exact recovery steps (e.g. \"Pass `check_in_after` as ISO 8601: `?check_in_after=2026-01-15`\") - `error.docs_url` — link to the canonical write-up at `https://repull.dev/docs/errors/{code}` - `error.request_id` — id to correlate with server-side logs - `error.field` / `error.value_received` / `error.valid_values` / `error.did_you_mean` — when the error is parameter-specific - `error.retry_after` — seconds to wait before retrying (rate-limit + transient upstream)  `Access-Control-Expose-Headers` lists `x-request-id` and the `X-RateLimit-*` family so browsers can read them on cross-origin responses.  ## Quick Start 1. Get an API key at https://repull.dev/dashboard 2. Connect a PMS: `POST /v1/connect/{provider}` 3. List properties: `GET /v1/properties` 4. Get reservations: `GET /v1/reservations`  ## Authentication All requests require a Bearer token: ``` Authorization: Bearer sk_live_YOUR_API_KEY ```  ## Request Correlation (X-Request-ID) Every response carries an `X-Request-ID` header, e.g. `X-Request-ID: req_01HXY...`. Include this id in support tickets and bug reports — we can trace the full request lifecycle (auth, rate limit, handler, downstream calls, log row) from a single id.  You may set the header on the inbound request to forward your own trace id; we will echo it back instead of generating a new one. Accepted format: `^[\\\\w.-]{1,128}$`.  The id is also embedded in error envelopes as `request_id` so server-side log diffs work even when the response headers are stripped by an intermediate proxy.  ## Rate Limits The public API enforces a per-API-key sliding-window rate limit on top of the per-tier monthly + daily-AI quotas.  **Default policy:** 600 requests per 60 seconds, per API key. Sliding window — there is no fixed-minute boundary you can burst across.  Every response includes:  | Header | Meaning | |---|---| | `X-RateLimit-Limit` | Requests permitted in the current window. | | `X-RateLimit-Remaining` | Requests left in the current window after this call. | | `X-RateLimit-Reset` | Unix epoch (seconds) when the next slot opens. | | `X-RateLimit-Policy` | Machine-readable policy descriptor, e.g. `600;w=60`. | | `Retry-After` | Seconds to wait before retrying. **Only present on 429 responses.** |  **On 429 (rate_limit_exceeded):** the response body matches the standard error envelope with `code: \"rate_limit_exceeded\"`, plus `limit`, `window_seconds`, `retry_after`, and `request_id` fields. SDKs MUST honor `Retry-After` and use exponential backoff with jitter on subsequent retries — never a tight loop.  Recommended backoff: ``` sleep_ms = (Retry-After * 1000) + random(0..250) ```  Monthly + daily-AI tier quotas (`free`, `starter`, `custom`) are enforced separately and also surface as 429s; they include `tier`, `scope`, `limit`, `used` and `resets_at` fields.  **The way past a request quota.** The monthly quota refusal (`429 rate_limit_exceeded` with `scope: \"monthly\"`), `402 credits_exhausted` and `429 daily_limit_exceeded` also carry `upgrade` (the cheapest plan that covers your usage: its exact monthly price for your listings, its request quotas and a `checkout_url` that opens checkout for that price; `plan: \"custom\"` with a `contact_email` when no self-serve plan covers it), `credits` (pay-as-you-go: `usd_per_1000_requests`, `top_up_url`, your `balance_usd`), `resets_at` and `projected_monthly_requests`. The per-minute 429 (`scope: \"per_api_key\"`) carries none of these: wait `Retry-After`.  **Monthly spend cap.** You can cap what you spend each month on requests beyond your plan (`PUT /v1/usage/spend-cap`, or Dashboard → Billing). Once the cap is reached, requests past the quota get **`402 spend_cap_reached`** (with `spend_cap_usd`, `spent_usd` and `resets_at`) until you raise or remove the cap, or the month resets. Usage, billing, Connect and webhook deliveries are never blocked. `GET /v1/usage/summary` reports it as `spendCap`.  **Billing required.** An account can be marked as needing a paid plan for how it uses Repull. While its plan is Free, or its paid plan has an unpaid invoice, its API requests get **`402 billing_required`** with `billing_url` (where to pay), and its webhook deliveries are paused, until the plan is paid; requests resume within a minute of payment and the held webhook events are delivered then. Billing (`GET`/`POST /v1/billing`), usage, health and read-only Connect calls keep working, and connections keep syncing meanwhile.  ## Plan listing limits Each plan includes a number of **active listings**:  | Tier | Active listings | |---|---| | `free` | 3 | | `starter` | no cap: 10 included, then billed per listing | | `custom` | no cap |  Going over the plan never blocks your API calls. Listings beyond the plan are **held back**: they stay connected and keep syncing, but they are not served: all their data (reservations, messages, calendar, transactions, payouts, reviews) is hidden until they are activated. A held-back listing answers `403 listing_inactive` with `reason: \"plan_limit\"`, and collection routes leave it out. Every JSON response then carries a `planNotice` and the `X-Repull-Listings-Held-Back` header, so you know there is more to see.  Choose which listings are active with `POST /v1/listings/status`. Upgrading at `https://repull.dev/dashboard/billing` lifts the cap but does not switch held-back listings on: you choose which to activate afterwards, with the same call or from the dashboard, and each one you switch on is billed from then.  Only a call that would itself take you over the plan is refused, with **`402 listings_limit_exceeded`**: activating listings (`PATCH /v1/listings/{id}` with `{ \"active\": true }`, `POST /v1/listings/status`) or creating one (`POST /v1/listings`). Nothing else changes. The envelope carries the tier, the limit, the active count and an upgrade link next to the standard `code` / `message` / `fix` / `docs_url` / `request_id`.  If an account has more active listings than its plan (for example after a downgrade), calls are still served and `planNotice` says so (code \"listings_over_plan\").  ## Imports in progress While a connected account is still being imported (right after connecting, a room mapping or a reconnect), every data read — reservations, conversations and messages, listings, calendar, transactions and payouts, reviews, guests, summaries — carries an `importNotice` saying which account, what is still importing and how far it is, and its `dataFreshness` says `reason: \"importing\"`. Lists and totals in those responses are not final. The notice disappears when the import completes (`account.import.completed`).  ## Failed payments If your plan's renewal payment fails, nothing is blocked: your API calls keep working while Stripe retries the card. Every successful JSON response then carries a `billingNotice` (code `payment_failed`) with the amount, when it failed, the next automatic retry (`nextRetryAt`) and `payUrl`, the invoice to pay. It disappears once the invoice is paid.
 
 The version of the OpenAPI document: 1.0.0
 
@@ -1204,7 +1204,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_amenities(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_amenities_with_http_info(id, opts)
       data
@@ -1215,7 +1215,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_amenities_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_amenities ...'
@@ -1243,7 +1243,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1339,7 +1339,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_booking_settings(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_booking_settings_with_http_info(id, opts)
       data
@@ -1350,7 +1350,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_booking_settings_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_booking_settings ...'
@@ -1378,7 +1378,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1405,7 +1405,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_checkin_guide(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_checkin_guide_with_http_info(id, opts)
       data
@@ -1416,7 +1416,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_checkin_guide_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_checkin_guide ...'
@@ -1444,7 +1444,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1471,7 +1471,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_checkout_guide(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_checkout_guide_with_http_info(id, opts)
       data
@@ -1482,7 +1482,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_checkout_guide_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_checkout_guide ...'
@@ -1510,7 +1510,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1537,7 +1537,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_closures(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_closures_with_http_info(id, opts)
       data
@@ -1548,7 +1548,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_closures_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_closures ...'
@@ -1576,7 +1576,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1603,7 +1603,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_connectivity(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_connectivity_with_http_info(id, opts)
       data
@@ -1614,7 +1614,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_connectivity_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_connectivity ...'
@@ -1642,7 +1642,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1669,7 +1669,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_content(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_content_with_http_info(id, opts)
       data
@@ -1680,7 +1680,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_content_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_content ...'
@@ -1708,7 +1708,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1734,7 +1734,7 @@ module Repull
     # Always `422 not_editable_on_expedia`: Expedia writes the property description itself; Partner Central has no description field.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_descriptions(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_descriptions_with_http_info(id, opts)
       data
@@ -1744,7 +1744,7 @@ module Repull
     # Always &#x60;422 not_editable_on_expedia&#x60;: Expedia writes the property description itself; Partner Central has no description field.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_descriptions_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_descriptions ...'
@@ -1771,7 +1771,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1797,7 +1797,7 @@ module Repull
     # Name, status, business model and currency of the property, and the listing's room type.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_details(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_details_with_http_info(id, opts)
       data
@@ -1807,7 +1807,7 @@ module Repull
     # Name, status, business model and currency of the property, and the listing&#39;s room type.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_details_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_details ...'
@@ -1834,7 +1834,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1861,7 +1861,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_fees(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_fees_with_http_info(id, opts)
       data
@@ -1872,7 +1872,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_fees_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_fees ...'
@@ -1900,7 +1900,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1927,7 +1927,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_house_rules(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_house_rules_with_http_info(id, opts)
       data
@@ -1938,7 +1938,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_house_rules_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_house_rules ...'
@@ -1966,7 +1966,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1992,7 +1992,7 @@ module Repull
     # Where the property is, as Repull holds it. Partner Central does not let a live property edit its address.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_location(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_location_with_http_info(id, opts)
       data
@@ -2002,7 +2002,7 @@ module Repull
     # Where the property is, as Repull holds it. Partner Central does not let a live property edit its address.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_location_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_location ...'
@@ -2029,7 +2029,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -2056,7 +2056,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_payment_terms(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_payment_terms_with_http_info(id, opts)
       data
@@ -2067,7 +2067,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_payment_terms_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_payment_terms ...'
@@ -2095,7 +2095,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -2122,7 +2122,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_permits(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_permits_with_http_info(id, opts)
       data
@@ -2133,7 +2133,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_permits_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_permits ...'
@@ -2161,7 +2161,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -2188,7 +2188,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_points_of_interest(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_points_of_interest_with_http_info(id, opts)
       data
@@ -2199,7 +2199,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_points_of_interest_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_points_of_interest ...'
@@ -2227,7 +2227,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -2323,7 +2323,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_quality(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_quality_with_http_info(id, opts)
       data
@@ -2334,7 +2334,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_quality_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_quality ...'
@@ -2362,7 +2362,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -2392,7 +2392,7 @@ module Repull
     # @option opts [Integer] :length_of_stay 
     # @option opts [String] :country_code 
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_rate_insights(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_rate_insights_with_http_info(id, opts)
       data
@@ -2406,7 +2406,7 @@ module Repull
     # @option opts [Integer] :length_of_stay 
     # @option opts [String] :country_code 
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_rate_insights_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_rate_insights ...'
@@ -2437,7 +2437,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -2465,7 +2465,7 @@ module Repull
     # @param rate_plan_id [String] Expedia rate plan id (GET …/rates).
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_rate_plan(id, rate_plan_id, opts = {})
       data, _status_code, _headers = get_expedia_listing_rate_plan_with_http_info(id, rate_plan_id, opts)
       data
@@ -2477,7 +2477,7 @@ module Repull
     # @param rate_plan_id [String] Expedia rate plan id (GET …/rates).
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_rate_plan_with_http_info(id, rate_plan_id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_rate_plan ...'
@@ -2509,7 +2509,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -2536,7 +2536,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_listing_room(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_room_with_http_info(id, opts)
       data
@@ -2547,7 +2547,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_listing_room_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_room ...'
@@ -2575,7 +2575,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -2601,7 +2601,7 @@ module Repull
     # The property with its room types, rate plans, unit counts and the listings mapped to each room type.
     # @param property_id [String] Expedia property ID (Partner Central).
     # @param [Hash] opts the optional parameters
-    # @return [ExpediaPropertyDetail]
+    # @return [GetExpediaProperty200Response]
     def get_expedia_property(property_id, opts = {})
       data, _status_code, _headers = get_expedia_property_with_http_info(property_id, opts)
       data
@@ -2611,7 +2611,7 @@ module Repull
     # The property with its room types, rate plans, unit counts and the listings mapped to each room type.
     # @param property_id [String] Expedia property ID (Partner Central).
     # @param [Hash] opts the optional parameters
-    # @return [Array<(ExpediaPropertyDetail, Integer, Hash)>] ExpediaPropertyDetail data, response status code and response headers
+    # @return [Array<(GetExpediaProperty200Response, Integer, Hash)>] GetExpediaProperty200Response data, response status code and response headers
     def get_expedia_property_with_http_info(property_id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_property ...'
@@ -2643,7 +2643,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'ExpediaPropertyDetail'
+      return_type = opts[:debug_return_type] || 'GetExpediaProperty200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -2671,7 +2671,7 @@ module Repull
     # @param [Hash] opts the optional parameters
     # @option opts [String] :options 
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_reservation(code, opts = {})
       data, _status_code, _headers = get_expedia_reservation_with_http_info(code, opts)
       data
@@ -2683,7 +2683,7 @@ module Repull
     # @param [Hash] opts the optional parameters
     # @option opts [String] :options 
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_reservation_with_http_info(code, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_reservation ...'
@@ -2712,7 +2712,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -2739,7 +2739,7 @@ module Repull
     # @param code [String] The Expedia booking: its confirmation code (&#x60;EXP-…&#x60;) or Expedia reservation number.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def get_expedia_reservation_access_instructions(code, opts = {})
       data, _status_code, _headers = get_expedia_reservation_access_instructions_with_http_info(code, opts)
       data
@@ -2750,7 +2750,7 @@ module Repull
     # @param code [String] The Expedia booking: its confirmation code (&#x60;EXP-…&#x60;) or Expedia reservation number.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def get_expedia_reservation_access_instructions_with_http_info(code, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_reservation_access_instructions ...'
@@ -2778,7 +2778,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -2805,7 +2805,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def list_expedia_listing_cancellation_policies(id, opts = {})
       data, _status_code, _headers = list_expedia_listing_cancellation_policies_with_http_info(id, opts)
       data
@@ -2816,7 +2816,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def list_expedia_listing_cancellation_policies_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.list_expedia_listing_cancellation_policies ...'
@@ -2844,7 +2844,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -2938,7 +2938,7 @@ module Repull
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :with_forms 
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def list_expedia_listing_rate_plans(id, opts = {})
       data, _status_code, _headers = list_expedia_listing_rate_plans_with_http_info(id, opts)
       data
@@ -2950,7 +2950,7 @@ module Repull
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :with_forms 
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def list_expedia_listing_rate_plans_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.list_expedia_listing_rate_plans ...'
@@ -2979,7 +2979,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -3006,7 +3006,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def list_expedia_listing_videos(id, opts = {})
       data, _status_code, _headers = list_expedia_listing_videos_with_http_info(id, opts)
       data
@@ -3017,7 +3017,7 @@ module Repull
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def list_expedia_listing_videos_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.list_expedia_listing_videos ...'
@@ -3045,7 +3045,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -3131,7 +3131,7 @@ module Repull
     # @option opts [Date] :start_date 
     # @option opts [Date] :end_date 
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [GetExpediaListingAmenities200Response]
     def list_expedia_transactions(opts = {})
       data, _status_code, _headers = list_expedia_transactions_with_http_info(opts)
       data
@@ -3144,7 +3144,7 @@ module Repull
     # @option opts [Date] :start_date 
     # @option opts [Date] :end_date 
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
     def list_expedia_transactions_with_http_info(opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.list_expedia_transactions ...'
@@ -3171,7 +3171,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']

@@ -15,6 +15,7 @@
 | **names_for_unit_type_id** | **String** | The unit type &#x60;names&#x60; belongs to: the room&#39;s own, or &#x60;?unitTypeId&#x3D;&#x60;. | [optional] |
 | **names** | [**Array&lt;BookingRoomNamesResponseNamesInner&gt;**](BookingRoomNamesResponseNamesInner.md) |  | [optional] |
 | **unit_types** | [**Array&lt;BookingRoomNamesResponseUnitTypesInner&gt;**](BookingRoomNamesResponseUnitTypesInner.md) | The unit types a room can be given, for &#x60;unitTypeId&#x60;. | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -32,7 +33,8 @@ instance = Repull::BookingRoomNamesResponse.new(
   bedrooms: 1,
   names_for_unit_type_id: 1,
   names: null,
-  unit_types: null
+  unit_types: null,
+  import_notice: null
 )
 ```
 

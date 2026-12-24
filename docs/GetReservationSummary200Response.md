@@ -12,6 +12,7 @@
 | **listing_count** | **Integer** | Active listings covered (the occupancy denominator). |  |
 | **totals** | [**Array&lt;GetReservationSummary200ResponseTotalsInner&gt;**](GetReservationSummary200ResponseTotalsInner.md) |  |  |
 | **groups** | [**Array&lt;GetReservationSummary200ResponseTotalsInner&gt;**](GetReservationSummary200ResponseTotalsInner.md) |  |  |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -26,7 +27,8 @@ instance = Repull::GetReservationSummary200Response.new(
   as_of: null,
   listing_count: 19,
   totals: null,
-  groups: null
+  groups: null,
+  import_notice: null
 )
 ```
 

@@ -11,6 +11,7 @@
 | **mirror_reason** | **String** | Why the live read was not used. Null when &#x60;source&#x60; is &#x60;booking&#x60;. With &#x60;source: extranet&#x60;, set only while the rate plans have not been read yet. | [optional] |
 | **read_at** | **Time** | When the rooms and rate plans were read off the Extranet. Present only with &#x60;source: extranet&#x60;. | [optional] |
 | **rooms** | [**Array&lt;BookingRoomsRatesResponseRoomsInner&gt;**](BookingRoomsRatesResponseRoomsInner.md) | Empty only when Booking.com reports no rooms for this property AND nothing was recorded at the last import. A failed read is never an empty list — it is an error. | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -24,7 +25,8 @@ instance = Repull::BookingRoomsRatesResponse.new(
   source: null,
   mirror_reason: null,
   read_at: null,
-  rooms: null
+  rooms: null,
+  import_notice: null
 )
 ```
 

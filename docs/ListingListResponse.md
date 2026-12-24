@@ -8,6 +8,7 @@
 | **billing_notice** | [**BillingNotice**](BillingNotice.md) |  | [optional] |
 | **data** | [**Array&lt;Listing&gt;**](Listing.md) |  | [optional] |
 | **pagination** | [**Pagination**](Pagination.md) |  | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -18,7 +19,8 @@ instance = Repull::ListingListResponse.new(
   plan_notice: null,
   billing_notice: null,
   data: null,
-  pagination: null
+  pagination: null,
+  import_notice: null
 )
 ```
 

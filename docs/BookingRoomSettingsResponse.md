@@ -13,6 +13,7 @@
 | **errors** | **Hash&lt;String, String&gt;** | PATCH only: a part Booking.com refused while another part landed, with Booking.com&#39;s reason. | [optional] |
 | **stored_on_listing_id** | **String** | PATCH only: the listing that owns this room now stores the same values, so &#x60;POST /v1/listings/{id}/publish/booking&#x60; keeps them. Null when no listing in this workspace owns the room. | [optional] |
 | **previous** | **Object** | PATCH only: the occupancy and bathrooms before the change. | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -28,7 +29,8 @@ instance = Repull::BookingRoomSettingsResponse.new(
   changed: null,
   errors: null,
   stored_on_listing_id: null,
-  previous: null
+  previous: null,
+  import_notice: null
 )
 ```
 

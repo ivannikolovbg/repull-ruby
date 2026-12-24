@@ -12,6 +12,7 @@
 | **start** | **Date** |  |  |
 | **_end** | **Date** | Inclusive. |  |
 | **days** | [**Array&lt;TiketAriDay&gt;**](TiketAriDay.md) |  |  |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -26,7 +27,8 @@ instance = Repull::TiketListingPricingResponse.new(
   currency: IDR,
   start: null,
   _end: null,
-  days: null
+  days: null,
+  import_notice: null
 )
 ```
 

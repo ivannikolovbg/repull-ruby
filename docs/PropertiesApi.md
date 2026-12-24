@@ -10,7 +10,7 @@ All URIs are relative to *https://api.repull.dev*
 
 ## get_property
 
-> <Property> get_property(id, opts)
+> <GetProperty200Response> get_property(id, opts)
 
 Get property details (older name for /v1/listings/{id})
 
@@ -46,7 +46,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Property>, Integer, Hash)> get_property_with_http_info(id, opts)
+> <Array(<GetProperty200Response>, Integer, Hash)> get_property_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -54,7 +54,7 @@ begin
   data, status_code, headers = api_instance.get_property_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Property>
+  p data # => <GetProperty200Response>
 rescue Repull::ApiError => e
   puts "Error when calling PropertiesApi->get_property_with_http_info: #{e}"
 end
@@ -69,7 +69,7 @@ end
 
 ### Return type
 
-[**Property**](Property.md)
+[**GetProperty200Response**](GetProperty200Response.md)
 
 ### Authorization
 

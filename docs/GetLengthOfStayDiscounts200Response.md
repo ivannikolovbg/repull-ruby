@@ -5,6 +5,7 @@
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **data** | [**GetLengthOfStayDiscounts200ResponseData**](GetLengthOfStayDiscounts200ResponseData.md) |  | [optional] |
+| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -12,7 +13,8 @@
 require 'repull'
 
 instance = Repull::GetLengthOfStayDiscounts200Response.new(
-  data: null
+  data: null,
+  import_notice: null
 )
 ```
 

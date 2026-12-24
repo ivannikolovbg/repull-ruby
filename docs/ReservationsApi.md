@@ -399,7 +399,7 @@ end
 
 ## get_reservation
 
-> <Reservation> get_reservation(id, opts)
+> <GetReservation200Response> get_reservation(id, opts)
 
 Get reservation details
 
@@ -436,7 +436,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<Reservation>, Integer, Hash)> get_reservation_with_http_info(id, opts)
+> <Array(<GetReservation200Response>, Integer, Hash)> get_reservation_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -444,7 +444,7 @@ begin
   data, status_code, headers = api_instance.get_reservation_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <Reservation>
+  p data # => <GetReservation200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ReservationsApi->get_reservation_with_http_info: #{e}"
 end
@@ -460,7 +460,7 @@ end
 
 ### Return type
 
-[**Reservation**](Reservation.md)
+[**GetReservation200Response**](GetReservation200Response.md)
 
 ### Authorization
 
