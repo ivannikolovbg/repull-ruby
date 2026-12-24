@@ -12,6 +12,7 @@
 | **cancellation** | **String** | Alias for &#x60;cancellationPolicy&#x60;. | [optional] |
 | **allows_children** | **Boolean** |  | [optional] |
 | **allows_infants** | **Boolean** |  | [optional] |
+| **children_not_allowed_details** | **String** | Why the place is not suitable for children or infants. Airbnb requires it when &#x60;allowsChildren&#x60; or &#x60;allowsInfants&#x60; is false, and the Airbnb publish sends it with that setting. &#x60;null&#x60; clears it. | [optional] |
 | **allows_pets** | **Boolean** |  | [optional] |
 | **allows_smoking** | **Boolean** |  | [optional] |
 | **allows_events** | **Boolean** |  | [optional] |
@@ -38,6 +39,7 @@ instance = Repull::ListingContentUpdateRequestPolicies.new(
   cancellation: null,
   allows_children: null,
   allows_infants: null,
+  children_not_allowed_details: Unfenced pool and steep stairs.,
   allows_pets: null,
   allows_smoking: null,
   allows_events: null,

@@ -36,6 +36,9 @@ module Repull
 
     attr_accessor :allows_infants
 
+    # Why the place is not suitable for children or infants. Airbnb requires it when `allowsChildren` or `allowsInfants` is false, and the Airbnb publish sends it with that setting. `null` clears it.
+    attr_accessor :children_not_allowed_details
+
     attr_accessor :allows_pets
 
     attr_accessor :allows_smoking
@@ -97,6 +100,7 @@ module Repull
         :'cancellation' => :'cancellation',
         :'allows_children' => :'allowsChildren',
         :'allows_infants' => :'allowsInfants',
+        :'children_not_allowed_details' => :'childrenNotAllowedDetails',
         :'allows_pets' => :'allowsPets',
         :'allows_smoking' => :'allowsSmoking',
         :'allows_events' => :'allowsEvents',
@@ -132,6 +136,7 @@ module Repull
         :'cancellation' => :'String',
         :'allows_children' => :'Boolean',
         :'allows_infants' => :'Boolean',
+        :'children_not_allowed_details' => :'String',
         :'allows_pets' => :'Boolean',
         :'allows_smoking' => :'Boolean',
         :'allows_events' => :'Boolean',
@@ -157,6 +162,7 @@ module Repull
         :'cancellation',
         :'allows_children',
         :'allows_infants',
+        :'children_not_allowed_details',
         :'allows_pets',
         :'allows_smoking',
         :'allows_events',
@@ -219,6 +225,10 @@ module Repull
         self.allows_infants = attributes[:'allows_infants']
       end
 
+      if attributes.key?(:'children_not_allowed_details')
+        self.children_not_allowed_details = attributes[:'children_not_allowed_details']
+      end
+
       if attributes.key?(:'allows_pets')
         self.allows_pets = attributes[:'allows_pets']
       end
@@ -271,6 +281,10 @@ module Repull
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
+      if !@children_not_allowed_details.nil? && @children_not_allowed_details.to_s.length > 1000
+        invalid_properties.push('invalid value for "children_not_allowed_details", the character length must be smaller than or equal to 1000.')
+      end
+
       if !@pet_fee.nil? && @pet_fee < 0
         invalid_properties.push('invalid value for "pet_fee", must be greater than or equal to 0.')
       end
@@ -286,11 +300,22 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      return false if !@children_not_allowed_details.nil? && @children_not_allowed_details.to_s.length > 1000
       return false if !@pet_fee.nil? && @pet_fee < 0
       return false if !@damage_deposit.nil? && @damage_deposit < 0
       check_in_method_validator = EnumAttributeValidator.new('String', ["lockbox", "smartlock", "keypad", "host_checkin", "doorman_entry", "other_checkin"])
       return false unless check_in_method_validator.valid?(@check_in_method)
       true
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] children_not_allowed_details Value to be assigned
+    def children_not_allowed_details=(children_not_allowed_details)
+      if !children_not_allowed_details.nil? && children_not_allowed_details.to_s.length > 1000
+        fail ArgumentError, 'invalid value for "children_not_allowed_details", the character length must be smaller than or equal to 1000.'
+      end
+
+      @children_not_allowed_details = children_not_allowed_details
     end
 
     # Custom attribute writer method with validation
@@ -336,6 +361,7 @@ module Repull
           cancellation == o.cancellation &&
           allows_children == o.allows_children &&
           allows_infants == o.allows_infants &&
+          children_not_allowed_details == o.children_not_allowed_details &&
           allows_pets == o.allows_pets &&
           allows_smoking == o.allows_smoking &&
           allows_events == o.allows_events &&
@@ -358,7 +384,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [check_in_time_start, check_in_time_end, check_out_time, house_rules, cancellation_policy, cancellation, allows_children, allows_infants, allows_pets, allows_smoking, allows_events, pet_fee, damage_deposit, quiet_hours_start, quiet_hours_end, check_in_method, check_in_instruction, guest_safety_disclosures, booking].hash
+      [check_in_time_start, check_in_time_end, check_out_time, house_rules, cancellation_policy, cancellation, allows_children, allows_infants, children_not_allowed_details, allows_pets, allows_smoking, allows_events, pet_fee, damage_deposit, quiet_hours_start, quiet_hours_end, check_in_method, check_in_instruction, guest_safety_disclosures, booking].hash
     end
 
     # Builds the object from hash
