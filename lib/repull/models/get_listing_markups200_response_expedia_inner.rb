@@ -21,6 +21,11 @@ module Repull
     # Percent added on Expedia, for every listing on this property.
     attr_accessor :markup_percent
 
+    # The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+    attr_accessor :channel_currency
+
+    attr_accessor :fx
+
     # Listings in this workspace priced through this property — all share this markup.
     attr_accessor :listing_ids
 
@@ -29,6 +34,8 @@ module Repull
       {
         :'property_id' => :'propertyId',
         :'markup_percent' => :'markupPercent',
+        :'channel_currency' => :'channelCurrency',
+        :'fx' => :'fx',
         :'listing_ids' => :'listingIds'
       }
     end
@@ -48,6 +55,8 @@ module Repull
       {
         :'property_id' => :'String',
         :'markup_percent' => :'Float',
+        :'channel_currency' => :'String',
+        :'fx' => :'GetListingMarkups200ResponseAirbnbInnerFx',
         :'listing_ids' => :'Array<String>'
       }
     end
@@ -56,6 +65,7 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'markup_percent',
+        :'channel_currency',
       ])
     end
 
@@ -81,6 +91,14 @@ module Repull
 
       if attributes.key?(:'markup_percent')
         self.markup_percent = attributes[:'markup_percent']
+      end
+
+      if attributes.key?(:'channel_currency')
+        self.channel_currency = attributes[:'channel_currency']
+      end
+
+      if attributes.key?(:'fx')
+        self.fx = attributes[:'fx']
       end
 
       if attributes.key?(:'listing_ids')
@@ -112,6 +130,8 @@ module Repull
       self.class == o.class &&
           property_id == o.property_id &&
           markup_percent == o.markup_percent &&
+          channel_currency == o.channel_currency &&
+          fx == o.fx &&
           listing_ids == o.listing_ids
     end
 
@@ -124,7 +144,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [property_id, markup_percent, listing_ids].hash
+      [property_id, markup_percent, channel_currency, fx, listing_ids].hash
     end
 
     # Builds the object from hash

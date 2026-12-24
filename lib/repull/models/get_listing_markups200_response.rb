@@ -18,6 +18,9 @@ module Repull
     # Repull listing id.
     attr_accessor :id
 
+    # The listing's currency — what its calendar prices are in.
+    attr_accessor :currency
+
     attr_accessor :airbnb
 
     attr_accessor :booking
@@ -31,6 +34,7 @@ module Repull
     def self.attribute_map
       {
         :'id' => :'id',
+        :'currency' => :'currency',
         :'airbnb' => :'airbnb',
         :'booking' => :'booking',
         :'vrbo' => :'vrbo',
@@ -52,6 +56,7 @@ module Repull
     def self.openapi_types
       {
         :'id' => :'String',
+        :'currency' => :'String',
         :'airbnb' => :'Array<GetListingMarkups200ResponseAirbnbInner>',
         :'booking' => :'Array<GetListingMarkups200ResponseBookingInner>',
         :'vrbo' => :'Array<GetListingMarkups200ResponseVrboInner>',
@@ -62,6 +67,7 @@ module Repull
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'currency',
       ])
     end
 
@@ -83,6 +89,10 @@ module Repull
 
       if attributes.key?(:'id')
         self.id = attributes[:'id']
+      end
+
+      if attributes.key?(:'currency')
+        self.currency = attributes[:'currency']
       end
 
       if attributes.key?(:'airbnb')
@@ -131,6 +141,7 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           id == o.id &&
+          currency == o.currency &&
           airbnb == o.airbnb &&
           booking == o.booking &&
           vrbo == o.vrbo &&
@@ -146,7 +157,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, airbnb, booking, vrbo, expedia].hash
+      [id, currency, airbnb, booking, vrbo, expedia].hash
     end
 
     # Builds the object from hash

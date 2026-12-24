@@ -5,6 +5,7 @@
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **id** | **String** | Repull listing id. | [optional] |
+| **currency** | **String** | The listing&#39;s currency — what its calendar prices are in. | [optional] |
 | **airbnb** | [**Array&lt;GetListingMarkups200ResponseAirbnbInner&gt;**](GetListingMarkups200ResponseAirbnbInner.md) |  | [optional] |
 | **booking** | [**Array&lt;GetListingMarkups200ResponseBookingInner&gt;**](GetListingMarkups200ResponseBookingInner.md) |  | [optional] |
 | **vrbo** | [**Array&lt;GetListingMarkups200ResponseVrboInner&gt;**](GetListingMarkups200ResponseVrboInner.md) |  | [optional] |
@@ -17,6 +18,7 @@ require 'repull'
 
 instance = Repull::GetListingMarkups200Response.new(
   id: null,
+  currency: USD,
   airbnb: null,
   booking: null,
   vrbo: null,

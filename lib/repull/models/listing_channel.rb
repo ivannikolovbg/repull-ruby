@@ -28,6 +28,11 @@ module Repull
     # The connected account this listing belongs to on this channel — for Airbnb the host account (`externalAccountId` is the Airbnb host id). The same account `account.disconnected` names, so a disconnect can be matched to its listings. Null when it cannot be resolved.
     attr_accessor :account
 
+    # `GET /v1/listings/{id}` only. The channel's currency — the channel reads every price in it. When it differs from the listing's `currency`, prices reach this channel only with `fx.enabled` (otherwise `422 currency_mismatch`). `null` when the channel's currency is not known (e.g. Vrbo, PMS links). See https://repull.dev/docs/currencies.
+    attr_accessor :channel_currency
+
+    attr_accessor :fx
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -35,7 +40,9 @@ module Repull
         :'external_id' => :'externalId',
         :'active' => :'active',
         :'sync_enabled' => :'syncEnabled',
-        :'account' => :'account'
+        :'account' => :'account',
+        :'channel_currency' => :'channelCurrency',
+        :'fx' => :'fx'
       }
     end
 
@@ -56,14 +63,17 @@ module Repull
         :'external_id' => :'String',
         :'active' => :'Boolean',
         :'sync_enabled' => :'Boolean',
-        :'account' => :'RecordAccount'
+        :'account' => :'RecordAccount',
+        :'channel_currency' => :'String',
+        :'fx' => :'ListingChannelFx'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
-        :'account'
+        :'account',
+        :'channel_currency',
       ])
     end
 
@@ -102,6 +112,14 @@ module Repull
       if attributes.key?(:'account')
         self.account = attributes[:'account']
       end
+
+      if attributes.key?(:'channel_currency')
+        self.channel_currency = attributes[:'channel_currency']
+      end
+
+      if attributes.key?(:'fx')
+        self.fx = attributes[:'fx']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -128,7 +146,9 @@ module Repull
           external_id == o.external_id &&
           active == o.active &&
           sync_enabled == o.sync_enabled &&
-          account == o.account
+          account == o.account &&
+          channel_currency == o.channel_currency &&
+          fx == o.fx
     end
 
     # @see the `==` method
@@ -140,7 +160,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [platform, external_id, active, sync_enabled, account].hash
+      [platform, external_id, active, sync_enabled, account, channel_currency, fx].hash
     end
 
     # Builds the object from hash

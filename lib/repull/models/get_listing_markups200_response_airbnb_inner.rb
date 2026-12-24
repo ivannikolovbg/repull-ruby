@@ -21,11 +21,18 @@ module Repull
     # Percent added to the listing's price on Airbnb. 35 = +35%; negative = below the listing's price. `null` = none.
     attr_accessor :markup_percent
 
+    # The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+    attr_accessor :channel_currency
+
+    attr_accessor :fx
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'airbnb_id' => :'airbnbId',
-        :'markup_percent' => :'markupPercent'
+        :'markup_percent' => :'markupPercent',
+        :'channel_currency' => :'channelCurrency',
+        :'fx' => :'fx'
       }
     end
 
@@ -43,14 +50,17 @@ module Repull
     def self.openapi_types
       {
         :'airbnb_id' => :'String',
-        :'markup_percent' => :'Float'
+        :'markup_percent' => :'Float',
+        :'channel_currency' => :'String',
+        :'fx' => :'GetListingMarkups200ResponseAirbnbInnerFx'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
-        :'markup_percent'
+        :'markup_percent',
+        :'channel_currency',
       ])
     end
 
@@ -77,6 +87,14 @@ module Repull
       if attributes.key?(:'markup_percent')
         self.markup_percent = attributes[:'markup_percent']
       end
+
+      if attributes.key?(:'channel_currency')
+        self.channel_currency = attributes[:'channel_currency']
+      end
+
+      if attributes.key?(:'fx')
+        self.fx = attributes[:'fx']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -100,7 +118,9 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           airbnb_id == o.airbnb_id &&
-          markup_percent == o.markup_percent
+          markup_percent == o.markup_percent &&
+          channel_currency == o.channel_currency &&
+          fx == o.fx
     end
 
     # @see the `==` method
@@ -112,7 +132,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [airbnb_id, markup_percent].hash
+      [airbnb_id, markup_percent, channel_currency, fx].hash
     end
 
     # Builds the object from hash

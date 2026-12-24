@@ -24,6 +24,11 @@ module Repull
     # Percent added to this listing's price on Vrbo. 5 = +5%; negative = below the listing's price. `null` = none. Other listings on the same Vrbo account have their own.
     attr_accessor :markup_percent
 
+    # The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+    attr_accessor :channel_currency
+
+    attr_accessor :fx
+
     # The listing this markup applies to — always just this listing, since a Vrbo markup is per listing.
     attr_accessor :listing_ids
 
@@ -33,6 +38,8 @@ module Repull
         :'account_id' => :'accountId',
         :'vrbo_listing_number' => :'vrboListingNumber',
         :'markup_percent' => :'markupPercent',
+        :'channel_currency' => :'channelCurrency',
+        :'fx' => :'fx',
         :'listing_ids' => :'listingIds'
       }
     end
@@ -53,6 +60,8 @@ module Repull
         :'account_id' => :'String',
         :'vrbo_listing_number' => :'String',
         :'markup_percent' => :'Float',
+        :'channel_currency' => :'String',
+        :'fx' => :'GetListingMarkups200ResponseAirbnbInnerFx',
         :'listing_ids' => :'Array<String>'
       }
     end
@@ -62,6 +71,7 @@ module Repull
       Set.new([
         :'account_id',
         :'markup_percent',
+        :'channel_currency',
       ])
     end
 
@@ -91,6 +101,14 @@ module Repull
 
       if attributes.key?(:'markup_percent')
         self.markup_percent = attributes[:'markup_percent']
+      end
+
+      if attributes.key?(:'channel_currency')
+        self.channel_currency = attributes[:'channel_currency']
+      end
+
+      if attributes.key?(:'fx')
+        self.fx = attributes[:'fx']
       end
 
       if attributes.key?(:'listing_ids')
@@ -123,6 +141,8 @@ module Repull
           account_id == o.account_id &&
           vrbo_listing_number == o.vrbo_listing_number &&
           markup_percent == o.markup_percent &&
+          channel_currency == o.channel_currency &&
+          fx == o.fx &&
           listing_ids == o.listing_ids
     end
 
@@ -135,7 +155,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [account_id, vrbo_listing_number, markup_percent, listing_ids].hash
+      [account_id, vrbo_listing_number, markup_percent, channel_currency, fx, listing_ids].hash
     end
 
     # Builds the object from hash

@@ -42,6 +42,9 @@ module Repull
 
     attr_accessor :address
 
+    # `GET /v1/listings/{id}` only. The listing's currency — what its calendar prices are in. Each channel reads prices in its own `channels[].channelCurrency`; when they differ, prices reach that channel only with FX conversion on (`channels[].fx`). See https://repull.dev/docs/currencies.
+    attr_accessor :currency
+
     # `GET /v1/listings/{id}` only. Map pin latitude in decimal degrees, as a string; the same value as `GET /v1/properties/{id}`. Null when the listing has no coordinates.
     attr_accessor :latitude
 
@@ -106,6 +109,7 @@ module Repull
         :'name' => :'name',
         :'public_name' => :'publicName',
         :'address' => :'address',
+        :'currency' => :'currency',
         :'latitude' => :'latitude',
         :'longitude' => :'longitude',
         :'thumbnail_url' => :'thumbnailUrl',
@@ -150,6 +154,7 @@ module Repull
         :'name' => :'String',
         :'public_name' => :'String',
         :'address' => :'ListingAddress',
+        :'currency' => :'String',
         :'latitude' => :'String',
         :'longitude' => :'String',
         :'thumbnail_url' => :'String',
@@ -177,6 +182,7 @@ module Repull
         :'parent',
         :'hotel',
         :'public_name',
+        :'currency',
         :'latitude',
         :'longitude',
         :'thumbnail_url',
@@ -244,6 +250,10 @@ module Repull
 
       if attributes.key?(:'address')
         self.address = attributes[:'address']
+      end
+
+      if attributes.key?(:'currency')
+        self.currency = attributes[:'currency']
       end
 
       if attributes.key?(:'latitude')
@@ -380,6 +390,7 @@ module Repull
           name == o.name &&
           public_name == o.public_name &&
           address == o.address &&
+          currency == o.currency &&
           latitude == o.latitude &&
           longitude == o.longitude &&
           thumbnail_url == o.thumbnail_url &&
@@ -409,7 +420,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [capabilities, kind, parent, hotel, unit_count, units, id, name, public_name, address, latitude, longitude, thumbnail_url, status, channels, airbnb_access, amenities, content, details, rooms, policies, rules, pricing, fees, taxes, photos, created_at, updated_at].hash
+      [capabilities, kind, parent, hotel, unit_count, units, id, name, public_name, address, currency, latitude, longitude, thumbnail_url, status, channels, airbnb_access, amenities, content, details, rooms, policies, rules, pricing, fees, taxes, photos, created_at, updated_at].hash
     end
 
     # Builds the object from hash

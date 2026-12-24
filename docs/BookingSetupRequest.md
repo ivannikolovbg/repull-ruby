@@ -18,6 +18,7 @@
 | **pricing_type** | **String** | &#x60;create-property&#x60;: pricing type of the first room-rate, set as it is created (no price exists yet, so nothing is lost). &#x60;rlo&#x60; &#x3D; one price with occupancy offsets, for up to &#x60;max_occupancy&#x60; (default: the room&#39;s max adults). &#x60;obp&#x60; and &#x60;los&#x60; only where Booking.com has enabled them for the property. Default: Booking.com&#39;s (&#x60;standard&#x60;). Change it later with &#x60;PATCH /v1/listings/{id}/rate-plans/{ratePlanId}&#x60; &#x60;pricingType&#x60; (which removes that rate&#39;s prices). &#x60;pricingType&#x60; is accepted as an alias. | [optional] |
 | **max_occupancy** | **Integer** | &#x60;create-property&#x60; with &#x60;pricing_type: \&quot;rlo\&quot;&#x60; only. &#x60;maxOccupancy&#x60; is accepted as an alias. | [optional] |
 | **accepted_payment_types** | **Array&lt;Integer&gt;** | &#x60;create-property&#x60;: the payment methods the property accepts, as Booking.com payment type codes (developers.booking.com, \&quot;Booking.com payment type codes\&quot;); written to the property&#39;s settings (&#x60;accepted_payment_types&#x60;). The same block can be changed later with &#x60;POST /v1/channels/booking/content&#x60; &#x60;type: \&quot;settings\&quot;&#x60;. **Payments by Booking.com itself cannot be switched off through any Booking.com API** — only in the Extranet or by your Booking.com account manager. &#x60;acceptedPaymentTypes&#x60; is accepted as an alias. | [optional] |
+| **currency** | **String** | &#x60;create-property&#x60; only. The currency the Booking.com property runs in (ISO 4217, e.g. &#x60;EUR&#x60;). Default: the listing&#39;s currency — never chosen for you. Booking.com allows only its listed currencies for the property&#39;s country (one, or two in its dual-currency countries, e.g. Tunisia: EUR or TND) and the currency can&#39;t be changed after the property is created, so it is checked before anything is created: one Booking.com doesn&#39;t allow is refused with &#x60;422 currency_not_allowed&#x60; naming the ones it does (&#x60;valid_values&#x60;). When it differs from the listing&#39;s currency, prices reach Booking.com only once FX conversion is on for this listing (&#x60;PUT /v1/listings/{id}/markups&#x60; with &#x60;fx&#x60;); see &#x60;nextSteps&#x60;. | [optional] |
 | **copy_fees** | **Boolean** | &#x60;create-property&#x60; only. &#x60;false&#x60; creates the property without copying the listing&#39;s fees (cleaning fee, pet fee) as Booking.com charges, now or on later publishes; set them with &#x60;PUT /v1/channels/booking/charges&#x60;. Default &#x60;true&#x60;. &#x60;copyFees&#x60; is accepted as an alias. | [optional] |
 | **leid** | **Integer** | Legal entity id — required for &#x60;check-legal-status&#x60;, which always answers 404. | [optional] |
 | **contacts** | **Array&lt;Hash&lt;String, Object&gt;&gt;** | Contacts payload for &#x60;set-contacts&#x60;. | [optional] |
@@ -42,6 +43,7 @@ instance = Repull::BookingSetupRequest.new(
   pricing_type: standard,
   max_occupancy: 4,
   accepted_payment_types: [1,2,3],
+  currency: EUR,
   copy_fees: null,
   leid: null,
   contacts: null

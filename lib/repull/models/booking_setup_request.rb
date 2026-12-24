@@ -53,6 +53,9 @@ module Repull
     # `create-property`: the payment methods the property accepts, as Booking.com payment type codes (developers.booking.com, \"Booking.com payment type codes\"); written to the property's settings (`accepted_payment_types`). The same block can be changed later with `POST /v1/channels/booking/content` `type: \"settings\"`. **Payments by Booking.com itself cannot be switched off through any Booking.com API** — only in the Extranet or by your Booking.com account manager. `acceptedPaymentTypes` is accepted as an alias.
     attr_accessor :accepted_payment_types
 
+    # `create-property` only. The currency the Booking.com property runs in (ISO 4217, e.g. `EUR`). Default: the listing's currency — never chosen for you. Booking.com allows only its listed currencies for the property's country (one, or two in its dual-currency countries, e.g. Tunisia: EUR or TND) and the currency can't be changed after the property is created, so it is checked before anything is created: one Booking.com doesn't allow is refused with `422 currency_not_allowed` naming the ones it does (`valid_values`). When it differs from the listing's currency, prices reach Booking.com only once FX conversion is on for this listing (`PUT /v1/listings/{id}/markups` with `fx`); see `nextSteps`.
+    attr_accessor :currency
+
     # `create-property` only. `false` creates the property without copying the listing's fees (cleaning fee, pet fee) as Booking.com charges, now or on later publishes; set them with `PUT /v1/channels/booking/charges`. Default `true`. `copyFees` is accepted as an alias.
     attr_accessor :copy_fees
 
@@ -101,6 +104,7 @@ module Repull
         :'pricing_type' => :'pricing_type',
         :'max_occupancy' => :'max_occupancy',
         :'accepted_payment_types' => :'accepted_payment_types',
+        :'currency' => :'currency',
         :'copy_fees' => :'copy_fees',
         :'leid' => :'leid',
         :'contacts' => :'contacts'
@@ -134,6 +138,7 @@ module Repull
         :'pricing_type' => :'String',
         :'max_occupancy' => :'Integer',
         :'accepted_payment_types' => :'Array<Integer>',
+        :'currency' => :'String',
         :'copy_fees' => :'Boolean',
         :'leid' => :'Integer',
         :'contacts' => :'Array<Hash<String, Object>>'
@@ -224,6 +229,10 @@ module Repull
         end
       end
 
+      if attributes.key?(:'currency')
+        self.currency = attributes[:'currency']
+      end
+
       if attributes.key?(:'copy_fees')
         self.copy_fees = attributes[:'copy_fees']
       end
@@ -256,6 +265,11 @@ module Repull
         invalid_properties.push('invalid value for "name", the character length must be greater than or equal to 3.')
       end
 
+      pattern = Regexp.new(/^[A-Za-z]{3}$/)
+      if !@currency.nil? && @currency !~ pattern
+        invalid_properties.push("invalid value for \"currency\", must conform to the pattern #{pattern}.")
+      end
+
       invalid_properties
     end
 
@@ -270,6 +284,7 @@ module Repull
       return false if !@name.nil? && @name.to_s.length < 3
       pricing_type_validator = EnumAttributeValidator.new('String', ["standard", "rlo", "obp", "los"])
       return false unless pricing_type_validator.valid?(@pricing_type)
+      return false if !@currency.nil? && @currency !~ Regexp.new(/^[A-Za-z]{3}$/)
       true
     end
 
@@ -311,6 +326,21 @@ module Repull
       @pricing_type = pricing_type
     end
 
+    # Custom attribute writer method with validation
+    # @param [Object] currency Value to be assigned
+    def currency=(currency)
+      if currency.nil?
+        fail ArgumentError, 'currency cannot be nil'
+      end
+
+      pattern = Regexp.new(/^[A-Za-z]{3}$/)
+      if currency !~ pattern
+        fail ArgumentError, "invalid value for \"currency\", must conform to the pattern #{pattern}."
+      end
+
+      @currency = currency
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
@@ -330,6 +360,7 @@ module Repull
           pricing_type == o.pricing_type &&
           max_occupancy == o.max_occupancy &&
           accepted_payment_types == o.accepted_payment_types &&
+          currency == o.currency &&
           copy_fees == o.copy_fees &&
           leid == o.leid &&
           contacts == o.contacts
@@ -344,7 +375,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [action, listing_id, property_id, room_id, legal_entity_id, legal_entity, name, property_category, occupancy, rooms, advance_booking, pricing_type, max_occupancy, accepted_payment_types, copy_fees, leid, contacts].hash
+      [action, listing_id, property_id, room_id, legal_entity_id, legal_entity, name, property_category, occupancy, rooms, advance_booking, pricing_type, max_occupancy, accepted_payment_types, currency, copy_fees, leid, contacts].hash
     end
 
     # Builds the object from hash

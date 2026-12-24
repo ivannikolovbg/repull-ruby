@@ -31,6 +31,23 @@ module Repull
     # True when the channel's authorization has expired: reconnect, don't retry.
     attr_accessor :auth_error
 
+    # FX conversion on: the channel's currency the price was sent in. Absent when no conversion happened.
+    attr_accessor :currency
+
+    # FX conversion on: the listing's currency the price was set in.
+    attr_accessor :source_currency
+
+    # Units of `currency` per 1 `sourceCurrency` — the ECB euro reference rate used, before the markup.
+    attr_accessor :fx_rate
+
+    # The ECB reference date of `fxRate`.
+    attr_accessor :fx_rate_date
+
+    # Percent added on top of the converted price (`fx.markupPct`).
+    attr_accessor :fx_markup_pct
+
+    attr_accessor :price_refused
+
     class EnumAttributeValidator
       attr_reader :datatype
       attr_reader :allowable_values
@@ -61,7 +78,13 @@ module Repull
         :'channel_listing_id' => :'channelListingId',
         :'status' => :'status',
         :'error' => :'error',
-        :'auth_error' => :'authError'
+        :'auth_error' => :'authError',
+        :'currency' => :'currency',
+        :'source_currency' => :'sourceCurrency',
+        :'fx_rate' => :'fxRate',
+        :'fx_rate_date' => :'fxRateDate',
+        :'fx_markup_pct' => :'fxMarkupPct',
+        :'price_refused' => :'priceRefused'
       }
     end
 
@@ -83,7 +106,13 @@ module Repull
         :'channel_listing_id' => :'String',
         :'status' => :'String',
         :'error' => :'String',
-        :'auth_error' => :'Boolean'
+        :'auth_error' => :'Boolean',
+        :'currency' => :'String',
+        :'source_currency' => :'String',
+        :'fx_rate' => :'Float',
+        :'fx_rate_date' => :'Date',
+        :'fx_markup_pct' => :'Float',
+        :'price_refused' => :'AvailabilityWriteResultSyncedChannelsInnerPriceRefused'
       }
     end
 
@@ -134,6 +163,30 @@ module Repull
       if attributes.key?(:'auth_error')
         self.auth_error = attributes[:'auth_error']
       end
+
+      if attributes.key?(:'currency')
+        self.currency = attributes[:'currency']
+      end
+
+      if attributes.key?(:'source_currency')
+        self.source_currency = attributes[:'source_currency']
+      end
+
+      if attributes.key?(:'fx_rate')
+        self.fx_rate = attributes[:'fx_rate']
+      end
+
+      if attributes.key?(:'fx_rate_date')
+        self.fx_rate_date = attributes[:'fx_rate_date']
+      end
+
+      if attributes.key?(:'fx_markup_pct')
+        self.fx_markup_pct = attributes[:'fx_markup_pct']
+      end
+
+      if attributes.key?(:'price_refused')
+        self.price_refused = attributes[:'price_refused']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -173,7 +226,13 @@ module Repull
           channel_listing_id == o.channel_listing_id &&
           status == o.status &&
           error == o.error &&
-          auth_error == o.auth_error
+          auth_error == o.auth_error &&
+          currency == o.currency &&
+          source_currency == o.source_currency &&
+          fx_rate == o.fx_rate &&
+          fx_rate_date == o.fx_rate_date &&
+          fx_markup_pct == o.fx_markup_pct &&
+          price_refused == o.price_refused
     end
 
     # @see the `==` method
@@ -185,7 +244,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_id, channel, channel_listing_id, status, error, auth_error].hash
+      [listing_id, channel, channel_listing_id, status, error, auth_error, currency, source_currency, fx_rate, fx_rate_date, fx_markup_pct, price_refused].hash
     end
 
     # Builds the object from hash

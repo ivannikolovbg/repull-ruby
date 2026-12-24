@@ -17,8 +17,10 @@ module Repull
   class SetListingMarkupRequest < ApiModelBase
     attr_accessor :channel
 
-    # 15 = +15%; -2 = 2% below the listing's price. Above -100 and below 100. `null` removes the markup.
+    # 15 = +15%; -2 = 2% below the listing's price. Above -100 and below 100. `null` removes the markup. Required unless `fx` is sent.
     attr_accessor :markup_percent
+
+    attr_accessor :fx
 
     # Booking.com property — required when the listing is on more than one.
     attr_accessor :hotel_id
@@ -56,6 +58,7 @@ module Repull
       {
         :'channel' => :'channel',
         :'markup_percent' => :'markupPercent',
+        :'fx' => :'fx',
         :'hotel_id' => :'hotelId',
         :'account_id' => :'accountId',
         :'property_id' => :'propertyId'
@@ -77,6 +80,7 @@ module Repull
       {
         :'channel' => :'String',
         :'markup_percent' => :'Float',
+        :'fx' => :'SetListingMarkupRequestFx',
         :'hotel_id' => :'String',
         :'account_id' => :'String',
         :'property_id' => :'String'
@@ -114,8 +118,10 @@ module Repull
 
       if attributes.key?(:'markup_percent')
         self.markup_percent = attributes[:'markup_percent']
-      else
-        self.markup_percent = nil
+      end
+
+      if attributes.key?(:'fx')
+        self.fx = attributes[:'fx']
       end
 
       if attributes.key?(:'hotel_id')
@@ -140,11 +146,11 @@ module Repull
         invalid_properties.push('invalid value for "channel", channel cannot be nil.')
       end
 
-      if @markup_percent >= 100
+      if !@markup_percent.nil? && @markup_percent >= 100
         invalid_properties.push('invalid value for "markup_percent", must be smaller than 100.')
       end
 
-      if @markup_percent <= -100
+      if !@markup_percent.nil? && @markup_percent <= -100
         invalid_properties.push('invalid value for "markup_percent", must be greater than -100.')
       end
 
@@ -158,8 +164,8 @@ module Repull
       return false if @channel.nil?
       channel_validator = EnumAttributeValidator.new('String', ["airbnb", "booking", "vrbo", "expedia"])
       return false unless channel_validator.valid?(@channel)
-      return false if @markup_percent >= 100
-      return false if @markup_percent <= -100
+      return false if !@markup_percent.nil? && @markup_percent >= 100
+      return false if !@markup_percent.nil? && @markup_percent <= -100
       true
     end
 
@@ -194,6 +200,7 @@ module Repull
       self.class == o.class &&
           channel == o.channel &&
           markup_percent == o.markup_percent &&
+          fx == o.fx &&
           hotel_id == o.hotel_id &&
           account_id == o.account_id &&
           property_id == o.property_id
@@ -208,7 +215,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [channel, markup_percent, hotel_id, account_id, property_id].hash
+      [channel, markup_percent, fx, hotel_id, account_id, property_id].hash
     end
 
     # Builds the object from hash
