@@ -14,15 +14,18 @@ require 'date'
 require 'time'
 
 module Repull
-  # A night an availability write asked to open that Repull's calendar keeps closed, because a reservation holds it — opening it could let a second guest book the same night. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: \"repull\"` for a channel booking).
+  # A night a write asked to open that stays closed. `reservation_holds_night`: Repull's calendar keeps it closed because a reservation holds it — opening it could let a second guest book the same night. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: \"repull\"` for a channel booking). `airbnb_exclusive`: the night opened in Repull's calendar and on Airbnb, but it is held for Airbnb by Optimize for Airbnb, so it was sent closed to `channel` until the booking period ends (https://repull.dev/docs/channels/airbnb-optimize). `channel_close_out`: the night opened, but `channel` keeps it closed by a close-out set for that channel.
   class KeptClosedNight < ApiModelBase
     # The listing (property) the night belongs to.
     attr_accessor :listing_id
 
     attr_accessor :date
 
-    # `reservation_holds_night`: a reservation sits on this night (its check-out day is not held).
+    # `reservation_holds_night`: a reservation sits on this night (its check-out day is not held). `airbnb_exclusive`: held for Airbnb by Optimize for Airbnb, so closed on `channel`. `channel_close_out`: closed on `channel` by a close-out for that channel.
     attr_accessor :reason
+
+    # On `airbnb_exclusive` and `channel_close_out`: the channel the night was sent closed to. Absent on `reservation_holds_night` (closed everywhere).
+    attr_accessor :channel
 
     attr_accessor :reservation
 
@@ -32,6 +35,7 @@ module Repull
         :'listing_id' => :'listingId',
         :'date' => :'date',
         :'reason' => :'reason',
+        :'channel' => :'channel',
         :'reservation' => :'reservation'
       }
     end
@@ -52,6 +56,7 @@ module Repull
         :'listing_id' => :'String',
         :'date' => :'Date',
         :'reason' => :'String',
+        :'channel' => :'String',
         :'reservation' => :'KeptClosedNightReservation'
       }
     end
@@ -95,6 +100,10 @@ module Repull
         self.reason = attributes[:'reason']
       else
         self.reason = nil
+      end
+
+      if attributes.key?(:'channel')
+        self.channel = attributes[:'channel']
       end
 
       if attributes.key?(:'reservation')
@@ -172,6 +181,7 @@ module Repull
           listing_id == o.listing_id &&
           date == o.date &&
           reason == o.reason &&
+          channel == o.channel &&
           reservation == o.reservation
     end
 
@@ -184,7 +194,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_id, date, reason, reservation].hash
+      [listing_id, date, reason, channel, reservation].hash
     end
 
     # Builds the object from hash

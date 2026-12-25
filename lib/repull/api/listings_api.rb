@@ -830,7 +830,7 @@ module Repull
     # @param id [Integer] Repull listing id.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one Booking.com property.
-    # @option opts [String] :type Airbnb&#39;s slice, as on &#x60;GET /v1/channels/airbnb/listings/{id}/quality&#x60;. (default to 'all')
+    # @option opts [String] :type Airbnb&#39;s slice, as on &#x60;GET /v1/channels/airbnb/listings/{id}/quality&#x60;. &#x60;stats&#x60; and &#x60;all&#x60; add the Airbnb entry&#39;s &#x60;host&#x60; (host-account monthly quality stats). (default to 'all')
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue Expedia&#39;s Partner Central read and answer at once (its entry is then &#x60;pending&#x60;).
     # @return [GetListingQuality200Response]
     def get_listing_quality(id, opts = {})
@@ -843,7 +843,7 @@ module Repull
     # @param id [Integer] Repull listing id.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :hotel_id Booking.com hotel id, when the listing is published under more than one Booking.com property.
-    # @option opts [String] :type Airbnb&#39;s slice, as on &#x60;GET /v1/channels/airbnb/listings/{id}/quality&#x60;. (default to 'all')
+    # @option opts [String] :type Airbnb&#39;s slice, as on &#x60;GET /v1/channels/airbnb/listings/{id}/quality&#x60;. &#x60;stats&#x60; and &#x60;all&#x60; add the Airbnb entry&#39;s &#x60;host&#x60; (host-account monthly quality stats). (default to 'all')
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue Expedia&#39;s Partner Central read and answer at once (its entry is then &#x60;pending&#x60;).
     # @return [Array<(GetListingQuality200Response, Integer, Hash)>] GetListingQuality200Response data, response status code and response headers
     def get_listing_quality_with_http_info(id, opts = {})

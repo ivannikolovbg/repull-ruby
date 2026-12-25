@@ -401,6 +401,74 @@ module Repull
       return data, status_code, headers
     end
 
+    # Opt in or out of many Optimize for Airbnb opportunities
+    # Opt up to 100 opportunities in (`activated: true`) or out (`activated: false`) in one call. Each item works like `POST /v1/channels/airbnb/listings/{id}/optimize/{opportunityId}` and gets its own result — `ok`, the `status` the single call would answer and, on failure, `error.code` (the same `optimize_*` codes) — so one refusal doesn't stop the rest. An item with `status: 202` was accepted by Airbnb while its nights are still being closed on the other channels.  Items not reached within the call, or skipped after Airbnb refused the feature for the whole app, come back in `deferred`: send them again. Any inactive listing refuses the whole request with `403 listing_inactive`, naming every one.  Guide: https://repull.dev/docs/channels/airbnb-optimize
+    # @param airbnb_optimize_bulk_request [AirbnbOptimizeBulkRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [AirbnbOptimizeBulkResponse]
+    def bulk_decide_airbnb_optimize_opportunities(airbnb_optimize_bulk_request, opts = {})
+      data, _status_code, _headers = bulk_decide_airbnb_optimize_opportunities_with_http_info(airbnb_optimize_bulk_request, opts)
+      data
+    end
+
+    # Opt in or out of many Optimize for Airbnb opportunities
+    # Opt up to 100 opportunities in (&#x60;activated: true&#x60;) or out (&#x60;activated: false&#x60;) in one call. Each item works like &#x60;POST /v1/channels/airbnb/listings/{id}/optimize/{opportunityId}&#x60; and gets its own result — &#x60;ok&#x60;, the &#x60;status&#x60; the single call would answer and, on failure, &#x60;error.code&#x60; (the same &#x60;optimize_*&#x60; codes) — so one refusal doesn&#39;t stop the rest. An item with &#x60;status: 202&#x60; was accepted by Airbnb while its nights are still being closed on the other channels.  Items not reached within the call, or skipped after Airbnb refused the feature for the whole app, come back in &#x60;deferred&#x60;: send them again. Any inactive listing refuses the whole request with &#x60;403 listing_inactive&#x60;, naming every one.  Guide: https://repull.dev/docs/channels/airbnb-optimize
+    # @param airbnb_optimize_bulk_request [AirbnbOptimizeBulkRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(AirbnbOptimizeBulkResponse, Integer, Hash)>] AirbnbOptimizeBulkResponse data, response status code and response headers
+    def bulk_decide_airbnb_optimize_opportunities_with_http_info(airbnb_optimize_bulk_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.bulk_decide_airbnb_optimize_opportunities ...'
+      end
+      # verify the required parameter 'airbnb_optimize_bulk_request' is set
+      if @api_client.config.client_side_validation && airbnb_optimize_bulk_request.nil?
+        fail ArgumentError, "Missing the required parameter 'airbnb_optimize_bulk_request' when calling AirbnbApi.bulk_decide_airbnb_optimize_opportunities"
+      end
+      # resource path
+      local_var_path = '/v1/channels/airbnb/optimize/bulk'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(airbnb_optimize_bulk_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'AirbnbOptimizeBulkResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.bulk_decide_airbnb_optimize_opportunities",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#bulk_decide_airbnb_optimize_opportunities\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Cancel Airbnb alteration
     # Withdraw an alteration you proposed, before the other side has answered it. **Write-side** — calls Airbnb upstream (`respondToAlteration` with status `canceled`). Use this when you sent the wrong dates, guest count, price or listing: the alteration stops being pending instead of sitting there until the guest acts on it.  This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.  Airbnb decides whether an alteration can still be withdrawn — one that has already been accepted or declined is refused upstream, and Airbnb's own reason comes back in `message`.  Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [String] Airbnb alteration id (the &#x60;alterationId&#x60; from a &#x60;GET /v1/channels/airbnb/alterations&#x60; row).
@@ -684,6 +752,86 @@ module Repull
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: AirbnbApi#create_airbnb_offer\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Opt in or out of an Optimize for Airbnb opportunity
+    # Opt one Optimize for Airbnb opportunity in (`activated: true`) or out (`activated: false`).  **Opt-in:** Repull checks every stay night. Nights that are free are sent to Airbnb and held for Airbnb: while the booking period runs they are closed on every other connected channel, and when it ends the ones still free reopen. Booked, blocked or excluded nights are not held and come back in `declinedNights` with a reason. Pass `exclusions` (date ranges inside `stayPeriod`) to keep some nights open on your other channels.  **Opt-out:** possible at any time; the holds are released and the free nights reopen at once.  Answers `202` with a `warning` when Airbnb has the opt-in but the nights are not closed on every other channel yet — Repull keeps trying every hour (see `holds[].channels[].state`).  Errors: `404 optimize_opportunity_not_found`, `404 optimize_no_airbnb_link`, `409 optimize_opportunity_gone`, `409 optimize_booking_period_over`, `409 optimize_not_enabled` (Airbnb has not switched the feature on for this Airbnb account yet), `409 optimize_read_only_connection`, `422 optimize_invalid_exclusions`, `422 optimize_no_candidate_nights` (with `error.declinedNights`), `502 optimize_airbnb_failed`, `502 optimize_holds_failed` (the opt-in was withdrawn on Airbnb; retry).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-optimize
+    # @param id [Integer] Listing ID
+    # @param opportunity_id [String] The opportunity&#39;s &#x60;id&#x60; from &#x60;GET /v1/channels/airbnb/listings/{id}/optimize&#x60;.
+    # @param airbnb_optimize_decision_request [AirbnbOptimizeDecisionRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [AirbnbOptimizeDecisionResponse]
+    def decide_airbnb_optimize_opportunity(id, opportunity_id, airbnb_optimize_decision_request, opts = {})
+      data, _status_code, _headers = decide_airbnb_optimize_opportunity_with_http_info(id, opportunity_id, airbnb_optimize_decision_request, opts)
+      data
+    end
+
+    # Opt in or out of an Optimize for Airbnb opportunity
+    # Opt one Optimize for Airbnb opportunity in (&#x60;activated: true&#x60;) or out (&#x60;activated: false&#x60;).  **Opt-in:** Repull checks every stay night. Nights that are free are sent to Airbnb and held for Airbnb: while the booking period runs they are closed on every other connected channel, and when it ends the ones still free reopen. Booked, blocked or excluded nights are not held and come back in &#x60;declinedNights&#x60; with a reason. Pass &#x60;exclusions&#x60; (date ranges inside &#x60;stayPeriod&#x60;) to keep some nights open on your other channels.  **Opt-out:** possible at any time; the holds are released and the free nights reopen at once.  Answers &#x60;202&#x60; with a &#x60;warning&#x60; when Airbnb has the opt-in but the nights are not closed on every other channel yet — Repull keeps trying every hour (see &#x60;holds[].channels[].state&#x60;).  Errors: &#x60;404 optimize_opportunity_not_found&#x60;, &#x60;404 optimize_no_airbnb_link&#x60;, &#x60;409 optimize_opportunity_gone&#x60;, &#x60;409 optimize_booking_period_over&#x60;, &#x60;409 optimize_not_enabled&#x60; (Airbnb has not switched the feature on for this Airbnb account yet), &#x60;409 optimize_read_only_connection&#x60;, &#x60;422 optimize_invalid_exclusions&#x60;, &#x60;422 optimize_no_candidate_nights&#x60; (with &#x60;error.declinedNights&#x60;), &#x60;502 optimize_airbnb_failed&#x60;, &#x60;502 optimize_holds_failed&#x60; (the opt-in was withdrawn on Airbnb; retry).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-optimize
+    # @param id [Integer] Listing ID
+    # @param opportunity_id [String] The opportunity&#39;s &#x60;id&#x60; from &#x60;GET /v1/channels/airbnb/listings/{id}/optimize&#x60;.
+    # @param airbnb_optimize_decision_request [AirbnbOptimizeDecisionRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(AirbnbOptimizeDecisionResponse, Integer, Hash)>] AirbnbOptimizeDecisionResponse data, response status code and response headers
+    def decide_airbnb_optimize_opportunity_with_http_info(id, opportunity_id, airbnb_optimize_decision_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.decide_airbnb_optimize_opportunity ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.decide_airbnb_optimize_opportunity"
+      end
+      # verify the required parameter 'opportunity_id' is set
+      if @api_client.config.client_side_validation && opportunity_id.nil?
+        fail ArgumentError, "Missing the required parameter 'opportunity_id' when calling AirbnbApi.decide_airbnb_optimize_opportunity"
+      end
+      # verify the required parameter 'airbnb_optimize_decision_request' is set
+      if @api_client.config.client_side_validation && airbnb_optimize_decision_request.nil?
+        fail ArgumentError, "Missing the required parameter 'airbnb_optimize_decision_request' when calling AirbnbApi.decide_airbnb_optimize_opportunity"
+      end
+      # resource path
+      local_var_path = '/v1/channels/airbnb/listings/{id}/optimize/{opportunityId}'.sub('{id}', CGI.escape(id.to_s)).sub('{opportunityId}', CGI.escape(opportunity_id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(airbnb_optimize_decision_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'AirbnbOptimizeDecisionResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.decide_airbnb_optimize_opportunity",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#decide_airbnb_optimize_opportunity\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -1955,6 +2103,69 @@ module Repull
       return data, status_code, headers
     end
 
+    # Get Optimize for Airbnb for a listing
+    # Optimize for Airbnb for one listing: whether Airbnb has switched it on for the listing's Airbnb account (`feature`), the opportunities Airbnb offers (nights it expects to sell well — a `stayPeriod`, offered during a `bookingPeriod`), the latest decision on each, and the listing's holds with what each other channel is doing.  Opt in or out with `POST /v1/channels/airbnb/listings/{id}/optimize/{opportunityId}`. While a hold is in force its nights sell on Airbnb only: Repull closes them on every other connected channel and reopens the free ones when the booking period ends. Airbnb's demand insight is not a guarantee of bookings.  Opportunities are refreshed when Airbnb announces a change and at least daily; `airbnb.optimize.opportunities_refreshed` fires when something new arrives.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-optimize
+    # @param id [Integer] Listing ID
+    # @param [Hash] opts the optional parameters
+    # @return [AirbnbOptimizeListingResponse]
+    def get_airbnb_listing_optimize(id, opts = {})
+      data, _status_code, _headers = get_airbnb_listing_optimize_with_http_info(id, opts)
+      data
+    end
+
+    # Get Optimize for Airbnb for a listing
+    # Optimize for Airbnb for one listing: whether Airbnb has switched it on for the listing&#39;s Airbnb account (&#x60;feature&#x60;), the opportunities Airbnb offers (nights it expects to sell well — a &#x60;stayPeriod&#x60;, offered during a &#x60;bookingPeriod&#x60;), the latest decision on each, and the listing&#39;s holds with what each other channel is doing.  Opt in or out with &#x60;POST /v1/channels/airbnb/listings/{id}/optimize/{opportunityId}&#x60;. While a hold is in force its nights sell on Airbnb only: Repull closes them on every other connected channel and reopens the free ones when the booking period ends. Airbnb&#39;s demand insight is not a guarantee of bookings.  Opportunities are refreshed when Airbnb announces a change and at least daily; &#x60;airbnb.optimize.opportunities_refreshed&#x60; fires when something new arrives.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-optimize
+    # @param id [Integer] Listing ID
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(AirbnbOptimizeListingResponse, Integer, Hash)>] AirbnbOptimizeListingResponse data, response status code and response headers
+    def get_airbnb_listing_optimize_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.get_airbnb_listing_optimize ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.get_airbnb_listing_optimize"
+      end
+      # resource path
+      local_var_path = '/v1/channels/airbnb/listings/{id}/optimize'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'AirbnbOptimizeListingResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.get_airbnb_listing_optimize",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#get_airbnb_listing_optimize\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Get Airbnb pricing
     # Read the current pricing config (base price, weekend uplift, length-of-stay discounts, smart-pricing bounds) for an Airbnb listing.  `model` is the listing's Airbnb pricing-and-availability model: `{ modelType, inModelTransition, updatedAt }`, where `modelType` is `STANDARD`, `LOS_RECORD` or `RATE_PLAN` (null when Airbnb has none set) and `inModelTransition` is true while Airbnb moves the listing between models. It is kept current by `PUT .../pricing` `type: \"model\"`, by `POST /v1/listings/{id}/pull/airbnb` and by the Airbnb import. When Repull has not stored it yet, a Full access connection reads it from Airbnb once; `model` is `null` when the model is not known.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [String] 
@@ -2019,10 +2230,10 @@ module Repull
     end
 
     # Get Airbnb listing quality
-    # Return an Airbnb listing's quality signals — standards, reservation issues, and monthly quality stats. **Pure DB read** from the local quality mirrors. Scope the response with `?type=all|standards|issues|stats` (default `all`, which returns `{ standards, issues }`). Returns `404` when the listing has no Airbnb connection in this workspace.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Return an Airbnb listing's quality signals — standards, reservation issues, and monthly quality stats. **Pure DB read** from the local quality mirrors. Scope the response with `?type=all|standards|issues|stats` (default `all`, which returns `{ standards, issues }`). With `type=stats` and `type=all` the answer also carries `host`: Airbnb's monthly quality statistics for the host account the listing is connected through (`airbnbHostId` + `monthly`). Returns `404` when the listing has no Airbnb connection in this workspace.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [String] Repull listing id (numeric string).
     # @param [Hash] opts the optional parameters
-    # @option opts [String] :type Which quality slice to return. &#x60;all&#x60; returns &#x60;{ standards, issues }&#x60;. (default to 'all')
+    # @option opts [String] :type Which quality slice to return. &#x60;all&#x60; returns &#x60;{ standards, issues }&#x60; plus &#x60;host&#x60;; &#x60;stats&#x60; returns the listing&#39;s monthly stats plus &#x60;host&#x60;. (default to 'all')
     # @return [GetAirbnbListingQuality200Response]
     def get_airbnb_listing_quality(id, opts = {})
       data, _status_code, _headers = get_airbnb_listing_quality_with_http_info(id, opts)
@@ -2030,10 +2241,10 @@ module Repull
     end
 
     # Get Airbnb listing quality
-    # Return an Airbnb listing&#39;s quality signals — standards, reservation issues, and monthly quality stats. **Pure DB read** from the local quality mirrors. Scope the response with &#x60;?type&#x3D;all|standards|issues|stats&#x60; (default &#x60;all&#x60;, which returns &#x60;{ standards, issues }&#x60;). Returns &#x60;404&#x60; when the listing has no Airbnb connection in this workspace.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Return an Airbnb listing&#39;s quality signals — standards, reservation issues, and monthly quality stats. **Pure DB read** from the local quality mirrors. Scope the response with &#x60;?type&#x3D;all|standards|issues|stats&#x60; (default &#x60;all&#x60;, which returns &#x60;{ standards, issues }&#x60;). With &#x60;type&#x3D;stats&#x60; and &#x60;type&#x3D;all&#x60; the answer also carries &#x60;host&#x60;: Airbnb&#39;s monthly quality statistics for the host account the listing is connected through (&#x60;airbnbHostId&#x60; + &#x60;monthly&#x60;). Returns &#x60;404&#x60; when the listing has no Airbnb connection in this workspace.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [String] Repull listing id (numeric string).
     # @param [Hash] opts the optional parameters
-    # @option opts [String] :type Which quality slice to return. &#x60;all&#x60; returns &#x60;{ standards, issues }&#x60;. (default to 'all')
+    # @option opts [String] :type Which quality slice to return. &#x60;all&#x60; returns &#x60;{ standards, issues }&#x60; plus &#x60;host&#x60;; &#x60;stats&#x60; returns the listing&#39;s monthly stats plus &#x60;host&#x60;. (default to 'all')
     # @return [Array<(GetAirbnbListingQuality200Response, Integer, Hash)>] GetAirbnbListingQuality200Response data, response status code and response headers
     def get_airbnb_listing_quality_with_http_info(id, opts = {})
       if @api_client.config.debugging
@@ -3069,6 +3280,93 @@ module Repull
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: AirbnbApi#list_airbnb_listings\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # List Optimize for Airbnb opportunities across the workspace
+    # Every listing with Optimize for Airbnb opportunities Airbnb still offers (withdrawn ones are left out), with each opportunity's state and latest decision, plus `feature`: how many of the workspace's Airbnb accounts Airbnb has switched the feature on for. Inactive listings are left out.  Opt several in or out at once with `POST /v1/channels/airbnb/optimize/bulk`. Airbnb's demand insight is not a guarantee of bookings.  Guide: https://repull.dev/docs/channels/airbnb-optimize
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :state Only opportunities in this state; listings left with none are left out.
+    # @option opts [Integer] :listing_id Only this listing.
+    # @option opts [Integer] :limit Listings per page. (default to 50)
+    # @option opts [String] :cursor &#x60;pagination.nextCursor&#x60; from the previous page.
+    # @option opts [Integer] :offset Alternative to &#x60;cursor&#x60;: listings to skip.
+    # @option opts [Boolean] :include_total Include &#x60;pagination.total&#x60;. (default to true)
+    # @return [AirbnbOptimizeWorkspaceResponse]
+    def list_airbnb_optimize_opportunities(opts = {})
+      data, _status_code, _headers = list_airbnb_optimize_opportunities_with_http_info(opts)
+      data
+    end
+
+    # List Optimize for Airbnb opportunities across the workspace
+    # Every listing with Optimize for Airbnb opportunities Airbnb still offers (withdrawn ones are left out), with each opportunity&#39;s state and latest decision, plus &#x60;feature&#x60;: how many of the workspace&#39;s Airbnb accounts Airbnb has switched the feature on for. Inactive listings are left out.  Opt several in or out at once with &#x60;POST /v1/channels/airbnb/optimize/bulk&#x60;. Airbnb&#39;s demand insight is not a guarantee of bookings.  Guide: https://repull.dev/docs/channels/airbnb-optimize
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :state Only opportunities in this state; listings left with none are left out.
+    # @option opts [Integer] :listing_id Only this listing.
+    # @option opts [Integer] :limit Listings per page. (default to 50)
+    # @option opts [String] :cursor &#x60;pagination.nextCursor&#x60; from the previous page.
+    # @option opts [Integer] :offset Alternative to &#x60;cursor&#x60;: listings to skip.
+    # @option opts [Boolean] :include_total Include &#x60;pagination.total&#x60;. (default to true)
+    # @return [Array<(AirbnbOptimizeWorkspaceResponse, Integer, Hash)>] AirbnbOptimizeWorkspaceResponse data, response status code and response headers
+    def list_airbnb_optimize_opportunities_with_http_info(opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.list_airbnb_optimize_opportunities ...'
+      end
+      allowable_values = ["open", "opted_in", "opted_out", "expired"]
+      if @api_client.config.client_side_validation && opts[:'state'] && !allowable_values.include?(opts[:'state'])
+        fail ArgumentError, "invalid value for \"state\", must be one of #{allowable_values}"
+      end
+      if @api_client.config.client_side_validation && !opts[:'limit'].nil? && opts[:'limit'] > 100
+        fail ArgumentError, 'invalid value for "opts[:"limit"]" when calling AirbnbApi.list_airbnb_optimize_opportunities, must be smaller than or equal to 100.'
+      end
+
+      if @api_client.config.client_side_validation && !opts[:'offset'].nil? && opts[:'offset'] < 0
+        fail ArgumentError, 'invalid value for "opts[:"offset"]" when calling AirbnbApi.list_airbnb_optimize_opportunities, must be greater than or equal to 0.'
+      end
+
+      # resource path
+      local_var_path = '/v1/channels/airbnb/optimize'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'state'] = opts[:'state'] if !opts[:'state'].nil?
+      query_params[:'listing_id'] = opts[:'listing_id'] if !opts[:'listing_id'].nil?
+      query_params[:'limit'] = opts[:'limit'] if !opts[:'limit'].nil?
+      query_params[:'cursor'] = opts[:'cursor'] if !opts[:'cursor'].nil?
+      query_params[:'offset'] = opts[:'offset'] if !opts[:'offset'].nil?
+      query_params[:'include_total'] = opts[:'include_total'] if !opts[:'include_total'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'AirbnbOptimizeWorkspaceResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.list_airbnb_optimize_opportunities",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#list_airbnb_optimize_opportunities\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

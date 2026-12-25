@@ -18,6 +18,8 @@ module Repull
     # Shape depends on `type`: an object `{ standards, issues }` for `all`/`standards`, or an array for `issues`/`stats`.
     attr_accessor :data
 
+    attr_accessor :host
+
     attr_accessor :data_freshness
 
     attr_accessor :import_notice
@@ -26,6 +28,7 @@ module Repull
     def self.attribute_map
       {
         :'data' => :'data',
+        :'host' => :'host',
         :'data_freshness' => :'dataFreshness',
         :'import_notice' => :'importNotice'
       }
@@ -45,6 +48,7 @@ module Repull
     def self.openapi_types
       {
         :'data' => :'Object',
+        :'host' => :'GetAirbnbListingQuality200ResponseHost',
         :'data_freshness' => :'AirbnbDataFreshness',
         :'import_notice' => :'ImportNotice'
       }
@@ -54,6 +58,7 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'data',
+        :'host',
       ])
     end
 
@@ -77,6 +82,10 @@ module Repull
         self.data = attributes[:'data']
       else
         self.data = nil
+      end
+
+      if attributes.key?(:'host')
+        self.host = attributes[:'host']
       end
 
       if attributes.key?(:'data_freshness')
@@ -126,6 +135,7 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           data == o.data &&
+          host == o.host &&
           data_freshness == o.data_freshness &&
           import_notice == o.import_notice
     end
@@ -139,7 +149,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [data, data_freshness, import_notice].hash
+      [data, host, data_freshness, import_notice].hash
     end
 
     # Builds the object from hash

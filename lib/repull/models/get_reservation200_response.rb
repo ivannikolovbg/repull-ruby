@@ -89,6 +89,8 @@ module Repull
     # Airbnb reservations only, when Airbnb sends it: the door code Airbnb suggests — the last 4 digits of the booker's verified phone number, or random digits when there is none. Use it instead of deriving a code from the guest's phone, which Airbnb no longer shares. Omitted on every other reservation.
     attr_accessor :suggested_door_code
 
+    attr_accessor :channel_details
+
     # Inline guest summary. May be undefined for owner-blocks / pre-arrival rows.
     attr_accessor :primary_guest
 
@@ -171,6 +173,7 @@ module Repull
         :'pms_reservation_id' => :'pmsReservationId',
         :'access_codes' => :'accessCodes',
         :'suggested_door_code' => :'suggestedDoorCode',
+        :'channel_details' => :'channelDetails',
         :'primary_guest' => :'primaryGuest',
         :'occupancy' => :'occupancy',
         :'financials' => :'financials',
@@ -231,6 +234,7 @@ module Repull
         :'pms_reservation_id' => :'String',
         :'access_codes' => :'Array<ReservationAccessCode>',
         :'suggested_door_code' => :'String',
+        :'channel_details' => :'ReservationChannelDetails',
         :'primary_guest' => :'ReservationPrimaryGuest',
         :'occupancy' => :'ReservationOccupancy',
         :'financials' => :'ReservationFinancials',
@@ -417,6 +421,10 @@ module Repull
 
       if attributes.key?(:'suggested_door_code')
         self.suggested_door_code = attributes[:'suggested_door_code']
+      end
+
+      if attributes.key?(:'channel_details')
+        self.channel_details = attributes[:'channel_details']
       end
 
       if attributes.key?(:'primary_guest')
@@ -668,6 +676,7 @@ module Repull
           pms_reservation_id == o.pms_reservation_id &&
           access_codes == o.access_codes &&
           suggested_door_code == o.suggested_door_code &&
+          channel_details == o.channel_details &&
           primary_guest == o.primary_guest &&
           occupancy == o.occupancy &&
           financials == o.financials &&
@@ -697,7 +706,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [account, channel_data, channel_data_error, id, listing_id, listing_name, guest_id, check_in, check_out, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, status, status_detail, pending_reason, respond_by, source, platform, confirmation_code, unit, pms_reservation_id, access_codes, suggested_door_code, primary_guest, occupancy, financials, total_price, currency, guest_details, created_at, updated_at, booked_at, guest_name, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection, capabilities, import_notice].hash
+      [account, channel_data, channel_data_error, id, listing_id, listing_name, guest_id, check_in, check_out, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, status, status_detail, pending_reason, respond_by, source, platform, confirmation_code, unit, pms_reservation_id, access_codes, suggested_door_code, channel_details, primary_guest, occupancy, financials, total_price, currency, guest_details, created_at, updated_at, booked_at, guest_name, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection, capabilities, import_notice].hash
     end
 
     # Builds the object from hash

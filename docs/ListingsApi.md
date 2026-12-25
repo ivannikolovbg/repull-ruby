@@ -908,7 +908,7 @@ api_instance = Repull::ListingsApi.new
 id = 56 # Integer | Repull listing id.
 opts = {
   hotel_id: 'hotel_id_example', # String | Booking.com hotel id, when the listing is published under more than one Booking.com property.
-  type: 'all', # String | Airbnb's slice, as on `GET /v1/channels/airbnb/listings/{id}/quality`.
+  type: 'all', # String | Airbnb's slice, as on `GET /v1/channels/airbnb/listings/{id}/quality`. `stats` and `all` add the Airbnb entry's `host` (host-account monthly quality stats).
   wait: true # Boolean | `false`: queue Expedia's Partner Central read and answer at once (its entry is then `pending`).
 }
 
@@ -945,7 +945,7 @@ end
 | ---- | ---- | ----------- | ----- |
 | **id** | **Integer** | Repull listing id. |  |
 | **hotel_id** | **String** | Booking.com hotel id, when the listing is published under more than one Booking.com property. | [optional] |
-| **type** | **String** | Airbnb&#39;s slice, as on &#x60;GET /v1/channels/airbnb/listings/{id}/quality&#x60;. | [optional][default to &#39;all&#39;] |
+| **type** | **String** | Airbnb&#39;s slice, as on &#x60;GET /v1/channels/airbnb/listings/{id}/quality&#x60;. &#x60;stats&#x60; and &#x60;all&#x60; add the Airbnb entry&#39;s &#x60;host&#x60; (host-account monthly quality stats). | [optional][default to &#39;all&#39;] |
 | **wait** | **Boolean** | &#x60;false&#x60;: queue Expedia&#39;s Partner Central read and answer at once (its entry is then &#x60;pending&#x60;). | [optional] |
 
 ### Return type

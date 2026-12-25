@@ -14,13 +14,15 @@ require 'date'
 require 'time'
 
 module Repull
-  # Airbnb: the answer of `GET /v1/channels/airbnb/listings/{id}/quality` (quality standards and reservation issues, from Repull's copy).
+  # Airbnb: the answer of `GET /v1/channels/airbnb/listings/{id}/quality` (quality standards, reservation issues and monthly quality stats, from Repull's copy). With `type=stats|all` it carries `host`, the host account's monthly quality stats.
   class GetListingQuality200ResponseChannelsAirbnb < ApiModelBase
     # `ok`: the rest of the entry is the channel's answer. `pending`: the channel's read is still running (`jobId`, `poll`). `unavailable`: the channel could not be read; `error` says why.
     attr_accessor :status
 
     # Shape depends on `type`, as on the Airbnb route.
     attr_accessor :data
+
+    attr_accessor :host
 
     attr_accessor :data_freshness
 
@@ -56,6 +58,7 @@ module Repull
       {
         :'status' => :'status',
         :'data' => :'data',
+        :'host' => :'host',
         :'data_freshness' => :'dataFreshness',
         :'http_status' => :'httpStatus',
         :'error' => :'error'
@@ -77,6 +80,7 @@ module Repull
       {
         :'status' => :'String',
         :'data' => :'Object',
+        :'host' => :'GetAirbnbListingQuality200ResponseHost',
         :'data_freshness' => :'AirbnbDataFreshness',
         :'http_status' => :'Integer',
         :'error' => :'GetListingQuality200ResponseChannelsAirbnbError'
@@ -87,6 +91,7 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'data',
+        :'host',
       ])
     end
 
@@ -114,6 +119,10 @@ module Repull
 
       if attributes.key?(:'data')
         self.data = attributes[:'data']
+      end
+
+      if attributes.key?(:'host')
+        self.host = attributes[:'host']
       end
 
       if attributes.key?(:'data_freshness')
@@ -168,6 +177,7 @@ module Repull
       self.class == o.class &&
           status == o.status &&
           data == o.data &&
+          host == o.host &&
           data_freshness == o.data_freshness &&
           http_status == o.http_status &&
           error == o.error
@@ -182,7 +192,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [status, data, data_freshness, http_status, error].hash
+      [status, data, host, data_freshness, http_status, error].hash
     end
 
     # Builds the object from hash

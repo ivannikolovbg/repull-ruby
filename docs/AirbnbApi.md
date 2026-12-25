@@ -9,10 +9,12 @@ All URIs are relative to *https://api.repull.dev*
 | [**airbnb_listing_action**](AirbnbApi.md#airbnb_listing_action) | **POST** /v1/channels/airbnb/listings/{id} | Listing action (delete/push/publish/unlist/relist) |
 | [**airbnb_reservation_action**](AirbnbApi.md#airbnb_reservation_action) | **POST** /v1/channels/airbnb/reservations/{code} | Accept, decline or cancel an Airbnb reservation |
 | [**airbnb_setup**](AirbnbApi.md#airbnb_setup) | **POST** /v1/channels/airbnb/setup | Airbnb multi-unit property setup actions |
+| [**bulk_decide_airbnb_optimize_opportunities**](AirbnbApi.md#bulk_decide_airbnb_optimize_opportunities) | **POST** /v1/channels/airbnb/optimize/bulk | Opt in or out of many Optimize for Airbnb opportunities |
 | [**cancel_airbnb_alteration**](AirbnbApi.md#cancel_airbnb_alteration) | **POST** /v1/channels/airbnb/alterations/{id}/cancel | Cancel Airbnb alteration |
 | [**create_airbnb_alteration**](AirbnbApi.md#create_airbnb_alteration) | **POST** /v1/channels/airbnb/alterations | Create Airbnb alteration |
 | [**create_airbnb_listing_room**](AirbnbApi.md#create_airbnb_listing_room) | **POST** /v1/channels/airbnb/listings/{id}/rooms | Create an Airbnb room |
 | [**create_airbnb_offer**](AirbnbApi.md#create_airbnb_offer) | **POST** /v1/channels/airbnb/offers | Create Airbnb special offer or pre-approval |
+| [**decide_airbnb_optimize_opportunity**](AirbnbApi.md#decide_airbnb_optimize_opportunity) | **POST** /v1/channels/airbnb/listings/{id}/optimize/{opportunityId} | Opt in or out of an Optimize for Airbnb opportunity |
 | [**decline_airbnb_alteration**](AirbnbApi.md#decline_airbnb_alteration) | **POST** /v1/channels/airbnb/alterations/{id}/decline | Decline Airbnb alteration |
 | [**delete_airbnb_listing_contract**](AirbnbApi.md#delete_airbnb_listing_contract) | **DELETE** /v1/channels/airbnb/listings/{id}/contracts/{locale} | Delete Airbnb listing contract file |
 | [**delete_airbnb_listing_photo**](AirbnbApi.md#delete_airbnb_listing_photo) | **DELETE** /v1/channels/airbnb/listings/{id}/photos | Delete an Airbnb photo |
@@ -32,6 +34,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**get_airbnb_listing_contract**](AirbnbApi.md#get_airbnb_listing_contract) | **GET** /v1/channels/airbnb/listings/{id}/contracts | Get Airbnb listing contract |
 | [**get_airbnb_listing_details**](AirbnbApi.md#get_airbnb_listing_details) | **GET** /v1/channels/airbnb/listings/{id}/details | Get Airbnb listing details |
 | [**get_airbnb_listing_fees**](AirbnbApi.md#get_airbnb_listing_fees) | **GET** /v1/channels/airbnb/listings/{id}/fees | Get Airbnb fees |
+| [**get_airbnb_listing_optimize**](AirbnbApi.md#get_airbnb_listing_optimize) | **GET** /v1/channels/airbnb/listings/{id}/optimize | Get Optimize for Airbnb for a listing |
 | [**get_airbnb_listing_pricing**](AirbnbApi.md#get_airbnb_listing_pricing) | **GET** /v1/channels/airbnb/listings/{id}/pricing | Get Airbnb pricing |
 | [**get_airbnb_listing_quality**](AirbnbApi.md#get_airbnb_listing_quality) | **GET** /v1/channels/airbnb/listings/{id}/quality | Get Airbnb listing quality |
 | [**get_airbnb_listing_settings**](AirbnbApi.md#get_airbnb_listing_settings) | **GET** /v1/channels/airbnb/listings/{id}/settings | Get Airbnb listing settings |
@@ -49,6 +52,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**list_airbnb_listing_rooms**](AirbnbApi.md#list_airbnb_listing_rooms) | **GET** /v1/channels/airbnb/listings/{id}/rooms | List Airbnb rooms |
 | [**list_airbnb_listing_safety_disclosures**](AirbnbApi.md#list_airbnb_listing_safety_disclosures) | **GET** /v1/channels/airbnb/listings/{id}/safety-disclosures | List guest-safety disclosures |
 | [**list_airbnb_listings**](AirbnbApi.md#list_airbnb_listings) | **GET** /v1/channels/airbnb/listings | List Airbnb listings |
+| [**list_airbnb_optimize_opportunities**](AirbnbApi.md#list_airbnb_optimize_opportunities) | **GET** /v1/channels/airbnb/optimize | List Optimize for Airbnb opportunities across the workspace |
 | [**list_airbnb_property_photos**](AirbnbApi.md#list_airbnb_property_photos) | **GET** /v1/channels/airbnb/properties/{id}/photos | List an Airbnb property&#39;s photos |
 | [**list_airbnb_reservations**](AirbnbApi.md#list_airbnb_reservations) | **GET** /v1/channels/airbnb/reservations | List Airbnb reservations |
 | [**list_airbnb_reviews**](AirbnbApi.md#list_airbnb_reviews) | **GET** /v1/channels/airbnb/reviews | List Airbnb reviews |
@@ -452,6 +456,75 @@ end
 - **Accept**: application/json
 
 
+## bulk_decide_airbnb_optimize_opportunities
+
+> <AirbnbOptimizeBulkResponse> bulk_decide_airbnb_optimize_opportunities(airbnb_optimize_bulk_request)
+
+Opt in or out of many Optimize for Airbnb opportunities
+
+Opt up to 100 opportunities in (`activated: true`) or out (`activated: false`) in one call. Each item works like `POST /v1/channels/airbnb/listings/{id}/optimize/{opportunityId}` and gets its own result — `ok`, the `status` the single call would answer and, on failure, `error.code` (the same `optimize_*` codes) — so one refusal doesn't stop the rest. An item with `status: 202` was accepted by Airbnb while its nights are still being closed on the other channels.  Items not reached within the call, or skipped after Airbnb refused the feature for the whole app, come back in `deferred`: send them again. Any inactive listing refuses the whole request with `403 listing_inactive`, naming every one.  Guide: https://repull.dev/docs/channels/airbnb-optimize
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+airbnb_optimize_bulk_request = Repull::AirbnbOptimizeBulkRequest.new({activated: false, items: [Repull::AirbnbOptimizeBulkRequestItemsInner.new({listing_id: 4118, opportunity_id: 'opportunity_id_example'})]}) # AirbnbOptimizeBulkRequest | 
+
+begin
+  # Opt in or out of many Optimize for Airbnb opportunities
+  result = api_instance.bulk_decide_airbnb_optimize_opportunities(airbnb_optimize_bulk_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->bulk_decide_airbnb_optimize_opportunities: #{e}"
+end
+```
+
+#### Using the bulk_decide_airbnb_optimize_opportunities_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<AirbnbOptimizeBulkResponse>, Integer, Hash)> bulk_decide_airbnb_optimize_opportunities_with_http_info(airbnb_optimize_bulk_request)
+
+```ruby
+begin
+  # Opt in or out of many Optimize for Airbnb opportunities
+  data, status_code, headers = api_instance.bulk_decide_airbnb_optimize_opportunities_with_http_info(airbnb_optimize_bulk_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <AirbnbOptimizeBulkResponse>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->bulk_decide_airbnb_optimize_opportunities_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **airbnb_optimize_bulk_request** | [**AirbnbOptimizeBulkRequest**](AirbnbOptimizeBulkRequest.md) |  |  |
+
+### Return type
+
+[**AirbnbOptimizeBulkResponse**](AirbnbOptimizeBulkResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
 ## cancel_airbnb_alteration
 
 > cancel_airbnb_alteration(id, opts)
@@ -725,6 +798,79 @@ end
 ### Return type
 
 [**GetAirbnbOffer200Response**](GetAirbnbOffer200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## decide_airbnb_optimize_opportunity
+
+> <AirbnbOptimizeDecisionResponse> decide_airbnb_optimize_opportunity(id, opportunity_id, airbnb_optimize_decision_request)
+
+Opt in or out of an Optimize for Airbnb opportunity
+
+Opt one Optimize for Airbnb opportunity in (`activated: true`) or out (`activated: false`).  **Opt-in:** Repull checks every stay night. Nights that are free are sent to Airbnb and held for Airbnb: while the booking period runs they are closed on every other connected channel, and when it ends the ones still free reopen. Booked, blocked or excluded nights are not held and come back in `declinedNights` with a reason. Pass `exclusions` (date ranges inside `stayPeriod`) to keep some nights open on your other channels.  **Opt-out:** possible at any time; the holds are released and the free nights reopen at once.  Answers `202` with a `warning` when Airbnb has the opt-in but the nights are not closed on every other channel yet — Repull keeps trying every hour (see `holds[].channels[].state`).  Errors: `404 optimize_opportunity_not_found`, `404 optimize_no_airbnb_link`, `409 optimize_opportunity_gone`, `409 optimize_booking_period_over`, `409 optimize_not_enabled` (Airbnb has not switched the feature on for this Airbnb account yet), `409 optimize_read_only_connection`, `422 optimize_invalid_exclusions`, `422 optimize_no_candidate_nights` (with `error.declinedNights`), `502 optimize_airbnb_failed`, `502 optimize_holds_failed` (the opt-in was withdrawn on Airbnb; retry).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-optimize
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = 56 # Integer | Listing ID
+opportunity_id = 'opportunity_id_example' # String | The opportunity's `id` from `GET /v1/channels/airbnb/listings/{id}/optimize`.
+airbnb_optimize_decision_request = Repull::AirbnbOptimizeDecisionRequest.new({activated: false}) # AirbnbOptimizeDecisionRequest | 
+
+begin
+  # Opt in or out of an Optimize for Airbnb opportunity
+  result = api_instance.decide_airbnb_optimize_opportunity(id, opportunity_id, airbnb_optimize_decision_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->decide_airbnb_optimize_opportunity: #{e}"
+end
+```
+
+#### Using the decide_airbnb_optimize_opportunity_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<AirbnbOptimizeDecisionResponse>, Integer, Hash)> decide_airbnb_optimize_opportunity_with_http_info(id, opportunity_id, airbnb_optimize_decision_request)
+
+```ruby
+begin
+  # Opt in or out of an Optimize for Airbnb opportunity
+  data, status_code, headers = api_instance.decide_airbnb_optimize_opportunity_with_http_info(id, opportunity_id, airbnb_optimize_decision_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <AirbnbOptimizeDecisionResponse>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->decide_airbnb_optimize_opportunity_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Listing ID |  |
+| **opportunity_id** | **String** | The opportunity&#39;s &#x60;id&#x60; from &#x60;GET /v1/channels/airbnb/listings/{id}/optimize&#x60;. |  |
+| **airbnb_optimize_decision_request** | [**AirbnbOptimizeDecisionRequest**](AirbnbOptimizeDecisionRequest.md) |  |  |
+
+### Return type
+
+[**AirbnbOptimizeDecisionResponse**](AirbnbOptimizeDecisionResponse.md)
 
 ### Authorization
 
@@ -2080,6 +2226,75 @@ end
 - **Accept**: application/json
 
 
+## get_airbnb_listing_optimize
+
+> <AirbnbOptimizeListingResponse> get_airbnb_listing_optimize(id)
+
+Get Optimize for Airbnb for a listing
+
+Optimize for Airbnb for one listing: whether Airbnb has switched it on for the listing's Airbnb account (`feature`), the opportunities Airbnb offers (nights it expects to sell well — a `stayPeriod`, offered during a `bookingPeriod`), the latest decision on each, and the listing's holds with what each other channel is doing.  Opt in or out with `POST /v1/channels/airbnb/listings/{id}/optimize/{opportunityId}`. While a hold is in force its nights sell on Airbnb only: Repull closes them on every other connected channel and reopens the free ones when the booking period ends. Airbnb's demand insight is not a guarantee of bookings.  Opportunities are refreshed when Airbnb announces a change and at least daily; `airbnb.optimize.opportunities_refreshed` fires when something new arrives.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-optimize
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = 56 # Integer | Listing ID
+
+begin
+  # Get Optimize for Airbnb for a listing
+  result = api_instance.get_airbnb_listing_optimize(id)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->get_airbnb_listing_optimize: #{e}"
+end
+```
+
+#### Using the get_airbnb_listing_optimize_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<AirbnbOptimizeListingResponse>, Integer, Hash)> get_airbnb_listing_optimize_with_http_info(id)
+
+```ruby
+begin
+  # Get Optimize for Airbnb for a listing
+  data, status_code, headers = api_instance.get_airbnb_listing_optimize_with_http_info(id)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <AirbnbOptimizeListingResponse>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->get_airbnb_listing_optimize_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Listing ID |  |
+
+### Return type
+
+[**AirbnbOptimizeListingResponse**](AirbnbOptimizeListingResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
 ## get_airbnb_listing_pricing
 
 > get_airbnb_listing_pricing(id)
@@ -2154,7 +2369,7 @@ nil (empty response body)
 
 Get Airbnb listing quality
 
-Return an Airbnb listing's quality signals — standards, reservation issues, and monthly quality stats. **Pure DB read** from the local quality mirrors. Scope the response with `?type=all|standards|issues|stats` (default `all`, which returns `{ standards, issues }`). Returns `404` when the listing has no Airbnb connection in this workspace.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+Return an Airbnb listing's quality signals — standards, reservation issues, and monthly quality stats. **Pure DB read** from the local quality mirrors. Scope the response with `?type=all|standards|issues|stats` (default `all`, which returns `{ standards, issues }`). With `type=stats` and `type=all` the answer also carries `host`: Airbnb's monthly quality statistics for the host account the listing is connected through (`airbnbHostId` + `monthly`). Returns `404` when the listing has no Airbnb connection in this workspace.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 
@@ -2170,7 +2385,7 @@ end
 api_instance = Repull::AirbnbApi.new
 id = 'id_example' # String | Repull listing id (numeric string).
 opts = {
-  type: 'all' # String | Which quality slice to return. `all` returns `{ standards, issues }`.
+  type: 'all' # String | Which quality slice to return. `all` returns `{ standards, issues }` plus `host`; `stats` returns the listing's monthly stats plus `host`.
 }
 
 begin
@@ -2205,7 +2420,7 @@ end
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **id** | **String** | Repull listing id (numeric string). |  |
-| **type** | **String** | Which quality slice to return. &#x60;all&#x60; returns &#x60;{ standards, issues }&#x60;. | [optional][default to &#39;all&#39;] |
+| **type** | **String** | Which quality slice to return. &#x60;all&#x60; returns &#x60;{ standards, issues }&#x60; plus &#x60;host&#x60;; &#x60;stats&#x60; returns the listing&#39;s monthly stats plus &#x60;host&#x60;. | [optional][default to &#39;all&#39;] |
 
 ### Return type
 
@@ -3270,6 +3485,87 @@ end
 ### Return type
 
 [**AirbnbListingListResponse**](AirbnbListingListResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## list_airbnb_optimize_opportunities
+
+> <AirbnbOptimizeWorkspaceResponse> list_airbnb_optimize_opportunities(opts)
+
+List Optimize for Airbnb opportunities across the workspace
+
+Every listing with Optimize for Airbnb opportunities Airbnb still offers (withdrawn ones are left out), with each opportunity's state and latest decision, plus `feature`: how many of the workspace's Airbnb accounts Airbnb has switched the feature on for. Inactive listings are left out.  Opt several in or out at once with `POST /v1/channels/airbnb/optimize/bulk`. Airbnb's demand insight is not a guarantee of bookings.  Guide: https://repull.dev/docs/channels/airbnb-optimize
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+opts = {
+  state: 'open', # String | Only opportunities in this state; listings left with none are left out.
+  listing_id: 56, # Integer | Only this listing.
+  limit: 56, # Integer | Listings per page.
+  cursor: 'cursor_example', # String | `pagination.nextCursor` from the previous page.
+  offset: 56, # Integer | Alternative to `cursor`: listings to skip.
+  include_total: true # Boolean | Include `pagination.total`.
+}
+
+begin
+  # List Optimize for Airbnb opportunities across the workspace
+  result = api_instance.list_airbnb_optimize_opportunities(opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->list_airbnb_optimize_opportunities: #{e}"
+end
+```
+
+#### Using the list_airbnb_optimize_opportunities_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<AirbnbOptimizeWorkspaceResponse>, Integer, Hash)> list_airbnb_optimize_opportunities_with_http_info(opts)
+
+```ruby
+begin
+  # List Optimize for Airbnb opportunities across the workspace
+  data, status_code, headers = api_instance.list_airbnb_optimize_opportunities_with_http_info(opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <AirbnbOptimizeWorkspaceResponse>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->list_airbnb_optimize_opportunities_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **state** | **String** | Only opportunities in this state; listings left with none are left out. | [optional] |
+| **listing_id** | **Integer** | Only this listing. | [optional] |
+| **limit** | **Integer** | Listings per page. | [optional][default to 50] |
+| **cursor** | **String** | &#x60;pagination.nextCursor&#x60; from the previous page. | [optional] |
+| **offset** | **Integer** | Alternative to &#x60;cursor&#x60;: listings to skip. | [optional] |
+| **include_total** | **Boolean** | Include &#x60;pagination.total&#x60;. | [optional][default to true] |
+
+### Return type
+
+[**AirbnbOptimizeWorkspaceResponse**](AirbnbOptimizeWorkspaceResponse.md)
 
 ### Authorization
 

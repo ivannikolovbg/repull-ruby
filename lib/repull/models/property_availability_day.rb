@@ -52,6 +52,9 @@ module Repull
     # Only on a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing): each active unit and whether it is free that night. A unit is taken when a stay is on it, a room block covers it, or (for a unit that is a listing of its own) its own calendar is closed. Ids are the listing's `units[].id` and a reservation's `unit.id`.
     attr_accessor :units
 
+    # Only on nights closed on some channels while staying open on others: one entry per channel the night is closed on. Today: the night is held for Airbnb by Optimize for Airbnb (`reason: airbnb_exclusive`) — it sells on Airbnb only, and is closed on every other connected channel until `until`, the last day of the booking period. After that the night reopens there if it is still free. Absent on every other night. See https://repull.dev/docs/channels/airbnb-optimize.
+    attr_accessor :channel_closures
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -66,7 +69,8 @@ module Repull
         :'availability_type' => :'availabilityType',
         :'notes' => :'notes',
         :'full_stay_required' => :'fullStayRequired',
-        :'units' => :'units'
+        :'units' => :'units',
+        :'channel_closures' => :'channelClosures'
       }
     end
 
@@ -94,7 +98,8 @@ module Repull
         :'availability_type' => :'String',
         :'notes' => :'String',
         :'full_stay_required' => :'Boolean',
-        :'units' => :'Array<PropertyAvailabilityUnit>'
+        :'units' => :'Array<PropertyAvailabilityUnit>',
+        :'channel_closures' => :'Array<ChannelClosure>'
       }
     end
 
@@ -180,6 +185,12 @@ module Repull
       if attributes.key?(:'units')
         if (value = attributes[:'units']).is_a?(Array)
           self.units = value
+        end
+      end
+
+      if attributes.key?(:'channel_closures')
+        if (value = attributes[:'channel_closures']).is_a?(Array)
+          self.channel_closures = value
         end
       end
     end
@@ -299,7 +310,8 @@ module Repull
           availability_type == o.availability_type &&
           notes == o.notes &&
           full_stay_required == o.full_stay_required &&
-          units == o.units
+          units == o.units &&
+          channel_closures == o.channel_closures
     end
 
     # @see the `==` method
@@ -311,7 +323,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [date, available, price, min_nights, available_units, max_nights, closed_to_arrival, closed_to_departure, availability_type, notes, full_stay_required, units].hash
+      [date, available, price, min_nights, available_units, max_nights, closed_to_arrival, closed_to_departure, availability_type, notes, full_stay_required, units, channel_closures].hash
     end
 
     # Builds the object from hash

@@ -16,6 +16,7 @@
 | **notes** | **String** | The host&#39;s note on the night (Airbnb calendar notes). Null when none. | [optional] |
 | **full_stay_required** | **Boolean** | The calendar&#39;s full-stay-required flag on this night, as stored (the Airbnb channel read returned it inside &#x60;restrictions&#x60;). &#x60;false&#x60; when not set. | [optional] |
 | **units** | [**Array&lt;PropertyAvailabilityUnit&gt;**](PropertyAvailabilityUnit.md) | Only on a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing): each active unit and whether it is free that night. A unit is taken when a stay is on it, a room block covers it, or (for a unit that is a listing of its own) its own calendar is closed. Ids are the listing&#39;s &#x60;units[].id&#x60; and a reservation&#39;s &#x60;unit.id&#x60;. | [optional] |
+| **channel_closures** | [**Array&lt;ChannelClosure&gt;**](ChannelClosure.md) | Only on nights closed on some channels while staying open on others: one entry per channel the night is closed on. Today: the night is held for Airbnb by Optimize for Airbnb (&#x60;reason: airbnb_exclusive&#x60;) — it sells on Airbnb only, and is closed on every other connected channel until &#x60;until&#x60;, the last day of the booking period. After that the night reopens there if it is still free. Absent on every other night. See https://repull.dev/docs/channels/airbnb-optimize. | [optional] |
 
 ## Example
 
@@ -34,7 +35,8 @@ instance = Repull::PropertyAvailabilityDay.new(
   availability_type: booked,
   notes: null,
   full_stay_required: false,
-  units: [{&quot;id&quot;:&quot;unit_a&quot;,&quot;available&quot;:true},{&quot;id&quot;:&quot;unit_b&quot;,&quot;available&quot;:false}]
+  units: [{&quot;id&quot;:&quot;unit_a&quot;,&quot;available&quot;:true},{&quot;id&quot;:&quot;unit_b&quot;,&quot;available&quot;:false}],
+  channel_closures: [{&quot;channel&quot;:&quot;booking&quot;,&quot;reason&quot;:&quot;airbnb_exclusive&quot;,&quot;until&quot;:&quot;2026-09-30&quot;}]
 )
 ```
 
