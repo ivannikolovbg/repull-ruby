@@ -18,19 +18,22 @@ module Repull
     # First day of the month the numbers cover.
     attr_accessor :month
 
-    # Share of the host's trips that had an issue (reservation issue, low rating or customer-service report) that month. Fraction 0–1 as a decimal string.
+    # Share of the host's trips that had an issue (reservation issue, low rating or customer-service report) that month. Fraction 0–1 as a decimal string. Always `null` when `source` is `listings_aggregate`: rates cannot be combined across listings without each listing's trip count, which Airbnb does not return.
     attr_accessor :overall_issue_trip_rate
 
-    # Share of the host's reservations the host cancelled that month. Fraction 0–1 as a decimal string.
+    # Share of the host's reservations the host cancelled that month. Fraction 0–1 as a decimal string. Always `null` when `source` is `listings_aggregate`, for the same reason.
     attr_accessor :host_cancellation_rate
 
-    # Number of reservations the host cancelled that month.
+    # Number of reservations the host cancelled that month. With `listings_aggregate`, the sum over the covered listings; `null` when none of them has a count that month.
     attr_accessor :cancellations_by_host
 
-    # Number of the host's trips with a high-severity customer-service report that month.
+    # Number of the host's trips with a high-severity customer-service report that month. With `listings_aggregate`, the sum over the covered listings; `null` when none of them has a count that month.
     attr_accessor :trips_cs_report_high_severity
 
-    # When Repull last read this month from Airbnb.
+    # With `listings_aggregate`: how many of the host's listings in your workspace had stats for that month (the basis of the sums). `null` when `source` is `airbnb`.
+    attr_accessor :listings_covered
+
+    # When Repull last read this month from Airbnb (with `listings_aggregate`, the newest read among the covered listings).
     attr_accessor :synced_at
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -41,6 +44,7 @@ module Repull
         :'host_cancellation_rate' => :'hostCancellationRate',
         :'cancellations_by_host' => :'cancellationsByHost',
         :'trips_cs_report_high_severity' => :'tripsCsReportHighSeverity',
+        :'listings_covered' => :'listingsCovered',
         :'synced_at' => :'syncedAt'
       }
     end
@@ -63,6 +67,7 @@ module Repull
         :'host_cancellation_rate' => :'String',
         :'cancellations_by_host' => :'Integer',
         :'trips_cs_report_high_severity' => :'Integer',
+        :'listings_covered' => :'Integer',
         :'synced_at' => :'Time'
       }
     end
@@ -74,6 +79,7 @@ module Repull
         :'host_cancellation_rate',
         :'cancellations_by_host',
         :'trips_cs_report_high_severity',
+        :'listings_covered',
         :'synced_at'
       ])
     end
@@ -114,6 +120,10 @@ module Repull
         self.trips_cs_report_high_severity = attributes[:'trips_cs_report_high_severity']
       end
 
+      if attributes.key?(:'listings_covered')
+        self.listings_covered = attributes[:'listings_covered']
+      end
+
       if attributes.key?(:'synced_at')
         self.synced_at = attributes[:'synced_at']
       end
@@ -144,6 +154,7 @@ module Repull
           host_cancellation_rate == o.host_cancellation_rate &&
           cancellations_by_host == o.cancellations_by_host &&
           trips_cs_report_high_severity == o.trips_cs_report_high_severity &&
+          listings_covered == o.listings_covered &&
           synced_at == o.synced_at
     end
 
@@ -156,7 +167,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [month, overall_issue_trip_rate, host_cancellation_rate, cancellations_by_host, trips_cs_report_high_severity, synced_at].hash
+      [month, overall_issue_trip_rate, host_cancellation_rate, cancellations_by_host, trips_cs_report_high_severity, listings_covered, synced_at].hash
     end
 
     # Builds the object from hash

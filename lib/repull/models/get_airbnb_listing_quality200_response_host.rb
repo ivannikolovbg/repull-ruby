@@ -14,17 +14,43 @@ require 'date'
 require 'time'
 
 module Repull
-  # Airbnb's quality statistics for the HOST ACCOUNT the listing is connected through (across all of that host's listings), month by month for up to the last 12 months, newest first. Returned with `type=stats` and `type=all`. `monthly` is empty until Repull's monthly sync has read the host; `host` is `null` when the listing's Airbnb connection has no host account.
+  # Quality statistics for the Airbnb HOST ACCOUNT the listing is connected through, month by month, newest first. Returned with `type=stats` and `type=all`. `source` says where the months come from: `airbnb` = Airbnb's own numbers for the host account (used whenever Repull has them); `listings_aggregate` = summed by Repull from the stats of that host's listings in your workspace that your API key can read (inactive listings and listings in other workspaces are left out). Airbnb's quality statistics API currently returns listing rows only, so `listings_aggregate` is what you get today: the two counts are summed, the two rates are `null`, and `listingsCovered` gives the basis of each month. `monthly` is empty when no month is stored yet; `host` is `null` when the listing's Airbnb connection has no host account.
   class GetAirbnbListingQuality200ResponseHost < ApiModelBase
     # The Airbnb host (user) id.
     attr_accessor :airbnb_host_id
 
+    # `airbnb`: Airbnb's own host-account numbers. `listings_aggregate`: summed by Repull from the host's listings in your workspace (counts summed, rates `null`).
+    attr_accessor :source
+
     attr_accessor :monthly
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'airbnb_host_id' => :'airbnbHostId',
+        :'source' => :'source',
         :'monthly' => :'monthly'
       }
     end
@@ -43,6 +69,7 @@ module Repull
     def self.openapi_types
       {
         :'airbnb_host_id' => :'String',
+        :'source' => :'String',
         :'monthly' => :'Array<GetAirbnbListingQuality200ResponseHostMonthlyInner>'
       }
     end
@@ -75,6 +102,12 @@ module Repull
         self.airbnb_host_id = nil
       end
 
+      if attributes.key?(:'source')
+        self.source = attributes[:'source']
+      else
+        self.source = nil
+      end
+
       if attributes.key?(:'monthly')
         if (value = attributes[:'monthly']).is_a?(Array)
           self.monthly = value
@@ -93,6 +126,10 @@ module Repull
         invalid_properties.push('invalid value for "airbnb_host_id", airbnb_host_id cannot be nil.')
       end
 
+      if @source.nil?
+        invalid_properties.push('invalid value for "source", source cannot be nil.')
+      end
+
       if @monthly.nil?
         invalid_properties.push('invalid value for "monthly", monthly cannot be nil.')
       end
@@ -105,6 +142,9 @@ module Repull
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
       return false if @airbnb_host_id.nil?
+      return false if @source.nil?
+      source_validator = EnumAttributeValidator.new('String', ["airbnb", "listings_aggregate"])
+      return false unless source_validator.valid?(@source)
       return false if @monthly.nil?
       true
     end
@@ -117,6 +157,16 @@ module Repull
       end
 
       @airbnb_host_id = airbnb_host_id
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] source Object to be assigned
+    def source=(source)
+      validator = EnumAttributeValidator.new('String', ["airbnb", "listings_aggregate"])
+      unless validator.valid?(source)
+        fail ArgumentError, "invalid value for \"source\", must be one of #{validator.allowable_values}."
+      end
+      @source = source
     end
 
     # Custom attribute writer method with validation
@@ -135,6 +185,7 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           airbnb_host_id == o.airbnb_host_id &&
+          source == o.source &&
           monthly == o.monthly
     end
 
@@ -147,7 +198,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [airbnb_host_id, monthly].hash
+      [airbnb_host_id, source, monthly].hash
     end
 
     # Builds the object from hash

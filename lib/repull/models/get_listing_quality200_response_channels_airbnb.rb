@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # Airbnb: the answer of `GET /v1/channels/airbnb/listings/{id}/quality` (quality standards, reservation issues and monthly quality stats, from Repull's copy). With `type=stats|all` it carries `host`, the host account's monthly quality stats.
+  # Airbnb: the answer of `GET /v1/channels/airbnb/listings/{id}/quality` (quality standards, reservation issues and monthly quality stats, from Repull's copy). With `type=stats|all` it carries `host`, the host account's monthly quality stats (`source` says whether they are Airbnb's own numbers or summed from the host's listings in your workspace).
   class GetListingQuality200ResponseChannelsAirbnb < ApiModelBase
     # `ok`: the rest of the entry is the channel's answer. `pending`: the channel's read is still running (`jobId`, `poll`). `unavailable`: the channel could not be read; `error` says why.
     attr_accessor :status
