@@ -14,6 +14,7 @@
 | **status** | **String** | &#x60;in_review&#x60; until Expedia approves a new property, then &#x60;live&#x60;. | [optional] |
 | **sync_enabled** | **Boolean** |  | [optional] |
 | **last_synced_at** | **Time** |  | [optional] |
+| **calendar** | [**ExpediaPropertyCalendarAccess**](ExpediaPropertyCalendarAccess.md) |  | [optional] |
 
 ## Example
 
@@ -30,7 +31,8 @@ instance = Repull::ExpediaPropertySummary.new(
   business_model: null,
   status: null,
   sync_enabled: null,
-  last_synced_at: null
+  last_synced_at: null,
+  calendar: null
 )
 ```
 

@@ -901,6 +901,69 @@ module Repull
       return data, status_code, headers
     end
 
+    # Get a listing's booking settings
+    # A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in and check-out.  `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).  Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast and never waits on a channel. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.  Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+    # @param id [String] Repull listing id (numeric string).
+    # @param [Hash] opts the optional parameters
+    # @return [GetListingSettings200Response]
+    def get_listing_settings(id, opts = {})
+      data, _status_code, _headers = get_listing_settings_with_http_info(id, opts)
+      data
+    end
+
+    # Get a listing&#39;s booking settings
+    # A listing&#39;s booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in and check-out.  &#x60;settings&#x60; holds the listing&#39;s own values. &#x60;channels.&lt;channel&gt;&#x60; gives, per setting, the value the channel has (&#x60;value&#x60;), whether this endpoint can change it there (&#x60;supported&#x60;), and where it comes from (&#x60;source&#x60;): &#x60;listing&#x60; (the listing&#39;s own value), &#x60;channel&#x60; (a value set for that channel only) or &#x60;channel_default&#x60; (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).  Values are Repull&#39;s stored copies — Airbnb&#39;s synced settings, and the Booking.com advance booking window Repull sends — so the call is fast and never waits on a channel. For Booking.com, &#x60;lastPushedAt&#x60; and &#x60;lastPushError&#x60; say whether the window reached every Booking.com room.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive, &#x60;404&#x60; when it is not in this workspace.
+    # @param id [String] Repull listing id (numeric string).
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(GetListingSettings200Response, Integer, Hash)>] GetListingSettings200Response data, response status code and response headers
+    def get_listing_settings_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: ListingsApi.get_listing_settings ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling ListingsApi.get_listing_settings"
+      end
+      # resource path
+      local_var_path = '/v1/listings/{id}/settings'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetListingSettings200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"ListingsApi.get_listing_settings",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: ListingsApi#get_listing_settings\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Progress of a Vrbo listing creation or update
     # For a push onto an existing Vrbo listing (`vrbo_push_…` job): each section with its status, Vrbo's refusals and what Vrbo stored; pushes are kept for a day. For a creation: each step Vrbo has finished, Vrbo's reason when it failed, the new Vrbo listing number once published, and photos Vrbo's review refused. When Vrbo has published the listing, this read links the new unit to the listing with calendar sync on and queues the whole calendar — poll until `linked` is true. A job is remembered while it runs and for a while after; an unknown job is `404` (publish again to resume).
     # @param id [Integer] Repull listing id
@@ -2221,6 +2284,80 @@ module Repull
       data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: ListingsApi#update_listing_content\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Update a listing's booking settings
+    # Change any of a listing's booking settings on its channels **without publishing the listing**: nothing else is sent — no title, description, photos, amenities, rooms or rate plans.  **Unified, with per-channel overrides.** A top-level setting goes to every connected channel that has it. `channels.<channel>.<setting>` sets it for one channel and wins over the top-level value there. Example: `{\"advanceNotice\": {\"hours\": 48}, \"channels\": {\"booking\": {\"advanceNotice\": {\"hours\": 24}}}}` gives Airbnb 48 hours and Booking.com 24.  **Each channel gets only what you sent, right away, through its own narrow call:** - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again. - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`. - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).  **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.  Top-level `advanceNotice`, `bookingWindow` and `preparationTime` also update the listing's own values (`listing.updated`) when every connected channel that has the setting took them, so a later publish sends the same values. An Airbnb stay rule always updates them: a publish sends the listing's values to Airbnb.  Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+    # @param id [String] Repull listing id (numeric string).
+    # @param update_listing_settings_request [UpdateListingSettingsRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [UpdateListingSettings200Response]
+    def update_listing_settings(id, update_listing_settings_request, opts = {})
+      data, _status_code, _headers = update_listing_settings_with_http_info(id, update_listing_settings_request, opts)
+      data
+    end
+
+    # Update a listing&#39;s booking settings
+    # Change any of a listing&#39;s booking settings on its channels **without publishing the listing**: nothing else is sent — no title, description, photos, amenities, rooms or rate plans.  **Unified, with per-channel overrides.** A top-level setting goes to every connected channel that has it. &#x60;channels.&lt;channel&gt;.&lt;setting&gt;&#x60; sets it for one channel and wins over the top-level value there. Example: &#x60;{\&quot;advanceNotice\&quot;: {\&quot;hours\&quot;: 48}, \&quot;channels\&quot;: {\&quot;booking\&quot;: {\&quot;advanceNotice\&quot;: {\&quot;hours\&quot;: 24}}}}&#x60; gives Airbnb 48 hours and Booking.com 24.  **Each channel gets only what you sent, right away, through its own narrow call:** - **Booking.com** — &#x60;advanceNotice&#x60; is the minimum advance reservation and &#x60;bookingWindow&#x60; the maximum. They are saved as the listing&#39;s Booking.com values (the same ones &#x60;PUT /v1/listings/{id}/content&#x60; sets with &#x60;policies.booking.advanceBooking&#x60;) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. &#x60;null&#x60; in &#x60;channels.booking&#x60; removes the Booking.com value so the channel follows the listing again. - **Airbnb** — Instant Book and check-in/out go to Airbnb&#39;s booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as &#x60;PUT /v1/channels/airbnb/listings/{id}/booking-settings&#x60;. - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (&#x60;/v1/channels/vrbo/listings/{id}/booking-settings&#x60;, &#x60;/v1/channels/expedia/listings/{id}/booking-settings&#x60;).  **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under &#x60;channels.&lt;channel&gt;.rejected&#x60; with the reason and a &#x60;fix&#x60;, and the other settings and channels still apply. The answer is &#x60;200&#x60; when anything was applied, with &#x60;status&#x60; per channel (&#x60;applied&#x60;, &#x60;partially_applied&#x60;, &#x60;rejected&#x60;); when nothing was applied it is &#x60;422 settings_not_applied&#x60; with the same &#x60;channels&#x60; detail.  Top-level &#x60;advanceNotice&#x60;, &#x60;bookingWindow&#x60; and &#x60;preparationTime&#x60; also update the listing&#39;s own values (&#x60;listing.updated&#x60;) when every connected channel that has the setting took them, so a later publish sends the same values. An Airbnb stay rule always updates them: a publish sends the listing&#39;s values to Airbnb.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive, &#x60;404&#x60; when it is not in this workspace.
+    # @param id [String] Repull listing id (numeric string).
+    # @param update_listing_settings_request [UpdateListingSettingsRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(UpdateListingSettings200Response, Integer, Hash)>] UpdateListingSettings200Response data, response status code and response headers
+    def update_listing_settings_with_http_info(id, update_listing_settings_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: ListingsApi.update_listing_settings ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling ListingsApi.update_listing_settings"
+      end
+      # verify the required parameter 'update_listing_settings_request' is set
+      if @api_client.config.client_side_validation && update_listing_settings_request.nil?
+        fail ArgumentError, "Missing the required parameter 'update_listing_settings_request' when calling ListingsApi.update_listing_settings"
+      end
+      # resource path
+      local_var_path = '/v1/listings/{id}/settings'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(update_listing_settings_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'UpdateListingSettings200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"ListingsApi.update_listing_settings",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PATCH, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: ListingsApi#update_listing_settings\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

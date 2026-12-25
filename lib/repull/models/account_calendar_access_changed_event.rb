@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # Another tool (such as a PMS) started or stopped managing a Vrbo account's calendar. Started: calendar sync is now off for every unit of the account. Stopped: nothing is switched back on; turn it on with `POST /v1/connections/{id}/mappings` (`calendarSync: true`).
+  # Another tool (such as a PMS) started or stopped managing a Vrbo account's calendar, or another channel manager started or stopped holding an Expedia property's Availability and Rates. Started: calendar sync is now off for every unit of the Vrbo account, or of that Expedia property only (`data.properties` names it). Stopped: nothing is switched back on; turn it on with `POST /v1/connections/{id}/mappings` (`calendarSync: true`).
   class AccountCalendarAccessChangedEvent < ApiModelBase
     # The event name. This field is `event`, not `type`.
     attr_accessor :event

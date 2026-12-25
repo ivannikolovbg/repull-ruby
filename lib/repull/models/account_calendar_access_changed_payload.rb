@@ -19,7 +19,7 @@ module Repull
 
     attr_accessor :provider
 
-    # Vrbo's account number (`accounts[].externalAccountId` on `GET /v1/connect/vrbo-login`).
+    # Vrbo's account number (`accounts[].externalAccountId` on `GET /v1/connect/vrbo-login`). Expedia: the account id in the connection handle `expedia:<accountId>`.
     attr_accessor :account_id
 
     # The workspace's Vrbo connection record.
@@ -29,6 +29,9 @@ module Repull
 
     attr_accessor :changed_at
 
+    # Expedia only: each property whose own state changed, with that state. Expedia reports it per property, so `calendar` is the account's summary (managed while at least one property is) and this says which properties changed. Absent for Vrbo.
+    attr_accessor :properties
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -37,7 +40,8 @@ module Repull
         :'account_id' => :'accountId',
         :'connection_id' => :'connectionId',
         :'calendar' => :'calendar',
-        :'changed_at' => :'changedAt'
+        :'changed_at' => :'changedAt',
+        :'properties' => :'properties'
       }
     end
 
@@ -59,7 +63,8 @@ module Repull
         :'account_id' => :'String',
         :'connection_id' => :'Integer',
         :'calendar' => :'VrboCalendarAccess',
-        :'changed_at' => :'Time'
+        :'changed_at' => :'Time',
+        :'properties' => :'Array<AccountCalendarAccessChangedPayloadPropertiesInner>'
       }
     end
 
@@ -121,6 +126,12 @@ module Repull
         self.changed_at = attributes[:'changed_at']
       else
         self.changed_at = nil
+      end
+
+      if attributes.key?(:'properties')
+        if (value = attributes[:'properties']).is_a?(Array)
+          self.properties = value
+        end
       end
     end
 
@@ -209,7 +220,8 @@ module Repull
           account_id == o.account_id &&
           connection_id == o.connection_id &&
           calendar == o.calendar &&
-          changed_at == o.changed_at
+          changed_at == o.changed_at &&
+          properties == o.properties
     end
 
     # @see the `==` method
@@ -221,7 +233,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [workspace_id, provider, account_id, connection_id, calendar, changed_at].hash
+      [workspace_id, provider, account_id, connection_id, calendar, changed_at, properties].hash
     end
 
     # Builds the object from hash

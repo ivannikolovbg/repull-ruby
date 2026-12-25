@@ -17,6 +17,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**get_listing_publish_expedia**](ListingsApi.md#get_listing_publish_expedia) | **GET** /v1/listings/{id}/publish/expedia | Follow an Expedia publish |
 | [**get_listing_publish_status**](ListingsApi.md#get_listing_publish_status) | **GET** /v1/listings/{id}/publish-status | Per-channel publish status |
 | [**get_listing_quality**](ListingsApi.md#get_listing_quality) | **GET** /v1/listings/{id}/quality | Get a listing&#39;s quality on every channel |
+| [**get_listing_settings**](ListingsApi.md#get_listing_settings) | **GET** /v1/listings/{id}/settings | Get a listing&#39;s booking settings |
 | [**get_vrbo_publish_job**](ListingsApi.md#get_vrbo_publish_job) | **GET** /v1/listings/{id}/publish/vrbo | Progress of a Vrbo listing creation or update |
 | [**list_listing_photos**](ListingsApi.md#list_listing_photos) | **GET** /v1/listings/{id}/photos | List a listing&#39;s stored photos |
 | [**list_listing_units**](ListingsApi.md#list_listing_units) | **GET** /v1/listings/{id}/units | List a listing&#39;s units |
@@ -35,6 +36,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**update_listing_active**](ListingsApi.md#update_listing_active) | **PATCH** /v1/listings/{id} | Deactivate or reactivate a listing, or set its units (Airbnb multi-unit) |
 | [**update_listing_calendar_settings**](ListingsApi.md#update_listing_calendar_settings) | **PATCH** /v1/listings/{id}/calendar-settings | Update a listing&#39;s calendar settings |
 | [**update_listing_content**](ListingsApi.md#update_listing_content) | **PUT** /v1/listings/{id}/content | Update canonical listing content |
+| [**update_listing_settings**](ListingsApi.md#update_listing_settings) | **PATCH** /v1/listings/{id}/settings | Update a listing&#39;s booking settings |
 
 
 ## create_listing
@@ -951,6 +953,75 @@ end
 ### Return type
 
 [**GetListingQuality200Response**](GetListingQuality200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_listing_settings
+
+> <GetListingSettings200Response> get_listing_settings(id)
+
+Get a listing's booking settings
+
+A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in and check-out.  `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).  Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast and never waits on a channel. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.  Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ListingsApi.new
+id = '4118' # String | Repull listing id (numeric string).
+
+begin
+  # Get a listing's booking settings
+  result = api_instance.get_listing_settings(id)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->get_listing_settings: #{e}"
+end
+```
+
+#### Using the get_listing_settings_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<GetListingSettings200Response>, Integer, Hash)> get_listing_settings_with_http_info(id)
+
+```ruby
+begin
+  # Get a listing's booking settings
+  data, status_code, headers = api_instance.get_listing_settings_with_http_info(id)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <GetListingSettings200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->get_listing_settings_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | Repull listing id (numeric string). |  |
+
+### Return type
+
+[**GetListingSettings200Response**](GetListingSettings200Response.md)
 
 ### Authorization
 
@@ -2272,6 +2343,77 @@ end
 ### Return type
 
 [**ListingContentUpdateResponse**](ListingContentUpdateResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## update_listing_settings
+
+> <UpdateListingSettings200Response> update_listing_settings(id, update_listing_settings_request)
+
+Update a listing's booking settings
+
+Change any of a listing's booking settings on its channels **without publishing the listing**: nothing else is sent — no title, description, photos, amenities, rooms or rate plans.  **Unified, with per-channel overrides.** A top-level setting goes to every connected channel that has it. `channels.<channel>.<setting>` sets it for one channel and wins over the top-level value there. Example: `{\"advanceNotice\": {\"hours\": 48}, \"channels\": {\"booking\": {\"advanceNotice\": {\"hours\": 24}}}}` gives Airbnb 48 hours and Booking.com 24.  **Each channel gets only what you sent, right away, through its own narrow call:** - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again. - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`. - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).  **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.  Top-level `advanceNotice`, `bookingWindow` and `preparationTime` also update the listing's own values (`listing.updated`) when every connected channel that has the setting took them, so a later publish sends the same values. An Airbnb stay rule always updates them: a publish sends the listing's values to Airbnb.  Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ListingsApi.new
+id = '4118' # String | Repull listing id (numeric string).
+update_listing_settings_request = Repull::UpdateListingSettingsRequest.new # UpdateListingSettingsRequest | 
+
+begin
+  # Update a listing's booking settings
+  result = api_instance.update_listing_settings(id, update_listing_settings_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->update_listing_settings: #{e}"
+end
+```
+
+#### Using the update_listing_settings_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<UpdateListingSettings200Response>, Integer, Hash)> update_listing_settings_with_http_info(id, update_listing_settings_request)
+
+```ruby
+begin
+  # Update a listing's booking settings
+  data, status_code, headers = api_instance.update_listing_settings_with_http_info(id, update_listing_settings_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <UpdateListingSettings200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->update_listing_settings_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **String** | Repull listing id (numeric string). |  |
+| **update_listing_settings_request** | [**UpdateListingSettingsRequest**](UpdateListingSettingsRequest.md) |  |  |
+
+### Return type
+
+[**UpdateListingSettings200Response**](UpdateListingSettings200Response.md)
 
 ### Authorization
 

@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # How far ahead guests can book on Booking.com. `minHours`: at least this many hours before arrival (0 to 8640). `maxDays`: at most this many days ahead (1 to 360, Booking.com's limit). A field you leave out keeps its value; `null` in a field clears it; `advanceBooking: null` clears both, so Booking.com follows the listing's Airbnb settings again. Sent by the next `POST /v1/listings/{id}/publish/booking` and kept by every calendar push after it.
+  # How far ahead guests can book on Booking.com. `minHours`: at least this many hours before arrival (0 to 8640). `maxDays`: at most this many days ahead (1 to 360, Booking.com's limit). A field you leave out keeps its value; `null` in a field clears it; `advanceBooking: null` clears both, so Booking.com follows the listing's Airbnb settings again. Sent by the next `POST /v1/listings/{id}/publish/booking` and kept by every calendar push after it. To change it on Booking.com right away without a publish, use `PATCH /v1/listings/{id}/settings` with `channels.booking.advanceNotice` / `bookingWindow`: same stored value, pushed on its own.
   class ListingContentUpdateRequestPoliciesBookingAdvanceBooking < ApiModelBase
     attr_accessor :min_hours
 

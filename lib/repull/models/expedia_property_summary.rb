@@ -37,6 +37,8 @@ module Repull
 
     attr_accessor :last_synced_at
 
+    attr_accessor :calendar
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -49,7 +51,8 @@ module Repull
         :'business_model' => :'businessModel',
         :'status' => :'status',
         :'sync_enabled' => :'syncEnabled',
-        :'last_synced_at' => :'lastSyncedAt'
+        :'last_synced_at' => :'lastSyncedAt',
+        :'calendar' => :'calendar'
       }
     end
 
@@ -75,7 +78,8 @@ module Repull
         :'business_model' => :'String',
         :'status' => :'String',
         :'sync_enabled' => :'Boolean',
-        :'last_synced_at' => :'Time'
+        :'last_synced_at' => :'Time',
+        :'calendar' => :'ExpediaPropertyCalendarAccess'
       }
     end
 
@@ -88,7 +92,7 @@ module Repull
         :'currency',
         :'business_model',
         :'status',
-        :'last_synced_at'
+        :'last_synced_at',
       ])
     end
 
@@ -147,6 +151,10 @@ module Repull
       if attributes.key?(:'last_synced_at')
         self.last_synced_at = attributes[:'last_synced_at']
       end
+
+      if attributes.key?(:'calendar')
+        self.calendar = attributes[:'calendar']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -178,7 +186,8 @@ module Repull
           business_model == o.business_model &&
           status == o.status &&
           sync_enabled == o.sync_enabled &&
-          last_synced_at == o.last_synced_at
+          last_synced_at == o.last_synced_at &&
+          calendar == o.calendar
     end
 
     # @see the `==` method
@@ -190,7 +199,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [property_id, connection_id, name, city, country, currency, business_model, status, sync_enabled, last_synced_at].hash
+      [property_id, connection_id, name, city, country, currency, business_model, status, sync_enabled, last_synced_at, calendar].hash
     end
 
     # Builds the object from hash
