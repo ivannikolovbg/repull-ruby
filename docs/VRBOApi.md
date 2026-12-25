@@ -2985,7 +2985,7 @@ end
 
 ## list_vrbo_listings
 
-> <ListVrboListings200Response> list_vrbo_listings(opts)
+> <Array<VrboListing>> list_vrbo_listings(opts)
 
 List VRBO listings
 
@@ -3020,7 +3020,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<ListVrboListings200Response>, Integer, Hash)> list_vrbo_listings_with_http_info(opts)
+> <Array(<Array<VrboListing>>, Integer, Hash)> list_vrbo_listings_with_http_info(opts)
 
 ```ruby
 begin
@@ -3028,7 +3028,7 @@ begin
   data, status_code, headers = api_instance.list_vrbo_listings_with_http_info(opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <ListVrboListings200Response>
+  p data # => <Array<VrboListing>>
 rescue Repull::ApiError => e
   puts "Error when calling VRBOApi->list_vrbo_listings_with_http_info: #{e}"
 end
@@ -3042,7 +3042,7 @@ end
 
 ### Return type
 
-[**ListVrboListings200Response**](ListVrboListings200Response.md)
+[**Array&lt;VrboListing&gt;**](VrboListing.md)
 
 ### Authorization
 

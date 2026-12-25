@@ -57,7 +57,7 @@ module Repull
       {
         :'type' => :'String',
         :'name' => :'String',
-        :'id' => :'Integer',
+        :'id' => :'String',
         :'number' => :'Integer',
         :'is_private' => :'Boolean',
         :'beds' => :'Array<ListingRoomBedsInner>'

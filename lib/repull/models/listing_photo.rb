@@ -82,7 +82,7 @@ module Repull
         :'url' => :'String',
         :'path' => :'String',
         :'size' => :'Integer',
-        :'room_id' => :'Integer',
+        :'room_id' => :'String',
         :'tags' => :'Array<String>',
         :'created_at' => :'Time'
       }

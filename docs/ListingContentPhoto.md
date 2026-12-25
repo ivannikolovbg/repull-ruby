@@ -11,7 +11,7 @@
 | **width** | **Integer** |  | [optional] |
 | **height** | **Integer** |  | [optional] |
 | **sort_order** | **Integer** |  | [optional] |
-| **room_id** | **Integer** | The listing room the photo is in (&#x60;rooms[].id&#x60;), or &#x60;null&#x60;. | [optional] |
+| **room_id** | **String** | The listing room the photo is in (&#x60;rooms[].id&#x60;), or &#x60;null&#x60;. | [optional] |
 | **tags** | **Array&lt;String&gt;** | The photo&#39;s channel-neutral tags, or &#x60;null&#x60; when none were set. | [optional] |
 
 ## Example

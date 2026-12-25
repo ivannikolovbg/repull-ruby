@@ -1365,7 +1365,7 @@ module Repull
     # List Booking.com conversations
     # **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own messaging API, so it answers only for properties on the official Booking.com connection. To read guest messages from every channel and connection type, use `GET /v1/conversations` (`platform=booking` for Booking.com only) and `GET /v1/conversations/{id}/messages`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.  List Booking.com guest conversations. Cursor-paginated. Use the messaging POST to send a reply.  Scoped to this workspace. With `property_id`, the property must be connected to this workspace — any other id returns `404 not_found`. Without it, only messages for this workspace's own Booking.com properties are returned.  Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param [Hash] opts the optional parameters
-    # @return [ListBookingConversations200Response]
+    # @return [Array<BookingConversation>]
     def list_booking_conversations(opts = {})
       data, _status_code, _headers = list_booking_conversations_with_http_info(opts)
       data
@@ -1374,7 +1374,7 @@ module Repull
     # List Booking.com conversations
     # **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com&#39;s own messaging API, so it answers only for properties on the official Booking.com connection. To read guest messages from every channel and connection type, use &#x60;GET /v1/conversations&#x60; (&#x60;platform&#x3D;booking&#x60; for Booking.com only) and &#x60;GET /v1/conversations/{id}/messages&#x60;. For a property connected through the Booking.com Extranet login it answers &#x60;422 not_available_on_extranet&#x60; with the endpoint to use instead.  List Booking.com guest conversations. Cursor-paginated. Use the messaging POST to send a reply.  Scoped to this workspace. With &#x60;property_id&#x60;, the property must be connected to this workspace — any other id returns &#x60;404 not_found&#x60;. Without it, only messages for this workspace&#39;s own Booking.com properties are returned.  Returns &#x60;403 listing_inactive&#x60; when any listing mapped to the Booking.com property is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param [Hash] opts the optional parameters
-    # @return [Array<(ListBookingConversations200Response, Integer, Hash)>] ListBookingConversations200Response data, response status code and response headers
+    # @return [Array<(Array<BookingConversation>, Integer, Hash)>] Array<BookingConversation> data, response status code and response headers
     def list_booking_conversations_with_http_info(opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: BookingComApi.list_booking_conversations ...'
@@ -1397,7 +1397,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'ListBookingConversations200Response'
+      return_type = opts[:debug_return_type] || 'Array<BookingConversation>'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -1489,7 +1489,7 @@ module Repull
     # List every Booking.com property this workspace holds. Each property is returned ONCE, with the Repull listings mapped under it.  A Booking.com property is a building; its rooms are what guests book, and each room is mapped to one Repull listing — so one property routinely carries many listings. `listings[].roomBookingId` is the Booking.com room id an ARI write takes.  A property whose rooms are not mapped yet is still listed, with `mappingStatus: \"unmapped\"` and an empty `listings` array. That is a real mid-onboarding state, not an error: finish `POST /v1/connect/booking/map-rooms` and the listings appear. Such a property used to be dropped silently, which made a mapped-but-unreadable workspace indistinguishable from one with no Booking connection at all.  Inactive listings are left out of `listings` unless `?status=inactive|all` asks for them; they then appear with identity fields only (`listingId`, `name`, `city`, `status`, `inactiveReason`, room). `mappingStatus` counts every mapped listing, inactive ones included, so a property whose listings are all inactive is still `mapped`.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :status &#x60;active&#x60; (default) leaves inactive listings out. &#x60;inactive&#x60; returns only them and &#x60;all&#x60; returns both. An inactive listing comes back with identity fields only (ids, &#x60;name&#x60;, &#x60;city&#x60;, &#x60;status&#x60;, &#x60;inactiveReason&#x60;, its account), which is enough to show what can be activated. Every row carries &#x60;status&#x60;. (default to 'active')
-    # @return [ListBookingProperties200Response]
+    # @return [Array<BookingProperty>]
     def list_booking_properties(opts = {})
       data, _status_code, _headers = list_booking_properties_with_http_info(opts)
       data
@@ -1499,7 +1499,7 @@ module Repull
     # List every Booking.com property this workspace holds. Each property is returned ONCE, with the Repull listings mapped under it.  A Booking.com property is a building; its rooms are what guests book, and each room is mapped to one Repull listing — so one property routinely carries many listings. &#x60;listings[].roomBookingId&#x60; is the Booking.com room id an ARI write takes.  A property whose rooms are not mapped yet is still listed, with &#x60;mappingStatus: \&quot;unmapped\&quot;&#x60; and an empty &#x60;listings&#x60; array. That is a real mid-onboarding state, not an error: finish &#x60;POST /v1/connect/booking/map-rooms&#x60; and the listings appear. Such a property used to be dropped silently, which made a mapped-but-unreadable workspace indistinguishable from one with no Booking connection at all.  Inactive listings are left out of &#x60;listings&#x60; unless &#x60;?status&#x3D;inactive|all&#x60; asks for them; they then appear with identity fields only (&#x60;listingId&#x60;, &#x60;name&#x60;, &#x60;city&#x60;, &#x60;status&#x60;, &#x60;inactiveReason&#x60;, room). &#x60;mappingStatus&#x60; counts every mapped listing, inactive ones included, so a property whose listings are all inactive is still &#x60;mapped&#x60;.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :status &#x60;active&#x60; (default) leaves inactive listings out. &#x60;inactive&#x60; returns only them and &#x60;all&#x60; returns both. An inactive listing comes back with identity fields only (ids, &#x60;name&#x60;, &#x60;city&#x60;, &#x60;status&#x60;, &#x60;inactiveReason&#x60;, its account), which is enough to show what can be activated. Every row carries &#x60;status&#x60;. (default to 'active')
-    # @return [Array<(ListBookingProperties200Response, Integer, Hash)>] ListBookingProperties200Response data, response status code and response headers
+    # @return [Array<(Array<BookingProperty>, Integer, Hash)>] Array<BookingProperty> data, response status code and response headers
     def list_booking_properties_with_http_info(opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: BookingComApi.list_booking_properties ...'
@@ -1527,7 +1527,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'ListBookingProperties200Response'
+      return_type = opts[:debug_return_type] || 'Array<BookingProperty>'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']

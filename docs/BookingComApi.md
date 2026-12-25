@@ -1431,7 +1431,7 @@ end
 
 ## list_booking_conversations
 
-> <ListBookingConversations200Response> list_booking_conversations
+> <Array<BookingConversation>> list_booking_conversations
 
 List Booking.com conversations
 
@@ -1463,7 +1463,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<ListBookingConversations200Response>, Integer, Hash)> list_booking_conversations_with_http_info
+> <Array(<Array<BookingConversation>>, Integer, Hash)> list_booking_conversations_with_http_info
 
 ```ruby
 begin
@@ -1471,7 +1471,7 @@ begin
   data, status_code, headers = api_instance.list_booking_conversations_with_http_info
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <ListBookingConversations200Response>
+  p data # => <Array<BookingConversation>>
 rescue Repull::ApiError => e
   puts "Error when calling BookingComApi->list_booking_conversations_with_http_info: #{e}"
 end
@@ -1483,7 +1483,7 @@ This endpoint does not need any parameter.
 
 ### Return type
 
-[**ListBookingConversations200Response**](ListBookingConversations200Response.md)
+[**Array&lt;BookingConversation&gt;**](BookingConversation.md)
 
 ### Authorization
 
@@ -1570,7 +1570,7 @@ end
 
 ## list_booking_properties
 
-> <ListBookingProperties200Response> list_booking_properties(opts)
+> <Array<BookingProperty>> list_booking_properties(opts)
 
 List Booking.com properties
 
@@ -1605,7 +1605,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<ListBookingProperties200Response>, Integer, Hash)> list_booking_properties_with_http_info(opts)
+> <Array(<Array<BookingProperty>>, Integer, Hash)> list_booking_properties_with_http_info(opts)
 
 ```ruby
 begin
@@ -1613,7 +1613,7 @@ begin
   data, status_code, headers = api_instance.list_booking_properties_with_http_info(opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <ListBookingProperties200Response>
+  p data # => <Array<BookingProperty>>
 rescue Repull::ApiError => e
   puts "Error when calling BookingComApi->list_booking_properties_with_http_info: #{e}"
 end
@@ -1627,7 +1627,7 @@ end
 
 ### Return type
 
-[**ListBookingProperties200Response**](ListBookingProperties200Response.md)
+[**Array&lt;BookingProperty&gt;**](BookingProperty.md)
 
 ### Authorization
 

@@ -92,7 +92,7 @@ module Repull
         :'width' => :'Integer',
         :'height' => :'Integer',
         :'sort_order' => :'Integer',
-        :'room_id' => :'Integer',
+        :'room_id' => :'String',
         :'tags' => :'Array<String>'
       }
     end
