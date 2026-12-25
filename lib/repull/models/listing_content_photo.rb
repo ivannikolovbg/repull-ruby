@@ -29,6 +29,34 @@ module Repull
 
     attr_accessor :sort_order
 
+    # The listing room the photo is in (`rooms[].id`), or `null`.
+    attr_accessor :room_id
+
+    # The photo's channel-neutral tags, or `null` when none were set.
+    attr_accessor :tags
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -38,7 +66,9 @@ module Repull
         :'category' => :'category',
         :'width' => :'width',
         :'height' => :'height',
-        :'sort_order' => :'sortOrder'
+        :'sort_order' => :'sortOrder',
+        :'room_id' => :'roomId',
+        :'tags' => :'tags'
       }
     end
 
@@ -61,7 +91,9 @@ module Repull
         :'category' => :'String',
         :'width' => :'Integer',
         :'height' => :'Integer',
-        :'sort_order' => :'Integer'
+        :'sort_order' => :'Integer',
+        :'room_id' => :'Integer',
+        :'tags' => :'Array<String>'
       }
     end
 
@@ -73,6 +105,8 @@ module Repull
         :'category',
         :'width',
         :'height',
+        :'room_id',
+        :'tags'
       ])
     end
 
@@ -119,6 +153,16 @@ module Repull
       if attributes.key?(:'sort_order')
         self.sort_order = attributes[:'sort_order']
       end
+
+      if attributes.key?(:'room_id')
+        self.room_id = attributes[:'room_id']
+      end
+
+      if attributes.key?(:'tags')
+        if (value = attributes[:'tags']).is_a?(Array)
+          self.tags = value
+        end
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -147,7 +191,9 @@ module Repull
           category == o.category &&
           width == o.width &&
           height == o.height &&
-          sort_order == o.sort_order
+          sort_order == o.sort_order &&
+          room_id == o.room_id &&
+          tags == o.tags
     end
 
     # @see the `==` method
@@ -159,7 +205,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [url, thumbnail_url, caption, category, width, height, sort_order].hash
+      [url, thumbnail_url, caption, category, width, height, sort_order, room_id, tags].hash
     end
 
     # Builds the object from hash

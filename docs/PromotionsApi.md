@@ -89,7 +89,7 @@ end
 
 Add a promotion to a listing
 
-Adds an Airbnb or Booking.com promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.  **Airbnb:** send `channel` and `type` only (`top_rated_guests`, `mobile`, `new_listing`) — Airbnb sets the discount. **Booking.com:** a listing's promotion covers that listing's room; send `discountPercent` and the rules the type takes, and `hotelId` when the listing is on several properties.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+Adds an Airbnb or Booking.com promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.  **Airbnb:** send `channel` and `type` only (`top_rated_guests`, `mobile`, `new_listing`) — Airbnb sets the discount. **Booking.com:** a listing's promotion covers that listing's room; send `discountPercent` and the rules the type takes, and `hotelId` when the listing is on several properties.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 
@@ -160,7 +160,7 @@ end
 
 Remove a promotion from a listing
 
-Airbnb: ends the listing's enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with `GET …/promotions?status=disabled`, and adding the same type again turns the same promotion (same `id`) back on. Booking.com: takes the listing's room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Airbnb Custom promotions can only be ended in Airbnb.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+Airbnb: ends the listing's enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with `GET …/promotions?status=disabled`, and adding the same type again turns the same promotion (same `id`) back on. Booking.com: takes the listing's room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Airbnb Custom promotions can only be ended in Airbnb.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 
@@ -231,7 +231,7 @@ end
 
 Get one promotion
 
-One promotion on the listing.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+One promotion on the listing.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 
@@ -302,7 +302,7 @@ end
 
 Promotion types a listing can use
 
-Per channel: whether the listing is connected, and each promotion type with a short description for hosts, whether it is new, whether it is available to this listing (and why not), and every field — supported or not — with its limits and any value the channel fixes. Booking.com's types and limits come from the property itself; seasonal campaigns appear while Booking.com runs them.  Airbnb asks partners to show newly available discounts with a “New” badge and to grey out fields a discount does not support rather than hide them; `isNew` and `fields` carry what that needs.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+Per channel: whether the listing is connected, and each promotion type with a short description for hosts, whether it is new, whether it is available to this listing (and why not), and every field — supported or not — with its limits and any value the channel fixes. Booking.com's types and limits come from the property itself; seasonal campaigns appear while Booking.com runs them.  Airbnb asks partners to show newly available discounts with a “New” badge and to grey out fields a discount does not support rather than hide them; `isNew` and `fields` carry what that needs.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 
@@ -371,7 +371,7 @@ end
 
 List a listing's promotions
 
-Airbnb and Booking.com promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones. Airbnb promotions you removed are disabled, not deleted: list them with `status=disabled`. Each Airbnb promotion's `usage.lastAppliedAt` / `lastAppliedAmount` come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry `blackoutDates` and `blackoutQuota`.  Pass `refresh=true` to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb's notifications and a sync every 30 minutes).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+Airbnb and Booking.com promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones. Airbnb promotions you removed are disabled, not deleted: list them with `status=disabled`. Each Airbnb promotion's `usage.lastAppliedAt` / `lastAppliedAmount` come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry `blackoutDates` and `blackoutQuota`.  Pass `refresh=true` to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb's notifications and a sync every 30 minutes).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 
@@ -446,7 +446,7 @@ end
 
 Re-read a listing's promotions now
 
-Reads the listing's promotions from Airbnb and Booking.com and returns them. Booking.com promotions belong to the property, so the property's other listings are refreshed too. `errors` lists any channel that could not be read.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+Reads the listing's promotions from Airbnb and Booking.com and returns them. Booking.com promotions belong to the property, so the property's other listings are refreshed too. `errors` lists any channel that could not be read.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 
@@ -515,7 +515,7 @@ end
 
 Change a promotion
 
-Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.  **Booking.com:** `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.  **Booking.com:** `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 

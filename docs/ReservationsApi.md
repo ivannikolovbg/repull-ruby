@@ -403,7 +403,7 @@ end
 
 Get reservation details
 
-Returns the full record for a single reservation, scoped to the authenticated workspace. Response shape is identical to a single row in `GET /v1/reservations` so SDK consumers can use the same type for both, plus `capabilities`: which reservation actions (accept, decline, cancel, report a no-show or an invalid card, change the stay, report misconduct) work on it right now, and the channel's time window for the window-bound ones. Returns **404** if the id does not exist OR belongs to a different workspace — the API never differentiates the two so caller can't enumerate other workspaces' ids.  Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+Returns the full record for a single reservation, scoped to the authenticated workspace. Response shape is identical to a single row in `GET /v1/reservations` so SDK consumers can use the same type for both, plus `capabilities`: which reservation actions (accept, decline, cancel, report a no-show or an invalid card, change the stay, report misconduct) work on it right now, and the channel's time window for the window-bound ones. Returns **404** if the id does not exist OR belongs to a different workspace — the API never differentiates the two so caller can't enumerate other workspaces' ids.  Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 

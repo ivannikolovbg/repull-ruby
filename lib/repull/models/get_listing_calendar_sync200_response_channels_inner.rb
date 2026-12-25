@@ -23,7 +23,7 @@ module Repull
     # Calendar pushes to this channel are on.
     attr_accessor :sync_enabled
 
-    # `in_sync` — no future night has a problem; `problems` — see `problems`; `off` — calendar sync is off for this channel.
+    # `in_sync` — no future night has a problem; `problems` — see `problems`; `off` — calendar sync is off for this channel; `never_synced` — Airbnb only: this listing's calendar was never imported from Airbnb (for example, it was connected while unlisted on Airbnb), so Repull holds only the nights written since and `lastSyncAt` is null. Activating the listing, or `POST /v1/connections/{id}/imports` with `scope: \"listings\"`, imports the missing nights.
     attr_accessor :status
 
     # Vrbo only, when Repull turned calendar sync off: Vrbo says another tool (such as a PMS) manages the account's calendar. Absent when the host turned it off.
@@ -221,7 +221,7 @@ module Repull
       return false if @channel.nil?
       return false if @sync_enabled.nil?
       return false if @status.nil?
-      status_validator = EnumAttributeValidator.new('String', ["in_sync", "problems", "off"])
+      status_validator = EnumAttributeValidator.new('String', ["in_sync", "problems", "off", "never_synced"])
       return false unless status_validator.valid?(@status)
       off_reason_validator = EnumAttributeValidator.new('String', ["calendar_managed_elsewhere"])
       return false unless off_reason_validator.valid?(@off_reason)
@@ -253,7 +253,7 @@ module Repull
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] status Object to be assigned
     def status=(status)
-      validator = EnumAttributeValidator.new('String', ["in_sync", "problems", "off"])
+      validator = EnumAttributeValidator.new('String', ["in_sync", "problems", "off", "never_synced"])
       unless validator.valid?(status)
         fail ArgumentError, "invalid value for \"status\", must be one of #{validator.allowable_values}."
       end

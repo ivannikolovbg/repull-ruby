@@ -24,7 +24,35 @@ module Repull
     # File size in bytes.
     attr_accessor :size
 
+    # The listing room this photo is in, when the file is one of the listing's photos (`PUT /v1/listings/{id}/content` `photos`); else `null`.
+    attr_accessor :room_id
+
+    # The photo's channel-neutral tags, when the file is one of the listing's photos and has tags; else `null`.
+    attr_accessor :tags
+
     attr_accessor :created_at
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
@@ -32,6 +60,8 @@ module Repull
         :'url' => :'url',
         :'path' => :'path',
         :'size' => :'size',
+        :'room_id' => :'roomId',
+        :'tags' => :'tags',
         :'created_at' => :'createdAt'
       }
     end
@@ -52,6 +82,8 @@ module Repull
         :'url' => :'String',
         :'path' => :'String',
         :'size' => :'Integer',
+        :'room_id' => :'Integer',
+        :'tags' => :'Array<String>',
         :'created_at' => :'Time'
       }
     end
@@ -59,6 +91,8 @@ module Repull
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'room_id',
+        :'tags',
       ])
     end
 
@@ -90,6 +124,16 @@ module Repull
         self.size = attributes[:'size']
       end
 
+      if attributes.key?(:'room_id')
+        self.room_id = attributes[:'room_id']
+      end
+
+      if attributes.key?(:'tags')
+        if (value = attributes[:'tags']).is_a?(Array)
+          self.tags = value
+        end
+      end
+
       if attributes.key?(:'created_at')
         self.created_at = attributes[:'created_at']
       end
@@ -118,6 +162,8 @@ module Repull
           url == o.url &&
           path == o.path &&
           size == o.size &&
+          room_id == o.room_id &&
+          tags == o.tags &&
           created_at == o.created_at
     end
 
@@ -130,7 +176,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [url, path, size, created_at].hash
+      [url, path, size, room_id, tags, created_at].hash
     end
 
     # Builds the object from hash

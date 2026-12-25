@@ -15,6 +15,9 @@ require 'time'
 
 module Repull
   class ListingContentUpdateRequestRoomsInner < ApiModelBase
+    # Keep this existing room (`rooms[].id` from a read) and the photos assigned to it. A room sent without `id` keeps the id of an existing room with the same `roomType` and `roomNumber`; any other room is new. A room left out is deleted and its photos lose their `roomId`. An id that is not one of the listing's rooms is refused with `422 invalid_params` naming `rooms[i].id`.
+    attr_accessor :id
+
     # e.g. `bedroom`, `full_bathroom`, `half_bathroom`, `living_room`, `kitchen`. Not a closed list — Airbnb validates it at publish and its refusal comes back in the publish result.
     attr_accessor :room_type
 
@@ -32,6 +35,7 @@ module Repull
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
+        :'id' => :'id',
         :'room_type' => :'roomType',
         :'room_name' => :'roomName',
         :'room_number' => :'roomNumber',
@@ -53,6 +57,7 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
+        :'id' => :'Integer',
         :'room_type' => :'String',
         :'room_name' => :'String',
         :'room_number' => :'Integer',
@@ -64,6 +69,7 @@ module Repull
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'id',
         :'room_name',
         :'room_number',
         :'is_private',
@@ -86,6 +92,10 @@ module Repull
         end
         h[k.to_sym] = v
       }
+
+      if attributes.key?(:'id')
+        self.id = attributes[:'id']
+      end
 
       if attributes.key?(:'room_type')
         self.room_type = attributes[:'room_type']
@@ -162,6 +172,7 @@ module Repull
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
+          id == o.id &&
           room_type == o.room_type &&
           room_name == o.room_name &&
           room_number == o.room_number &&
@@ -178,7 +189,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [room_type, room_name, room_number, is_private, beds].hash
+      [id, room_type, room_name, room_number, is_private, beds].hash
     end
 
     # Builds the object from hash

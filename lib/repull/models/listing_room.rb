@@ -20,6 +20,9 @@ module Repull
 
     attr_accessor :name
 
+    # The room's id: what a photo's `roomId` refers to.
+    attr_accessor :id
+
     # Position among rooms of the same type (bedroom 1, 2, …).
     attr_accessor :number
 
@@ -32,6 +35,7 @@ module Repull
       {
         :'type' => :'type',
         :'name' => :'name',
+        :'id' => :'id',
         :'number' => :'number',
         :'is_private' => :'isPrivate',
         :'beds' => :'beds'
@@ -53,6 +57,7 @@ module Repull
       {
         :'type' => :'String',
         :'name' => :'String',
+        :'id' => :'Integer',
         :'number' => :'Integer',
         :'is_private' => :'Boolean',
         :'beds' => :'Array<ListingRoomBedsInner>'
@@ -92,6 +97,10 @@ module Repull
         self.name = attributes[:'name']
       end
 
+      if attributes.key?(:'id')
+        self.id = attributes[:'id']
+      end
+
       if attributes.key?(:'number')
         self.number = attributes[:'number']
       end
@@ -129,6 +138,7 @@ module Repull
       self.class == o.class &&
           type == o.type &&
           name == o.name &&
+          id == o.id &&
           number == o.number &&
           is_private == o.is_private &&
           beds == o.beds
@@ -143,7 +153,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [type, name, number, is_private, beds].hash
+      [type, name, id, number, is_private, beds].hash
     end
 
     # Builds the object from hash

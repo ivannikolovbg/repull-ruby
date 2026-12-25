@@ -19,6 +19,9 @@ module Repull
     # Listing photos uploaded in this publish.
     attr_accessor :uploaded
 
+    # Photos already on the channel whose room (Airbnb), tags (Booking.com) or caption (Airbnb) were changed in place to follow the listing — not uploaded again. A photo's room or tags a channel cannot take are listed in the publish result's `warnings`.
+    attr_accessor :updated
+
     # Channel photo ids deleted because the listing no longer has them.
     attr_accessor :deleted
 
@@ -44,6 +47,7 @@ module Repull
     def self.attribute_map
       {
         :'uploaded' => :'uploaded',
+        :'updated' => :'updated',
         :'deleted' => :'deleted',
         :'reordered' => :'reordered',
         :'cover_photo_id' => :'coverPhotoId',
@@ -68,6 +72,7 @@ module Repull
     def self.openapi_types
       {
         :'uploaded' => :'Integer',
+        :'updated' => :'Integer',
         :'deleted' => :'Array<String>',
         :'reordered' => :'Boolean',
         :'cover_photo_id' => :'String',
@@ -105,6 +110,10 @@ module Repull
         self.uploaded = attributes[:'uploaded']
       else
         self.uploaded = nil
+      end
+
+      if attributes.key?(:'updated')
+        self.updated = attributes[:'updated']
       end
 
       if attributes.key?(:'deleted')
@@ -282,6 +291,7 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           uploaded == o.uploaded &&
+          updated == o.updated &&
           deleted == o.deleted &&
           reordered == o.reordered &&
           cover_photo_id == o.cover_photo_id &&
@@ -300,7 +310,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [uploaded, deleted, reordered, cover_photo_id, pending, kept_channel_photos, failures, skipped].hash
+      [uploaded, updated, deleted, reordered, cover_photo_id, pending, kept_channel_photos, failures, skipped].hash
     end
 
     # Builds the object from hash

@@ -34,6 +34,34 @@ module Repull
     # Provenance URL; defaults to `url`.
     attr_accessor :source_url
 
+    # One of the listing's rooms (`rooms[].id` of `GET /v1/listings/{id}?include=rooms`); `null` or omitted = no room. A room this same request adds has no id yet: add it first, then assign photos. An id that is not one of the listing's rooms is refused with `422 invalid_params` naming `photos[i].roomId`. On publish: Airbnb puts the photo in that room (the photo tour); Booking.com puts it in the listing's room gallery and adds the room type's tag; Expedia puts it on the room type. See https://repull.dev/docs/create-a-listing#photo-rooms-tags.
+    attr_accessor :room_id
+
+    # What the photo shows, in channel-neutral tags. `null` or omitted = none set (each channel keeps its own tags); `[]` = none. An unknown tag is refused with `422 invalid_params` naming `photos[i].tags[j]`. On publish: Booking.com gets the matching photo tag ids (sending `tags` replaces the photo's Booking.com tags); Expedia puts property-level tags (exterior, pool, view…) on the property; tiket.com picks the image category; Airbnb and Vrbo have no photo tags, which the publish result says in `warnings`. See https://repull.dev/docs/create-a-listing#photo-rooms-tags.
+    attr_accessor :tags
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -44,7 +72,9 @@ module Repull
         :'width' => :'width',
         :'height' => :'height',
         :'sort_order' => :'sortOrder',
-        :'source_url' => :'sourceUrl'
+        :'source_url' => :'sourceUrl',
+        :'room_id' => :'roomId',
+        :'tags' => :'tags'
       }
     end
 
@@ -68,7 +98,9 @@ module Repull
         :'width' => :'Integer',
         :'height' => :'Integer',
         :'sort_order' => :'Integer',
-        :'source_url' => :'String'
+        :'source_url' => :'String',
+        :'room_id' => :'Integer',
+        :'tags' => :'Array<String>'
       }
     end
 
@@ -81,7 +113,9 @@ module Repull
         :'width',
         :'height',
         :'sort_order',
-        :'source_url'
+        :'source_url',
+        :'room_id',
+        :'tags'
       ])
     end
 
@@ -136,6 +170,16 @@ module Repull
       if attributes.key?(:'source_url')
         self.source_url = attributes[:'source_url']
       end
+
+      if attributes.key?(:'room_id')
+        self.room_id = attributes[:'room_id']
+      end
+
+      if attributes.key?(:'tags')
+        if (value = attributes[:'tags']).is_a?(Array)
+          self.tags = value
+        end
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -147,6 +191,10 @@ module Repull
         invalid_properties.push('invalid value for "url", url cannot be nil.')
       end
 
+      if !@tags.nil? && @tags.length > 20
+        invalid_properties.push('invalid value for "tags", number of items must be less than or equal to 20.')
+      end
+
       invalid_properties
     end
 
@@ -155,6 +203,7 @@ module Repull
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
       return false if @url.nil?
+      return false if !@tags.nil? && @tags.length > 20
       true
     end
 
@@ -180,7 +229,9 @@ module Repull
           width == o.width &&
           height == o.height &&
           sort_order == o.sort_order &&
-          source_url == o.source_url
+          source_url == o.source_url &&
+          room_id == o.room_id &&
+          tags == o.tags
     end
 
     # @see the `==` method
@@ -192,7 +243,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [url, thumbnail_url, caption, category, width, height, sort_order, source_url].hash
+      [url, thumbnail_url, caption, category, width, height, sort_order, source_url, room_id, tags].hash
     end
 
     # Builds the object from hash

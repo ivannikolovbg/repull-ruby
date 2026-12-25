@@ -7,7 +7,7 @@
 | **channel** | **String** |  |  |
 | **platform_id** | **String** | The listing&#39;s id on the channel. |  |
 | **sync_enabled** | **Boolean** | Calendar pushes to this channel are on. |  |
-| **status** | **String** | &#x60;in_sync&#x60; — no future night has a problem; &#x60;problems&#x60; — see &#x60;problems&#x60;; &#x60;off&#x60; — calendar sync is off for this channel. |  |
+| **status** | **String** | &#x60;in_sync&#x60; — no future night has a problem; &#x60;problems&#x60; — see &#x60;problems&#x60;; &#x60;off&#x60; — calendar sync is off for this channel; &#x60;never_synced&#x60; — Airbnb only: this listing&#39;s calendar was never imported from Airbnb (for example, it was connected while unlisted on Airbnb), so Repull holds only the nights written since and &#x60;lastSyncAt&#x60; is null. Activating the listing, or &#x60;POST /v1/connections/{id}/imports&#x60; with &#x60;scope: \&quot;listings\&quot;&#x60;, imports the missing nights. |  |
 | **off_reason** | **String** | Vrbo only, when Repull turned calendar sync off: Vrbo says another tool (such as a PMS) manages the account&#39;s calendar. Absent when the host turned it off. | [optional] |
 | **docs_url** | **String** | Explains &#x60;offReason&#x60; and how to turn calendar sync back on. | [optional] |
 | **last_sync_at** | **Time** | When a push last wrote to this listing&#39;s calendar. |  |
