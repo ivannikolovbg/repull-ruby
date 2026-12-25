@@ -1186,6 +1186,69 @@ module Repull
       return data, status_code, headers
     end
 
+    # Turn Airbnb Seamless Entry off
+    # Turn Airbnb Seamless Entry off for one listing: the lock setup is removed on Airbnb and Repull stops sending stays' access windows to Airbnb. Guests keep their door codes. The same as `PUT` with `{ \"enabled\": false }`. Answers the listing's Seamless Entry state.  **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.  Errors: `404 seamless_entry_no_airbnb_link`, `409 seamless_entry_not_enabled`, `502 seamless_entry_airbnb_failed`.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+    # @param id [Integer] Listing ID
+    # @param [Hash] opts the optional parameters
+    # @return [AirbnbSeamlessEntryResponse]
+    def disable_airbnb_listing_seamless_entry(id, opts = {})
+      data, _status_code, _headers = disable_airbnb_listing_seamless_entry_with_http_info(id, opts)
+      data
+    end
+
+    # Turn Airbnb Seamless Entry off
+    # Turn Airbnb Seamless Entry off for one listing: the lock setup is removed on Airbnb and Repull stops sending stays&#39; access windows to Airbnb. Guests keep their door codes. The same as &#x60;PUT&#x60; with &#x60;{ \&quot;enabled\&quot;: false }&#x60;. Answers the listing&#39;s Seamless Entry state.  **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers &#x60;409 seamless_entry_not_enabled&#x60; and &#x60;status&#x60; stays &#x60;not_enabled&#x60; or &#x60;disabled&#x60; — nothing is sent to Airbnb.  Errors: &#x60;404 seamless_entry_no_airbnb_link&#x60;, &#x60;409 seamless_entry_not_enabled&#x60;, &#x60;502 seamless_entry_airbnb_failed&#x60;.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+    # @param id [Integer] Listing ID
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(AirbnbSeamlessEntryResponse, Integer, Hash)>] AirbnbSeamlessEntryResponse data, response status code and response headers
+    def disable_airbnb_listing_seamless_entry_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.disable_airbnb_listing_seamless_entry ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.disable_airbnb_listing_seamless_entry"
+      end
+      # resource path
+      local_var_path = '/v1/channels/airbnb/listings/{id}/seamless-entry'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'AirbnbSeamlessEntryResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.disable_airbnb_listing_seamless_entry",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#disable_airbnb_listing_seamless_entry\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Submit your review of a guest (publishes, final)
     # Submit your review of a guest — the review with `reviewerRole: \"host\"`. **Submitting publishes it and is final:** Airbnb has no draft and does not allow edits; a second submission is `409 review_already_submitted`. Airbnb accepts it up to 14 days after checkout (`expiresAt`).  Required: `publicReview`, `isRevieweeRecommended` (whether you would host the guest again), and a 1–5 rating for **each** of `cleanliness`, `communication` and `respect_house_rules` — send `rating` to use one score for all three, `categoryRatings` to score them individually, or both (`rating` fills any category you did not rate). Optional: `privateFeedback`, a note to the guest that is not published. A request missing a required piece is refused with `422 invalid_params` naming it, before anything is sent to Airbnb.  ```json {   \"publicReview\": \"Joanne was a great guest.\",   \"rating\": 5,   \"privateFeedback\": \"Thanks for leaving the place so tidy!\",   \"isRevieweeRecommended\": true } ```  A guest's review of you (`reviewerRole: \"guest\"`) cannot be written here — `409 not_host_review`; reply to it with `POST /v1/reviews/{id}/reply`. After the window closes: `409 review_window_closed`.  The same submission is available channel-neutrally as `POST /v1/reviews/{id}/guest-review`. Guide: https://repull.dev/docs/reviews#review-a-guest
     # @param id [String] The review&#39;s &#x60;id&#x60; or &#x60;externalReviewId&#x60;, both as returned by &#x60;GET /v1/reviews&#x60;.
@@ -2295,6 +2358,69 @@ module Repull
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: AirbnbApi#get_airbnb_listing_quality\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Get Airbnb Seamless Entry for a listing
+    # Airbnb Seamless Entry for one listing: whether it is on, its `status`, the lock Repull sends to Airbnb (`lockPreview`), the backup entry instruction, and `blockers` — anything that stops it from being turned on right now. Makes no call to Airbnb, and never returns a door code.  With Seamless Entry on, Airbnb shows each guest their door code and how to use the lock in the Airbnb app; Repull sends each stay's access window to Airbnb (see `channelDetails.airbnb.seamlessEntry` on the reservation).  **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+    # @param id [Integer] Listing ID
+    # @param [Hash] opts the optional parameters
+    # @return [AirbnbSeamlessEntryResponse]
+    def get_airbnb_listing_seamless_entry(id, opts = {})
+      data, _status_code, _headers = get_airbnb_listing_seamless_entry_with_http_info(id, opts)
+      data
+    end
+
+    # Get Airbnb Seamless Entry for a listing
+    # Airbnb Seamless Entry for one listing: whether it is on, its &#x60;status&#x60;, the lock Repull sends to Airbnb (&#x60;lockPreview&#x60;), the backup entry instruction, and &#x60;blockers&#x60; — anything that stops it from being turned on right now. Makes no call to Airbnb, and never returns a door code.  With Seamless Entry on, Airbnb shows each guest their door code and how to use the lock in the Airbnb app; Repull sends each stay&#39;s access window to Airbnb (see &#x60;channelDetails.airbnb.seamlessEntry&#x60; on the reservation).  **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers &#x60;409 seamless_entry_not_enabled&#x60; and &#x60;status&#x60; stays &#x60;not_enabled&#x60; or &#x60;disabled&#x60; — nothing is sent to Airbnb.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+    # @param id [Integer] Listing ID
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(AirbnbSeamlessEntryResponse, Integer, Hash)>] AirbnbSeamlessEntryResponse data, response status code and response headers
+    def get_airbnb_listing_seamless_entry_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.get_airbnb_listing_seamless_entry ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.get_airbnb_listing_seamless_entry"
+      end
+      # resource path
+      local_var_path = '/v1/channels/airbnb/listings/{id}/seamless-entry'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'AirbnbSeamlessEntryResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.get_airbnb_listing_seamless_entry",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#get_airbnb_listing_seamless_entry\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -5555,6 +5681,80 @@ module Repull
       data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: AirbnbApi#update_airbnb_listing_safety_disclosures\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Turn Airbnb Seamless Entry on or off, or set the backup instruction
+    # Change Airbnb Seamless Entry for one listing. Send at least one of:  - `enabled`: `true` sends the lock setup and the backup entry instruction to Airbnb and reads it back (`status: synced`); `false` removes it on Airbnb (`status: disabled`). - `backupEntryInstruction`: how the guest gets in when the smart lock does not work. Airbnb requires one before Seamless Entry can be turned on. When Seamless Entry is on, the new instruction is sent to Airbnb right after.  When both are sent, the backup instruction is saved first. Answers the listing's Seamless Entry state, as `GET` does.  **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.  Errors: `404 seamless_entry_no_airbnb_link` (the listing is not connected to Airbnb), `409 seamless_entry_not_enabled` (Airbnb has not enabled Seamless Entry for this partner app and host yet), `409 seamless_entry_read_only_connection` (the Airbnb account is connected read-only), `422 seamless_entry_no_lock` (no smart lock is connected to the listing), `422 seamless_entry_backup_instruction_missing` (no backup entry instruction), `502 seamless_entry_airbnb_failed` (Airbnb did not accept the change; retry).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+    # @param id [Integer] Listing ID
+    # @param airbnb_seamless_entry_update_request [AirbnbSeamlessEntryUpdateRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [AirbnbSeamlessEntryResponse]
+    def update_airbnb_listing_seamless_entry(id, airbnb_seamless_entry_update_request, opts = {})
+      data, _status_code, _headers = update_airbnb_listing_seamless_entry_with_http_info(id, airbnb_seamless_entry_update_request, opts)
+      data
+    end
+
+    # Turn Airbnb Seamless Entry on or off, or set the backup instruction
+    # Change Airbnb Seamless Entry for one listing. Send at least one of:  - &#x60;enabled&#x60;: &#x60;true&#x60; sends the lock setup and the backup entry instruction to Airbnb and reads it back (&#x60;status: synced&#x60;); &#x60;false&#x60; removes it on Airbnb (&#x60;status: disabled&#x60;). - &#x60;backupEntryInstruction&#x60;: how the guest gets in when the smart lock does not work. Airbnb requires one before Seamless Entry can be turned on. When Seamless Entry is on, the new instruction is sent to Airbnb right after.  When both are sent, the backup instruction is saved first. Answers the listing&#39;s Seamless Entry state, as &#x60;GET&#x60; does.  **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers &#x60;409 seamless_entry_not_enabled&#x60; and &#x60;status&#x60; stays &#x60;not_enabled&#x60; or &#x60;disabled&#x60; — nothing is sent to Airbnb.  Errors: &#x60;404 seamless_entry_no_airbnb_link&#x60; (the listing is not connected to Airbnb), &#x60;409 seamless_entry_not_enabled&#x60; (Airbnb has not enabled Seamless Entry for this partner app and host yet), &#x60;409 seamless_entry_read_only_connection&#x60; (the Airbnb account is connected read-only), &#x60;422 seamless_entry_no_lock&#x60; (no smart lock is connected to the listing), &#x60;422 seamless_entry_backup_instruction_missing&#x60; (no backup entry instruction), &#x60;502 seamless_entry_airbnb_failed&#x60; (Airbnb did not accept the change; retry).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+    # @param id [Integer] Listing ID
+    # @param airbnb_seamless_entry_update_request [AirbnbSeamlessEntryUpdateRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(AirbnbSeamlessEntryResponse, Integer, Hash)>] AirbnbSeamlessEntryResponse data, response status code and response headers
+    def update_airbnb_listing_seamless_entry_with_http_info(id, airbnb_seamless_entry_update_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AirbnbApi.update_airbnb_listing_seamless_entry ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling AirbnbApi.update_airbnb_listing_seamless_entry"
+      end
+      # verify the required parameter 'airbnb_seamless_entry_update_request' is set
+      if @api_client.config.client_side_validation && airbnb_seamless_entry_update_request.nil?
+        fail ArgumentError, "Missing the required parameter 'airbnb_seamless_entry_update_request' when calling AirbnbApi.update_airbnb_listing_seamless_entry"
+      end
+      # resource path
+      local_var_path = '/v1/channels/airbnb/listings/{id}/seamless-entry'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(airbnb_seamless_entry_update_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'AirbnbSeamlessEntryResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"AirbnbApi.update_airbnb_listing_seamless_entry",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AirbnbApi#update_airbnb_listing_seamless_entry\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

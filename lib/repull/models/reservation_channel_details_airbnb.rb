@@ -18,10 +18,14 @@ module Repull
     # `true` when the booked nights were held for Airbnb by Optimize for Airbnb when the booking arrived (closed on every other channel), `false` when they were not, `null` when not known (bookings made before Repull recorded it). See https://repull.dev/docs/channels/airbnb-optimize.
     attr_accessor :exclusive_for_airbnb
 
+    # Airbnb Seamless Entry for this stay: whether Repull sent the stay's door-code access window to Airbnb, so Airbnb shows the guest their code. `null` when Seamless Entry was not used for the stay. Never contains a code. See https://repull.dev/docs/channels/airbnb-seamless-entry.
+    attr_accessor :seamless_entry
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
-        :'exclusive_for_airbnb' => :'exclusiveForAirbnb'
+        :'exclusive_for_airbnb' => :'exclusiveForAirbnb',
+        :'seamless_entry' => :'seamlessEntry'
       }
     end
 
@@ -38,14 +42,16 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'exclusive_for_airbnb' => :'Boolean'
+        :'exclusive_for_airbnb' => :'Boolean',
+        :'seamless_entry' => :'ReservationAirbnbSeamlessEntry'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
-        :'exclusive_for_airbnb'
+        :'exclusive_for_airbnb',
+        :'seamless_entry'
       ])
     end
 
@@ -70,6 +76,12 @@ module Repull
       else
         self.exclusive_for_airbnb = nil
       end
+
+      if attributes.key?(:'seamless_entry')
+        self.seamless_entry = attributes[:'seamless_entry']
+      else
+        self.seamless_entry = nil
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -92,7 +104,8 @@ module Repull
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
-          exclusive_for_airbnb == o.exclusive_for_airbnb
+          exclusive_for_airbnb == o.exclusive_for_airbnb &&
+          seamless_entry == o.seamless_entry
     end
 
     # @see the `==` method
@@ -104,7 +117,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [exclusive_for_airbnb].hash
+      [exclusive_for_airbnb, seamless_entry].hash
     end
 
     # Builds the object from hash

@@ -27,6 +27,7 @@ Repull::WebhookEvent.openapi_one_of
 #   :'AirbnbOptimizeOpportunitiesRefreshedEvent',
 #   :'AirbnbOptimizeWindowEndedEvent',
 #   :'AirbnbOptimizeWindowStartedEvent',
+#   :'AirbnbSeamlessEntryDisconnectedEvent',
 #   :'BookingUnacknowledgedEvent',
 #   :'ChannelDegradedEvent',
 #   :'ChannelSyncFailedEvent',
@@ -107,6 +108,7 @@ Repull::WebhookEvent.openapi_discriminator_mapping
 #   :'airbnb.optimize.opportunities_refreshed' => :'AirbnbOptimizeOpportunitiesRefreshedEvent',
 #   :'airbnb.optimize.window_ended' => :'AirbnbOptimizeWindowEndedEvent',
 #   :'airbnb.optimize.window_started' => :'AirbnbOptimizeWindowStartedEvent',
+#   :'airbnb.seamless_entry.disconnected' => :'AirbnbSeamlessEntryDisconnectedEvent',
 #   :'booking.unacknowledged' => :'BookingUnacknowledgedEvent',
 #   :'channel.degraded' => :'ChannelDegradedEvent',
 #   :'channel.sync.failed' => :'ChannelSyncFailedEvent',
@@ -186,6 +188,7 @@ Repull::WebhookEvent.build(data_that_doesnt_match)
 - `AirbnbOptimizeOpportunitiesRefreshedEvent`
 - `AirbnbOptimizeWindowEndedEvent`
 - `AirbnbOptimizeWindowStartedEvent`
+- `AirbnbSeamlessEntryDisconnectedEvent`
 - `BookingUnacknowledgedEvent`
 - `ChannelDegradedEvent`
 - `ChannelSyncFailedEvent`

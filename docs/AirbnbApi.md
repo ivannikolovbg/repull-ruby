@@ -20,6 +20,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**delete_airbnb_listing_photo**](AirbnbApi.md#delete_airbnb_listing_photo) | **DELETE** /v1/channels/airbnb/listings/{id}/photos | Delete an Airbnb photo |
 | [**delete_airbnb_listing_room**](AirbnbApi.md#delete_airbnb_listing_room) | **DELETE** /v1/channels/airbnb/listings/{id}/rooms | Delete an Airbnb room |
 | [**delete_airbnb_property_photo**](AirbnbApi.md#delete_airbnb_property_photo) | **DELETE** /v1/channels/airbnb/properties/{id}/photos | Delete an Airbnb property photo |
+| [**disable_airbnb_listing_seamless_entry**](AirbnbApi.md#disable_airbnb_listing_seamless_entry) | **DELETE** /v1/channels/airbnb/listings/{id}/seamless-entry | Turn Airbnb Seamless Entry off |
 | [**edit_airbnb_review**](AirbnbApi.md#edit_airbnb_review) | **PUT** /v1/channels/airbnb/reviews/{id} | Submit your review of a guest (publishes, final) |
 | [**get_airbnb_alteration**](AirbnbApi.md#get_airbnb_alteration) | **GET** /v1/channels/airbnb/alterations/{id} | Get Airbnb alteration |
 | [**get_airbnb_booking_settings**](AirbnbApi.md#get_airbnb_booking_settings) | **GET** /v1/channels/airbnb/listings/{id}/booking-settings | Get Airbnb booking settings |
@@ -37,6 +38,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**get_airbnb_listing_optimize**](AirbnbApi.md#get_airbnb_listing_optimize) | **GET** /v1/channels/airbnb/listings/{id}/optimize | Get Optimize for Airbnb for a listing |
 | [**get_airbnb_listing_pricing**](AirbnbApi.md#get_airbnb_listing_pricing) | **GET** /v1/channels/airbnb/listings/{id}/pricing | Get Airbnb pricing |
 | [**get_airbnb_listing_quality**](AirbnbApi.md#get_airbnb_listing_quality) | **GET** /v1/channels/airbnb/listings/{id}/quality | Get Airbnb listing quality |
+| [**get_airbnb_listing_seamless_entry**](AirbnbApi.md#get_airbnb_listing_seamless_entry) | **GET** /v1/channels/airbnb/listings/{id}/seamless-entry | Get Airbnb Seamless Entry for a listing |
 | [**get_airbnb_listing_settings**](AirbnbApi.md#get_airbnb_listing_settings) | **GET** /v1/channels/airbnb/listings/{id}/settings | Get Airbnb listing settings |
 | [**get_airbnb_listing_taxes**](AirbnbApi.md#get_airbnb_listing_taxes) | **GET** /v1/channels/airbnb/listings/{id}/taxes | Get Airbnb taxes |
 | [**get_airbnb_location**](AirbnbApi.md#get_airbnb_location) | **GET** /v1/channels/airbnb/listings/{id}/location | Get the Airbnb location |
@@ -82,6 +84,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**update_airbnb_listing_pricing**](AirbnbApi.md#update_airbnb_listing_pricing) | **PUT** /v1/channels/airbnb/listings/{id}/pricing | Update Airbnb pricing |
 | [**update_airbnb_listing_room**](AirbnbApi.md#update_airbnb_listing_room) | **PUT** /v1/channels/airbnb/listings/{id}/rooms | Update an Airbnb room |
 | [**update_airbnb_listing_safety_disclosures**](AirbnbApi.md#update_airbnb_listing_safety_disclosures) | **PUT** /v1/channels/airbnb/listings/{id}/safety-disclosures | Update guest-safety disclosures |
+| [**update_airbnb_listing_seamless_entry**](AirbnbApi.md#update_airbnb_listing_seamless_entry) | **PUT** /v1/channels/airbnb/listings/{id}/seamless-entry | Turn Airbnb Seamless Entry on or off, or set the backup instruction |
 | [**update_airbnb_message**](AirbnbApi.md#update_airbnb_message) | **PATCH** /v1/channels/airbnb/messaging/{threadId}/messages/{messageId} | Edit / react to / mark an Airbnb message |
 | [**update_airbnb_property**](AirbnbApi.md#update_airbnb_property) | **PUT** /v1/channels/airbnb/properties/{id} | Update an Airbnb multi-unit property |
 | [**update_airbnb_property_photo**](AirbnbApi.md#update_airbnb_property_photo) | **PATCH** /v1/channels/airbnb/properties/{id}/photos | Update an Airbnb property photo |
@@ -1229,6 +1232,75 @@ end
 ### Return type
 
 [**AddAirbnbPropertyPhotos201Response**](AddAirbnbPropertyPhotos201Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## disable_airbnb_listing_seamless_entry
+
+> <AirbnbSeamlessEntryResponse> disable_airbnb_listing_seamless_entry(id)
+
+Turn Airbnb Seamless Entry off
+
+Turn Airbnb Seamless Entry off for one listing: the lock setup is removed on Airbnb and Repull stops sending stays' access windows to Airbnb. Guests keep their door codes. The same as `PUT` with `{ \"enabled\": false }`. Answers the listing's Seamless Entry state.  **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.  Errors: `404 seamless_entry_no_airbnb_link`, `409 seamless_entry_not_enabled`, `502 seamless_entry_airbnb_failed`.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = 56 # Integer | Listing ID
+
+begin
+  # Turn Airbnb Seamless Entry off
+  result = api_instance.disable_airbnb_listing_seamless_entry(id)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->disable_airbnb_listing_seamless_entry: #{e}"
+end
+```
+
+#### Using the disable_airbnb_listing_seamless_entry_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<AirbnbSeamlessEntryResponse>, Integer, Hash)> disable_airbnb_listing_seamless_entry_with_http_info(id)
+
+```ruby
+begin
+  # Turn Airbnb Seamless Entry off
+  data, status_code, headers = api_instance.disable_airbnb_listing_seamless_entry_with_http_info(id)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <AirbnbSeamlessEntryResponse>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->disable_airbnb_listing_seamless_entry_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Listing ID |  |
+
+### Return type
+
+[**AirbnbSeamlessEntryResponse**](AirbnbSeamlessEntryResponse.md)
 
 ### Authorization
 
@@ -2425,6 +2497,75 @@ end
 ### Return type
 
 [**GetAirbnbListingQuality200Response**](GetAirbnbListingQuality200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_airbnb_listing_seamless_entry
+
+> <AirbnbSeamlessEntryResponse> get_airbnb_listing_seamless_entry(id)
+
+Get Airbnb Seamless Entry for a listing
+
+Airbnb Seamless Entry for one listing: whether it is on, its `status`, the lock Repull sends to Airbnb (`lockPreview`), the backup entry instruction, and `blockers` — anything that stops it from being turned on right now. Makes no call to Airbnb, and never returns a door code.  With Seamless Entry on, Airbnb shows each guest their door code and how to use the lock in the Airbnb app; Repull sends each stay's access window to Airbnb (see `channelDetails.airbnb.seamlessEntry` on the reservation).  **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = 56 # Integer | Listing ID
+
+begin
+  # Get Airbnb Seamless Entry for a listing
+  result = api_instance.get_airbnb_listing_seamless_entry(id)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->get_airbnb_listing_seamless_entry: #{e}"
+end
+```
+
+#### Using the get_airbnb_listing_seamless_entry_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<AirbnbSeamlessEntryResponse>, Integer, Hash)> get_airbnb_listing_seamless_entry_with_http_info(id)
+
+```ruby
+begin
+  # Get Airbnb Seamless Entry for a listing
+  data, status_code, headers = api_instance.get_airbnb_listing_seamless_entry_with_http_info(id)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <AirbnbSeamlessEntryResponse>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->get_airbnb_listing_seamless_entry_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Listing ID |  |
+
+### Return type
+
+[**AirbnbSeamlessEntryResponse**](AirbnbSeamlessEntryResponse.md)
 
 ### Authorization
 
@@ -5679,6 +5820,77 @@ end
 ### Return type
 
 [**UpdateAirbnbListingSafetyDisclosures200Response**](UpdateAirbnbListingSafetyDisclosures200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## update_airbnb_listing_seamless_entry
+
+> <AirbnbSeamlessEntryResponse> update_airbnb_listing_seamless_entry(id, airbnb_seamless_entry_update_request)
+
+Turn Airbnb Seamless Entry on or off, or set the backup instruction
+
+Change Airbnb Seamless Entry for one listing. Send at least one of:  - `enabled`: `true` sends the lock setup and the backup entry instruction to Airbnb and reads it back (`status: synced`); `false` removes it on Airbnb (`status: disabled`). - `backupEntryInstruction`: how the guest gets in when the smart lock does not work. Airbnb requires one before Seamless Entry can be turned on. When Seamless Entry is on, the new instruction is sent to Airbnb right after.  When both are sent, the backup instruction is saved first. Answers the listing's Seamless Entry state, as `GET` does.  **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.  Errors: `404 seamless_entry_no_airbnb_link` (the listing is not connected to Airbnb), `409 seamless_entry_not_enabled` (Airbnb has not enabled Seamless Entry for this partner app and host yet), `409 seamless_entry_read_only_connection` (the Airbnb account is connected read-only), `422 seamless_entry_no_lock` (no smart lock is connected to the listing), `422 seamless_entry_backup_instruction_missing` (no backup entry instruction), `502 seamless_entry_airbnb_failed` (Airbnb did not accept the change; retry).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::AirbnbApi.new
+id = 56 # Integer | Listing ID
+airbnb_seamless_entry_update_request = Repull::AirbnbSeamlessEntryUpdateRequest.new # AirbnbSeamlessEntryUpdateRequest | 
+
+begin
+  # Turn Airbnb Seamless Entry on or off, or set the backup instruction
+  result = api_instance.update_airbnb_listing_seamless_entry(id, airbnb_seamless_entry_update_request)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->update_airbnb_listing_seamless_entry: #{e}"
+end
+```
+
+#### Using the update_airbnb_listing_seamless_entry_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<AirbnbSeamlessEntryResponse>, Integer, Hash)> update_airbnb_listing_seamless_entry_with_http_info(id, airbnb_seamless_entry_update_request)
+
+```ruby
+begin
+  # Turn Airbnb Seamless Entry on or off, or set the backup instruction
+  data, status_code, headers = api_instance.update_airbnb_listing_seamless_entry_with_http_info(id, airbnb_seamless_entry_update_request)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <AirbnbSeamlessEntryResponse>
+rescue Repull::ApiError => e
+  puts "Error when calling AirbnbApi->update_airbnb_listing_seamless_entry_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | Listing ID |  |
+| **airbnb_seamless_entry_update_request** | [**AirbnbSeamlessEntryUpdateRequest**](AirbnbSeamlessEntryUpdateRequest.md) |  |  |
+
+### Return type
+
+[**AirbnbSeamlessEntryResponse**](AirbnbSeamlessEntryResponse.md)
 
 ### Authorization
 
