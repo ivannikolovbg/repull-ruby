@@ -11,6 +11,9 @@
 | **last_pulled_at** | **Time** |  | [optional] |
 | **dirty_fields** | **Array&lt;String&gt;** |  | [optional] |
 | **platform_has_changes** | **Boolean** |  | [optional] |
+| **publish_id** | **String** | Booking.com only: the publish running now (while &#x60;pushStatus&#x60; is &#x60;pushing&#x60;) or run last. | [optional] |
+| **publish_started_at** | **Time** | Booking.com only: when that publish started. | [optional] |
+| **last_publish** | [**BookingLastPublish**](BookingLastPublish.md) | Booking.com only: the last publish section by section. Null before the first publish that recorded one. A publish that did not finish within its time limit shows &#x60;pushStatus: \&quot;error\&quot;&#x60; with a &#x60;pushError&#x60; saying so. | [optional] |
 
 ## Example
 
@@ -24,7 +27,10 @@ instance = Repull::ListingPublishStatusChannel.new(
   last_pushed_at: null,
   last_pulled_at: null,
   dirty_fields: null,
-  platform_has_changes: null
+  platform_has_changes: null,
+  publish_id: null,
+  publish_started_at: null,
+  last_publish: null
 )
 ```
 

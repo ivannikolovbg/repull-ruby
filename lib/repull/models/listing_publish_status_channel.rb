@@ -31,6 +31,15 @@ module Repull
 
     attr_accessor :platform_has_changes
 
+    # Booking.com only: the publish running now (while `pushStatus` is `pushing`) or run last.
+    attr_accessor :publish_id
+
+    # Booking.com only: when that publish started.
+    attr_accessor :publish_started_at
+
+    # Booking.com only: the last publish section by section. Null before the first publish that recorded one. A publish that did not finish within its time limit shows `pushStatus: \"error\"` with a `pushError` saying so.
+    attr_accessor :last_publish
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -40,7 +49,10 @@ module Repull
         :'last_pushed_at' => :'lastPushedAt',
         :'last_pulled_at' => :'lastPulledAt',
         :'dirty_fields' => :'dirtyFields',
-        :'platform_has_changes' => :'platformHasChanges'
+        :'platform_has_changes' => :'platformHasChanges',
+        :'publish_id' => :'publishId',
+        :'publish_started_at' => :'publishStartedAt',
+        :'last_publish' => :'lastPublish'
       }
     end
 
@@ -63,7 +75,10 @@ module Repull
         :'last_pushed_at' => :'Time',
         :'last_pulled_at' => :'Time',
         :'dirty_fields' => :'Array<String>',
-        :'platform_has_changes' => :'Boolean'
+        :'platform_has_changes' => :'Boolean',
+        :'publish_id' => :'String',
+        :'publish_started_at' => :'Time',
+        :'last_publish' => :'BookingLastPublish'
       }
     end
 
@@ -74,6 +89,9 @@ module Repull
         :'push_error',
         :'last_pushed_at',
         :'last_pulled_at',
+        :'publish_id',
+        :'publish_started_at',
+        :'last_publish'
       ])
     end
 
@@ -126,6 +144,18 @@ module Repull
       if attributes.key?(:'platform_has_changes')
         self.platform_has_changes = attributes[:'platform_has_changes']
       end
+
+      if attributes.key?(:'publish_id')
+        self.publish_id = attributes[:'publish_id']
+      end
+
+      if attributes.key?(:'publish_started_at')
+        self.publish_started_at = attributes[:'publish_started_at']
+      end
+
+      if attributes.key?(:'last_publish')
+        self.last_publish = attributes[:'last_publish']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -169,7 +199,10 @@ module Repull
           last_pushed_at == o.last_pushed_at &&
           last_pulled_at == o.last_pulled_at &&
           dirty_fields == o.dirty_fields &&
-          platform_has_changes == o.platform_has_changes
+          platform_has_changes == o.platform_has_changes &&
+          publish_id == o.publish_id &&
+          publish_started_at == o.publish_started_at &&
+          last_publish == o.last_publish
     end
 
     # @see the `==` method
@@ -181,7 +214,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [platform, push_status, push_error, last_pushed_at, last_pulled_at, dirty_fields, platform_has_changes].hash
+      [platform, push_status, push_error, last_pushed_at, last_pulled_at, dirty_fields, platform_has_changes, publish_id, publish_started_at, last_publish].hash
     end
 
     # Builds the object from hash

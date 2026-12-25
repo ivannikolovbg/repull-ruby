@@ -19,10 +19,14 @@ module Repull
     # Booking.com property to publish into. Required when this listing is mapped to more than one — without it the push is refused with `409 ambiguous_booking_mapping` rather than written into a property chosen for you. `GET /v1/channels/booking/properties` lists every property in the workspace with the listings mapped under it. `?hotel_id=` in the query string is accepted as well and means the same thing; the body wins if you send both.
     attr_accessor :hotel_id
 
+    # `false` answers `202` with `publishId` as soon as the publish has started. By default the call waits about 12 seconds and answers `200` with the result when the publish finished by then, `202` otherwise.
+    attr_accessor :wait
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
-        :'hotel_id' => :'hotelId'
+        :'hotel_id' => :'hotelId',
+        :'wait' => :'wait'
       }
     end
 
@@ -39,7 +43,8 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'hotel_id' => :'String'
+        :'hotel_id' => :'String',
+        :'wait' => :'Boolean'
       }
     end
 
@@ -68,6 +73,12 @@ module Repull
       if attributes.key?(:'hotel_id')
         self.hotel_id = attributes[:'hotel_id']
       end
+
+      if attributes.key?(:'wait')
+        self.wait = attributes[:'wait']
+      else
+        self.wait = true
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -90,7 +101,8 @@ module Repull
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
-          hotel_id == o.hotel_id
+          hotel_id == o.hotel_id &&
+          wait == o.wait
     end
 
     # @see the `==` method
@@ -102,7 +114,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [hotel_id].hash
+      [hotel_id, wait].hash
     end
 
     # Builds the object from hash

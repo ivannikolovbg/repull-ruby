@@ -19,6 +19,9 @@ module Repull
 
     attr_accessor :channel
 
+    # This publish's id — the same id `GET /v1/listings/{id}/publish-status` shows on the booking channel's `lastPublish`.
+    attr_accessor :publish_id
+
     attr_accessor :result
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -26,6 +29,7 @@ module Repull
       {
         :'listing_id' => :'listingId',
         :'channel' => :'channel',
+        :'publish_id' => :'publishId',
         :'result' => :'result'
       }
     end
@@ -45,6 +49,7 @@ module Repull
       {
         :'listing_id' => :'String',
         :'channel' => :'String',
+        :'publish_id' => :'String',
         :'result' => :'BookingPublishResult'
       }
     end
@@ -79,6 +84,10 @@ module Repull
         self.channel = attributes[:'channel']
       end
 
+      if attributes.key?(:'publish_id')
+        self.publish_id = attributes[:'publish_id']
+      end
+
       if attributes.key?(:'result')
         self.result = attributes[:'result']
       end
@@ -106,6 +115,7 @@ module Repull
       self.class == o.class &&
           listing_id == o.listing_id &&
           channel == o.channel &&
+          publish_id == o.publish_id &&
           result == o.result
     end
 
@@ -118,7 +128,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_id, channel, result].hash
+      [listing_id, channel, publish_id, result].hash
     end
 
     # Builds the object from hash

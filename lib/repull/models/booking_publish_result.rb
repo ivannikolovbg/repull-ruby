@@ -36,6 +36,9 @@ module Repull
 
     attr_accessor :photos
 
+    # Sections the publish deliberately left as Booking.com has them, with the reason — neither landed nor failed. E.g. a property description the host set in the Extranet, kept because the listing's description was not changed since the last publish; the facilities Booking.com holds, kept because the listing's amenities were not changed; a derived rate plan's cancellation policy. Change the content through `PUT /v1/listings/{id}/content` and publish again to send it. Empty when nothing was left alone.
+    attr_accessor :skipped
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -45,7 +48,8 @@ module Repull
         :'reason' => :'reason',
         :'hotel_id' => :'hotelId',
         :'warnings' => :'warnings',
-        :'photos' => :'photos'
+        :'photos' => :'photos',
+        :'skipped' => :'skipped'
       }
     end
 
@@ -68,7 +72,8 @@ module Repull
         :'reason' => :'String',
         :'hotel_id' => :'String',
         :'warnings' => :'Array<String>',
-        :'photos' => :'PublishPhotoSync'
+        :'photos' => :'PublishPhotoSync',
+        :'skipped' => :'Array<BookingPublishResultSkippedInner>'
       }
     end
 
@@ -133,6 +138,12 @@ module Repull
 
       if attributes.key?(:'photos')
         self.photos = attributes[:'photos']
+      end
+
+      if attributes.key?(:'skipped')
+        if (value = attributes[:'skipped']).is_a?(Array)
+          self.skipped = value
+        end
       end
     end
 
@@ -207,7 +218,8 @@ module Repull
           reason == o.reason &&
           hotel_id == o.hotel_id &&
           warnings == o.warnings &&
-          photos == o.photos
+          photos == o.photos &&
+          skipped == o.skipped
     end
 
     # @see the `==` method
@@ -219,7 +231,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [published, sections, errors, reason, hotel_id, warnings, photos].hash
+      [published, sections, errors, reason, hotel_id, warnings, photos, skipped].hash
     end
 
     # Builds the object from hash
