@@ -2,6 +2,10 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.112 — 2026-12-26
+
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.111 — 2026-12-25
 
 - New: `GET /v1/listings/{id}/settings`
