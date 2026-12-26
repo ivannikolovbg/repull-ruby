@@ -574,6 +574,72 @@ module Repull
       return data, status_code, headers
     end
 
+    # Get a reservation's virtual card
+    # The one-off virtual card a channel issued to pay for this booking — full number, expiry, security code, holder, the day it can be charged from and the amount — so you can charge it. For bookings the channel collects and pays by virtual card, such as **Expedia Collect**; also Booking.com bookings whose card is stored.  `paymentCollection.virtualCard.detailsAvailable` on `GET /v1/reservations/{id}` says beforehand whether a card is here, and `detailsUrl` is this path. The card is read-only and is never sent in webhooks or kept in your request logs.  Card details are delivered only to workspaces with **Card access** on (dashboard → Settings → Security; every member needs two-factor authentication): `403 card_access_disabled` otherwise. Returns **404** `not_found` when the reservation is not in this workspace, and **404** `virtual_card_not_found` when it has no card with its full details stored. `403 listing_inactive` when the reservation is on an inactive listing.
+    # @param id [Integer] The Repull reservation id (&#x60;id&#x60; from &#x60;GET /v1/reservations&#x60;).
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :x_account_id Restrict the request to one connected account (a Repull connection id, &#x60;GET /v1/connect&#x60; → &#x60;id&#x60;). A listing or reservation outside that account answers &#x60;404 not_found&#x60;. Omit it to act workspace-wide.
+    # @return [GetReservationVirtualCard200Response]
+    def get_reservation_virtual_card(id, opts = {})
+      data, _status_code, _headers = get_reservation_virtual_card_with_http_info(id, opts)
+      data
+    end
+
+    # Get a reservation&#39;s virtual card
+    # The one-off virtual card a channel issued to pay for this booking — full number, expiry, security code, holder, the day it can be charged from and the amount — so you can charge it. For bookings the channel collects and pays by virtual card, such as **Expedia Collect**; also Booking.com bookings whose card is stored.  &#x60;paymentCollection.virtualCard.detailsAvailable&#x60; on &#x60;GET /v1/reservations/{id}&#x60; says beforehand whether a card is here, and &#x60;detailsUrl&#x60; is this path. The card is read-only and is never sent in webhooks or kept in your request logs.  Card details are delivered only to workspaces with **Card access** on (dashboard → Settings → Security; every member needs two-factor authentication): &#x60;403 card_access_disabled&#x60; otherwise. Returns **404** &#x60;not_found&#x60; when the reservation is not in this workspace, and **404** &#x60;virtual_card_not_found&#x60; when it has no card with its full details stored. &#x60;403 listing_inactive&#x60; when the reservation is on an inactive listing.
+    # @param id [Integer] The Repull reservation id (&#x60;id&#x60; from &#x60;GET /v1/reservations&#x60;).
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :x_account_id Restrict the request to one connected account (a Repull connection id, &#x60;GET /v1/connect&#x60; → &#x60;id&#x60;). A listing or reservation outside that account answers &#x60;404 not_found&#x60;. Omit it to act workspace-wide.
+    # @return [Array<(GetReservationVirtualCard200Response, Integer, Hash)>] GetReservationVirtualCard200Response data, response status code and response headers
+    def get_reservation_virtual_card_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: ReservationsApi.get_reservation_virtual_card ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling ReservationsApi.get_reservation_virtual_card"
+      end
+      # resource path
+      local_var_path = '/v1/reservations/{id}/virtual-card'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      header_params[:'X-Account-Id'] = opts[:'x_account_id'] if !opts[:'x_account_id'].nil?
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetReservationVirtualCard200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"ReservationsApi.get_reservation_virtual_card",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: ReservationsApi#get_reservation_virtual_card\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # List guest misconduct categories
     # Booking.com's guest misconduct categories, with their subcategories and the extra fields a category takes (the property-damage category takes `damage` on `POST /v1/reservations/{id}/guest-misconduct`). The list is Booking.com's and the same for every property; Repull reads it from Booking.com at most once a day (`fetchedAt`).
     # @param [Hash] opts the optional parameters

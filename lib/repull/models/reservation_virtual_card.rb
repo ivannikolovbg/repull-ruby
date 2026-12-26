@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # Summary of the virtual card the channel issued to pay the property. The full card number and security code are never returned. A field is `null` when the channel did not share it — a card can be known to exist while its details are not.
+  # Summary of the virtual card the channel issued to pay the property. The reservation never carries the full card number or security code: when Repull holds them, `detailsAvailable` is `true` and `GET /v1/reservations/{id}/virtual-card` (`detailsUrl`) returns the full card. A field is `null` when the channel did not share it — a card can be known to exist while its details are not.
   class ReservationVirtualCard < ApiModelBase
     # Last 4 digits of the card number.
     attr_accessor :last4
@@ -28,13 +28,21 @@ module Repull
     # Last day the card can be charged (YYYY-MM-DD).
     attr_accessor :expires_on
 
+    # `true` when the full card (number, expiry, security code) can be read with `GET /v1/reservations/{id}/virtual-card`.
+    attr_accessor :details_available
+
+    # The path that returns the full card, when `detailsAvailable`. `null` otherwise.
+    attr_accessor :details_url
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'last4' => :'last4',
         :'brand' => :'brand',
         :'activates_on' => :'activatesOn',
-        :'expires_on' => :'expiresOn'
+        :'expires_on' => :'expiresOn',
+        :'details_available' => :'detailsAvailable',
+        :'details_url' => :'detailsUrl'
       }
     end
 
@@ -54,7 +62,9 @@ module Repull
         :'last4' => :'String',
         :'brand' => :'String',
         :'activates_on' => :'Date',
-        :'expires_on' => :'Date'
+        :'expires_on' => :'Date',
+        :'details_available' => :'Boolean',
+        :'details_url' => :'String'
       }
     end
 
@@ -64,7 +74,8 @@ module Repull
         :'last4',
         :'brand',
         :'activates_on',
-        :'expires_on'
+        :'expires_on',
+        :'details_url'
       ])
     end
 
@@ -107,6 +118,18 @@ module Repull
       else
         self.expires_on = nil
       end
+
+      if attributes.key?(:'details_available')
+        self.details_available = attributes[:'details_available']
+      else
+        self.details_available = nil
+      end
+
+      if attributes.key?(:'details_url')
+        self.details_url = attributes[:'details_url']
+      else
+        self.details_url = nil
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -114,6 +137,10 @@ module Repull
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
+      if @details_available.nil?
+        invalid_properties.push('invalid value for "details_available", details_available cannot be nil.')
+      end
+
       invalid_properties
     end
 
@@ -121,7 +148,18 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      return false if @details_available.nil?
       true
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] details_available Value to be assigned
+    def details_available=(details_available)
+      if details_available.nil?
+        fail ArgumentError, 'details_available cannot be nil'
+      end
+
+      @details_available = details_available
     end
 
     # Checks equality by comparing each attribute.
@@ -132,7 +170,9 @@ module Repull
           last4 == o.last4 &&
           brand == o.brand &&
           activates_on == o.activates_on &&
-          expires_on == o.expires_on
+          expires_on == o.expires_on &&
+          details_available == o.details_available &&
+          details_url == o.details_url
     end
 
     # @see the `==` method
@@ -144,7 +184,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [last4, brand, activates_on, expires_on].hash
+      [last4, brand, activates_on, expires_on, details_available, details_url].hash
     end
 
     # Builds the object from hash

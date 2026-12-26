@@ -7,7 +7,7 @@
 | **listing_id** | **String** |  | [optional] |
 | **channel** | **String** | &#x60;airbnb&#x60;, &#x60;booking&#x60;, &#x60;vrbo&#x60;, or another connected channel. | [optional] |
 | **channel_listing_id** | **String** | The channel&#39;s own id for the listing or room. | [optional] |
-| **status** | **String** | &#x60;accepted&#x60;: the channel took the write in this request. &#x60;queued&#x60; (Vrbo): sent within minutes and read back; &#x60;GET /v1/listings/{id}/calendar-sync&#x60; shows the outcome. &#x60;failed&#x60;: the channel refused it; see &#x60;error&#x60;. | [optional] |
+| **status** | **String** | &#x60;accepted&#x60;: the channel took the write in this request. &#x60;queued&#x60; (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, &#x60;GET /v1/listings/{id}/calendar-sync&#x60; shows the outcome. &#x60;failed&#x60;: the channel refused the push; see &#x60;error&#x60;. | [optional] |
 | **error** | **String** |  | [optional] |
 | **auth_error** | **Boolean** | True when the channel&#39;s authorization has expired: reconnect, don&#39;t retry. | [optional] |
 | **currency** | **String** | FX conversion on: the channel&#39;s currency the price was sent in. Absent when no conversion happened. | [optional] |

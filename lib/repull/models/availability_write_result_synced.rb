@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # Per-channel push outcome. A partial failure is surfaced, not swallowed: \"saved locally but the channel rejected it\" is precisely the state a caller must know about.
+  # Per-channel push outcome, always present. The counts cover only the channels the write was sent to. A partial failure is surfaced, not swallowed: \"saved locally but the channel rejected it\" is precisely the state a caller must know about. A channel with sync off is not listed; `attempted: 0` with an empty `channels` list means the change was saved in Repull but not sent to any channel.
   class AvailabilityWriteResultSynced < ApiModelBase
     attr_accessor :attempted
 
@@ -25,7 +25,7 @@ module Repull
     # Channels whose token has expired — these need reconnecting, not retrying.
     attr_accessor :auth_errors
 
-    # One entry per listing per connected channel: which channel took the write and which refused it.
+    # One entry per listing per channel the write was sent to: which channel took the write and which refused it. A channel whose sync is off is not listed, and neither is an Expedia property whose availability and rates another channel manager holds.
     attr_accessor :channels
 
     # Attribute mapping from ruby-style variable name to JSON key.

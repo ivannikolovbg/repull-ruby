@@ -11,6 +11,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**decline_reservation_request**](ReservationsApi.md#decline_reservation_request) | **POST** /v1/reservations/{id}/decline | Decline a booking request |
 | [**get_reservation**](ReservationsApi.md#get_reservation) | **GET** /v1/reservations/{id} | Get reservation details |
 | [**get_reservation_summary**](ReservationsApi.md#get_reservation_summary) | **GET** /v1/reservations/summary | Summarize reservations for a period |
+| [**get_reservation_virtual_card**](ReservationsApi.md#get_reservation_virtual_card) | **GET** /v1/reservations/{id}/virtual-card | Get a reservation&#39;s virtual card |
 | [**list_guest_misconduct_categories**](ReservationsApi.md#list_guest_misconduct_categories) | **GET** /v1/reservations/guest-misconduct-categories | List guest misconduct categories |
 | [**list_reservations**](ReservationsApi.md#list_reservations) | **GET** /v1/reservations | List reservations |
 | [**quote_reservation**](ReservationsApi.md#quote_reservation) | **POST** /v1/reservations/quote | Quote a reservation in the PMS |
@@ -546,6 +547,79 @@ end
 ### Return type
 
 [**GetReservationSummary200Response**](GetReservationSummary200Response.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_reservation_virtual_card
+
+> <GetReservationVirtualCard200Response> get_reservation_virtual_card(id, opts)
+
+Get a reservation's virtual card
+
+The one-off virtual card a channel issued to pay for this booking — full number, expiry, security code, holder, the day it can be charged from and the amount — so you can charge it. For bookings the channel collects and pays by virtual card, such as **Expedia Collect**; also Booking.com bookings whose card is stored.  `paymentCollection.virtualCard.detailsAvailable` on `GET /v1/reservations/{id}` says beforehand whether a card is here, and `detailsUrl` is this path. The card is read-only and is never sent in webhooks or kept in your request logs.  Card details are delivered only to workspaces with **Card access** on (dashboard → Settings → Security; every member needs two-factor authentication): `403 card_access_disabled` otherwise. Returns **404** `not_found` when the reservation is not in this workspace, and **404** `virtual_card_not_found` when it has no card with its full details stored. `403 listing_inactive` when the reservation is on an inactive listing.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ReservationsApi.new
+id = 56 # Integer | The Repull reservation id (`id` from `GET /v1/reservations`).
+opts = {
+  x_account_id: '126' # String | Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` → `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide.
+}
+
+begin
+  # Get a reservation's virtual card
+  result = api_instance.get_reservation_virtual_card(id, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ReservationsApi->get_reservation_virtual_card: #{e}"
+end
+```
+
+#### Using the get_reservation_virtual_card_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<GetReservationVirtualCard200Response>, Integer, Hash)> get_reservation_virtual_card_with_http_info(id, opts)
+
+```ruby
+begin
+  # Get a reservation's virtual card
+  data, status_code, headers = api_instance.get_reservation_virtual_card_with_http_info(id, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <GetReservationVirtualCard200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ReservationsApi->get_reservation_virtual_card_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** | The Repull reservation id (&#x60;id&#x60; from &#x60;GET /v1/reservations&#x60;). |  |
+| **x_account_id** | **String** | Restrict the request to one connected account (a Repull connection id, &#x60;GET /v1/connect&#x60; → &#x60;id&#x60;). A listing or reservation outside that account answers &#x60;404 not_found&#x60;. Omit it to act workspace-wide. | [optional] |
+
+### Return type
+
+[**GetReservationVirtualCard200Response**](GetReservationVirtualCard200Response.md)
 
 ### Authorization
 

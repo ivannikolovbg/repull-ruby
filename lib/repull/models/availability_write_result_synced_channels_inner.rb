@@ -23,7 +23,7 @@ module Repull
     # The channel's own id for the listing or room.
     attr_accessor :channel_listing_id
 
-    # `accepted`: the channel took the write in this request. `queued` (Vrbo): sent within minutes and read back; `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused it; see `error`.
+    # `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`.
     attr_accessor :status
 
     attr_accessor :error
