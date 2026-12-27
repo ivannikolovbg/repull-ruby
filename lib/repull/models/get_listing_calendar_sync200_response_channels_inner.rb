@@ -26,7 +26,7 @@ module Repull
     # `in_sync` — no future night has a problem; `problems` — see `problems`; `off` — calendar sync is off for this channel; `never_synced` — Airbnb only: this listing's calendar was never imported from Airbnb (for example, it was connected while unlisted on Airbnb), so Repull holds only the nights written since and `lastSyncAt` is null. Activating the listing, or `POST /v1/connections/{id}/imports` with `scope: \"listings\"`, imports the missing nights.
     attr_accessor :status
 
-    # Vrbo only, when Repull turned calendar sync off: Vrbo says another tool (such as a PMS) manages the account's calendar. Absent when the host turned it off.
+    # Why the channel is `off` when the host did not switch it off. `calendar_managed_elsewhere` (Vrbo): Vrbo says another tool (such as a PMS) manages the account's calendar. For a connected PMS (Guesty, Hostaway, …), Repull sends it no calendar changes: `pms_write_policy_off` — every calendar switch of the connection's write policy is off (turn them on with `PATCH /v1/connect/{provider}/write-policy`); `pms_calendar_write_unsupported` — the PMS's API takes no calendar changes; `pms_link_inactive` — the listing is inactive (archived or unlisted) in the PMS. Absent when the host turned sync off.
     attr_accessor :off_reason
 
     # Explains `offReason` and how to turn calendar sync back on.
@@ -223,7 +223,7 @@ module Repull
       return false if @status.nil?
       status_validator = EnumAttributeValidator.new('String', ["in_sync", "problems", "off", "never_synced"])
       return false unless status_validator.valid?(@status)
-      off_reason_validator = EnumAttributeValidator.new('String', ["calendar_managed_elsewhere"])
+      off_reason_validator = EnumAttributeValidator.new('String', ["calendar_managed_elsewhere", "pms_write_policy_off", "pms_calendar_write_unsupported", "pms_link_inactive"])
       return false unless off_reason_validator.valid?(@off_reason)
       return false if @nights_with_problems.nil?
       return false if @problems.nil?
@@ -263,7 +263,7 @@ module Repull
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] off_reason Object to be assigned
     def off_reason=(off_reason)
-      validator = EnumAttributeValidator.new('String', ["calendar_managed_elsewhere"])
+      validator = EnumAttributeValidator.new('String', ["calendar_managed_elsewhere", "pms_write_policy_off", "pms_calendar_write_unsupported", "pms_link_inactive"])
       unless validator.valid?(off_reason)
         fail ArgumentError, "invalid value for \"off_reason\", must be one of #{validator.allowable_values}."
       end

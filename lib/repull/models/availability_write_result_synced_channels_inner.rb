@@ -23,13 +23,16 @@ module Repull
     # The channel's own id for the listing or room.
     attr_accessor :channel_listing_id
 
-    # `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`.
+    # `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`. `skipped`: a connected PMS (Guesty, Hostaway, …) the write was not sent to; `skipReason` and `error` say why. Not counted in `attempted` or `failed`.
     attr_accessor :status
 
     attr_accessor :error
 
     # True when the channel's authorization has expired: reconnect, don't retry.
     attr_accessor :auth_error
+
+    # `skipped` only. `pms_write_policy_off`: the PMS connection's calendar write policy is off for what the write set (turn it on with `PATCH /v1/connect/{provider}/write-policy`). `pms_calendar_write_unsupported`: the PMS's API takes no calendar changes. `pms_link_inactive`: the listing is inactive (archived or unlisted) in the PMS.
+    attr_accessor :skip_reason
 
     # FX conversion on: the channel's currency the price was sent in. Absent when no conversion happened.
     attr_accessor :currency
@@ -79,6 +82,7 @@ module Repull
         :'status' => :'status',
         :'error' => :'error',
         :'auth_error' => :'authError',
+        :'skip_reason' => :'skipReason',
         :'currency' => :'currency',
         :'source_currency' => :'sourceCurrency',
         :'fx_rate' => :'fxRate',
@@ -107,6 +111,7 @@ module Repull
         :'status' => :'String',
         :'error' => :'String',
         :'auth_error' => :'Boolean',
+        :'skip_reason' => :'String',
         :'currency' => :'String',
         :'source_currency' => :'String',
         :'fx_rate' => :'Float',
@@ -164,6 +169,10 @@ module Repull
         self.auth_error = attributes[:'auth_error']
       end
 
+      if attributes.key?(:'skip_reason')
+        self.skip_reason = attributes[:'skip_reason']
+      end
+
       if attributes.key?(:'currency')
         self.currency = attributes[:'currency']
       end
@@ -201,19 +210,31 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
-      status_validator = EnumAttributeValidator.new('String', ["accepted", "queued", "failed"])
+      status_validator = EnumAttributeValidator.new('String', ["accepted", "queued", "failed", "skipped"])
       return false unless status_validator.valid?(@status)
+      skip_reason_validator = EnumAttributeValidator.new('String', ["pms_write_policy_off", "pms_calendar_write_unsupported", "pms_link_inactive"])
+      return false unless skip_reason_validator.valid?(@skip_reason)
       true
     end
 
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] status Object to be assigned
     def status=(status)
-      validator = EnumAttributeValidator.new('String', ["accepted", "queued", "failed"])
+      validator = EnumAttributeValidator.new('String', ["accepted", "queued", "failed", "skipped"])
       unless validator.valid?(status)
         fail ArgumentError, "invalid value for \"status\", must be one of #{validator.allowable_values}."
       end
       @status = status
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] skip_reason Object to be assigned
+    def skip_reason=(skip_reason)
+      validator = EnumAttributeValidator.new('String', ["pms_write_policy_off", "pms_calendar_write_unsupported", "pms_link_inactive"])
+      unless validator.valid?(skip_reason)
+        fail ArgumentError, "invalid value for \"skip_reason\", must be one of #{validator.allowable_values}."
+      end
+      @skip_reason = skip_reason
     end
 
     # Checks equality by comparing each attribute.
@@ -227,6 +248,7 @@ module Repull
           status == o.status &&
           error == o.error &&
           auth_error == o.auth_error &&
+          skip_reason == o.skip_reason &&
           currency == o.currency &&
           source_currency == o.source_currency &&
           fx_rate == o.fx_rate &&
@@ -244,7 +266,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_id, channel, channel_listing_id, status, error, auth_error, currency, source_currency, fx_rate, fx_rate_date, fx_markup_pct, price_refused].hash
+      [listing_id, channel, channel_listing_id, status, error, auth_error, skip_reason, currency, source_currency, fx_rate, fx_rate_date, fx_markup_pct, price_refused].hash
     end
 
     # Builds the object from hash

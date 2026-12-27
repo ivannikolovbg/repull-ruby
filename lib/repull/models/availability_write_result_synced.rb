@@ -22,10 +22,13 @@ module Repull
 
     attr_accessor :failed
 
+    # Connected PMSs the write was not sent to (listed in `channels` with `status: \"skipped\"` and the reason).
+    attr_accessor :skipped
+
     # Channels whose token has expired — these need reconnecting, not retrying.
     attr_accessor :auth_errors
 
-    # One entry per listing per channel the write was sent to: which channel took the write and which refused it. A channel whose sync is off is not listed, and neither is an Expedia property whose availability and rates another channel manager holds.
+    # One entry per listing per channel the write was sent to: which channel took the write and which refused it — plus each connected PMS the write was not sent to, as `skipped` with the reason. A channel whose sync is off is not listed, and neither is an Expedia property whose availability and rates another channel manager holds.
     attr_accessor :channels
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -34,6 +37,7 @@ module Repull
         :'attempted' => :'attempted',
         :'succeeded' => :'succeeded',
         :'failed' => :'failed',
+        :'skipped' => :'skipped',
         :'auth_errors' => :'authErrors',
         :'channels' => :'channels'
       }
@@ -55,6 +59,7 @@ module Repull
         :'attempted' => :'Integer',
         :'succeeded' => :'Integer',
         :'failed' => :'Integer',
+        :'skipped' => :'Integer',
         :'auth_errors' => :'Integer',
         :'channels' => :'Array<AvailabilityWriteResultSyncedChannelsInner>'
       }
@@ -94,6 +99,10 @@ module Repull
         self.failed = attributes[:'failed']
       end
 
+      if attributes.key?(:'skipped')
+        self.skipped = attributes[:'skipped']
+      end
+
       if attributes.key?(:'auth_errors')
         self.auth_errors = attributes[:'auth_errors']
       end
@@ -128,6 +137,7 @@ module Repull
           attempted == o.attempted &&
           succeeded == o.succeeded &&
           failed == o.failed &&
+          skipped == o.skipped &&
           auth_errors == o.auth_errors &&
           channels == o.channels
     end
@@ -141,7 +151,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [attempted, succeeded, failed, auth_errors, channels].hash
+      [attempted, succeeded, failed, skipped, auth_errors, channels].hash
     end
 
     # Builds the object from hash
