@@ -388,7 +388,7 @@ module Repull
     end
 
     # Get pricing strategy
-    # Returns the strategy that constrains how the Atlas pricing model behaves for this listing. If no strategy row exists yet, returns sane defaults flagged with `isDefault: true`.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Returns the strategy that constrains how the Atlas pricing model behaves for this listing. If no strategy is saved yet, returns `200` with the defaults flagged `isDefault: true` — a listing without a strategy is never a 404. Returns `404 not_found` only when the listing does not exist or is not yours.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [Integer] 
     # @param [Hash] opts the optional parameters
     # @return [ListingPricingStrategy]
@@ -398,7 +398,7 @@ module Repull
     end
 
     # Get pricing strategy
-    # Returns the strategy that constrains how the Atlas pricing model behaves for this listing. If no strategy row exists yet, returns sane defaults flagged with &#x60;isDefault: true&#x60;.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Returns the strategy that constrains how the Atlas pricing model behaves for this listing. If no strategy is saved yet, returns &#x60;200&#x60; with the defaults flagged &#x60;isDefault: true&#x60; — a listing without a strategy is never a 404. Returns &#x60;404 not_found&#x60; only when the listing does not exist or is not yours.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [Integer] 
     # @param [Hash] opts the optional parameters
     # @return [Array<(ListingPricingStrategy, Integer, Hash)>] ListingPricingStrategy data, response status code and response headers
@@ -599,7 +599,7 @@ module Repull
     end
 
     # Update pricing strategy
-    # Upserts the strategy on `(listing_id, customer_id)` — repeated PUTs are idempotent. Send only the fields you want to change; omitted fields take server-side defaults.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Saves the strategy for this listing — repeated PUTs are idempotent. Send only the fields you want to change; fields you leave out keep their saved value (or the default, on the first save). Returns `422 invalid_params` when a value is outside the schema (for example a `mode` other than `recommend` or `auto`), and nothing is saved. Returns `404 not_found` when the listing does not exist or is not yours.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [Integer] 
     # @param listing_pricing_strategy_input [ListingPricingStrategyInput] 
     # @param [Hash] opts the optional parameters
@@ -610,7 +610,7 @@ module Repull
     end
 
     # Update pricing strategy
-    # Upserts the strategy on &#x60;(listing_id, customer_id)&#x60; — repeated PUTs are idempotent. Send only the fields you want to change; omitted fields take server-side defaults.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Saves the strategy for this listing — repeated PUTs are idempotent. Send only the fields you want to change; fields you leave out keep their saved value (or the default, on the first save). Returns &#x60;422 invalid_params&#x60; when a value is outside the schema (for example a &#x60;mode&#x60; other than &#x60;recommend&#x60; or &#x60;auto&#x60;), and nothing is saved. Returns &#x60;404 not_found&#x60; when the listing does not exist or is not yours.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [Integer] 
     # @param listing_pricing_strategy_input [ListingPricingStrategyInput] 
     # @param [Hash] opts the optional parameters
