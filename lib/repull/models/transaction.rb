@@ -48,8 +48,10 @@ module Repull
 
     attr_accessor :confirmation_code
 
+    # The Repull reservation id, when the reservation is in the workspace. A string, like every id in API responses.
     attr_accessor :reservation_id
 
+    # The Repull listing id. A string, like every id in API responses. The channel's own listing id is in `details` (e.g. `details.airbnb.airbnbListingId`).
     attr_accessor :listing_id
 
     # Deprecated: always `false`. Rows on listings inactive in Repull (not billed) are never served, so no row is on one. Activate the listings to see their rows.
@@ -119,8 +121,8 @@ module Repull
         :'fees' => :'TransactionFees',
         :'payout' => :'TransactionPayout',
         :'confirmation_code' => :'String',
-        :'reservation_id' => :'Integer',
-        :'listing_id' => :'Integer',
+        :'reservation_id' => :'String',
+        :'listing_id' => :'String',
         :'on_inactive_listing' => :'Boolean',
         :'collapsed_line_count' => :'Integer',
         :'synced_at' => :'Time',

@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # The channel's own fields for this row: exactly one block is set — the row's `platform` — and the others are `null`. Always present.
+  # The channel's own fields for this row: at most one block is set — the row's `platform` — and the others are `null`. A row with no channel fields of its own (some Expedia rows) has all four `null`. Always present.
   class TransactionDetails < ApiModelBase
     attr_accessor :airbnb
 

@@ -16,8 +16,8 @@
 | **fees** | [**TransactionFees**](TransactionFees.md) |  |  |
 | **payout** | [**TransactionPayout**](TransactionPayout.md) |  |  |
 | **confirmation_code** | **String** |  | [optional] |
-| **reservation_id** | **Integer** |  | [optional] |
-| **listing_id** | **Integer** |  | [optional] |
+| **reservation_id** | **String** | The Repull reservation id, when the reservation is in the workspace. A string, like every id in API responses. | [optional] |
+| **listing_id** | **String** | The Repull listing id. A string, like every id in API responses. The channel&#39;s own listing id is in &#x60;details&#x60; (e.g. &#x60;details.airbnb.airbnbListingId&#x60;). | [optional] |
 | **on_inactive_listing** | **Boolean** | Deprecated: always &#x60;false&#x60;. Rows on listings inactive in Repull (not billed) are never served, so no row is on one. Activate the listings to see their rows. | [optional] |
 | **collapsed_line_count** | **Integer** | Deprecated: always &#x60;null&#x60;. Rows on inactive listings are no longer summed into one row. | [optional] |
 | **synced_at** | **Time** |  | [optional] |
@@ -43,8 +43,8 @@ instance = Repull::Transaction.new(
   fees: null,
   payout: null,
   confirmation_code: 5463377687,
-  reservation_id: null,
-  listing_id: null,
+  reservation_id: 900123,
+  listing_id: 4118,
   on_inactive_listing: null,
   collapsed_line_count: null,
   synced_at: null,

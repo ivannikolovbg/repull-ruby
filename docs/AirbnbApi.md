@@ -5618,7 +5618,7 @@ end
 
 Update Airbnb pricing
 
-Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: \"calendar\"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: \"unavailable\"`). For settings sub-resources the full object is replaced — GET first, mutate locally, then PUT the whole object.  `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.  The body is validated before anything reaches Airbnb: a malformed body is `422 invalid_params` naming the `field`. Calendar operations accept only the documented fields.  **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `\"unavailable\"`. If an operation leaves it out, Repull sends `busy_subtype: \"BLOCKED_BY_HOST\"`; send `\"OUTSIDE_RESERVATION\"` for dates held by a booking made on another channel.  **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); reconnect the Airbnb account with Full access (the import that follows switches every listing on) or use the `relist` action on `POST /v1/channels/airbnb/listings/{id}`; there is no setting for it in Airbnb. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `422 airbnb_pricing_model_required` — Airbnb has no pricing model set for the listing; set one with `PUT /v1/channels/airbnb/listings/{id}/pricing` `{\"type\":\"model\",\"modelType\":\"STANDARD\"}` and retry. On Full access a `type: \"calendar\"` write sets STANDARD itself when Airbnb reports no model and retries once; the response then carries `pricingModelSet: \"STANDARD\"` and a `warning`. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.  **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: \"repull\"` for a channel booking).
+Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: \"calendar\"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: \"unavailable\"`).   **`type: \"standard\"` changes only the fields you send.** `{\"type\":\"standard\",\"settings\":{\"guests_included\":2,\"price_per_extra_person\":10}}` sets those two and leaves every other setting as Airbnb holds it; there is no need to GET first. Airbnb's snake_case names and the camelCase names GET returns are both accepted, read-only fields (`host_fee_percent`, `guest_fee_percent`, `airbnb_collected_taxes`, ids, timestamps) are dropped, and a field equal to what GET returns is not re-sent. Lists inside it are sent whole: `default_pricing_rules` (early-bird `BOOKED_BEYOND_AT_LEAST_X_DAYS`, last-minute `BOOKED_WITHIN_AT_MOST_X_DAYS`, length of stay `STAYED_AT_LEAST_X_DAYS` with `threshold_one` 7 for weekly and 28 for monthly) and `pass_through_taxes` are what Airbnb keeps, so to change or delete one rule send the list with it changed or left out, and `[]` removes them all. The answer is Airbnb's, `{}` with 200 (`{\"updated\":false,\"unchanged\":true}` when nothing differed and nothing was sent); to see what Airbnb kept, `POST /v1/listings/{id}/pull/airbnb` and GET again. `type: \"fees\"` with `fees` merges by fee type (see the `fees` field); `type: \"rate-plan\"` replaces the whole rate-plan settings object.  `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.  The body is validated before anything reaches Airbnb: a malformed body is `422 invalid_params` naming the `field`. Calendar operations accept only the documented fields.  **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `\"unavailable\"`. If an operation leaves it out, Repull sends `busy_subtype: \"BLOCKED_BY_HOST\"`; send `\"OUTSIDE_RESERVATION\"` for dates held by a booking made on another channel.  **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); reconnect the Airbnb account with Full access (the import that follows switches every listing on) or use the `relist` action on `POST /v1/channels/airbnb/listings/{id}`; there is no setting for it in Airbnb. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `422 airbnb_pricing_model_required` — Airbnb has no pricing model set for the listing; set one with `PUT /v1/channels/airbnb/listings/{id}/pricing` `{\"type\":\"model\",\"modelType\":\"STANDARD\"}` and retry. On Full access a `type: \"calendar\"` write sets STANDARD itself when Airbnb reports no model and retries once; the response then carries `pricingModelSet: \"STANDARD\"` and a `warning`. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.  **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: \"repull\"` for a channel booking).
 
 ### Examples
 
@@ -6191,11 +6191,11 @@ end
 
 ## upload_airbnb_listing_photos
 
-> upload_airbnb_listing_photos(id, upload_airbnb_listing_photos_request)
+> <Array<UploadAirbnbListingPhotos201ResponseInner>> upload_airbnb_listing_photos(id, upload_airbnb_listing_photos_request)
 
 Upload photos to Airbnb
 
-Upload one or more photos to an Airbnb listing.  `image` is base64 image DATA, not a url — a `data:image/jpeg;base64,…` prefix is accepted and stripped, and the decoded image must be under 25 MB. (This operation previously documented public image urls that Airbnb would fetch. It never did: a url arrived at Airbnb as a ~60-byte image.)  Airbnb assigns the photo id and CDN urls, so the newly uploaded photos appear in `GET /photos` after the next sync. Caption, order and room assignment can be set straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover`.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+Upload one or more photos to an Airbnb listing.  `image` is base64 image DATA, not a url — a `data:image/jpeg;base64,…` prefix is accepted and stripped, and the decoded image must be under 25 MB. (This operation previously documented public image urls that Airbnb would fetch. It never did: a url arrived at Airbnb as a ~60-byte image.)  The answer is `201` with one entry per uploaded photo, in the order sent, each carrying the new photo's `id` — the `photo_id` that `PATCH /photos`, `PUT /photos/order`, `PUT /photos/cover` and `DELETE /photos` take, and the `photoAirbnbId` that `GET /photos` shows. `room_id` (`roomId` from `GET /rooms`) files the photo under that room on upload; the answer shows it as `roomId`. `existing: true` means Airbnb already had this exact image on the listing, so no copy was made and `id` is that photo's. When a requested `sort_order` could not be set, the photo is still uploaded and its entry carries `sortOrderError` with Airbnb's reason. The uploaded photos appear in `GET /photos` after the next sync; caption, order and room can be changed straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover` using the returned `id`.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 
@@ -6214,7 +6214,8 @@ upload_airbnb_listing_photos_request = Repull::UploadAirbnbListingPhotosRequest.
 
 begin
   # Upload photos to Airbnb
-  api_instance.upload_airbnb_listing_photos(id, upload_airbnb_listing_photos_request)
+  result = api_instance.upload_airbnb_listing_photos(id, upload_airbnb_listing_photos_request)
+  p result
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->upload_airbnb_listing_photos: #{e}"
 end
@@ -6222,9 +6223,9 @@ end
 
 #### Using the upload_airbnb_listing_photos_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> upload_airbnb_listing_photos_with_http_info(id, upload_airbnb_listing_photos_request)
+> <Array(<Array<UploadAirbnbListingPhotos201ResponseInner>>, Integer, Hash)> upload_airbnb_listing_photos_with_http_info(id, upload_airbnb_listing_photos_request)
 
 ```ruby
 begin
@@ -6232,7 +6233,7 @@ begin
   data, status_code, headers = api_instance.upload_airbnb_listing_photos_with_http_info(id, upload_airbnb_listing_photos_request)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <Array<UploadAirbnbListingPhotos201ResponseInner>>
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->upload_airbnb_listing_photos_with_http_info: #{e}"
 end
@@ -6247,7 +6248,7 @@ end
 
 ### Return type
 
-nil (empty response body)
+[**Array&lt;UploadAirbnbListingPhotos201ResponseInner&gt;**](UploadAirbnbListingPhotos201ResponseInner.md)
 
 ### Authorization
 
