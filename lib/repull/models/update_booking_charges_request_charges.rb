@@ -43,7 +43,7 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'property_charges' => :'Array<Hash<String, Object>>',
+        :'property_charges' => :'Array<UpdateBookingChargesRequestChargesPropertyChargesInner>',
         :'room_charges' => :'Array<Hash<String, Object>>'
       }
     end

@@ -5,7 +5,7 @@
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **city** | **String** |  | [optional] |
-| **date_range** | [**ListingPricingResponseDateRange**](ListingPricingResponseDateRange.md) |  | [optional] |
+| **date_range** | [**GetLengthOfStayPrices200ResponseDataSendsInnerRatesInnerCheckIn**](GetLengthOfStayPrices200ResponseDataSendsInnerRatesInnerCheckIn.md) |  | [optional] |
 | **days** | [**Array&lt;MarketCalendarDay&gt;**](MarketCalendarDay.md) |  | [optional] |
 | **events** | [**Array&lt;MarketEvent&gt;**](MarketEvent.md) |  | [optional] |
 

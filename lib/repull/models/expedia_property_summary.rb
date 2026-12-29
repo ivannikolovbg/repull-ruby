@@ -30,7 +30,7 @@ module Repull
     # Partner Central's payment model, e.g. `ExpediaCollect` or `HotelCollect`.
     attr_accessor :business_model
 
-    # `in_review` until Expedia approves a new property, then `live`.
+    # `in_review` until Expedia approves a new property, then `active`.
     attr_accessor :status
 
     attr_accessor :sync_enabled

@@ -28,6 +28,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**publish_listing_to_booking**](ListingsApi.md#publish_listing_to_booking) | **POST** /v1/listings/{id}/publish/booking | Publish a listing to Booking.com |
 | [**publish_listing_to_vrbo**](ListingsApi.md#publish_listing_to_vrbo) | **POST** /v1/listings/{id}/publish/vrbo | Create or update a listing on Vrbo |
 | [**pull_listing_from_airbnb**](ListingsApi.md#pull_listing_from_airbnb) | **POST** /v1/listings/{id}/pull/airbnb | Refresh a listing from Airbnb |
+| [**pull_listing_from_booking**](ListingsApi.md#pull_listing_from_booking) | **POST** /v1/listings/{id}/pull/booking | Refresh a listing from Booking.com |
 | [**pull_listing_from_vrbo**](ListingsApi.md#pull_listing_from_vrbo) | **POST** /v1/listings/{id}/pull/vrbo | Refresh a listing from Vrbo |
 | [**set_listing_markup**](ListingsApi.md#set_listing_markup) | **PUT** /v1/listings/{id}/markups | Set a listing&#39;s markup on a channel |
 | [**set_listings_status**](ListingsApi.md#set_listings_status) | **POST** /v1/listings/status | Activate or deactivate listings in bulk |
@@ -398,7 +399,7 @@ end
 
 Get a listing
 
-Fetch a single listing by id. Returns the same shape as one element of the `GET /v1/listings` response, so you can bind the result to the same model. Cross-tenant access (a listing that belongs to a different workspace) returns 404 — never 403, never reveals the listing's existence.  **Optional expansions:** Pass `?include=amenities` to enrich the response with the listing's amenity rows (`[]` when the listing has none). Pass `?include=content` for the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale; `null` when no row is stored). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.; `null` when no row is stored). Pass `?include=rooms` for rooms and beds, `policies` for cancellation, house rules, check-in/out and guest rules, `rules` for stay rules (min/max nights, booking window, notice, preparation time), `pricing` for standing prices and discounts, `fees` and `taxes` for every fee and tax in one shape whatever channel or PMS the listing comes from, and `photos`. Combine comma-separated, e.g. `?include=content,details,rooms,policies,pricing,fees,taxes`. The default response stays lean; consumers must opt in.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+Fetch a single listing by id. Returns the same shape as one element of the `GET /v1/listings` response, so you can bind the result to the same model. Cross-tenant access (a listing that belongs to a different workspace) returns 404 — never 403, never reveals the listing's existence.  **Optional expansions:** Pass `?include=amenities` to enrich the response with the listing's amenity rows (`[]` when the listing has none). Pass `?include=content` for the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale; `null` when no row is stored). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.; `null` when no row is stored). Pass `?include=rooms` for rooms and beds, `policies` for cancellation, house rules, check-in/out and guest rules, `rules` for stay rules (min/max nights, booking window, notice, preparation time), `pricing` for standing prices and discounts, `fees` and `taxes` for every fee and tax in one shape whatever channel or PMS the listing comes from, and `photos`. Combine comma-separated, e.g. `?include=content,details,rooms,policies,pricing,fees,taxes`. The default response stays lean; consumers must opt in.  **Airbnb listings:** a section the listing has no copy of its own for (an imported listing that was never pulled) is filled from its Airbnb copy — the same values `GET /v1/channels/airbnb/listings/{id}/details`, `/descriptions`, `/rooms`, `/photos`, `/booking-settings` and `/pricing` return — in the same shape as any other listing. `POST /v1/listings/{id}/pull/airbnb` makes it the listing's own copy. Airbnb listings also carry `airbnbStanding` (Guest Favorite, quality score, Superhost) and `airbnbAccess.accounts[].isSuperhost`.  **Channel listing ids:** `{id}` is the Repull listing id. A channel's own listing id (e.g. an Airbnb listing number) returns `422 invalid_params`; when it is one of this workspace's listings, `message` names its Repull id and `did_you_mean` is the same path with that id.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 
@@ -970,7 +971,7 @@ end
 
 Get a listing's booking settings
 
-A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in and check-out.  `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).  Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast and never waits on a channel. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.  Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in and check-out.  `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).  Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast. Expedia's check-in and check-out are read from Partner Central (the property's times) and kept for 10 minutes, so the first read of a property can take up to about 25 seconds; when Partner Central does not answer in time they read `null`. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.  Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
 
 ### Examples
 
@@ -1250,7 +1251,7 @@ end
 
 List listings
 
-Cursor-paginated list of listings owned by the authenticated workspace. Use `pagination.nextCursor` from one response as the `cursor` query param of the next request to walk the full set. `?offset=` is also accepted as a first-class alias for shallow paging (0..10000) — see the `offset` parameter below. Mutually exclusive with `cursor`. Filters: `q` (substring on name/street/city), `status`, `channel`.  **Optional expansions:** Pass `?include=content` to enrich each row with the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.). Both default to `null` per row when the underlying `listings_descriptions` / `listings_details` row is missing — distinct from the field being absent (which signals the expansion was not requested). Pass `?include=thumbnail` to guarantee `thumbnailUrl` on every returned row — including the reduced inactive ones. Pass `rooms`, `policies`, `rules`, `pricing`, `fees`, `taxes` or `photos` for the same sections as `GET /v1/listings/{id}`, loaded for the whole page in one go. Combine comma-separated, e.g. `?include=content,thumbnail`. The default response stays lean; consumers must opt in.  **Inactive listings:** by default only active listings are returned. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated (activating it imports anything it is missing, including its calendar), so when `status` asks for inactive ones they carry only `id`, `name`, `status` and `channels` — enough to choose what to activate with `PATCH /v1/listings/{id}`. The `content` and `details` expansions are not applied to them. `?include=thumbnail` is the one exception: it adds `thumbnailUrl` to an inactive row so a single request can render an active/inactive selection screen with pictures, instead of one follow-up call per listing (which an inactive listing would answer with `403 listing_inactive` anyway).
+Cursor-paginated list of listings owned by the authenticated workspace. Use `pagination.nextCursor` from one response as the `cursor` query param of the next request to walk the full set. `?offset=` is also accepted as a first-class alias for shallow paging (0..10000) — see the `offset` parameter below. Mutually exclusive with `cursor`. Filters: `q` (substring on name/street/city), `status`, `channel`.  **Optional expansions:** Pass `?include=content` to enrich each row with the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.). For an Airbnb listing that has no content of its own yet (imported, never pulled), these and `rooms`, `policies`, `rules`, `pricing`, `photos` are filled from its Airbnb copy, in the same shape. Both default to `null` per row when neither copy has them — distinct from the field being absent (which signals the expansion was not requested). Pass `?include=thumbnail` to guarantee `thumbnailUrl` on every returned row — including the reduced inactive ones. Pass `rooms`, `policies`, `rules`, `pricing`, `fees`, `taxes` or `photos` for the same sections as `GET /v1/listings/{id}`, loaded for the whole page in one go. Combine comma-separated, e.g. `?include=content,thumbnail`. The default response stays lean; consumers must opt in.  **Inactive listings:** by default only active listings are returned. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated (activating it imports anything it is missing, including its calendar), so when `status` asks for inactive ones they carry only `id`, `name`, `status` and `channels` — enough to choose what to activate with `PATCH /v1/listings/{id}`. The `content` and `details` expansions are not applied to them. `?include=thumbnail` is the one exception: it adds `thumbnailUrl` to an inactive row so a single request can render an active/inactive selection screen with pictures, instead of one follow-up call per listing (which an inactive listing would answer with `403 listing_inactive` anyway).
 
 ### Examples
 
@@ -1272,6 +1273,7 @@ opts = {
   q: 'q_example', # String | Case-insensitive substring search on name, street, or city.
   status: 'active', # String | Filter by listing status. Defaults to `active`. Pass `inactive` to list the listings you can activate, `archived` for archived ones, or `all` for every status. Inactive listings are returned with identity fields only — `id`, `name`, `status`, `inactiveReason` (`plan_limit`, `unlisted_on_airbnb` or `deactivated`), `address.city` and `channels` — and never with the street, `content` or `details`; activate one to see the rest. The only field you can add to an inactive row is `thumbnailUrl`, via `?include=thumbnail`.
   channel: 'airbnb', # String | Restrict to listings published on the given channel (`airbnb`, `booking`, `vrbo`, etc.). Joins through `listing_platform_links` and matches active links only.
+  guest_favorite: true, # Boolean | Airbnb Guest Favorite: `true` returns only listings Airbnb marks as a Guest Favorite (`airbnbStanding.isGuestFavorite: true`), `false` only those Airbnb says are not. Listings Airbnb has not rated (`null`) and listings without Airbnb match neither. Pagination and `total` count the filtered set.
   include: 'content,thumbnail' # String | Comma-separated optional expansions. Currently supported: `content`, `details`, `thumbnail`, `rooms`, `policies`, `rules`, `pricing`, `fees`, `taxes`, `photos` (the last seven are described on `GET /v1/listings/{id}`; read for the whole page at once). `thumbnail` guarantees `thumbnailUrl` on every row and is the only expansion that applies to inactive listings. Unknown values return 422 with a `valid_values` envelope. (Note: `amenities` is not yet supported on the list endpoint — use the detail endpoint to fetch amenity rows for a single listing.)
 }
 
@@ -1313,6 +1315,7 @@ end
 | **q** | **String** | Case-insensitive substring search on name, street, or city. | [optional] |
 | **status** | **String** | Filter by listing status. Defaults to &#x60;active&#x60;. Pass &#x60;inactive&#x60; to list the listings you can activate, &#x60;archived&#x60; for archived ones, or &#x60;all&#x60; for every status. Inactive listings are returned with identity fields only — &#x60;id&#x60;, &#x60;name&#x60;, &#x60;status&#x60;, &#x60;inactiveReason&#x60; (&#x60;plan_limit&#x60;, &#x60;unlisted_on_airbnb&#x60; or &#x60;deactivated&#x60;), &#x60;address.city&#x60; and &#x60;channels&#x60; — and never with the street, &#x60;content&#x60; or &#x60;details&#x60;; activate one to see the rest. The only field you can add to an inactive row is &#x60;thumbnailUrl&#x60;, via &#x60;?include&#x3D;thumbnail&#x60;. | [optional][default to &#39;active&#39;] |
 | **channel** | **String** | Restrict to listings published on the given channel (&#x60;airbnb&#x60;, &#x60;booking&#x60;, &#x60;vrbo&#x60;, etc.). Joins through &#x60;listing_platform_links&#x60; and matches active links only. | [optional] |
+| **guest_favorite** | **Boolean** | Airbnb Guest Favorite: &#x60;true&#x60; returns only listings Airbnb marks as a Guest Favorite (&#x60;airbnbStanding.isGuestFavorite: true&#x60;), &#x60;false&#x60; only those Airbnb says are not. Listings Airbnb has not rated (&#x60;null&#x60;) and listings without Airbnb match neither. Pagination and &#x60;total&#x60; count the filtered set. | [optional] |
 | **include** | **String** | Comma-separated optional expansions. Currently supported: &#x60;content&#x60;, &#x60;details&#x60;, &#x60;thumbnail&#x60;, &#x60;rooms&#x60;, &#x60;policies&#x60;, &#x60;rules&#x60;, &#x60;pricing&#x60;, &#x60;fees&#x60;, &#x60;taxes&#x60;, &#x60;photos&#x60; (the last seven are described on &#x60;GET /v1/listings/{id}&#x60;; read for the whole page at once). &#x60;thumbnail&#x60; guarantees &#x60;thumbnailUrl&#x60; on every row and is the only expansion that applies to inactive listings. Unknown values return 422 with a &#x60;valid_values&#x60; envelope. (Note: &#x60;amenities&#x60; is not yet supported on the list endpoint — use the detail endpoint to fetch amenity rows for a single listing.) | [optional] |
 
 ### Return type
@@ -1762,6 +1765,81 @@ end
 ### Return type
 
 [**ListingPullResponse**](ListingPullResponse.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+
+## pull_listing_from_booking
+
+> <PullListingFromBooking200Response> pull_listing_from_booking(id, opts)
+
+Refresh a listing from Booking.com
+
+Re-read this listing's Booking.com property from Booking.com and update your stored copy, then report what was refreshed and when — the Booking.com counterpart of `POST /v1/listings/{id}/pull/airbnb` and `/pull/vrbo`. Use it after the host changed something on Booking.com, or after a publish, to see what Booking.com kept.  **Official Booking.com connection only.** The property is read through Booking.com's official APIs. A property connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.  **What it refreshes:** the property details (property type, rooms, capacity, check-in and check-out times), descriptions, photos, rooms and beds, and policies (children, smoking, pets, damage deposit). After it returns, those values are what `GET /v1/listings/{id}?include=content,details` serves. Booking.com facilities are kept on the Booking.com copy only (`GET /v1/channels/booking/content?type=facilities`). A read never changes the property on Booking.com.  **What it does NOT refresh:** the calendar (rates and availability), reservations, messages, reviews or payouts. Those arrive through the channel's own sync.  **Which property:** a listing mapped under several Booking.com properties needs `hotelId` (body) or `?hotel_id=`; without it the call answers `409 ambiguous_booking_mapping` with the ids to choose from.  **Runs synchronously** — the response is the result, not a job id. Expect around 30 seconds.  `refreshedFromChannel: false` means Booking.com did not answer this time and your stored copy was used; `refreshError` gives the reason.  **One pull per listing per 15 minutes.** A second call inside the window returns `429 rate_limit_exceeded` with `Retry-After` and `nextPullAvailableAt`, and makes no Booking.com calls.  Returns `403 listing_inactive` when the listing is inactive.
+
+### Examples
+
+```ruby
+require 'time'
+require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = Repull::ListingsApi.new
+id = 56 # Integer | 
+opts = {
+  hotel_id: 'hotel_id_example', # String | The Booking.com property to pull from, when the listing is mapped under several. Same as `hotelId` in the body.
+  pull_listing_from_booking_request: Repull::PullListingFromBookingRequest.new # PullListingFromBookingRequest | 
+}
+
+begin
+  # Refresh a listing from Booking.com
+  result = api_instance.pull_listing_from_booking(id, opts)
+  p result
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->pull_listing_from_booking: #{e}"
+end
+```
+
+#### Using the pull_listing_from_booking_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<PullListingFromBooking200Response>, Integer, Hash)> pull_listing_from_booking_with_http_info(id, opts)
+
+```ruby
+begin
+  # Refresh a listing from Booking.com
+  data, status_code, headers = api_instance.pull_listing_from_booking_with_http_info(id, opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <PullListingFromBooking200Response>
+rescue Repull::ApiError => e
+  puts "Error when calling ListingsApi->pull_listing_from_booking_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **id** | **Integer** |  |  |
+| **hotel_id** | **String** | The Booking.com property to pull from, when the listing is mapped under several. Same as &#x60;hotelId&#x60; in the body. | [optional] |
+| **pull_listing_from_booking_request** | [**PullListingFromBookingRequest**](PullListingFromBookingRequest.md) |  | [optional] |
+
+### Return type
+
+[**PullListingFromBooking200Response**](PullListingFromBooking200Response.md)
 
 ### Authorization
 
@@ -2362,7 +2440,7 @@ end
 
 Update a listing's booking settings
 
-Change any of a listing's booking settings on its channels **without publishing the listing**: nothing else is sent — no title, description, photos, amenities, rooms or rate plans.  **Unified, with per-channel overrides.** A top-level setting goes to every connected channel that has it. `channels.<channel>.<setting>` sets it for one channel and wins over the top-level value there. Example: `{\"advanceNotice\": {\"hours\": 48}, \"channels\": {\"booking\": {\"advanceNotice\": {\"hours\": 24}}}}` gives Airbnb 48 hours and Booking.com 24.  **Each channel gets only what you sent, right away, through its own narrow call:** - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again. - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`. - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).  **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.  Top-level `advanceNotice`, `bookingWindow` and `preparationTime` also update the listing's own values (`listing.updated`) when every connected channel that has the setting took them, so a later publish sends the same values. An Airbnb stay rule always updates them: a publish sends the listing's values to Airbnb.  Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+Change any of a listing's booking settings on its channels **without publishing the listing**: nothing else is sent — no title, description, photos, amenities, rooms or rate plans.  **Unified, with per-channel overrides.** A top-level setting goes to every connected channel that has it. `channels.<channel>.<setting>` sets it for one channel and wins over the top-level value there. Example: `{\"advanceNotice\": {\"hours\": 48}, \"channels\": {\"booking\": {\"advanceNotice\": {\"hours\": 24}}}}` gives Airbnb 48 hours and Booking.com 24.  **Each channel gets only what you sent, right away, through its own narrow call:** - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again. - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`. - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them. - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).  **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.  Top-level `advanceNotice`, `bookingWindow` and `preparationTime` also update the listing's own values (`listing.updated`) when every connected channel that has the setting took them, so a later publish sends the same values. An Airbnb stay rule always updates them: a publish sends the listing's values to Airbnb.  Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
 
 ### Examples
 

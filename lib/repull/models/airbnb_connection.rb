@@ -52,6 +52,9 @@ module Repull
     # `GET /v1/channels/airbnb/listings/{id}`. The Airbnb property this listing is grouped into, else `null`. Airbnb groups B&B and serviced-apartment listings that share a host and an address into a property; the property then owns check-in/out, pets and events, Instant Book, the cancellation policy (non-refundable option included), the location, directions and the house manual, and a change to those reaches every room. Repull routes such writes to the property and reports it in `appliedTo`. Also the hotel id `airbnb:<propertyId>` in `GET /v1/hotels`. Refreshed daily.
     attr_accessor :airbnb_property_id
 
+    # This Airbnb listing's Guest Favorite badge, quality score and Superhost flag. `null` when the listing has not synced yet.
+    attr_accessor :airbnb_standing
+
     attr_accessor :created_at
 
     # Fields Airbnb has locked from API updates on this listing — `property_type_category`, `name`, `check_in_option`, `summary`, `space`, individual amenities, … Airbnb locks a field when the host edits it on Airbnb (pricing and availability are never locked). It does not refuse a write to a locked field: it returns 200, reports the field as locked, and applies nothing. Check this before a content write; `[]` means nothing is known to be locked. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. Recorded at sync time, so a lock added or removed on Airbnb since the last sync shows up on the write instead (as `blockedFields` in the response).
@@ -79,6 +82,7 @@ module Repull
         :'sync_category' => :'syncCategory',
         :'writable' => :'writable',
         :'airbnb_property_id' => :'airbnbPropertyId',
+        :'airbnb_standing' => :'airbnbStanding',
         :'created_at' => :'createdAt',
         :'locked_fields' => :'lockedFields',
         :'amenities' => :'amenities',
@@ -112,6 +116,7 @@ module Repull
         :'sync_category' => :'String',
         :'writable' => :'Boolean',
         :'airbnb_property_id' => :'String',
+        :'airbnb_standing' => :'AirbnbListingStanding',
         :'created_at' => :'Time',
         :'locked_fields' => :'Array<String>',
         :'amenities' => :'Array<AirbnbConnectionAmenitiesInner>',
@@ -129,6 +134,7 @@ module Repull
         :'markup',
         :'sync_category',
         :'airbnb_property_id',
+        :'airbnb_standing',
         :'amenities',
         :'accessibility_amenities'
       ])
@@ -202,6 +208,10 @@ module Repull
         self.airbnb_property_id = attributes[:'airbnb_property_id']
       end
 
+      if attributes.key?(:'airbnb_standing')
+        self.airbnb_standing = attributes[:'airbnb_standing']
+      end
+
       if attributes.key?(:'created_at')
         self.created_at = attributes[:'created_at']
       end
@@ -258,6 +268,7 @@ module Repull
           sync_category == o.sync_category &&
           writable == o.writable &&
           airbnb_property_id == o.airbnb_property_id &&
+          airbnb_standing == o.airbnb_standing &&
           created_at == o.created_at &&
           locked_fields == o.locked_fields &&
           amenities == o.amenities &&
@@ -273,7 +284,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, airbnb_id, account_id, account_name, host_id, host_name, active, sync_enabled, primary, markup, sync_category, writable, airbnb_property_id, created_at, locked_fields, amenities, accessibility_amenities].hash
+      [id, airbnb_id, account_id, account_name, host_id, host_name, active, sync_enabled, primary, markup, sync_category, writable, airbnb_property_id, airbnb_standing, created_at, locked_fields, amenities, accessibility_amenities].hash
     end
 
     # Builds the object from hash

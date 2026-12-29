@@ -15,12 +15,16 @@ require 'time'
 
 module Repull
   class PromotionBulkRequest < ApiModelBase
+    # Repull listing ids. The ids as reads return them (strings such as `\"4118\"`) are accepted too.
     attr_accessor :listing_ids
 
-    # `update`: set `blackoutDates` on each listing’s running promotion of that channel and type (Airbnb top-rated guests or mobile-only).
+    # `update`: change each listing’s running promotion of that channel and type — with `changes` (the fields of `PATCH /v1/listings/{id}/promotions/{promotionId}`, e.g. a Booking.com deal’s `discountPercent` or `rules`), or with `blackoutDates` (Airbnb top-rated guests or mobile-only). Expedia: `add` creates the promotion once per Expedia property (it belongs to the property) and answers it for each of that property’s listings; `remove` pauses the property’s running promotions of that type and audience.
     attr_accessor :action
 
     attr_accessor :promotion
+
+    # `update` only: the same fields as updating one promotion, applied to each listing’s promotion of `promotion.channel` and `promotion.type` (narrowed by `promotion.name` when the listing has several). `rules`, when sent, replace the old rules whole. A Booking.com promotion that also covers other listings’ rooms needs `confirmShared: true`, and is changed once even when several of those listings are in `listingIds`.
+    attr_accessor :changes
 
     attr_accessor :blackout_dates
 
@@ -30,6 +34,7 @@ module Repull
         :'listing_ids' => :'listingIds',
         :'action' => :'action',
         :'promotion' => :'promotion',
+        :'changes' => :'changes',
         :'blackout_dates' => :'blackoutDates'
       }
     end
@@ -50,6 +55,7 @@ module Repull
         :'listing_ids' => :'Array<Integer>',
         :'action' => :'String',
         :'promotion' => :'PromotionInput',
+        :'changes' => :'PromotionUpdateRequest',
         :'blackout_dates' => :'PromotionBlackoutDatesChange'
       }
     end
@@ -94,6 +100,10 @@ module Repull
         self.promotion = attributes[:'promotion']
       else
         self.promotion = nil
+      end
+
+      if attributes.key?(:'changes')
+        self.changes = attributes[:'changes']
       end
 
       if attributes.key?(:'blackout_dates')
@@ -187,6 +197,7 @@ module Repull
           listing_ids == o.listing_ids &&
           action == o.action &&
           promotion == o.promotion &&
+          changes == o.changes &&
           blackout_dates == o.blackout_dates
     end
 
@@ -199,7 +210,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_ids, action, promotion, blackout_dates].hash
+      [listing_ids, action, promotion, changes, blackout_dates].hash
     end
 
     # Builds the object from hash

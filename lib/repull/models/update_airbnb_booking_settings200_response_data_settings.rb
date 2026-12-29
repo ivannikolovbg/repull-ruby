@@ -32,6 +32,8 @@ module Repull
 
     attr_accessor :cancellation
 
+    attr_accessor :guest_controls
+
     class EnumAttributeValidator
       attr_reader :datatype
       attr_reader :allowable_values
@@ -64,7 +66,8 @@ module Repull
         :'advance_notice' => :'advanceNotice',
         :'preparation_time' => :'preparationTime',
         :'booking_window' => :'bookingWindow',
-        :'cancellation' => :'cancellation'
+        :'cancellation' => :'cancellation',
+        :'guest_controls' => :'guestControls'
       }
     end
 
@@ -88,7 +91,8 @@ module Repull
         :'advance_notice' => :'GetAirbnbBookingSettings200ResponseDataAdvanceNotice',
         :'preparation_time' => :'GetAirbnbBookingSettings200ResponseDataPreparationTime',
         :'booking_window' => :'GetAirbnbBookingSettings200ResponseDataBookingWindow',
-        :'cancellation' => :'GetAirbnbBookingSettings200ResponseDataCancellation'
+        :'cancellation' => :'GetAirbnbBookingSettings200ResponseDataCancellation',
+        :'guest_controls' => :'GetAirbnbBookingSettings200ResponseDataGuestControls'
       }
     end
 
@@ -146,6 +150,10 @@ module Repull
       if attributes.key?(:'cancellation')
         self.cancellation = attributes[:'cancellation']
       end
+
+      if attributes.key?(:'guest_controls')
+        self.guest_controls = attributes[:'guest_controls']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -187,7 +195,8 @@ module Repull
           advance_notice == o.advance_notice &&
           preparation_time == o.preparation_time &&
           booking_window == o.booking_window &&
-          cancellation == o.cancellation
+          cancellation == o.cancellation &&
+          guest_controls == o.guest_controls
     end
 
     # @see the `==` method
@@ -199,7 +208,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [booking_mode, instant_book, check_in, check_out, advance_notice, preparation_time, booking_window, cancellation].hash
+      [booking_mode, instant_book, check_in, check_out, advance_notice, preparation_time, booking_window, cancellation, guest_controls].hash
     end
 
     # Builds the object from hash

@@ -21,6 +21,9 @@ module Repull
 
     attr_accessor :promotion
 
+    # Expedia `remove`: every promotion paused on the listing’s property, when it was more than one (`promotion` is the first).
+    attr_accessor :promotions
+
     attr_accessor :error
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -29,6 +32,7 @@ module Repull
         :'listing_id' => :'listingId',
         :'ok' => :'ok',
         :'promotion' => :'promotion',
+        :'promotions' => :'promotions',
         :'error' => :'error'
       }
     end
@@ -49,6 +53,7 @@ module Repull
         :'listing_id' => :'String',
         :'ok' => :'Boolean',
         :'promotion' => :'Promotion',
+        :'promotions' => :'Array<Promotion>',
         :'error' => :'PromotionBulkResponseDataInnerError'
       }
     end
@@ -87,6 +92,12 @@ module Repull
         self.promotion = attributes[:'promotion']
       end
 
+      if attributes.key?(:'promotions')
+        if (value = attributes[:'promotions']).is_a?(Array)
+          self.promotions = value
+        end
+      end
+
       if attributes.key?(:'error')
         self.error = attributes[:'error']
       end
@@ -115,6 +126,7 @@ module Repull
           listing_id == o.listing_id &&
           ok == o.ok &&
           promotion == o.promotion &&
+          promotions == o.promotions &&
           error == o.error
     end
 
@@ -127,7 +139,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_id, ok, promotion, error].hash
+      [listing_id, ok, promotion, promotions, error].hash
     end
 
     # Builds the object from hash

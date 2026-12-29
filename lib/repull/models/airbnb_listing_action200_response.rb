@@ -21,7 +21,8 @@ module Repull
         [
           :'AirbnbListingAction200ResponseOneOf',
           :'AirbnbListingAction200ResponseOneOf1',
-          :'AirbnbListingLifecycleResponse'
+          :'AirbnbListingLifecycleResponse',
+          :'AirbnbSyncCategorySwitchResponse'
         ]
       end
 

@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # Airbnb only: the check-in window, hours of the day (0-23) or `FLEXIBLE`. `start` must be earlier than `end`.
+  # Airbnb and Expedia: the check-in window, hours of the day (0-23), or `FLEXIBLE` (Airbnb only). `start` must be earlier than `end`. On Expedia it is the property's check-in time, shared by every unit.
   class UpdateListingSettingsRequestCheckIn < ApiModelBase
     attr_accessor :start
 

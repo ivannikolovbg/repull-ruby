@@ -8,6 +8,7 @@
 | **check_in** | [**UpdateAirbnbBookingSettingsRequestCheckIn**](UpdateAirbnbBookingSettingsRequestCheckIn.md) |  | [optional] |
 | **check_out** | [**UpdateAirbnbBookingSettingsRequestCheckOut**](UpdateAirbnbBookingSettingsRequestCheckOut.md) |  | [optional] |
 | **cancellation** | [**UpdateAirbnbBookingSettingsRequestCancellation**](UpdateAirbnbBookingSettingsRequestCancellation.md) |  | [optional] |
+| **guest_controls** | [**UpdateAirbnbBookingSettingsRequestGuestControls**](UpdateAirbnbBookingSettingsRequestGuestControls.md) |  | [optional] |
 | **advance_notice** | [**UpdateAirbnbBookingSettingsRequestAdvanceNotice**](UpdateAirbnbBookingSettingsRequestAdvanceNotice.md) |  | [optional] |
 | **preparation_time** | [**UpdateAirbnbBookingSettingsRequestPreparationTime**](UpdateAirbnbBookingSettingsRequestPreparationTime.md) |  | [optional] |
 | **booking_window** | [**UpdateAirbnbBookingSettingsRequestBookingWindow**](UpdateAirbnbBookingSettingsRequestBookingWindow.md) |  | [optional] |
@@ -22,6 +23,7 @@ instance = Repull::UpdateAirbnbBookingSettingsRequest.new(
   check_in: null,
   check_out: null,
   cancellation: null,
+  guest_controls: null,
   advance_notice: null,
   preparation_time: null,
   booking_window: null

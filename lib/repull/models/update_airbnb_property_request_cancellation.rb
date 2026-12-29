@@ -15,8 +15,10 @@ require 'time'
 
 module Repull
   class UpdateAirbnbPropertyRequestCancellation < ApiModelBase
+    # A short name or Airbnb's id: `limited` = CANCEL_FIRM_14, `firm` = CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD. Only a policy in the property's `attributes.cancellation.eligibleShortStayPolicies` is accepted; any other is `422 invalid_params` with `valid_values`, and nothing is written.
     attr_accessor :short_stay_policy
 
+    # Airbnb's long-stay (28+ nights) policy id: CANCEL_LONG_TERM_FAIR or CANCEL_LONG_TERM_WITH_GRACE_PERIOD.
     attr_accessor :long_stay_policy
 
     attr_accessor :non_refundable
@@ -74,6 +76,8 @@ module Repull
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'short_stay_policy',
+        :'long_stay_policy',
       ])
     end
 
@@ -118,7 +122,7 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
-      short_stay_policy_validator = EnumAttributeValidator.new('String', ["flexible", "moderate", "firm", "strict", "super_strict"])
+      short_stay_policy_validator = EnumAttributeValidator.new('String', ["flexible", "moderate", "limited", "firm", "strict", "super_strict", "CANCEL_FLEXIBLE", "CANCEL_MODERATE", "CANCEL_FIRM_14", "CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD", "CANCEL_STRICT_14_WITH_GRACE_PERIOD", "CANCEL_SUPER_STRICT_30", "CANCEL_SUPER_STRICT_60"])
       return false unless short_stay_policy_validator.valid?(@short_stay_policy)
       true
     end
@@ -126,7 +130,7 @@ module Repull
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] short_stay_policy Object to be assigned
     def short_stay_policy=(short_stay_policy)
-      validator = EnumAttributeValidator.new('String', ["flexible", "moderate", "firm", "strict", "super_strict"])
+      validator = EnumAttributeValidator.new('String', ["flexible", "moderate", "limited", "firm", "strict", "super_strict", "CANCEL_FLEXIBLE", "CANCEL_MODERATE", "CANCEL_FIRM_14", "CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD", "CANCEL_STRICT_14_WITH_GRACE_PERIOD", "CANCEL_SUPER_STRICT_30", "CANCEL_SUPER_STRICT_60"])
       unless validator.valid?(short_stay_policy)
         fail ArgumentError, "invalid value for \"short_stay_policy\", must be one of #{validator.allowable_values}."
       end

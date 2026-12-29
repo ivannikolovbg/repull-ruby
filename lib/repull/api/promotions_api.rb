@@ -19,8 +19,8 @@ module Repull
     def initialize(api_client = ApiClient.default)
       @api_client = api_client
     end
-    # Add or remove a promotion on many listings
-    # Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
+    # Add, update or remove a promotion on many listings
+    # Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `changes` — the same fields as updating one promotion (`name`, `discountPercent`, `rules`, `confirmShared`) — change each listing's Booking.com promotion of that type (a promotion covering several listings' rooms is changed once and needs `confirmShared: true`); with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
     # @param promotion_bulk_request [PromotionBulkRequest] 
     # @param [Hash] opts the optional parameters
     # @return [PromotionBulkResponse]
@@ -29,8 +29,8 @@ module Repull
       data
     end
 
-    # Add or remove a promotion on many listings
-    # Applies one promotion to up to 100 listings — &#x60;add&#x60; it, &#x60;remove&#x60; the listing&#39;s running promotion of that channel and type, or &#x60;update&#x60; it: with &#x60;blackoutDates: { add, remove }&#x60;, set the same Airbnb blackout dates on each listing&#39;s top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel&#39;s reason when refused, so one refusal doesn&#39;t stop the rest. Returns &#x60;403 listing_inactive&#x60; before doing anything when any listing is inactive.
+    # Add, update or remove a promotion on many listings
+    # Applies one promotion to up to 100 listings — &#x60;add&#x60; it, &#x60;remove&#x60; the listing&#39;s running promotion of that channel and type, or &#x60;update&#x60; it: with &#x60;changes&#x60; — the same fields as updating one promotion (&#x60;name&#x60;, &#x60;discountPercent&#x60;, &#x60;rules&#x60;, &#x60;confirmShared&#x60;) — change each listing&#39;s Booking.com promotion of that type (a promotion covering several listings&#39; rooms is changed once and needs &#x60;confirmShared: true&#x60;); with &#x60;blackoutDates: { add, remove }&#x60;, set the same Airbnb blackout dates on each listing&#39;s top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel&#39;s reason when refused, so one refusal doesn&#39;t stop the rest. Returns &#x60;403 listing_inactive&#x60; before doing anything when any listing is inactive.
     # @param promotion_bulk_request [PromotionBulkRequest] 
     # @param [Hash] opts the optional parameters
     # @return [Array<(PromotionBulkResponse, Integer, Hash)>] PromotionBulkResponse data, response status code and response headers
@@ -88,7 +88,7 @@ module Repull
     end
 
     # Add a promotion to a listing
-    # Adds an Airbnb or Booking.com promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.  **Airbnb:** send `channel` and `type` only (`top_rated_guests`, `mobile`, `new_listing`) — Airbnb sets the discount. **Booking.com:** a listing's promotion covers that listing's room; send `discountPercent` and the rules the type takes, and `hotelId` when the listing is on several properties.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Adds an Airbnb, Booking.com or Expedia promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.  **Airbnb:** send `channel` and `type` only (`top_rated_guests`, `mobile`, `new_listing`) — Airbnb sets the discount. **Booking.com:** a listing's promotion covers that listing's room; send `discountPercent` and the rules the type takes, and `hotelId` when the listing is on several properties.  **Expedia:** the promotion is made on the Expedia property the listing is a unit of and covers its rate plans (`ratePlanIds`, default every rate plan). Send `name` (no \"_\"), `discountPercent` (1–75) and `rules.stayWindow`; `early_booker` takes `rules.earlyBookerDays` (31–500), `last_minute` takes `rules.lastMinute` `{\"unit\": \"day\", \"value\": 1–30}` (or `{\"unit\": \"hour\"}` for a same-day deal), a `deal` with `rules.audience: subscribers` is a member-only deal with `rules.memberTiers` (Blue / Silver / Gold + Platinum), and `rules.audience: packages` limits it to package travellers. The answer is the promotion as Expedia reads it back.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [Integer] Listing ID
     # @param promotion_create_request [PromotionCreateRequest] 
     # @param [Hash] opts the optional parameters
@@ -99,7 +99,7 @@ module Repull
     end
 
     # Add a promotion to a listing
-    # Adds an Airbnb or Booking.com promotion. Read &#x60;GET /v1/listings/{id}/promotions/catalog&#x60; first for the types and fields the listing&#39;s channels accept.  **Airbnb:** send &#x60;channel&#x60; and &#x60;type&#x60; only (&#x60;top_rated_guests&#x60;, &#x60;mobile&#x60;, &#x60;new_listing&#x60;) — Airbnb sets the discount. **Booking.com:** a listing&#39;s promotion covers that listing&#39;s room; send &#x60;discountPercent&#x60; and the rules the type takes, and &#x60;hotelId&#x60; when the listing is on several properties.  A request a channel can&#39;t take is refused with &#x60;422&#x60; and a &#x60;promotion_*&#x60; code; the message names the channel and the field and says what to do, and &#x60;channel&#x60; / &#x60;field&#x60; are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Adds an Airbnb, Booking.com or Expedia promotion. Read &#x60;GET /v1/listings/{id}/promotions/catalog&#x60; first for the types and fields the listing&#39;s channels accept.  **Airbnb:** send &#x60;channel&#x60; and &#x60;type&#x60; only (&#x60;top_rated_guests&#x60;, &#x60;mobile&#x60;, &#x60;new_listing&#x60;) — Airbnb sets the discount. **Booking.com:** a listing&#39;s promotion covers that listing&#39;s room; send &#x60;discountPercent&#x60; and the rules the type takes, and &#x60;hotelId&#x60; when the listing is on several properties.  **Expedia:** the promotion is made on the Expedia property the listing is a unit of and covers its rate plans (&#x60;ratePlanIds&#x60;, default every rate plan). Send &#x60;name&#x60; (no \&quot;_\&quot;), &#x60;discountPercent&#x60; (1–75) and &#x60;rules.stayWindow&#x60;; &#x60;early_booker&#x60; takes &#x60;rules.earlyBookerDays&#x60; (31–500), &#x60;last_minute&#x60; takes &#x60;rules.lastMinute&#x60; &#x60;{\&quot;unit\&quot;: \&quot;day\&quot;, \&quot;value\&quot;: 1–30}&#x60; (or &#x60;{\&quot;unit\&quot;: \&quot;hour\&quot;}&#x60; for a same-day deal), a &#x60;deal&#x60; with &#x60;rules.audience: subscribers&#x60; is a member-only deal with &#x60;rules.memberTiers&#x60; (Blue / Silver / Gold + Platinum), and &#x60;rules.audience: packages&#x60; limits it to package travellers. The answer is the promotion as Expedia reads it back.  A request a channel can&#39;t take is refused with &#x60;422&#x60; and a &#x60;promotion_*&#x60; code; the message names the channel and the field and says what to do, and &#x60;channel&#x60; / &#x60;field&#x60; are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [Integer] Listing ID
     # @param promotion_create_request [PromotionCreateRequest] 
     # @param [Hash] opts the optional parameters
@@ -162,10 +162,11 @@ module Repull
     end
 
     # Remove a promotion from a listing
-    # Airbnb: ends the listing's enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with `GET …/promotions?status=disabled`, and adding the same type again turns the same promotion (same `id`) back on. Booking.com: takes the listing's room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Airbnb Custom promotions can only be ended in Airbnb.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Airbnb: ends the listing's enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with `GET …/promotions?status=disabled`, and adding the same type again turns the same promotion (same `id`) back on. Booking.com: takes the listing's room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Expedia: pauses the promotion — Expedia has no delete; it lists with `status: inactive` and `PATCH {\"active\": true}` resumes it. Airbnb Custom promotions can only be ended in Airbnb.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [Integer] Listing ID
-    # @param promotion_id [Integer] Promotion ID (from the list)
+    # @param promotion_id [String] Promotion ID (from the list). A string: Expedia member-only deals with tiers have UUID ids.
     # @param [Hash] opts the optional parameters
+    # @option opts [String] :channel &#x60;expedia&#x60;: the id is an Expedia promotion id; go straight to Expedia. Optional — an id no other channel knows is looked up on Expedia when the listing is on Expedia.
     # @return [PromotionDeleteResponse]
     def delete_listing_promotion(id, promotion_id, opts = {})
       data, _status_code, _headers = delete_listing_promotion_with_http_info(id, promotion_id, opts)
@@ -173,10 +174,11 @@ module Repull
     end
 
     # Remove a promotion from a listing
-    # Airbnb: ends the listing&#39;s enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with &#x60;GET …/promotions?status&#x3D;disabled&#x60;, and adding the same type again turns the same promotion (same &#x60;id&#x60;) back on. Booking.com: takes the listing&#39;s room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Airbnb Custom promotions can only be ended in Airbnb.  A request a channel can&#39;t take is refused with &#x60;422&#x60; and a &#x60;promotion_*&#x60; code; the message names the channel and the field and says what to do, and &#x60;channel&#x60; / &#x60;field&#x60; are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Airbnb: ends the listing&#39;s enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with &#x60;GET …/promotions?status&#x3D;disabled&#x60;, and adding the same type again turns the same promotion (same &#x60;id&#x60;) back on. Booking.com: takes the listing&#39;s room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Expedia: pauses the promotion — Expedia has no delete; it lists with &#x60;status: inactive&#x60; and &#x60;PATCH {\&quot;active\&quot;: true}&#x60; resumes it. Airbnb Custom promotions can only be ended in Airbnb.  A request a channel can&#39;t take is refused with &#x60;422&#x60; and a &#x60;promotion_*&#x60; code; the message names the channel and the field and says what to do, and &#x60;channel&#x60; / &#x60;field&#x60; are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [Integer] Listing ID
-    # @param promotion_id [Integer] Promotion ID (from the list)
+    # @param promotion_id [String] Promotion ID (from the list). A string: Expedia member-only deals with tiers have UUID ids.
     # @param [Hash] opts the optional parameters
+    # @option opts [String] :channel &#x60;expedia&#x60;: the id is an Expedia promotion id; go straight to Expedia. Optional — an id no other channel knows is looked up on Expedia when the listing is on Expedia.
     # @return [Array<(PromotionDeleteResponse, Integer, Hash)>] PromotionDeleteResponse data, response status code and response headers
     def delete_listing_promotion_with_http_info(id, promotion_id, opts = {})
       if @api_client.config.debugging
@@ -190,11 +192,16 @@ module Repull
       if @api_client.config.client_side_validation && promotion_id.nil?
         fail ArgumentError, "Missing the required parameter 'promotion_id' when calling PromotionsApi.delete_listing_promotion"
       end
+      allowable_values = ["expedia"]
+      if @api_client.config.client_side_validation && opts[:'channel'] && !allowable_values.include?(opts[:'channel'])
+        fail ArgumentError, "invalid value for \"channel\", must be one of #{allowable_values}"
+      end
       # resource path
       local_var_path = '/v1/listings/{id}/promotions/{promotionId}'.sub('{id}', CGI.escape(id.to_s)).sub('{promotionId}', CGI.escape(promotion_id.to_s))
 
       # query parameters
       query_params = opts[:query_params] || {}
+      query_params[:'channel'] = opts[:'channel'] if !opts[:'channel'].nil?
 
       # header parameters
       header_params = opts[:header_params] || {}
@@ -231,10 +238,11 @@ module Repull
     end
 
     # Get one promotion
-    # One promotion on the listing.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # One promotion on the listing. An Expedia promotion is read live from Expedia (add `?channel=expedia` to skip the other channels).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [Integer] Listing ID
-    # @param promotion_id [Integer] Promotion ID (from the list)
+    # @param promotion_id [String] Promotion ID (from the list). A string: Expedia member-only deals with tiers have UUID ids.
     # @param [Hash] opts the optional parameters
+    # @option opts [String] :channel &#x60;expedia&#x60;: the id is an Expedia promotion id; go straight to Expedia. Optional — an id no other channel knows is looked up on Expedia when the listing is on Expedia.
     # @return [PromotionResponse]
     def get_listing_promotion(id, promotion_id, opts = {})
       data, _status_code, _headers = get_listing_promotion_with_http_info(id, promotion_id, opts)
@@ -242,10 +250,11 @@ module Repull
     end
 
     # Get one promotion
-    # One promotion on the listing.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # One promotion on the listing. An Expedia promotion is read live from Expedia (add &#x60;?channel&#x3D;expedia&#x60; to skip the other channels).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [Integer] Listing ID
-    # @param promotion_id [Integer] Promotion ID (from the list)
+    # @param promotion_id [String] Promotion ID (from the list). A string: Expedia member-only deals with tiers have UUID ids.
     # @param [Hash] opts the optional parameters
+    # @option opts [String] :channel &#x60;expedia&#x60;: the id is an Expedia promotion id; go straight to Expedia. Optional — an id no other channel knows is looked up on Expedia when the listing is on Expedia.
     # @return [Array<(PromotionResponse, Integer, Hash)>] PromotionResponse data, response status code and response headers
     def get_listing_promotion_with_http_info(id, promotion_id, opts = {})
       if @api_client.config.debugging
@@ -259,11 +268,16 @@ module Repull
       if @api_client.config.client_side_validation && promotion_id.nil?
         fail ArgumentError, "Missing the required parameter 'promotion_id' when calling PromotionsApi.get_listing_promotion"
       end
+      allowable_values = ["expedia"]
+      if @api_client.config.client_side_validation && opts[:'channel'] && !allowable_values.include?(opts[:'channel'])
+        fail ArgumentError, "invalid value for \"channel\", must be one of #{allowable_values}"
+      end
       # resource path
       local_var_path = '/v1/listings/{id}/promotions/{promotionId}'.sub('{id}', CGI.escape(id.to_s)).sub('{promotionId}', CGI.escape(promotion_id.to_s))
 
       # query parameters
       query_params = opts[:query_params] || {}
+      query_params[:'channel'] = opts[:'channel'] if !opts[:'channel'].nil?
 
       # header parameters
       header_params = opts[:header_params] || {}
@@ -363,10 +377,10 @@ module Repull
     end
 
     # List a listing's promotions
-    # Airbnb and Booking.com promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones. Airbnb promotions you removed are disabled, not deleted: list them with `status=disabled`. Each Airbnb promotion's `usage.lastAppliedAt` / `lastAppliedAmount` come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry `blackoutDates` and `blackoutQuota`.  Pass `refresh=true` to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb's notifications and a sync every 30 minutes).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Airbnb, Booking.com and Expedia promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones. Expedia promotions are those of the Expedia property the listing is a unit of — basic, early booking, last-minute, same-day, mobile, member-only (with its tiers in `rules.memberTiers`), package and international deals, paused ones included — read live from Expedia. Airbnb promotions you removed are disabled, not deleted: list them with `status=disabled`. Each Airbnb promotion's `usage.lastAppliedAt` / `lastAppliedAmount` come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry `blackoutDates` and `blackoutQuota`.  Pass `refresh=true` to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb's notifications and a sync every 30 minutes).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [Integer] Listing ID
     # @param [Hash] opts the optional parameters
-    # @option opts [Boolean] :refresh Re-read Airbnb and Booking.com before answering.
+    # @option opts [Boolean] :refresh Re-read Airbnb and Booking.com before answering (Expedia is always read live).
     # @option opts [String] :status &#x60;enabled&#x60; (default): every promotion except Airbnb promotions you disabled (Booking.com deactivated ones are listed as before, with &#x60;status: inactive&#x60;). &#x60;disabled&#x60;: only the switched-off ones — Airbnb promotions a &#x60;DELETE&#x60; disabled (read from Airbnb, including ones disabled before Repull saw them), and deactivated Booking.com promotions. &#x60;all&#x60;: both.
     # @return [PromotionListResponse]
     def list_listing_promotions(id, opts = {})
@@ -375,10 +389,10 @@ module Repull
     end
 
     # List a listing&#39;s promotions
-    # Airbnb and Booking.com promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as &#x60;eligible&#x60; when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing&#39;s room, including deactivated ones. Airbnb promotions you removed are disabled, not deleted: list them with &#x60;status&#x3D;disabled&#x60;. Each Airbnb promotion&#39;s &#x60;usage.lastAppliedAt&#x60; / &#x60;lastAppliedAmount&#x60; come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry &#x60;blackoutDates&#x60; and &#x60;blackoutQuota&#x60;.  Pass &#x60;refresh&#x3D;true&#x60; to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb&#39;s notifications and a sync every 30 minutes).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Airbnb, Booking.com and Expedia promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as &#x60;eligible&#x60; when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing&#39;s room, including deactivated ones. Expedia promotions are those of the Expedia property the listing is a unit of — basic, early booking, last-minute, same-day, mobile, member-only (with its tiers in &#x60;rules.memberTiers&#x60;), package and international deals, paused ones included — read live from Expedia. Airbnb promotions you removed are disabled, not deleted: list them with &#x60;status&#x3D;disabled&#x60;. Each Airbnb promotion&#39;s &#x60;usage.lastAppliedAt&#x60; / &#x60;lastAppliedAmount&#x60; come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry &#x60;blackoutDates&#x60; and &#x60;blackoutQuota&#x60;.  Pass &#x60;refresh&#x3D;true&#x60; to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb&#39;s notifications and a sync every 30 minutes).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [Integer] Listing ID
     # @param [Hash] opts the optional parameters
-    # @option opts [Boolean] :refresh Re-read Airbnb and Booking.com before answering.
+    # @option opts [Boolean] :refresh Re-read Airbnb and Booking.com before answering (Expedia is always read live).
     # @option opts [String] :status &#x60;enabled&#x60; (default): every promotion except Airbnb promotions you disabled (Booking.com deactivated ones are listed as before, with &#x60;status: inactive&#x60;). &#x60;disabled&#x60;: only the switched-off ones — Airbnb promotions a &#x60;DELETE&#x60; disabled (read from Airbnb, including ones disabled before Repull saw them), and deactivated Booking.com promotions. &#x60;all&#x60;: both.
     # @return [Array<(PromotionListResponse, Integer, Hash)>] PromotionListResponse data, response status code and response headers
     def list_listing_promotions_with_http_info(id, opts = {})
@@ -499,11 +513,12 @@ module Repull
     end
 
     # Change a promotion
-    # Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.  **Booking.com:** `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Booking.com and Expedia promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.  **Booking.com:** `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.  **Expedia:** send only what changes — `name`, `discountPercent`, `rules` (`stayWindow`, `bookingWindow`, `earlyBookerDays`, `lastMinute`, `minNights`, `maxNights`, `memberTiers`) or `ratePlanIds` — and/or `active: false` to pause it (how Expedia ends a promotion) or `active: true` to resume it. Everything not sent keeps its value; a paused promotion stays paused after an edit. Expedia contracted deals and international deals are read-only (`editable: false`).  A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [Integer] Listing ID
-    # @param promotion_id [Integer] Promotion ID (from the list)
+    # @param promotion_id [String] Promotion ID (from the list). A string: Expedia member-only deals with tiers have UUID ids.
     # @param promotion_update_request [PromotionUpdateRequest] 
     # @param [Hash] opts the optional parameters
+    # @option opts [String] :channel &#x60;expedia&#x60;: the id is an Expedia promotion id; go straight to Expedia. Optional — an id no other channel knows is looked up on Expedia when the listing is on Expedia.
     # @return [PromotionResponse]
     def update_listing_promotion(id, promotion_id, promotion_update_request, opts = {})
       data, _status_code, _headers = update_listing_promotion_with_http_info(id, promotion_id, promotion_update_request, opts)
@@ -511,11 +526,12 @@ module Repull
     end
 
     # Change a promotion
-    # Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send &#x60;blackoutDates: { add: [...], remove: [...] }&#x60; (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with &#x60;blackoutDates&#x60; and &#x60;blackoutQuota&#x60; per year. Over the quota: &#x60;422 promotion_blackout_quota_exceeded&#x60; with &#x60;remaining&#x60; per year, and nothing is changed; a past date: &#x60;422 promotion_blackout_date_in_past&#x60;; over 2 years ahead: &#x60;422 promotion_blackout_date_too_far&#x60;. Airbnb Custom promotions are refused with &#x60;422 promotion_channel_managed&#x60;. Other Airbnb promotions have nothing to change.  **Booking.com:** &#x60;rules&#x60;, when sent, replaces the promotion&#39;s rules whole. A promotion that also covers other listings&#39; rooms changes for them too, so it needs &#x60;confirmShared: true&#x60; (otherwise &#x60;409 promotion_shared_promotion&#x60;). Promotions that come from the listing&#39;s weekly or monthly discount are changed in its pricing settings.  A request a channel can&#39;t take is refused with &#x60;422&#x60; and a &#x60;promotion_*&#x60; code; the message names the channel and the field and says what to do, and &#x60;channel&#x60; / &#x60;field&#x60; are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Booking.com and Expedia promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send &#x60;blackoutDates: { add: [...], remove: [...] }&#x60; (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with &#x60;blackoutDates&#x60; and &#x60;blackoutQuota&#x60; per year. Over the quota: &#x60;422 promotion_blackout_quota_exceeded&#x60; with &#x60;remaining&#x60; per year, and nothing is changed; a past date: &#x60;422 promotion_blackout_date_in_past&#x60;; over 2 years ahead: &#x60;422 promotion_blackout_date_too_far&#x60;. Airbnb Custom promotions are refused with &#x60;422 promotion_channel_managed&#x60;. Other Airbnb promotions have nothing to change.  **Booking.com:** &#x60;rules&#x60;, when sent, replaces the promotion&#39;s rules whole. A promotion that also covers other listings&#39; rooms changes for them too, so it needs &#x60;confirmShared: true&#x60; (otherwise &#x60;409 promotion_shared_promotion&#x60;). Promotions that come from the listing&#39;s weekly or monthly discount are changed in its pricing settings.  **Expedia:** send only what changes — &#x60;name&#x60;, &#x60;discountPercent&#x60;, &#x60;rules&#x60; (&#x60;stayWindow&#x60;, &#x60;bookingWindow&#x60;, &#x60;earlyBookerDays&#x60;, &#x60;lastMinute&#x60;, &#x60;minNights&#x60;, &#x60;maxNights&#x60;, &#x60;memberTiers&#x60;) or &#x60;ratePlanIds&#x60; — and/or &#x60;active: false&#x60; to pause it (how Expedia ends a promotion) or &#x60;active: true&#x60; to resume it. Everything not sent keeps its value; a paused promotion stays paused after an edit. Expedia contracted deals and international deals are read-only (&#x60;editable: false&#x60;).  A request a channel can&#39;t take is refused with &#x60;422&#x60; and a &#x60;promotion_*&#x60; code; the message names the channel and the field and says what to do, and &#x60;channel&#x60; / &#x60;field&#x60; are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
     # @param id [Integer] Listing ID
-    # @param promotion_id [Integer] Promotion ID (from the list)
+    # @param promotion_id [String] Promotion ID (from the list). A string: Expedia member-only deals with tiers have UUID ids.
     # @param promotion_update_request [PromotionUpdateRequest] 
     # @param [Hash] opts the optional parameters
+    # @option opts [String] :channel &#x60;expedia&#x60;: the id is an Expedia promotion id; go straight to Expedia. Optional — an id no other channel knows is looked up on Expedia when the listing is on Expedia.
     # @return [Array<(PromotionResponse, Integer, Hash)>] PromotionResponse data, response status code and response headers
     def update_listing_promotion_with_http_info(id, promotion_id, promotion_update_request, opts = {})
       if @api_client.config.debugging
@@ -533,11 +549,16 @@ module Repull
       if @api_client.config.client_side_validation && promotion_update_request.nil?
         fail ArgumentError, "Missing the required parameter 'promotion_update_request' when calling PromotionsApi.update_listing_promotion"
       end
+      allowable_values = ["expedia"]
+      if @api_client.config.client_side_validation && opts[:'channel'] && !allowable_values.include?(opts[:'channel'])
+        fail ArgumentError, "invalid value for \"channel\", must be one of #{allowable_values}"
+      end
       # resource path
       local_var_path = '/v1/listings/{id}/promotions/{promotionId}'.sub('{id}', CGI.escape(id.to_s)).sub('{promotionId}', CGI.escape(promotion_id.to_s))
 
       # query parameters
       query_params = opts[:query_params] || {}
+      query_params[:'channel'] = opts[:'channel'] if !opts[:'channel'].nil?
 
       # header parameters
       header_params = opts[:header_params] || {}

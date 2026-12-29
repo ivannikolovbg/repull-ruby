@@ -5,7 +5,7 @@
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **listing_id** | **String** |  | [optional] |
-| **date_range** | [**ListingPricingResponseDateRange**](ListingPricingResponseDateRange.md) |  | [optional] |
+| **date_range** | [**GetLengthOfStayPrices200ResponseDataSendsInnerRatesInnerCheckIn**](GetLengthOfStayPrices200ResponseDataSendsInnerRatesInnerCheckIn.md) |  | [optional] |
 | **radius_km** | **Float** |  | [optional] |
 | **total** | **Integer** |  | [optional] |
 | **data** | [**Array&lt;ListingComp&gt;**](ListingComp.md) |  | [optional] |

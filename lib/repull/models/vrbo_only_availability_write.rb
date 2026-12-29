@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # Vrbo only. Either `operations[]`, or one change at the top level.
+  # The push goes to Vrbo only (a `ChannelScopedAvailabilityWrite` naming Vrbo, answered with the Vrbo calendar job). Either `operations[]`, or one change at the top level.
   class VrboOnlyAvailabilityWrite < ApiModelBase
     attr_accessor :channels
 

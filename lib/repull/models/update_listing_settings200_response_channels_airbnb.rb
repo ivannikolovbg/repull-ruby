@@ -26,7 +26,7 @@ module Repull
     # What this channel was sent: the top-level values with this channel's overrides on top.
     attr_accessor :sent
 
-    # Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+    # Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
     attr_accessor :detail
 
     class EnumAttributeValidator

@@ -18,8 +18,14 @@ module Repull
     # Why it was cancelled; recorded on the reservation (and in the PMS's notes).
     attr_accessor :reason
 
-    # `repull`: cancel a channel booking (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel) in Repull only, while the channel processes the guest's cancellation. Its nights reopen on your other channels; the booking stays on its channel until the channel cancels it. Leave it out to cancel where the booking lives (a channel booking is then refused with `409 reservation_owned_by_channel`).
+    # `repull`: cancel a channel booking (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel) in Repull only, while the channel processes the guest's cancellation. Its nights reopen on your other channels; the booking stays on its channel until the channel cancels it. Leave it out to cancel where the booking lives (a channel booking is then refused with `409 reservation_owned_by_channel`). Not with `reasonCode`.
     attr_accessor :scope
+
+    # Airbnb only: cancel this confirmed Airbnb booking **on Airbnb, as the host**, with Airbnb’s own reason. Airbnb’s host cancellation penalties apply — preview with `dryRun` first. Without it an Airbnb booking is refused with `409 reservation_owned_by_channel`, as before. Other channels: `422 channel_not_supported`. On a PMS or direct booking it is recorded as the reason.
+    attr_accessor :reason_code
+
+    # `true`: change nothing anywhere and answer what would happen — where it would be cancelled (or the refusal it would get), the policy and the payout at stake. `hostPenalty` is always `null` (Airbnb does not preview the host penalty).
+    attr_accessor :dry_run
 
     class EnumAttributeValidator
       attr_reader :datatype
@@ -47,7 +53,9 @@ module Repull
     def self.attribute_map
       {
         :'reason' => :'reason',
-        :'scope' => :'scope'
+        :'scope' => :'scope',
+        :'reason_code' => :'reasonCode',
+        :'dry_run' => :'dryRun'
       }
     end
 
@@ -65,7 +73,9 @@ module Repull
     def self.openapi_types
       {
         :'reason' => :'String',
-        :'scope' => :'String'
+        :'scope' => :'String',
+        :'reason_code' => :'String',
+        :'dry_run' => :'Boolean'
       }
     end
 
@@ -98,6 +108,14 @@ module Repull
       if attributes.key?(:'scope')
         self.scope = attributes[:'scope']
       end
+
+      if attributes.key?(:'reason_code')
+        self.reason_code = attributes[:'reason_code']
+      end
+
+      if attributes.key?(:'dry_run')
+        self.dry_run = attributes[:'dry_run']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -114,6 +132,8 @@ module Repull
       warn '[DEPRECATED] the `valid?` method is obsolete'
       scope_validator = EnumAttributeValidator.new('String', ["repull"])
       return false unless scope_validator.valid?(@scope)
+      reason_code_validator = EnumAttributeValidator.new('String', ["calendar_conflict", "maintenance_issue", "unable_to_host", "other"])
+      return false unless reason_code_validator.valid?(@reason_code)
       true
     end
 
@@ -127,13 +147,25 @@ module Repull
       @scope = scope
     end
 
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] reason_code Object to be assigned
+    def reason_code=(reason_code)
+      validator = EnumAttributeValidator.new('String', ["calendar_conflict", "maintenance_issue", "unable_to_host", "other"])
+      unless validator.valid?(reason_code)
+        fail ArgumentError, "invalid value for \"reason_code\", must be one of #{validator.allowable_values}."
+      end
+      @reason_code = reason_code
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
           reason == o.reason &&
-          scope == o.scope
+          scope == o.scope &&
+          reason_code == o.reason_code &&
+          dry_run == o.dry_run
     end
 
     # @see the `==` method
@@ -145,7 +177,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [reason, scope].hash
+      [reason, scope, reason_code, dry_run].hash
     end
 
     # Builds the object from hash

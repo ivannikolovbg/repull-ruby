@@ -50,7 +50,7 @@ module Repull
         :'applied' => :'Array<String>',
         :'applied_to' => :'UpdateAirbnbListingCancellation200ResponseDataAppliedTo',
         :'airbnb_property_id' => :'String',
-        :'cancellation' => :'GetAirbnbListingCancellation200ResponseData'
+        :'cancellation' => :'GetAirbnbBookingSettings200ResponseDataCancellation'
       }
     end
 

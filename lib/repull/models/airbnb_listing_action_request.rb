@@ -16,10 +16,13 @@ require 'time'
 module Repull
   # Body for `POST /v1/channels/airbnb/listings/{id}`.
   class AirbnbListingActionRequest < ApiModelBase
-    # `delete` deactivates the REPULL RECORD — billing and API visibility — and never calls Airbnb. `push`/`publish` push content to Airbnb. `unlist` takes the LIVE AIRBNB LISTING down so it stops taking bookings; `relist` puts it back up. Deactivating and unlisting are different operations with different blast radii and are deliberately different action names.
+    # `delete` deactivates the REPULL RECORD — billing and API visibility — and never calls Airbnb. `push`/`publish` push content to Airbnb. `unlist` takes the LIVE AIRBNB LISTING down so it stops taking bookings; `relist` puts it back up. Deactivating and unlisting are different operations with different blast radii and are deliberately different action names. `set_sync_category` switches what Airbnb lets Repull manage on the listing (`syncCategory`).
     attr_accessor :action
 
-    # For `push`/`publish`: the Airbnb connection to update (from `GET /v1/channels/airbnb/listings/{id}`). Pass this OR `hostId`. REQUIRED for `unlist`/`relist`: a listing can be connected to more than one Airbnb listing and the wrong one cannot be un-taken-down through this API.
+    # REQUIRED for `set_sync_category`. `sync_all`: Repull manages content, rates and availability. `sync_rates_and_availability`: Repull would manage rates and availability only, with the host editing content on Airbnb. **Airbnb may refuse it**: on a tested listing Airbnb answered `synchronization_category must be one of [sync_all, none]`, returned as `422 airbnb_rejected`, and the listing kept its category. `sync_all` is the switch that works. `none` is not offered: it would stop API management of the listing (Airbnb then refuses every API write).
+    attr_accessor :sync_category
+
+    # For `push`/`publish`: the Airbnb connection to update (from `GET /v1/channels/airbnb/listings/{id}`). Pass this OR `hostId`. REQUIRED for `unlist`/`relist`: a listing can be connected to more than one Airbnb listing and the wrong one cannot be un-taken-down through this API. Optional for `set_sync_category`: defaults to the listing's primary connection.
     attr_accessor :airbnb_connection_id
 
     # For `push`/`publish`: create + publish a new Airbnb listing under this host. Pass this OR `airbnbConnectionId`.
@@ -32,6 +35,7 @@ module Repull
     def self.attribute_map
       {
         :'action' => :'action',
+        :'sync_category' => :'syncCategory',
         :'airbnb_connection_id' => :'airbnbConnectionId',
         :'host_id' => :'hostId',
         :'force' => :'force'
@@ -52,6 +56,7 @@ module Repull
     def self.openapi_types
       {
         :'action' => :'String',
+        :'sync_category' => :'String',
         :'airbnb_connection_id' => :'String',
         :'host_id' => :'String',
         :'force' => :'Boolean'
@@ -84,6 +89,10 @@ module Repull
         self.action = attributes[:'action']
       else
         self.action = nil
+      end
+
+      if attributes.key?(:'sync_category')
+        self.sync_category = attributes[:'sync_category']
       end
 
       if attributes.key?(:'airbnb_connection_id')
@@ -137,6 +146,7 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           action == o.action &&
+          sync_category == o.sync_category &&
           airbnb_connection_id == o.airbnb_connection_id &&
           host_id == o.host_id &&
           force == o.force
@@ -151,7 +161,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [action, airbnb_connection_id, host_id, force].hash
+      [action, sync_category, airbnb_connection_id, host_id, force].hash
     end
 
     # Builds the object from hash

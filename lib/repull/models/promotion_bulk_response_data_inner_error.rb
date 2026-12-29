@@ -17,16 +17,21 @@ module Repull
   class PromotionBulkResponseDataInnerError < ApiModelBase
     attr_accessor :message
 
+    # E.g. `not_found` (no running promotion of that type), `shared_promotion` (send `confirmShared: true`), `ambiguous_promotion` (several of that type — name one with `promotion.name`), or the channel’s refusal.
     attr_accessor :code
 
     attr_accessor :field
+
+    # `ambiguous_promotion`: the promotions it could be.
+    attr_accessor :promotion_ids
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'message' => :'message',
         :'code' => :'code',
-        :'field' => :'field'
+        :'field' => :'field',
+        :'promotion_ids' => :'promotionIds'
       }
     end
 
@@ -45,7 +50,8 @@ module Repull
       {
         :'message' => :'String',
         :'code' => :'String',
-        :'field' => :'String'
+        :'field' => :'String',
+        :'promotion_ids' => :'Array<String>'
       }
     end
 
@@ -82,6 +88,12 @@ module Repull
       if attributes.key?(:'field')
         self.field = attributes[:'field']
       end
+
+      if attributes.key?(:'promotion_ids')
+        if (value = attributes[:'promotion_ids']).is_a?(Array)
+          self.promotion_ids = value
+        end
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -106,7 +118,8 @@ module Repull
       self.class == o.class &&
           message == o.message &&
           code == o.code &&
-          field == o.field
+          field == o.field &&
+          promotion_ids == o.promotion_ids
     end
 
     # @see the `==` method
@@ -118,7 +131,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [message, code, field].hash
+      [message, code, field, promotion_ids].hash
     end
 
     # Builds the object from hash

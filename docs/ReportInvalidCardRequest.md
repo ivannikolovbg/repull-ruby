@@ -1,18 +1,49 @@
 # Repull::ReportInvalidCardRequest
 
-## Properties
+## Class instance methods
 
-| Name | Type | Description | Notes |
-| ---- | ---- | ----------- | ----- |
-| **cancel** | **Boolean** | &#x60;true&#x60;: cancel the booking because the card is invalid, instead of only reporting it. | [optional][default to false] |
+### `openapi_one_of`
 
-## Example
+Returns the list of classes defined in oneOf.
+
+#### Example
 
 ```ruby
 require 'repull'
 
-instance = Repull::ReportInvalidCardRequest.new(
-  cancel: null
-)
+Repull::ReportInvalidCardRequest.openapi_one_of
+# =>
+# [
+#   :'BookingInvalidCardReport',
+#   :'ExpediaInvalidCardReport'
+# ]
 ```
+
+### build
+
+Find the appropriate object from the `openapi_one_of` list and casts the data into it.
+
+#### Example
+
+```ruby
+require 'repull'
+
+Repull::ReportInvalidCardRequest.build(data)
+# => #<BookingInvalidCardReport:0x00007fdd4aab02a0>
+
+Repull::ReportInvalidCardRequest.build(data_that_doesnt_match)
+# => nil
+```
+
+#### Parameters
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| **data** | **Mixed** | data to be matched against the list of oneOf items |
+
+#### Return type
+
+- `BookingInvalidCardReport`
+- `ExpediaInvalidCardReport`
+- `nil` (if no type matches)
 

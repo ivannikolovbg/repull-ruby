@@ -43,7 +43,7 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'data' => :'GetAirbnbListingCancellation200ResponseData',
+        :'data' => :'GetAirbnbBookingSettings200ResponseDataCancellation',
         :'data_freshness' => :'AirbnbDataFreshness',
         :'import_notice' => :'ImportNotice'
       }

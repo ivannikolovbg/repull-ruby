@@ -70,6 +70,12 @@ module Repull
     # Proposed new total price (decimal string).
     attr_accessor :new_total_price
 
+    # Your payout on the reservation as it stands, in the listing's currency — from Airbnb's pricing snapshot of the booking (the highest version). Set on a pending alteration; `null` when Airbnb's snapshots do not state it.
+    attr_accessor :original_host_payout
+
+    # Your payout if you accept, in the listing's currency — from Airbnb's pricing snapshot of this alteration (an ALTERATION snapshot without a version: not applied yet). Set while the alteration is pending; `null` once Airbnb has settled it, or when Airbnb states none. Compare it with `originalHostPayout` before accepting.
+    attr_accessor :new_host_payout
+
     # Repull listing id the alteration moves the reservation to — a **listing transfer**. `null` when the alteration does not change the listing, which is the usual case. Compare it with the reservation's current `listingId` to render the move. Like every id on this API it is a string.
     attr_accessor :new_listing_id
 
@@ -103,6 +109,8 @@ module Repull
         :'new_check_out' => :'newCheckOut',
         :'new_guest_count' => :'newGuestCount',
         :'new_total_price' => :'newTotalPrice',
+        :'original_host_payout' => :'originalHostPayout',
+        :'new_host_payout' => :'newHostPayout',
         :'new_listing_id' => :'newListingId',
         :'new_airbnb_listing_id' => :'newAirbnbListingId',
         :'created_at' => :'createdAt',
@@ -141,6 +149,8 @@ module Repull
         :'new_check_out' => :'Time',
         :'new_guest_count' => :'Integer',
         :'new_total_price' => :'String',
+        :'original_host_payout' => :'Float',
+        :'new_host_payout' => :'Float',
         :'new_listing_id' => :'String',
         :'new_airbnb_listing_id' => :'String',
         :'created_at' => :'Time',
@@ -167,6 +177,8 @@ module Repull
         :'new_check_out',
         :'new_guest_count',
         :'new_total_price',
+        :'original_host_payout',
+        :'new_host_payout',
         :'new_listing_id',
         :'new_airbnb_listing_id',
         :'created_at',
@@ -262,6 +274,14 @@ module Repull
         self.new_total_price = attributes[:'new_total_price']
       end
 
+      if attributes.key?(:'original_host_payout')
+        self.original_host_payout = attributes[:'original_host_payout']
+      end
+
+      if attributes.key?(:'new_host_payout')
+        self.new_host_payout = attributes[:'new_host_payout']
+      end
+
       if attributes.key?(:'new_listing_id')
         self.new_listing_id = attributes[:'new_listing_id']
       end
@@ -317,6 +337,8 @@ module Repull
           new_check_out == o.new_check_out &&
           new_guest_count == o.new_guest_count &&
           new_total_price == o.new_total_price &&
+          original_host_payout == o.original_host_payout &&
+          new_host_payout == o.new_host_payout &&
           new_listing_id == o.new_listing_id &&
           new_airbnb_listing_id == o.new_airbnb_listing_id &&
           created_at == o.created_at &&
@@ -332,7 +354,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, alteration_id, reservation_id, account_id, account_name, platform, status, initiator, reason, notes, original_check_in, original_check_out, original_guest_count, original_total_price, new_check_in, new_check_out, new_guest_count, new_total_price, new_listing_id, new_airbnb_listing_id, created_at, updated_at].hash
+      [id, alteration_id, reservation_id, account_id, account_name, platform, status, initiator, reason, notes, original_check_in, original_check_out, original_guest_count, original_total_price, new_check_in, new_check_out, new_guest_count, new_total_price, original_host_payout, new_host_payout, new_listing_id, new_airbnb_listing_id, created_at, updated_at].hash
     end
 
     # Builds the object from hash

@@ -59,7 +59,7 @@ module Repull
     # `create-property` only. `false` creates the property without copying the listing's fees (cleaning fee, pet fee) as Booking.com charges, now or on later publishes; set them with `PUT /v1/channels/booking/charges`. Default `true`. `copyFees` is accepted as an alias.
     attr_accessor :copy_fees
 
-    # Legal entity id — required for `check-legal-status`, which always answers 404.
+    # Legal entity id — required for `check-legal-status`. Only this workspace's own legal entities answer; any other id is `404`.
     attr_accessor :leid
 
     # Contacts payload for `set-contacts`.

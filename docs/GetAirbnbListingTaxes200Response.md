@@ -4,7 +4,7 @@
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **data** | [**Array&lt;GetAirbnbListingTaxes200ResponseDataInner&gt;**](GetAirbnbListingTaxes200ResponseDataInner.md) |  |  |
+| **data** | [**Array&lt;GetAirbnbListingPricing200ResponseDataTaxesInner&gt;**](GetAirbnbListingPricing200ResponseDataTaxesInner.md) |  |  |
 | **data_freshness** | [**AirbnbDataFreshness**](AirbnbDataFreshness.md) |  |  |
 | **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 

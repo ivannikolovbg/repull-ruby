@@ -15,13 +15,19 @@ require 'time'
 
 module Repull
   class GetAirbnbBookingSettings200ResponseDataCancellation < ApiModelBase
-    # Policy for stays under 28 nights.
+    # Policy for stays under 28 nights, by Repull's short name: `flexible` (CANCEL_FLEXIBLE), `moderate` (CANCEL_MODERATE), `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), `strict` (CANCEL_STRICT_14_WITH_GRACE_PERIOD) and `super_strict` (CANCEL_SUPER_STRICT_30/60) — the last two only where already in use. `null` for an id Repull has no name for; `shortStayPolicyId` still carries it.
     attr_accessor :short_stay_policy
 
-    # Airbnb's long-term-stay policy id, for stays of 28+ nights. Opaque.
+    # Airbnb's id for the short-stay policy.
+    attr_accessor :short_stay_policy_id
+
+    # Airbnb's long-term-stay policy id, for stays of 28+ nights: `CANCEL_LONG_TERM_FAIR` or `CANCEL_LONG_TERM_WITH_GRACE_PERIOD`.
     attr_accessor :long_stay_policy
 
     attr_accessor :non_refundable
+
+    # The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with `422`. `null` until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live.
+    attr_accessor :eligible_policies
 
     class EnumAttributeValidator
       attr_reader :datatype
@@ -49,8 +55,10 @@ module Repull
     def self.attribute_map
       {
         :'short_stay_policy' => :'shortStayPolicy',
+        :'short_stay_policy_id' => :'shortStayPolicyId',
         :'long_stay_policy' => :'longStayPolicy',
-        :'non_refundable' => :'nonRefundable'
+        :'non_refundable' => :'nonRefundable',
+        :'eligible_policies' => :'eligiblePolicies'
       }
     end
 
@@ -68,8 +76,10 @@ module Repull
     def self.openapi_types
       {
         :'short_stay_policy' => :'String',
+        :'short_stay_policy_id' => :'String',
         :'long_stay_policy' => :'String',
-        :'non_refundable' => :'GetAirbnbBookingSettings200ResponseDataCancellationNonRefundable'
+        :'non_refundable' => :'GetAirbnbBookingSettings200ResponseDataCancellationNonRefundable',
+        :'eligible_policies' => :'Array<GetAirbnbBookingSettings200ResponseDataCancellationEligiblePoliciesInner>'
       }
     end
 
@@ -77,7 +87,9 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'short_stay_policy',
+        :'short_stay_policy_id',
         :'long_stay_policy',
+        :'eligible_policies'
       ])
     end
 
@@ -99,14 +111,34 @@ module Repull
 
       if attributes.key?(:'short_stay_policy')
         self.short_stay_policy = attributes[:'short_stay_policy']
+      else
+        self.short_stay_policy = nil
+      end
+
+      if attributes.key?(:'short_stay_policy_id')
+        self.short_stay_policy_id = attributes[:'short_stay_policy_id']
+      else
+        self.short_stay_policy_id = nil
       end
 
       if attributes.key?(:'long_stay_policy')
         self.long_stay_policy = attributes[:'long_stay_policy']
+      else
+        self.long_stay_policy = nil
       end
 
       if attributes.key?(:'non_refundable')
         self.non_refundable = attributes[:'non_refundable']
+      else
+        self.non_refundable = nil
+      end
+
+      if attributes.key?(:'eligible_policies')
+        if (value = attributes[:'eligible_policies']).is_a?(Array)
+          self.eligible_policies = value
+        end
+      else
+        self.eligible_policies = nil
       end
     end
 
@@ -115,6 +147,10 @@ module Repull
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
+      if @non_refundable.nil?
+        invalid_properties.push('invalid value for "non_refundable", non_refundable cannot be nil.')
+      end
+
       invalid_properties
     end
 
@@ -122,19 +158,30 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
-      short_stay_policy_validator = EnumAttributeValidator.new('String', ["flexible", "moderate", "firm", "strict", "super_strict"])
+      short_stay_policy_validator = EnumAttributeValidator.new('String', ["flexible", "moderate", "limited", "firm", "strict", "super_strict"])
       return false unless short_stay_policy_validator.valid?(@short_stay_policy)
+      return false if @non_refundable.nil?
       true
     end
 
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] short_stay_policy Object to be assigned
     def short_stay_policy=(short_stay_policy)
-      validator = EnumAttributeValidator.new('String', ["flexible", "moderate", "firm", "strict", "super_strict"])
+      validator = EnumAttributeValidator.new('String', ["flexible", "moderate", "limited", "firm", "strict", "super_strict"])
       unless validator.valid?(short_stay_policy)
         fail ArgumentError, "invalid value for \"short_stay_policy\", must be one of #{validator.allowable_values}."
       end
       @short_stay_policy = short_stay_policy
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] non_refundable Value to be assigned
+    def non_refundable=(non_refundable)
+      if non_refundable.nil?
+        fail ArgumentError, 'non_refundable cannot be nil'
+      end
+
+      @non_refundable = non_refundable
     end
 
     # Checks equality by comparing each attribute.
@@ -143,8 +190,10 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           short_stay_policy == o.short_stay_policy &&
+          short_stay_policy_id == o.short_stay_policy_id &&
           long_stay_policy == o.long_stay_policy &&
-          non_refundable == o.non_refundable
+          non_refundable == o.non_refundable &&
+          eligible_policies == o.eligible_policies
     end
 
     # @see the `==` method
@@ -156,7 +205,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [short_stay_policy, long_stay_policy, non_refundable].hash
+      [short_stay_policy, short_stay_policy_id, long_stay_policy, non_refundable, eligible_policies].hash
     end
 
     # Builds the object from hash

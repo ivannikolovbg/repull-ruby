@@ -61,6 +61,9 @@ module Repull
     # Airbnb listings: every account on the listing (owner and co-hosts), whether each is connected, and which one acts by default. `defaultAccount: null` means no connected account can reach the listing — connect one of `accounts`.
     attr_accessor :airbnb_access
 
+    # Airbnb listings: Guest Favorite, quality score and Superhost. Absent on a listing with no Airbnb connection.
+    attr_accessor :airbnb_standing
+
     # Amenity rows for the listing. **Only present when the caller passes `?include=amenities`.** Empty array (`[]`) when the listing has no amenity rows.
     attr_accessor :amenities
 
@@ -117,6 +120,7 @@ module Repull
         :'status' => :'status',
         :'channels' => :'channels',
         :'airbnb_access' => :'airbnbAccess',
+        :'airbnb_standing' => :'airbnbStanding',
         :'amenities' => :'amenities',
         :'content' => :'content',
         :'details' => :'details',
@@ -163,6 +167,7 @@ module Repull
         :'status' => :'String',
         :'channels' => :'Array<ListingChannel>',
         :'airbnb_access' => :'AirbnbAccess',
+        :'airbnb_standing' => :'AirbnbListingStanding',
         :'amenities' => :'Array<ListingAmenity>',
         :'content' => :'ListingContent',
         :'details' => :'ListingDetails',
@@ -292,6 +297,10 @@ module Repull
         self.airbnb_access = attributes[:'airbnb_access']
       end
 
+      if attributes.key?(:'airbnb_standing')
+        self.airbnb_standing = attributes[:'airbnb_standing']
+      end
+
       if attributes.key?(:'amenities')
         if (value = attributes[:'amenities']).is_a?(Array)
           self.amenities = value
@@ -411,6 +420,7 @@ module Repull
           status == o.status &&
           channels == o.channels &&
           airbnb_access == o.airbnb_access &&
+          airbnb_standing == o.airbnb_standing &&
           amenities == o.amenities &&
           content == o.content &&
           details == o.details &&
@@ -435,7 +445,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [capabilities, kind, parent, hotel, unit_count, units, id, name, public_name, address, currency, latitude, longitude, thumbnail_url, status, channels, airbnb_access, amenities, content, details, rooms, policies, rules, pricing, fees, taxes, photos, created_at, updated_at, import_notice].hash
+      [capabilities, kind, parent, hotel, unit_count, units, id, name, public_name, address, currency, latitude, longitude, thumbnail_url, status, channels, airbnb_access, airbnb_standing, amenities, content, details, rooms, policies, rules, pricing, fees, taxes, photos, created_at, updated_at, import_notice].hash
     end
 
     # Builds the object from hash

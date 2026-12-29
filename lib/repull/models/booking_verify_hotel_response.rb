@@ -20,7 +20,7 @@ module Repull
 
     attr_accessor :session_id
 
-    # Repull-side `pms_connections.id` for the linked Booking account.
+    # Repull id of the workspace's Booking.com connection.
     attr_accessor :connection_id
 
     attr_accessor :hotel_id

@@ -21,11 +21,15 @@ module Repull
 
     attr_accessor :first_name
 
+    # Airbnb inquiries only: the guest's Airbnb reputation (reviews from hosts, verified, joined). Airbnb gives it on a guest's reservations, not on inquiries, so it is known only for a guest who has booked or requested one of your listings before; otherwise `null`. Absent on other channels.
+    attr_accessor :reputation
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'id' => :'id',
-        :'first_name' => :'firstName'
+        :'first_name' => :'firstName',
+        :'reputation' => :'reputation'
       }
     end
 
@@ -43,7 +47,8 @@ module Repull
     def self.openapi_types
       {
         :'id' => :'String',
-        :'first_name' => :'String'
+        :'first_name' => :'String',
+        :'reputation' => :'GuestReputation'
       }
     end
 
@@ -51,7 +56,8 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'id',
-        :'first_name'
+        :'first_name',
+        :'reputation'
       ])
     end
 
@@ -78,6 +84,10 @@ module Repull
       if attributes.key?(:'first_name')
         self.first_name = attributes[:'first_name']
       end
+
+      if attributes.key?(:'reputation')
+        self.reputation = attributes[:'reputation']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -101,7 +111,8 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           id == o.id &&
-          first_name == o.first_name
+          first_name == o.first_name &&
+          reputation == o.reputation
     end
 
     # @see the `==` method
@@ -113,7 +124,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, first_name].hash
+      [id, first_name, reputation].hash
     end
 
     # Builds the object from hash

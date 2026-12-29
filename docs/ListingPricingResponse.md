@@ -5,11 +5,10 @@
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **listing_id** | **String** |  | [optional] |
-| **date_range** | [**ListingPricingResponseDateRange**](ListingPricingResponseDateRange.md) |  | [optional] |
+| **date_range** | [**GetLengthOfStayPrices200ResponseDataSendsInnerRatesInnerCheckIn**](GetLengthOfStayPrices200ResponseDataSendsInnerRatesInnerCheckIn.md) |  | [optional] |
 | **recommendations** | [**Array&lt;ListingPricingRecommendation&gt;**](ListingPricingRecommendation.md) |  | [optional] |
 | **listing** | [**ListingPricingResponseListing**](ListingPricingResponseListing.md) |  | [optional] |
 | **comp_summary** | [**ListingPricingResponseCompSummary**](ListingPricingResponseCompSummary.md) |  | [optional] |
-| **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 
 ## Example
 
@@ -21,8 +20,7 @@ instance = Repull::ListingPricingResponse.new(
   date_range: null,
   recommendations: null,
   listing: null,
-  comp_summary: null,
-  import_notice: null
+  comp_summary: null
 )
 ```
 

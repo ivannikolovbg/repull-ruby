@@ -22,6 +22,8 @@
 | **new_check_out** | **Time** | Proposed new check-out. | [optional] |
 | **new_guest_count** | **Integer** | Proposed new guest count. | [optional] |
 | **new_total_price** | **String** | Proposed new total price (decimal string). | [optional] |
+| **original_host_payout** | **Float** | Your payout on the reservation as it stands, in the listing&#39;s currency — from Airbnb&#39;s pricing snapshot of the booking (the highest version). Set on a pending alteration; &#x60;null&#x60; when Airbnb&#39;s snapshots do not state it. | [optional] |
+| **new_host_payout** | **Float** | Your payout if you accept, in the listing&#39;s currency — from Airbnb&#39;s pricing snapshot of this alteration (an ALTERATION snapshot without a version: not applied yet). Set while the alteration is pending; &#x60;null&#x60; once Airbnb has settled it, or when Airbnb states none. Compare it with &#x60;originalHostPayout&#x60; before accepting. | [optional] |
 | **new_listing_id** | **String** | Repull listing id the alteration moves the reservation to — a **listing transfer**. &#x60;null&#x60; when the alteration does not change the listing, which is the usual case. Compare it with the reservation&#39;s current &#x60;listingId&#x60; to render the move. Like every id on this API it is a string. | [optional] |
 | **new_airbnb_listing_id** | **String** | The same transfer target as Airbnb spells it (the Airbnb listing id). Present alongside &#x60;newListingId&#x60;; it is also the only one of the two that is set when the destination listing has not been imported into this workspace. | [optional] |
 | **created_at** | **Time** | When the alteration was first mirrored locally. | [optional] |
@@ -51,6 +53,8 @@ instance = Repull::AirbnbAlteration.new(
   new_check_out: null,
   new_guest_count: null,
   new_total_price: null,
+  original_host_payout: 1520.4,
+  new_host_payout: 1712.85,
   new_listing_id: 4118,
   new_airbnb_listing_id: 18871326,
   created_at: null,

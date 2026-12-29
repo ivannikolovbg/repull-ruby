@@ -16,7 +16,8 @@ Repull::AirbnbListingAction200Response.openapi_one_of
 # [
 #   :'AirbnbListingAction200ResponseOneOf',
 #   :'AirbnbListingAction200ResponseOneOf1',
-#   :'AirbnbListingLifecycleResponse'
+#   :'AirbnbListingLifecycleResponse',
+#   :'AirbnbSyncCategorySwitchResponse'
 # ]
 ```
 
@@ -47,5 +48,6 @@ Repull::AirbnbListingAction200Response.build(data_that_doesnt_match)
 - `AirbnbListingAction200ResponseOneOf`
 - `AirbnbListingAction200ResponseOneOf1`
 - `AirbnbListingLifecycleResponse`
+- `AirbnbSyncCategorySwitchResponse`
 - `nil` (if no type matches)
 

@@ -14,6 +14,8 @@
 | **language** | **String** | Guest&#39;s preferred language (BCP-47 / ISO 639-1). | [optional] |
 | **country** | **String** | The guest&#39;s country of residence, ISO 3166-1 alpha-2. Booking.com reports it for the booker on its reservations; Airbnb and Vrbo do not send it, so it is &#x60;null&#x60; there unless the guest gave an address another way. Always present: &#x60;null&#x60; means no country is known. | [optional] |
 | **address** | [**PostalAddress**](PostalAddress.md) | The guest&#39;s postal address, in the same shape listings use. Booking.com often sends the booker&#39;s street, city and postal code with the country; a part it left out is &#x60;null&#x60;. &#x60;null&#x60; when nothing beyond the country is known (Airbnb, Vrbo, or a Booking.com booker who gave only a country). Always present. | [optional] |
+| **reputation** | [**GuestReputation**](GuestReputation.md) | Airbnb reservations only: the guest&#39;s Airbnb reputation as Airbnb last reported it — reviews from hosts, verified, joined. &#x60;null&#x60; when Airbnb has not given it (Airbnb shares guest details only for reservations that end after the host connected). Absent on other channels. | [optional] |
+| **reputation_at_booking** | [**GuestReputation**](GuestReputation.md) | Airbnb reservations only: the same, as it was when this reservation first came in with it (kept, not refreshed). &#x60;null&#x60; when unknown. Absent on other channels. | [optional] |
 
 ## Example
 
@@ -30,7 +32,9 @@ instance = Repull::ReservationPrimaryGuest.new(
   phone_expires_at: 2026-11-22T16:00Z,
   language: null,
   country: NL,
-  address: null
+  address: null,
+  reputation: null,
+  reputation_at_booking: null
 )
 ```
 

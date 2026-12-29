@@ -4,7 +4,7 @@
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **data** | [**GetAirbnbListingCancellation200ResponseData**](GetAirbnbListingCancellation200ResponseData.md) |  |  |
+| **data** | [**GetAirbnbBookingSettings200ResponseDataCancellation**](GetAirbnbBookingSettings200ResponseDataCancellation.md) |  |  |
 | **data_freshness** | [**AirbnbDataFreshness**](AirbnbDataFreshness.md) |  |  |
 | **import_notice** | [**ImportNotice**](ImportNotice.md) |  | [optional] |
 

@@ -43,6 +43,15 @@ module Repull
     # The listing's internal name in Airbnb — host-only, never shown to guests. Set it with `PUT …/details` and `listing_nickname`.
     attr_accessor :listing_nickname
 
+    # The Wi-Fi network name guests see. Set it with `PUT …/details` and `wifi_network`.
+    attr_accessor :wifi_network
+
+    # The Wi-Fi password guests see. Set it with `PUT …/details` and `wifi_password`.
+    attr_accessor :wifi_password
+
+    # The house manual guests get after booking. Set it with `PUT …/details` and `house_manual`.
+    attr_accessor :house_manual
+
     # Attributes Airbnb has locked from API updates on this listing, because the host edited them on Airbnb. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.
     attr_accessor :locked_fields
 
@@ -63,6 +72,9 @@ module Repull
         :'has_availability' => :'hasAvailability',
         :'check_in_option' => :'checkInOption',
         :'listing_nickname' => :'listingNickname',
+        :'wifi_network' => :'wifiNetwork',
+        :'wifi_password' => :'wifiPassword',
+        :'house_manual' => :'houseManual',
         :'locked_fields' => :'lockedFields',
         :'updated_at' => :'updatedAt'
       }
@@ -93,6 +105,9 @@ module Repull
         :'has_availability' => :'Boolean',
         :'check_in_option' => :'Hash<String, Object>',
         :'listing_nickname' => :'String',
+        :'wifi_network' => :'String',
+        :'wifi_password' => :'String',
+        :'house_manual' => :'String',
         :'locked_fields' => :'Array<String>',
         :'updated_at' => :'Time'
       }
@@ -112,6 +127,9 @@ module Repull
         :'has_availability',
         :'check_in_option',
         :'listing_nickname',
+        :'wifi_network',
+        :'wifi_password',
+        :'house_manual',
         :'updated_at'
       ])
     end
@@ -182,6 +200,18 @@ module Repull
         self.listing_nickname = attributes[:'listing_nickname']
       end
 
+      if attributes.key?(:'wifi_network')
+        self.wifi_network = attributes[:'wifi_network']
+      end
+
+      if attributes.key?(:'wifi_password')
+        self.wifi_password = attributes[:'wifi_password']
+      end
+
+      if attributes.key?(:'house_manual')
+        self.house_manual = attributes[:'house_manual']
+      end
+
       if attributes.key?(:'locked_fields')
         if (value = attributes[:'locked_fields']).is_a?(Array)
           self.locked_fields = value
@@ -225,6 +255,9 @@ module Repull
           has_availability == o.has_availability &&
           check_in_option == o.check_in_option &&
           listing_nickname == o.listing_nickname &&
+          wifi_network == o.wifi_network &&
+          wifi_password == o.wifi_password &&
+          house_manual == o.house_manual &&
           locked_fields == o.locked_fields &&
           updated_at == o.updated_at
     end
@@ -238,7 +271,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_airbnb_id, name, property_type_group, property_type_category, room_type_category, person_capacity, bedrooms, beds, bathrooms, has_availability, check_in_option, listing_nickname, locked_fields, updated_at].hash
+      [listing_airbnb_id, name, property_type_group, property_type_category, room_type_category, person_capacity, bedrooms, beds, bathrooms, has_availability, check_in_option, listing_nickname, wifi_network, wifi_password, house_manual, locked_fields, updated_at].hash
     end
 
     # Builds the object from hash

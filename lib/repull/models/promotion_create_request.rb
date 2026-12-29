@@ -19,13 +19,16 @@ module Repull
 
     attr_accessor :type
 
-    # Booking.com only; only you see it.
+    # Booking.com and Expedia (required there; no \"_\"); only you see it.
     attr_accessor :name
 
-    # Booking.com only — Airbnb sets its own rates. Limits per type are in the catalog.
+    # Booking.com and Expedia (1–75) — Airbnb sets its own rates. Limits per type are in the catalog. On an Expedia member-only deal it is the Blue tier (`rules.memberTiers`).
     attr_accessor :discount_percent
 
     attr_accessor :rules
+
+    # Expedia only: the rate plans the promotion covers (`GET /v1/listings/{id}/rate-plans`). Omitted: every rate plan of the property.
+    attr_accessor :rate_plan_ids
 
     # Booking.com: required when the listing has a room on more than one property (see `properties` in the catalog).
     attr_accessor :hotel_id
@@ -60,6 +63,7 @@ module Repull
         :'name' => :'name',
         :'discount_percent' => :'discountPercent',
         :'rules' => :'rules',
+        :'rate_plan_ids' => :'ratePlanIds',
         :'hotel_id' => :'hotelId'
       }
     end
@@ -82,6 +86,7 @@ module Repull
         :'name' => :'String',
         :'discount_percent' => :'Integer',
         :'rules' => :'PromotionRules',
+        :'rate_plan_ids' => :'Array<String>',
         :'hotel_id' => :'String'
       }
     end
@@ -137,6 +142,12 @@ module Repull
 
       if attributes.key?(:'rules')
         self.rules = attributes[:'rules']
+      end
+
+      if attributes.key?(:'rate_plan_ids')
+        if (value = attributes[:'rate_plan_ids']).is_a?(Array)
+          self.rate_plan_ids = value
+        end
       end
 
       if attributes.key?(:'hotel_id')
@@ -199,6 +210,7 @@ module Repull
           name == o.name &&
           discount_percent == o.discount_percent &&
           rules == o.rules &&
+          rate_plan_ids == o.rate_plan_ids &&
           hotel_id == o.hotel_id
     end
 
@@ -211,7 +223,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [channel, type, name, discount_percent, rules, hotel_id].hash
+      [channel, type, name, discount_percent, rules, rate_plan_ids, hotel_id].hash
     end
 
     # Builds the object from hash

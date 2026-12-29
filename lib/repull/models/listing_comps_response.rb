@@ -55,7 +55,7 @@ module Repull
     def self.openapi_types
       {
         :'listing_id' => :'String',
-        :'date_range' => :'ListingPricingResponseDateRange',
+        :'date_range' => :'GetLengthOfStayPrices200ResponseDataSendsInnerRatesInnerCheckIn',
         :'radius_km' => :'Float',
         :'total' => :'Integer',
         :'data' => :'Array<ListingComp>',

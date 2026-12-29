@@ -19,7 +19,7 @@ module Repull
     # Booking.com campaigns: `black_friday`, `getaway`, `late_escape`, `early_year`.
     attr_accessor :campaign
 
-    # `public`, `subscribers` (members only, at least 10%), `app`, `all` (app and mobile web), or a country id from the catalog (e.g. `united_kingdom_pos`).
+    # `public`, `subscribers` (members only, at least 10%; on Expedia a `deal` with it is the member-only deal), `app`, `all` (app and mobile web), `packages` (Expedia: travellers booking the stay in a package with a flight or car), or a country id from the catalog (e.g. `united_kingdom_pos`).
     attr_accessor :audience
 
     attr_accessor :stay_window
@@ -28,9 +28,16 @@ module Repull
 
     attr_accessor :last_minute
 
+    # Bookings made at least this many days before arrival. Expedia: 31–500 (1–30 is a `last_minute` deal).
     attr_accessor :early_booker_days
 
+    # Minimum nights. Expedia: 1–28.
     attr_accessor :min_nights
+
+    # Expedia only: maximum nights (1–28). Absent when the promotion has no maximum.
+    attr_accessor :max_nights
+
+    attr_accessor :member_tiers
 
     attr_accessor :non_refundable
 
@@ -49,6 +56,8 @@ module Repull
         :'last_minute' => :'lastMinute',
         :'early_booker_days' => :'earlyBookerDays',
         :'min_nights' => :'minNights',
+        :'max_nights' => :'maxNights',
+        :'member_tiers' => :'memberTiers',
         :'non_refundable' => :'nonRefundable',
         :'blackout_dates' => :'blackoutDates',
         :'blackout_dates_quota' => :'blackoutDatesQuota'
@@ -75,6 +84,8 @@ module Repull
         :'last_minute' => :'PromotionRulesLastMinute',
         :'early_booker_days' => :'Integer',
         :'min_nights' => :'Integer',
+        :'max_nights' => :'Integer',
+        :'member_tiers' => :'PromotionRulesMemberTiers',
         :'non_refundable' => :'Boolean',
         :'blackout_dates' => :'Array<Date>',
         :'blackout_dates_quota' => :'PromotionRulesBlackoutDatesQuota'
@@ -131,6 +142,14 @@ module Repull
         self.min_nights = attributes[:'min_nights']
       end
 
+      if attributes.key?(:'max_nights')
+        self.max_nights = attributes[:'max_nights']
+      end
+
+      if attributes.key?(:'member_tiers')
+        self.member_tiers = attributes[:'member_tiers']
+      end
+
       if attributes.key?(:'non_refundable')
         self.non_refundable = attributes[:'non_refundable']
       end
@@ -167,6 +186,14 @@ module Repull
         invalid_properties.push('invalid value for "min_nights", must be greater than or equal to 0.')
       end
 
+      if !@max_nights.nil? && @max_nights > 28
+        invalid_properties.push('invalid value for "max_nights", must be smaller than or equal to 28.')
+      end
+
+      if !@max_nights.nil? && @max_nights < 1
+        invalid_properties.push('invalid value for "max_nights", must be greater than or equal to 1.')
+      end
+
       invalid_properties
     end
 
@@ -178,6 +205,8 @@ module Repull
       return false if !@early_booker_days.nil? && @early_booker_days < 1
       return false if !@min_nights.nil? && @min_nights > 30
       return false if !@min_nights.nil? && @min_nights < 0
+      return false if !@max_nights.nil? && @max_nights > 28
+      return false if !@max_nights.nil? && @max_nights < 1
       true
     end
 
@@ -217,6 +246,24 @@ module Repull
       @min_nights = min_nights
     end
 
+    # Custom attribute writer method with validation
+    # @param [Object] max_nights Value to be assigned
+    def max_nights=(max_nights)
+      if max_nights.nil?
+        fail ArgumentError, 'max_nights cannot be nil'
+      end
+
+      if max_nights > 28
+        fail ArgumentError, 'invalid value for "max_nights", must be smaller than or equal to 28.'
+      end
+
+      if max_nights < 1
+        fail ArgumentError, 'invalid value for "max_nights", must be greater than or equal to 1.'
+      end
+
+      @max_nights = max_nights
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
@@ -229,6 +276,8 @@ module Repull
           last_minute == o.last_minute &&
           early_booker_days == o.early_booker_days &&
           min_nights == o.min_nights &&
+          max_nights == o.max_nights &&
+          member_tiers == o.member_tiers &&
           non_refundable == o.non_refundable &&
           blackout_dates == o.blackout_dates &&
           blackout_dates_quota == o.blackout_dates_quota
@@ -243,7 +292,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [campaign, audience, stay_window, booking_window, last_minute, early_booker_days, min_nights, non_refundable, blackout_dates, blackout_dates_quota].hash
+      [campaign, audience, stay_window, booking_window, last_minute, early_booker_days, min_nights, max_nights, member_tiers, non_refundable, blackout_dates, blackout_dates_quota].hash
     end
 
     # Builds the object from hash

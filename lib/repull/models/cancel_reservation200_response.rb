@@ -21,7 +21,11 @@ module Repull
 
     attr_accessor :listing_id
 
+    # `cancelled`, or — on a host cancellation on Airbnb (`cancelledIn: \"airbnb\"`) — `cancellation_requested`: Airbnb took it and the reservation reads `cancelled` once Airbnb's notification lands.
     attr_accessor :status
+
+    # With `cancelledIn: \"airbnb\"`: the channel accepted the cancellation.
+    attr_accessor :channel_cancelled
 
     attr_accessor :check_in
 
@@ -32,8 +36,36 @@ module Repull
     # Present and true when the reservation was already cancelled.
     attr_accessor :already_cancelled
 
-    # Present when the booking was cancelled in Repull (a direct, website or owner booking, or a channel booking with `scope: \"repull\"`). Absent when it was cancelled in a PMS (`pms`).
+    # `repull`: cancelled in Repull (a direct, website or owner booking, or a channel booking with `scope: \"repull\"`). `airbnb`: cancelled on Airbnb as the host (`reasonCode`); the reservation reads `cancelled` once Airbnb's notification lands. Absent when it was cancelled in a PMS (`pms`).
     attr_accessor :cancelled_in
+
+    # With `cancelledIn: \"airbnb\"`, and on a dry run that sent one: the reason sent to Airbnb.
+    attr_accessor :reason_code
+
+    # With `cancelledIn: \"airbnb\"`: the status Airbnb gave in its answer (e.g. `cancelled_by_host`), or null when it gave none.
+    attr_accessor :channel_status
+
+    # Present (true) on a dry run: nothing was changed. The fields below then describe what would happen; `status`, `listingId`, `checkIn`, `checkOut` and `updatedAt` are absent.
+    attr_accessor :dry_run
+
+    # Dry run: where it would be cancelled; null when it would be refused (`refusal`) or is already cancelled.
+    attr_accessor :would_cancel_in
+
+    attr_accessor :refusal
+
+    # Dry run: the reservation's channel (`airbnb`, `booking`, `vrbo`, `direct`, …).
+    attr_accessor :channel
+
+    # Dry run: the booking's cancellation policy as the channel stated it.
+    attr_accessor :cancellation_policy
+
+    attr_accessor :payout_at_stake
+
+    # Dry run: always null. Airbnb does not preview the host cancellation penalty.
+    attr_accessor :host_penalty
+
+    # Dry run: what the preview means, in words.
+    attr_accessor :note
 
     attr_accessor :channel_booking
 
@@ -68,11 +100,22 @@ module Repull
         :'confirmation_code' => :'confirmationCode',
         :'listing_id' => :'listingId',
         :'status' => :'status',
+        :'channel_cancelled' => :'channelCancelled',
         :'check_in' => :'checkIn',
         :'check_out' => :'checkOut',
         :'updated_at' => :'updatedAt',
         :'already_cancelled' => :'alreadyCancelled',
         :'cancelled_in' => :'cancelledIn',
+        :'reason_code' => :'reasonCode',
+        :'channel_status' => :'channelStatus',
+        :'dry_run' => :'dryRun',
+        :'would_cancel_in' => :'wouldCancelIn',
+        :'refusal' => :'refusal',
+        :'channel' => :'channel',
+        :'cancellation_policy' => :'cancellationPolicy',
+        :'payout_at_stake' => :'payoutAtStake',
+        :'host_penalty' => :'hostPenalty',
+        :'note' => :'note',
         :'channel_booking' => :'channelBooking',
         :'pms' => :'pms'
       }
@@ -95,11 +138,22 @@ module Repull
         :'confirmation_code' => :'String',
         :'listing_id' => :'String',
         :'status' => :'String',
+        :'channel_cancelled' => :'Boolean',
         :'check_in' => :'Date',
         :'check_out' => :'Date',
         :'updated_at' => :'String',
         :'already_cancelled' => :'Boolean',
         :'cancelled_in' => :'String',
+        :'reason_code' => :'String',
+        :'channel_status' => :'String',
+        :'dry_run' => :'Boolean',
+        :'would_cancel_in' => :'String',
+        :'refusal' => :'CancelReservation200ResponseRefusal',
+        :'channel' => :'String',
+        :'cancellation_policy' => :'String',
+        :'payout_at_stake' => :'CancelReservation200ResponsePayoutAtStake',
+        :'host_penalty' => :'Object',
+        :'note' => :'String',
         :'channel_booking' => :'CancelReservation200ResponseChannelBooking',
         :'pms' => :'ReservationPmsOutcome'
       }
@@ -113,6 +167,12 @@ module Repull
         :'check_in',
         :'check_out',
         :'updated_at',
+        :'channel_status',
+        :'would_cancel_in',
+        :'refusal',
+        :'channel',
+        :'cancellation_policy',
+        :'host_penalty',
       ])
     end
 
@@ -148,6 +208,10 @@ module Repull
         self.status = attributes[:'status']
       end
 
+      if attributes.key?(:'channel_cancelled')
+        self.channel_cancelled = attributes[:'channel_cancelled']
+      end
+
       if attributes.key?(:'check_in')
         self.check_in = attributes[:'check_in']
       end
@@ -166,6 +230,46 @@ module Repull
 
       if attributes.key?(:'cancelled_in')
         self.cancelled_in = attributes[:'cancelled_in']
+      end
+
+      if attributes.key?(:'reason_code')
+        self.reason_code = attributes[:'reason_code']
+      end
+
+      if attributes.key?(:'channel_status')
+        self.channel_status = attributes[:'channel_status']
+      end
+
+      if attributes.key?(:'dry_run')
+        self.dry_run = attributes[:'dry_run']
+      end
+
+      if attributes.key?(:'would_cancel_in')
+        self.would_cancel_in = attributes[:'would_cancel_in']
+      end
+
+      if attributes.key?(:'refusal')
+        self.refusal = attributes[:'refusal']
+      end
+
+      if attributes.key?(:'channel')
+        self.channel = attributes[:'channel']
+      end
+
+      if attributes.key?(:'cancellation_policy')
+        self.cancellation_policy = attributes[:'cancellation_policy']
+      end
+
+      if attributes.key?(:'payout_at_stake')
+        self.payout_at_stake = attributes[:'payout_at_stake']
+      end
+
+      if attributes.key?(:'host_penalty')
+        self.host_penalty = attributes[:'host_penalty']
+      end
+
+      if attributes.key?(:'note')
+        self.note = attributes[:'note']
       end
 
       if attributes.key?(:'channel_booking')
@@ -189,17 +293,21 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
-      status_validator = EnumAttributeValidator.new('String', ["cancelled"])
+      status_validator = EnumAttributeValidator.new('String', ["cancelled", "cancellation_requested"])
       return false unless status_validator.valid?(@status)
-      cancelled_in_validator = EnumAttributeValidator.new('String', ["repull"])
+      cancelled_in_validator = EnumAttributeValidator.new('String', ["repull", "airbnb"])
       return false unless cancelled_in_validator.valid?(@cancelled_in)
+      reason_code_validator = EnumAttributeValidator.new('String', ["calendar_conflict", "maintenance_issue", "unable_to_host", "other"])
+      return false unless reason_code_validator.valid?(@reason_code)
+      would_cancel_in_validator = EnumAttributeValidator.new('String', ["airbnb", "pms", "repull"])
+      return false unless would_cancel_in_validator.valid?(@would_cancel_in)
       true
     end
 
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] status Object to be assigned
     def status=(status)
-      validator = EnumAttributeValidator.new('String', ["cancelled"])
+      validator = EnumAttributeValidator.new('String', ["cancelled", "cancellation_requested"])
       unless validator.valid?(status)
         fail ArgumentError, "invalid value for \"status\", must be one of #{validator.allowable_values}."
       end
@@ -209,11 +317,31 @@ module Repull
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] cancelled_in Object to be assigned
     def cancelled_in=(cancelled_in)
-      validator = EnumAttributeValidator.new('String', ["repull"])
+      validator = EnumAttributeValidator.new('String', ["repull", "airbnb"])
       unless validator.valid?(cancelled_in)
         fail ArgumentError, "invalid value for \"cancelled_in\", must be one of #{validator.allowable_values}."
       end
       @cancelled_in = cancelled_in
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] reason_code Object to be assigned
+    def reason_code=(reason_code)
+      validator = EnumAttributeValidator.new('String', ["calendar_conflict", "maintenance_issue", "unable_to_host", "other"])
+      unless validator.valid?(reason_code)
+        fail ArgumentError, "invalid value for \"reason_code\", must be one of #{validator.allowable_values}."
+      end
+      @reason_code = reason_code
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] would_cancel_in Object to be assigned
+    def would_cancel_in=(would_cancel_in)
+      validator = EnumAttributeValidator.new('String', ["airbnb", "pms", "repull"])
+      unless validator.valid?(would_cancel_in)
+        fail ArgumentError, "invalid value for \"would_cancel_in\", must be one of #{validator.allowable_values}."
+      end
+      @would_cancel_in = would_cancel_in
     end
 
     # Checks equality by comparing each attribute.
@@ -225,11 +353,22 @@ module Repull
           confirmation_code == o.confirmation_code &&
           listing_id == o.listing_id &&
           status == o.status &&
+          channel_cancelled == o.channel_cancelled &&
           check_in == o.check_in &&
           check_out == o.check_out &&
           updated_at == o.updated_at &&
           already_cancelled == o.already_cancelled &&
           cancelled_in == o.cancelled_in &&
+          reason_code == o.reason_code &&
+          channel_status == o.channel_status &&
+          dry_run == o.dry_run &&
+          would_cancel_in == o.would_cancel_in &&
+          refusal == o.refusal &&
+          channel == o.channel &&
+          cancellation_policy == o.cancellation_policy &&
+          payout_at_stake == o.payout_at_stake &&
+          host_penalty == o.host_penalty &&
+          note == o.note &&
           channel_booking == o.channel_booking &&
           pms == o.pms
     end
@@ -243,7 +382,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, confirmation_code, listing_id, status, check_in, check_out, updated_at, already_cancelled, cancelled_in, channel_booking, pms].hash
+      [id, confirmation_code, listing_id, status, channel_cancelled, check_in, check_out, updated_at, already_cancelled, cancelled_in, reason_code, channel_status, dry_run, would_cancel_in, refusal, channel, cancellation_policy, payout_at_stake, host_penalty, note, channel_booking, pms].hash
     end
 
     # Builds the object from hash

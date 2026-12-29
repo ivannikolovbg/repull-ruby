@@ -15,9 +15,10 @@ require 'time'
 
 module Repull
   class GetAirbnbProperty200ResponseAttributesCancellation < ApiModelBase
+    # `limited` is CANCEL_FIRM_14 (Airbnb's Limited), `firm` CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD (Airbnb's Firm).
     attr_accessor :short_stay_policy
 
-    # Airbnb's own id, e.g. `CANCEL_FIRM_14`.
+    # Airbnb's own id, e.g. `CANCEL_FIRM_14` (Limited).
     attr_accessor :short_stay_policy_id
 
     attr_accessor :long_stay_policy
@@ -151,7 +152,7 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
-      short_stay_policy_validator = EnumAttributeValidator.new('String', ["flexible", "moderate", "firm", "strict", "super_strict"])
+      short_stay_policy_validator = EnumAttributeValidator.new('String', ["flexible", "moderate", "limited", "firm", "strict", "super_strict"])
       return false unless short_stay_policy_validator.valid?(@short_stay_policy)
       true
     end
@@ -159,7 +160,7 @@ module Repull
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] short_stay_policy Object to be assigned
     def short_stay_policy=(short_stay_policy)
-      validator = EnumAttributeValidator.new('String', ["flexible", "moderate", "firm", "strict", "super_strict"])
+      validator = EnumAttributeValidator.new('String', ["flexible", "moderate", "limited", "firm", "strict", "super_strict"])
       unless validator.valid?(short_stay_policy)
         fail ArgumentError, "invalid value for \"short_stay_policy\", must be one of #{validator.allowable_values}."
       end

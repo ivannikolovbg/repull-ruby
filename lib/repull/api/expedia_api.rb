@@ -97,24 +97,24 @@ module Repull
     end
 
     # Add photos
-    # Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH.
+    # Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH. The answer lists each photo Partner Central created under `added` with its `id` — the `photo_id` PATCH, DELETE, `…/photos/order` and `…/photos/cover` take — and the photos it did not take under `failed`. A `202` (Partner Central still working) carries the job: its result at `GET /v1/channels/expedia/jobs/{jobId}` has the same `added` and `failed`.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param add_expedia_listing_photos_request [AddExpediaListingPhotosRequest] 
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [CreateExpediaAlteration201Response]
+    # @return [AddExpediaListingPhotos201Response]
     def add_expedia_listing_photos(id, add_expedia_listing_photos_request, opts = {})
       data, _status_code, _headers = add_expedia_listing_photos_with_http_info(id, add_expedia_listing_photos_request, opts)
       data
     end
 
     # Add photos
-    # Uploads photos from https URLs. By default they are put on this listing&#39;s room type; &#x60;room_type: false&#x60; adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH.
+    # Uploads photos from https URLs. By default they are put on this listing&#39;s room type; &#x60;room_type: false&#x60; adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH. The answer lists each photo Partner Central created under &#x60;added&#x60; with its &#x60;id&#x60; — the &#x60;photo_id&#x60; PATCH, DELETE, &#x60;…/photos/order&#x60; and &#x60;…/photos/cover&#x60; take — and the photos it did not take under &#x60;failed&#x60;. A &#x60;202&#x60; (Partner Central still working) carries the job: its result at &#x60;GET /v1/channels/expedia/jobs/{jobId}&#x60; has the same &#x60;added&#x60; and &#x60;failed&#x60;.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param add_expedia_listing_photos_request [AddExpediaListingPhotosRequest] 
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(CreateExpediaAlteration201Response, Integer, Hash)>] CreateExpediaAlteration201Response data, response status code and response headers
+    # @return [Array<(AddExpediaListingPhotos201Response, Integer, Hash)>] AddExpediaListingPhotos201Response data, response status code and response headers
     def add_expedia_listing_photos_with_http_info(id, add_expedia_listing_photos_request, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.add_expedia_listing_photos ...'
@@ -151,7 +151,7 @@ module Repull
       post_body = opts[:debug_body] || @api_client.object_to_http_body(add_expedia_listing_photos_request)
 
       # return_type
-      return_type = opts[:debug_return_type] || 'CreateExpediaAlteration201Response'
+      return_type = opts[:debug_return_type] || 'AddExpediaListingPhotos201Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -330,7 +330,7 @@ module Repull
     end
 
     # Bulk rates & restrictions
-    # Rates, min/max stay, closed, closed to arrival / departure straight onto rate plans over date ranges (default: this room type's plans), read back from Partner Central's calendar. While sync is on, the next push of the same nights from the listing calendar overwrites these.
+    # **Deprecated** — use `PUT /v1/availability/{id} with `operations[]` (each with its own dates, price, minNights, maxNights, available, closedToArrival, closedToDeparture)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates-bulk). It is removed only once no one calls it.  Rates, min/max stay, closed, closed to arrival / departure straight onto rate plans over date ranges (default: this room type's plans), read back from Partner Central's calendar. While sync is on, the next push of the same nights from the listing calendar overwrites these.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param bulk_update_expedia_listing_rates_request [BulkUpdateExpediaListingRatesRequest] 
     # @param [Hash] opts the optional parameters
@@ -342,7 +342,7 @@ module Repull
     end
 
     # Bulk rates &amp; restrictions
-    # Rates, min/max stay, closed, closed to arrival / departure straight onto rate plans over date ranges (default: this room type&#39;s plans), read back from Partner Central&#39;s calendar. While sync is on, the next push of the same nights from the listing calendar overwrites these.
+    # **Deprecated** — use &#x60;PUT /v1/availability/{id} with &#x60;operations[]&#x60; (each with its own dates, price, minNights, maxNights, available, closedToArrival, closedToDeparture)&#x60;, which does the same for every channel. This endpoint keeps working; every response carries &#x60;Deprecation: true&#x60; and a &#x60;Link&#x60; to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates-bulk). It is removed only once no one calls it.  Rates, min/max stay, closed, closed to arrival / departure straight onto rate plans over date ranges (default: this room type&#39;s plans), read back from Partner Central&#39;s calendar. While sync is on, the next push of the same nights from the listing calendar overwrites these.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param bulk_update_expedia_listing_rates_request [BulkUpdateExpediaListingRatesRequest] 
     # @param [Hash] opts the optional parameters
@@ -1599,22 +1599,22 @@ module Repull
     end
 
     # Read the connectivity settings
-    # Which channel manager Partner Central has connected (if any) and whether automatic rate match is offered.
+    # Which channel manager Partner Central has connected (if any), whether automatic rate match is offered, and Rate Auto-Renewal (`rateAutoRenewal`): whether Expedia extends the property's rates and availability forward by itself. A part Partner Central could not read comes back as `{error}`.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [GetExpediaListingAmenities200Response]
+    # @return [GetExpediaListingConnectivity200Response]
     def get_expedia_listing_connectivity(id, opts = {})
       data, _status_code, _headers = get_expedia_listing_connectivity_with_http_info(id, opts)
       data
     end
 
     # Read the connectivity settings
-    # Which channel manager Partner Central has connected (if any) and whether automatic rate match is offered.
+    # Which channel manager Partner Central has connected (if any), whether automatic rate match is offered, and Rate Auto-Renewal (&#x60;rateAutoRenewal&#x60;): whether Expedia extends the property&#39;s rates and availability forward by itself. A part Partner Central could not read comes back as &#x60;{error}&#x60;.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param [Hash] opts the optional parameters
     # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
-    # @return [Array<(GetExpediaListingAmenities200Response, Integer, Hash)>] GetExpediaListingAmenities200Response data, response status code and response headers
+    # @return [Array<(GetExpediaListingConnectivity200Response, Integer, Hash)>] GetExpediaListingConnectivity200Response data, response status code and response headers
     def get_expedia_listing_connectivity_with_http_info(id, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.get_expedia_listing_connectivity ...'
@@ -1642,7 +1642,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'GetExpediaListingAmenities200Response'
+      return_type = opts[:debug_return_type] || 'GetExpediaListingConnectivity200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -3068,18 +3068,18 @@ module Repull
     end
 
     # List Expedia properties
-    # The workspace's Expedia properties, across every connected Partner Central login.
+    # The workspace's Expedia properties, across every connected Partner Central login, each with its units: `units` (the total) and `roomTypes` (each room type with its units, the same counts `GET /v1/channels/expedia/properties/{propertyId}` gives). A room type's units are Partner Central's count for it, or, when Partner Central gives none, the listings mapped as its units. Read from what Repull holds, with no Partner Central call.
     # @param [Hash] opts the optional parameters
-    # @return [Array<ExpediaPropertySummary>]
+    # @return [Array<ExpediaPropertyListItem>]
     def list_expedia_properties(opts = {})
       data, _status_code, _headers = list_expedia_properties_with_http_info(opts)
       data
     end
 
     # List Expedia properties
-    # The workspace&#39;s Expedia properties, across every connected Partner Central login.
+    # The workspace&#39;s Expedia properties, across every connected Partner Central login, each with its units: &#x60;units&#x60; (the total) and &#x60;roomTypes&#x60; (each room type with its units, the same counts &#x60;GET /v1/channels/expedia/properties/{propertyId}&#x60; gives). A room type&#39;s units are Partner Central&#39;s count for it, or, when Partner Central gives none, the listings mapped as its units. Read from what Repull holds, with no Partner Central call.
     # @param [Hash] opts the optional parameters
-    # @return [Array<(Array<ExpediaPropertySummary>, Integer, Hash)>] Array<ExpediaPropertySummary> data, response status code and response headers
+    # @return [Array<(Array<ExpediaPropertyListItem>, Integer, Hash)>] Array<ExpediaPropertyListItem> data, response status code and response headers
     def list_expedia_properties_with_http_info(opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.list_expedia_properties ...'
@@ -3102,7 +3102,7 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'Array<ExpediaPropertySummary>'
+      return_type = opts[:debug_return_type] || 'Array<ExpediaPropertyListItem>'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -3189,6 +3189,83 @@ module Repull
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: ExpediaApi#list_expedia_transactions\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Turn Rate Auto-Renewal off or on (PATCH)
+    # The same as PUT: `rateAutoRenewal` is the one connectivity setting Repull writes.
+    # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
+    # @param update_expedia_listing_connectivity_request [UpdateExpediaListingConnectivityRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
+    # @return [UpdateExpediaListingConnectivity200Response]
+    def patch_expedia_listing_connectivity(id, update_expedia_listing_connectivity_request, opts = {})
+      data, _status_code, _headers = patch_expedia_listing_connectivity_with_http_info(id, update_expedia_listing_connectivity_request, opts)
+      data
+    end
+
+    # Turn Rate Auto-Renewal off or on (PATCH)
+    # The same as PUT: &#x60;rateAutoRenewal&#x60; is the one connectivity setting Repull writes.
+    # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
+    # @param update_expedia_listing_connectivity_request [UpdateExpediaListingConnectivityRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
+    # @return [Array<(UpdateExpediaListingConnectivity200Response, Integer, Hash)>] UpdateExpediaListingConnectivity200Response data, response status code and response headers
+    def patch_expedia_listing_connectivity_with_http_info(id, update_expedia_listing_connectivity_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: ExpediaApi.patch_expedia_listing_connectivity ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling ExpediaApi.patch_expedia_listing_connectivity"
+      end
+      # verify the required parameter 'update_expedia_listing_connectivity_request' is set
+      if @api_client.config.client_side_validation && update_expedia_listing_connectivity_request.nil?
+        fail ArgumentError, "Missing the required parameter 'update_expedia_listing_connectivity_request' when calling ExpediaApi.patch_expedia_listing_connectivity"
+      end
+      # resource path
+      local_var_path = '/v1/channels/expedia/listings/{id}/connectivity'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'wait'] = opts[:'wait'] if !opts[:'wait'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(update_expedia_listing_connectivity_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'UpdateExpediaListingConnectivity200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"ExpediaApi.patch_expedia_listing_connectivity",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PATCH, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: ExpediaApi#patch_expedia_listing_connectivity\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -4262,22 +4339,22 @@ module Repull
     end
 
     # Set the listing's Expedia availability
-    # **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.  Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
+    # **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.  An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `[\"expedia\"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
     # @param id [Integer] Repull listing id (mapped as a unit of an Expedia room type).
     # @param update_expedia_listing_availability_request [UpdateExpediaListingAvailabilityRequest] 
     # @param [Hash] opts the optional parameters
-    # @return [Hash<String, Object>]
+    # @return [UpdateExpediaListingAvailability200Response]
     def update_expedia_listing_availability(id, update_expedia_listing_availability_request, opts = {})
       data, _status_code, _headers = update_expedia_listing_availability_with_http_info(id, update_expedia_listing_availability_request, opts)
       data
     end
 
     # Set the listing&#39;s Expedia availability
-    # **Deprecated** — use &#x60;PUT /v1/availability/{id}&#x60;, which does the same for every channel. This endpoint keeps working; every response carries &#x60;Deprecation: true&#x60; and a &#x60;Link&#x60; to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.  Writes the listing&#39;s calendar for &#x60;dates&#x60; (the same writer as &#x60;PUT /v1/availability/{propertyId}&#x60;) and marks its Expedia room type&#39;s nights for the next rates &amp; availability push, which recomputes the room type from all its units. The calendar is the listing&#39;s own: every channel the listing is on gets the change. The &#x60;expedia&#x60; entry in &#x60;synced.channels&#x60; is &#x60;queued&#x60;.
+    # **Deprecated** — use &#x60;PUT /v1/availability/{id}&#x60;, which does the same for every channel. This endpoint keeps working; every response carries &#x60;Deprecation: true&#x60; and a &#x60;Link&#x60; to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.  An alias of &#x60;PUT /v1/availability/{propertyId}&#x60; (the same write and answer, plus &#x60;expedia&#x60;), which also takes &#x60;operations[]&#x60; with different values per night. &#x60;channels&#x60; can only be &#x60;[\&quot;expedia\&quot;]&#x60; here (any other is &#x60;422 invalid_params&#x60; on &#x60;channels&#x60;); without it the write goes to every channel the listing is on. Writes the listing&#39;s calendar for &#x60;dates&#x60; and marks its Expedia room type&#39;s nights for the next rates &amp; availability push, which recomputes the room type from all its units. The calendar is the listing&#39;s own: every channel the listing is on gets the change. The &#x60;expedia&#x60; entry in &#x60;synced.channels&#x60; is &#x60;queued&#x60;.
     # @param id [Integer] Repull listing id (mapped as a unit of an Expedia room type).
     # @param update_expedia_listing_availability_request [UpdateExpediaListingAvailabilityRequest] 
     # @param [Hash] opts the optional parameters
-    # @return [Array<(Hash<String, Object>, Integer, Hash)>] Hash<String, Object> data, response status code and response headers
+    # @return [Array<(UpdateExpediaListingAvailability200Response, Integer, Hash)>] UpdateExpediaListingAvailability200Response data, response status code and response headers
     def update_expedia_listing_availability_with_http_info(id, update_expedia_listing_availability_request, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.update_expedia_listing_availability ...'
@@ -4313,7 +4390,7 @@ module Repull
       post_body = opts[:debug_body] || @api_client.object_to_http_body(update_expedia_listing_availability_request)
 
       # return_type
-      return_type = opts[:debug_return_type] || 'Hash<String, Object>'
+      return_type = opts[:debug_return_type] || 'UpdateExpediaListingAvailability200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -4562,6 +4639,83 @@ module Repull
       data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: ExpediaApi#update_expedia_listing_checkin_guide\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Turn Rate Auto-Renewal off or on
+    # Partner Central's Rates and inventory → Auto renewal for the listing's Expedia property: `rateAutoRenewal: false` stops Expedia extending the rates and availability by itself (what you want while Repull pushes the calendar), `true` turns it back on. Read back from Partner Central before answering; already at that value → `changed: false` and nothing is sent. Works whether or not Repull manages the property's rates. The channel manager connection and automatic rate match are read only.
+    # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
+    # @param update_expedia_listing_connectivity_request [UpdateExpediaListingConnectivityRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
+    # @return [UpdateExpediaListingConnectivity200Response]
+    def update_expedia_listing_connectivity(id, update_expedia_listing_connectivity_request, opts = {})
+      data, _status_code, _headers = update_expedia_listing_connectivity_with_http_info(id, update_expedia_listing_connectivity_request, opts)
+      data
+    end
+
+    # Turn Rate Auto-Renewal off or on
+    # Partner Central&#39;s Rates and inventory → Auto renewal for the listing&#39;s Expedia property: &#x60;rateAutoRenewal: false&#x60; stops Expedia extending the rates and availability by itself (what you want while Repull pushes the calendar), &#x60;true&#x60; turns it back on. Read back from Partner Central before answering; already at that value → &#x60;changed: false&#x60; and nothing is sent. Works whether or not Repull manages the property&#39;s rates. The channel manager connection and automatic rate match are read only.
+    # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
+    # @param update_expedia_listing_connectivity_request [UpdateExpediaListingConnectivityRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [Boolean] :wait &#x60;false&#x60;: queue the Partner Central job and answer 202 at once.
+    # @return [Array<(UpdateExpediaListingConnectivity200Response, Integer, Hash)>] UpdateExpediaListingConnectivity200Response data, response status code and response headers
+    def update_expedia_listing_connectivity_with_http_info(id, update_expedia_listing_connectivity_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: ExpediaApi.update_expedia_listing_connectivity ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling ExpediaApi.update_expedia_listing_connectivity"
+      end
+      # verify the required parameter 'update_expedia_listing_connectivity_request' is set
+      if @api_client.config.client_side_validation && update_expedia_listing_connectivity_request.nil?
+        fail ArgumentError, "Missing the required parameter 'update_expedia_listing_connectivity_request' when calling ExpediaApi.update_expedia_listing_connectivity"
+      end
+      # resource path
+      local_var_path = '/v1/channels/expedia/listings/{id}/connectivity'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'wait'] = opts[:'wait'] if !opts[:'wait'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(update_expedia_listing_connectivity_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'UpdateExpediaListingConnectivity200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"ExpediaApi.update_expedia_listing_connectivity",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: ExpediaApi#update_expedia_listing_connectivity\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -5092,22 +5246,22 @@ module Repull
     end
 
     # Set the listing's Expedia prices
-    # Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
+    # **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.  An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `[\"expedia\"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
     # @param id [Integer] Repull listing id (mapped as a unit of an Expedia room type).
     # @param update_expedia_listing_pricing_request [UpdateExpediaListingPricingRequest] 
     # @param [Hash] opts the optional parameters
-    # @return [Hash<String, Object>]
+    # @return [UpdateExpediaListingAvailability200Response]
     def update_expedia_listing_pricing(id, update_expedia_listing_pricing_request, opts = {})
       data, _status_code, _headers = update_expedia_listing_pricing_with_http_info(id, update_expedia_listing_pricing_request, opts)
       data
     end
 
     # Set the listing&#39;s Expedia prices
-    # Writes the listing&#39;s calendar for &#x60;dates&#x60; (the same writer as &#x60;PUT /v1/availability/{propertyId}&#x60;) and marks its Expedia room type&#39;s nights for the next rates &amp; availability push, which recomputes the room type from all its units. The calendar is the listing&#39;s own: every channel the listing is on gets the change. The &#x60;expedia&#x60; entry in &#x60;synced.channels&#x60; is &#x60;queued&#x60;. Open or close nights with &#x60;PUT /v1/channels/expedia/listings/{id}/availability&#x60;.
+    # **Deprecated** — use &#x60;PUT /v1/availability/{id}&#x60;, which does the same for every channel. This endpoint keeps working; every response carries &#x60;Deprecation: true&#x60; and a &#x60;Link&#x60; to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.  An alias of &#x60;PUT /v1/availability/{propertyId}&#x60; (the same write and answer, plus &#x60;expedia&#x60;), which also takes &#x60;operations[]&#x60; with different values per night. &#x60;channels&#x60; can only be &#x60;[\&quot;expedia\&quot;]&#x60; here (any other is &#x60;422 invalid_params&#x60; on &#x60;channels&#x60;); without it the write goes to every channel the listing is on. Writes the listing&#39;s calendar for &#x60;dates&#x60; and marks its Expedia room type&#39;s nights for the next rates &amp; availability push, which recomputes the room type from all its units. The calendar is the listing&#39;s own: every channel the listing is on gets the change. The &#x60;expedia&#x60; entry in &#x60;synced.channels&#x60; is &#x60;queued&#x60;. Open or close nights with &#x60;PUT /v1/channels/expedia/listings/{id}/availability&#x60;.
     # @param id [Integer] Repull listing id (mapped as a unit of an Expedia room type).
     # @param update_expedia_listing_pricing_request [UpdateExpediaListingPricingRequest] 
     # @param [Hash] opts the optional parameters
-    # @return [Array<(Hash<String, Object>, Integer, Hash)>] Hash<String, Object> data, response status code and response headers
+    # @return [Array<(UpdateExpediaListingAvailability200Response, Integer, Hash)>] UpdateExpediaListingAvailability200Response data, response status code and response headers
     def update_expedia_listing_pricing_with_http_info(id, update_expedia_listing_pricing_request, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ExpediaApi.update_expedia_listing_pricing ...'
@@ -5143,7 +5297,7 @@ module Repull
       post_body = opts[:debug_body] || @api_client.object_to_http_body(update_expedia_listing_pricing_request)
 
       # return_type
-      return_type = opts[:debug_return_type] || 'Hash<String, Object>'
+      return_type = opts[:debug_return_type] || 'UpdateExpediaListingAvailability200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']

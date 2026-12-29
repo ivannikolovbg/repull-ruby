@@ -17,7 +17,7 @@ module Repull
   class AirbnbReservationActionRequest < ApiModelBase
     attr_accessor :action
 
-    # Required for `decline` and `cancel`; not accepted for `accept`. `decline` takes `dates_not_available`, `not_comfortable`, `listing_not_ready`, `different_dates_needed`, `spam` or `other`. `cancel` takes `calendar_conflict`, `maintenance_issue`, `unable_to_host` or `other`.
+    # Required for `decline` and `cancel`; not accepted for `accept`. `decline` takes Airbnb's `dates_not_available`, `not_a_good_fit`, `waiting_for_better_reservation` or `not_comfortable`, or the older `listing_not_ready`, `different_dates_needed`, `spam` or `other` (sent as the nearest of Airbnb's). `cancel` takes `calendar_conflict`, `maintenance_issue`, `unable_to_host` or `other`.
     attr_accessor :reason
 
     # Required for `decline` only: sent to the guest by Airbnb.
@@ -137,7 +137,7 @@ module Repull
       return false if @action.nil?
       action_validator = EnumAttributeValidator.new('String', ["accept", "decline", "cancel"])
       return false unless action_validator.valid?(@action)
-      reason_validator = EnumAttributeValidator.new('String', ["dates_not_available", "not_comfortable", "listing_not_ready", "different_dates_needed", "spam", "calendar_conflict", "maintenance_issue", "unable_to_host", "other"])
+      reason_validator = EnumAttributeValidator.new('String', ["dates_not_available", "not_comfortable", "listing_not_ready", "different_dates_needed", "spam", "not_a_good_fit", "waiting_for_better_reservation", "calendar_conflict", "maintenance_issue", "unable_to_host", "other"])
       return false unless reason_validator.valid?(@reason)
       return false if !@message.nil? && @message.to_s.length > 500
       return false if !@message.nil? && @message.to_s.length < 1
@@ -157,7 +157,7 @@ module Repull
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] reason Object to be assigned
     def reason=(reason)
-      validator = EnumAttributeValidator.new('String', ["dates_not_available", "not_comfortable", "listing_not_ready", "different_dates_needed", "spam", "calendar_conflict", "maintenance_issue", "unable_to_host", "other"])
+      validator = EnumAttributeValidator.new('String', ["dates_not_available", "not_comfortable", "listing_not_ready", "different_dates_needed", "spam", "not_a_good_fit", "waiting_for_better_reservation", "calendar_conflict", "maintenance_issue", "unable_to_host", "other"])
       unless validator.valid?(reason)
         fail ArgumentError, "invalid value for \"reason\", must be one of #{validator.allowable_values}."
       end

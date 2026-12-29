@@ -15,11 +15,14 @@ require 'time'
 
 module Repull
   class DeclineReservationRequestRequest < ApiModelBase
-    # Airbnb’s decline reason, verbatim. `dates_not_available` — the dates are taken; `not_comfortable` — you are not comfortable with the booking; `listing_not_ready` — the listing cannot be booked right now; `different_dates_needed` — you want different dates; `spam` — the request is spam; `other` — anything else (explain in `message`).  On Booking.com each is sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`.
+    # Why you decline. Airbnb’s own reasons: `dates_not_available` — the dates are taken; `not_a_good_fit` — the booking is not a good fit; `waiting_for_better_reservation` — you are holding the dates for a better booking; `not_comfortable` — you are not comfortable with the booking.  Older values, still accepted: on Airbnb each is sent as the nearest of Airbnb’s reasons — `listing_not_ready` and `different_dates_needed` → `dates_not_available`; `spam` → `not_comfortable`; `other` → `not_a_good_fit`.  On Booking.com each is sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `not_a_good_fit`, `waiting_for_better_reservation` and `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`.  On Vrbo only `dates_not_available` has a counterpart (Vrbo’s “dates unavailable”).
     attr_accessor :reason
 
     # Sent to the guest with the decline (on Booking.com, as a message in the request’s conversation).
     attr_accessor :message
+
+    # Airbnb only, optional: a private note to Airbnb with the decline (Airbnb’s `decline_message_to_airbnb`). The guest never sees it. Refused with `422 invalid_params` on other channels.
+    attr_accessor :message_to_airbnb
 
     class EnumAttributeValidator
       attr_reader :datatype
@@ -47,7 +50,8 @@ module Repull
     def self.attribute_map
       {
         :'reason' => :'reason',
-        :'message' => :'message'
+        :'message' => :'message',
+        :'message_to_airbnb' => :'messageToAirbnb'
       }
     end
 
@@ -65,7 +69,8 @@ module Repull
     def self.openapi_types
       {
         :'reason' => :'String',
-        :'message' => :'String'
+        :'message' => :'String',
+        :'message_to_airbnb' => :'String'
       }
     end
 
@@ -102,6 +107,10 @@ module Repull
       else
         self.message = nil
       end
+
+      if attributes.key?(:'message_to_airbnb')
+        self.message_to_airbnb = attributes[:'message_to_airbnb']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -125,6 +134,14 @@ module Repull
         invalid_properties.push('invalid value for "message", the character length must be greater than or equal to 1.')
       end
 
+      if !@message_to_airbnb.nil? && @message_to_airbnb.to_s.length > 500
+        invalid_properties.push('invalid value for "message_to_airbnb", the character length must be smaller than or equal to 500.')
+      end
+
+      if !@message_to_airbnb.nil? && @message_to_airbnb.to_s.length < 1
+        invalid_properties.push('invalid value for "message_to_airbnb", the character length must be greater than or equal to 1.')
+      end
+
       invalid_properties
     end
 
@@ -133,18 +150,20 @@ module Repull
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
       return false if @reason.nil?
-      reason_validator = EnumAttributeValidator.new('String', ["dates_not_available", "not_comfortable", "listing_not_ready", "different_dates_needed", "spam", "other"])
+      reason_validator = EnumAttributeValidator.new('String', ["dates_not_available", "not_a_good_fit", "waiting_for_better_reservation", "not_comfortable", "listing_not_ready", "different_dates_needed", "spam", "other"])
       return false unless reason_validator.valid?(@reason)
       return false if @message.nil?
       return false if @message.to_s.length > 500
       return false if @message.to_s.length < 1
+      return false if !@message_to_airbnb.nil? && @message_to_airbnb.to_s.length > 500
+      return false if !@message_to_airbnb.nil? && @message_to_airbnb.to_s.length < 1
       true
     end
 
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] reason Object to be assigned
     def reason=(reason)
-      validator = EnumAttributeValidator.new('String', ["dates_not_available", "not_comfortable", "listing_not_ready", "different_dates_needed", "spam", "other"])
+      validator = EnumAttributeValidator.new('String', ["dates_not_available", "not_a_good_fit", "waiting_for_better_reservation", "not_comfortable", "listing_not_ready", "different_dates_needed", "spam", "other"])
       unless validator.valid?(reason)
         fail ArgumentError, "invalid value for \"reason\", must be one of #{validator.allowable_values}."
       end
@@ -169,13 +188,32 @@ module Repull
       @message = message
     end
 
+    # Custom attribute writer method with validation
+    # @param [Object] message_to_airbnb Value to be assigned
+    def message_to_airbnb=(message_to_airbnb)
+      if message_to_airbnb.nil?
+        fail ArgumentError, 'message_to_airbnb cannot be nil'
+      end
+
+      if message_to_airbnb.to_s.length > 500
+        fail ArgumentError, 'invalid value for "message_to_airbnb", the character length must be smaller than or equal to 500.'
+      end
+
+      if message_to_airbnb.to_s.length < 1
+        fail ArgumentError, 'invalid value for "message_to_airbnb", the character length must be greater than or equal to 1.'
+      end
+
+      @message_to_airbnb = message_to_airbnb
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
           reason == o.reason &&
-          message == o.message
+          message == o.message &&
+          message_to_airbnb == o.message_to_airbnb
     end
 
     # @see the `==` method
@@ -187,7 +225,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [reason, message].hash
+      [reason, message, message_to_airbnb].hash
     end
 
     # Builds the object from hash

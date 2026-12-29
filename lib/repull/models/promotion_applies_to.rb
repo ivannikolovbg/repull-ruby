@@ -14,10 +14,11 @@ require 'date'
 require 'time'
 
 module Repull
-  # Booking.com only. An empty `rooms` list means every room on the property.
+  # Booking.com: the rooms (an empty `rooms` list means every room on the property). Expedia: the rate plans in `ratePlans`.
   class PromotionAppliesTo < ApiModelBase
     attr_accessor :rooms
 
+    # Expedia: the rate plan ids the promotion covers (`GET /v1/listings/{id}/rate-plans`).
     attr_accessor :rate_plans
 
     # Attribute mapping from ruby-style variable name to JSON key.

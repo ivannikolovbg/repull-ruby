@@ -14,6 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
+  # Bookings made at most `value` days or hours before arrival. Expedia: `{\"unit\": \"day\", \"value\": 1–30}` is its last-minute deal, `{\"unit\": \"hour\", \"value\": 24}` its same-day deal.
   class PromotionRulesLastMinute < ApiModelBase
     attr_accessor :unit
 

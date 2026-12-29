@@ -15,6 +15,9 @@ require 'time'
 
 module Repull
   class GetProperty200Response < ApiModelBase
+    # Active Airbnb properties: Guest Favorite, quality score and Superhost. Absent when the property has no Airbnb connection.
+    attr_accessor :airbnb_standing
+
     # The connected account the property belongs to on each channel it is on. List endpoint.
     attr_accessor :accounts
 
@@ -67,6 +70,7 @@ module Repull
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
+        :'airbnb_standing' => :'airbnbStanding',
         :'accounts' => :'accounts',
         :'id' => :'id',
         :'name' => :'name',
@@ -100,6 +104,7 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
+        :'airbnb_standing' => :'AirbnbListingStanding',
         :'accounts' => :'Array<RecordAccount>',
         :'id' => :'String',
         :'name' => :'String',
@@ -155,6 +160,10 @@ module Repull
         end
         h[k.to_sym] = v
       }
+
+      if attributes.key?(:'airbnb_standing')
+        self.airbnb_standing = attributes[:'airbnb_standing']
+      end
 
       if attributes.key?(:'accounts')
         if (value = attributes[:'accounts']).is_a?(Array)
@@ -251,6 +260,7 @@ module Repull
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
+          airbnb_standing == o.airbnb_standing &&
           accounts == o.accounts &&
           id == o.id &&
           name == o.name &&
@@ -279,7 +289,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [accounts, id, name, public_name, address, city, address_details, latitude, longitude, currency, status, lifecycle_status, created_at, updated_at, channels, amenities, import_notice].hash
+      [airbnb_standing, accounts, id, name, public_name, address, city, address_details, latitude, longitude, currency, status, lifecycle_status, created_at, updated_at, channels, amenities, import_notice].hash
     end
 
     # Builds the object from hash

@@ -19,7 +19,7 @@ module Repull
 
     attr_accessor :name
 
-    # How many units this room type sells, when known.
+    # How many units this room type sells: Partner Central's count for it, or, when Partner Central gives none (a room type made in the onboarding wizard shows 0 of its own), the listings mapped as its units — what every rates & availability push sells it with. `null` only when neither is known.
     attr_accessor :units
 
     attr_accessor :max_occupancy

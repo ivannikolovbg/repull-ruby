@@ -4,7 +4,7 @@
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **fees** | [**Array&lt;GetAirbnbListingFees200ResponseDataInner&gt;**](GetAirbnbListingFees200ResponseDataInner.md) |  |  |
+| **fees** | [**Array&lt;UpdateAirbnbListingFeesRequestFeesInner&gt;**](UpdateAirbnbListingFeesRequestFeesInner.md) |  |  |
 
 ## Example
 

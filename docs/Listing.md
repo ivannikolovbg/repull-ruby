@@ -21,6 +21,7 @@
 | **status** | **String** |  | [optional] |
 | **channels** | [**Array&lt;ListingChannel&gt;**](ListingChannel.md) | Channels (Airbnb, Booking, VRBO, etc.) the listing is connected to. | [optional] |
 | **airbnb_access** | [**AirbnbAccess**](AirbnbAccess.md) | Airbnb listings: every account on the listing (owner and co-hosts), whether each is connected, and which one acts by default. &#x60;defaultAccount: null&#x60; means no connected account can reach the listing — connect one of &#x60;accounts&#x60;. | [optional] |
+| **airbnb_standing** | [**AirbnbListingStanding**](AirbnbListingStanding.md) | Airbnb listings: Guest Favorite, quality score and Superhost. Absent on a listing with no Airbnb connection. | [optional] |
 | **amenities** | [**Array&lt;ListingAmenity&gt;**](ListingAmenity.md) | Amenity rows for the listing. **Only present when the caller passes &#x60;?include&#x3D;amenities&#x60;.** Empty array (&#x60;[]&#x60;) when the listing has no amenity rows. | [optional] |
 | **content** | [**ListingContent**](ListingContent.md) | **Only present when the caller passes &#x60;?include&#x3D;content&#x60;.** Sourced from &#x60;listings_descriptions&#x60; for the &#x60;en&#x60; locale. &#x60;null&#x60; when the listing has no description row stored (vs the field being absent — that signals the caller did not opt into the expansion). | [optional] |
 | **details** | [**ListingDetails**](ListingDetails.md) | **Only present when the caller passes &#x60;?include&#x3D;details&#x60;.** Sourced from &#x60;listings_details&#x60;. &#x60;null&#x60; when the listing has no details row stored (vs the field being absent — that signals the caller did not opt into the expansion). | [optional] |
@@ -57,6 +58,7 @@ instance = Repull::Listing.new(
   status: null,
   channels: null,
   airbnb_access: null,
+  airbnb_standing: null,
   amenities: null,
   content: null,
   details: null,

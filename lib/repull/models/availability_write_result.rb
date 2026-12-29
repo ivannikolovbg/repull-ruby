@@ -20,6 +20,9 @@ module Repull
     # How many dates were written.
     attr_accessor :dates
 
+    # How many operations were applied: the length of `operations[]`, or 1 for a write with one value set.
+    attr_accessor :operations
+
     attr_accessor :synced
 
     # Nights this write asked to open but did not apply, because a reservation holds them. Nothing in the write changed those nights; every night not listed was applied as asked. Empty when every night was applied.
@@ -33,6 +36,7 @@ module Repull
       {
         :'listing_ids' => :'listingIds',
         :'dates' => :'dates',
+        :'operations' => :'operations',
         :'synced' => :'synced',
         :'kept_closed' => :'keptClosed',
         :'warning' => :'warning'
@@ -54,6 +58,7 @@ module Repull
       {
         :'listing_ids' => :'Array<String>',
         :'dates' => :'Integer',
+        :'operations' => :'Integer',
         :'synced' => :'AvailabilityWriteResultSynced',
         :'kept_closed' => :'Array<KeptClosedNight>',
         :'warning' => :'String'
@@ -90,6 +95,10 @@ module Repull
 
       if attributes.key?(:'dates')
         self.dates = attributes[:'dates']
+      end
+
+      if attributes.key?(:'operations')
+        self.operations = attributes[:'operations']
       end
 
       if attributes.key?(:'synced')
@@ -129,6 +138,7 @@ module Repull
       self.class == o.class &&
           listing_ids == o.listing_ids &&
           dates == o.dates &&
+          operations == o.operations &&
           synced == o.synced &&
           kept_closed == o.kept_closed &&
           warning == o.warning
@@ -143,7 +153,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_ids, dates, synced, kept_closed, warning].hash
+      [listing_ids, dates, operations, synced, kept_closed, warning].hash
     end
 
     # Builds the object from hash

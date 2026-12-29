@@ -4,6 +4,7 @@
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
+| **airbnb_standing** | [**AirbnbListingStanding**](AirbnbListingStanding.md) | Active Airbnb properties: Guest Favorite, quality score and Superhost. Absent when the property has no Airbnb connection. | [optional] |
 | **accounts** | [**Array&lt;RecordAccount&gt;**](RecordAccount.md) | The connected account the property belongs to on each channel it is on. List endpoint. | [optional] |
 | **id** | **String** | Internal Repull property ID. Equal to the listing id (&#x60;listings.id&#x60;); the same integer is used as &#x60;listingId&#x60; on reservations and &#x60;propertyId&#x60; on availability. | [optional] |
 | **name** | **String** | Property name — the host&#39;s internal nickname. | [optional] |
@@ -28,6 +29,7 @@
 require 'repull'
 
 instance = Repull::GetProperty200Response.new(
+  airbnb_standing: null,
   accounts: null,
   id: null,
   name: Oceanview Suite #3,

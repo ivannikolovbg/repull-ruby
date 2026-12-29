@@ -2984,28 +2984,28 @@ module Repull
       return data, status_code, headers
     end
 
-    # Verify a Booking.com hotel ID for a Connect session
-    # Manual-paste fallback that closes the Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker.  Validates the hotel against Booking's property API, persists the `pms_connections` row, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`.  No API key required — the `sessionId` is the capability token. Sessions in any terminal state are rejected.
-    # @param booking_verify_hotel_request [BookingVerifyHotelRequest] 
+    # Verify Booking.com Hotel IDs: one in a Connect session, or many with an API key
+    # Two ways to call it.  **One Hotel ID in a Connect session** (`{ sessionId, hotelId }`, no API key): the manual-paste fallback that closes the hosted Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker. Validates the hotel against Booking's property API, persists the connection, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`. The `sessionId` is the capability token. Sessions in any terminal state are rejected.  **Many Hotel IDs with an API key** (`{ hotelIds: [...] }`, up to 25 per call): claims each property for the API key's workspace and answers `200` with one result per Hotel ID: `claimed`, `awaiting_designation`, `property_already_connected`, `not_found`, `invalid_format` or `error`. Each Hotel ID goes through the same two checks as the hosted claim: Booking.com has authorised us for the property, and no other workspace holds it. A property this workspace already holds answers `claimed` again (its rooms are re-imported). Each Hotel ID runs under its own Connect session (`sessionId` in its result), so its rooms are read and mapped with `GET /v1/connect/booking/rooms?sessionId=` and `POST /v1/connect/booking/map-rooms` exactly like a hosted claim. A Hotel ID still `awaiting_designation` is kept for 48 hours and connected automatically once Booking.com approves it.
+    # @param verify_booking_hotel_request [VerifyBookingHotelRequest] 
     # @param [Hash] opts the optional parameters
-    # @return [BookingVerifyHotelResponse]
-    def verify_booking_hotel(booking_verify_hotel_request, opts = {})
-      data, _status_code, _headers = verify_booking_hotel_with_http_info(booking_verify_hotel_request, opts)
+    # @return [VerifyBookingHotel200Response]
+    def verify_booking_hotel(verify_booking_hotel_request, opts = {})
+      data, _status_code, _headers = verify_booking_hotel_with_http_info(verify_booking_hotel_request, opts)
       data
     end
 
-    # Verify a Booking.com hotel ID for a Connect session
-    # Manual-paste fallback that closes the Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker.  Validates the hotel against Booking&#39;s property API, persists the &#x60;pms_connections&#x60; row, kicks off the room import, and transitions the Connect session to &#x60;awaiting_room_mapping&#x60;.  No API key required — the &#x60;sessionId&#x60; is the capability token. Sessions in any terminal state are rejected.
-    # @param booking_verify_hotel_request [BookingVerifyHotelRequest] 
+    # Verify Booking.com Hotel IDs: one in a Connect session, or many with an API key
+    # Two ways to call it.  **One Hotel ID in a Connect session** (&#x60;{ sessionId, hotelId }&#x60;, no API key): the manual-paste fallback that closes the hosted Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker. Validates the hotel against Booking&#39;s property API, persists the connection, kicks off the room import, and transitions the Connect session to &#x60;awaiting_room_mapping&#x60;. The &#x60;sessionId&#x60; is the capability token. Sessions in any terminal state are rejected.  **Many Hotel IDs with an API key** (&#x60;{ hotelIds: [...] }&#x60;, up to 25 per call): claims each property for the API key&#39;s workspace and answers &#x60;200&#x60; with one result per Hotel ID: &#x60;claimed&#x60;, &#x60;awaiting_designation&#x60;, &#x60;property_already_connected&#x60;, &#x60;not_found&#x60;, &#x60;invalid_format&#x60; or &#x60;error&#x60;. Each Hotel ID goes through the same two checks as the hosted claim: Booking.com has authorised us for the property, and no other workspace holds it. A property this workspace already holds answers &#x60;claimed&#x60; again (its rooms are re-imported). Each Hotel ID runs under its own Connect session (&#x60;sessionId&#x60; in its result), so its rooms are read and mapped with &#x60;GET /v1/connect/booking/rooms?sessionId&#x3D;&#x60; and &#x60;POST /v1/connect/booking/map-rooms&#x60; exactly like a hosted claim. A Hotel ID still &#x60;awaiting_designation&#x60; is kept for 48 hours and connected automatically once Booking.com approves it.
+    # @param verify_booking_hotel_request [VerifyBookingHotelRequest] 
     # @param [Hash] opts the optional parameters
-    # @return [Array<(BookingVerifyHotelResponse, Integer, Hash)>] BookingVerifyHotelResponse data, response status code and response headers
-    def verify_booking_hotel_with_http_info(booking_verify_hotel_request, opts = {})
+    # @return [Array<(VerifyBookingHotel200Response, Integer, Hash)>] VerifyBookingHotel200Response data, response status code and response headers
+    def verify_booking_hotel_with_http_info(verify_booking_hotel_request, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: ConnectApi.verify_booking_hotel ...'
       end
-      # verify the required parameter 'booking_verify_hotel_request' is set
-      if @api_client.config.client_side_validation && booking_verify_hotel_request.nil?
-        fail ArgumentError, "Missing the required parameter 'booking_verify_hotel_request' when calling ConnectApi.verify_booking_hotel"
+      # verify the required parameter 'verify_booking_hotel_request' is set
+      if @api_client.config.client_side_validation && verify_booking_hotel_request.nil?
+        fail ArgumentError, "Missing the required parameter 'verify_booking_hotel_request' when calling ConnectApi.verify_booking_hotel"
       end
       # resource path
       local_var_path = '/v1/connect/booking/verify'
@@ -3027,13 +3027,13 @@ module Repull
       form_params = opts[:form_params] || {}
 
       # http body (model)
-      post_body = opts[:debug_body] || @api_client.object_to_http_body(booking_verify_hotel_request)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(verify_booking_hotel_request)
 
       # return_type
-      return_type = opts[:debug_return_type] || 'BookingVerifyHotelResponse'
+      return_type = opts[:debug_return_type] || 'VerifyBookingHotel200Response'
 
       # auth_names
-      auth_names = opts[:debug_auth_names] || []
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
 
       new_options = opts.merge(
         :operation => :"ConnectApi.verify_booking_hotel",

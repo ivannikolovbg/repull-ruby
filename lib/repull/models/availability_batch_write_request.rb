@@ -40,6 +40,45 @@ module Repull
 
     attr_accessor :property_ids
 
+    # Send the change to these channels only; the calendars are written either way. A `price` with `channels` is the price those channels show.
+    attr_accessor :channels
+
+    # Several changes in one write, each with its own nights, applied to every property. Instead of `dates` + values.
+    attr_accessor :operations
+
+    # With `endDate`, instead of `dates` (inclusive).
+    attr_accessor :start_date
+
+    attr_accessor :end_date
+
+    # Airbnb: why blocked nights are blocked.
+    attr_accessor :busy_subtype
+
+    # Airbnb: the nights' note.
+    attr_accessor :notes
+
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -51,7 +90,13 @@ module Repull
         :'closed_to_departure' => :'closedToDeparture',
         :'available_units' => :'availableUnits',
         :'dates' => :'dates',
-        :'property_ids' => :'propertyIds'
+        :'property_ids' => :'propertyIds',
+        :'channels' => :'channels',
+        :'operations' => :'operations',
+        :'start_date' => :'startDate',
+        :'end_date' => :'endDate',
+        :'busy_subtype' => :'busySubtype',
+        :'notes' => :'notes'
       }
     end
 
@@ -76,7 +121,13 @@ module Repull
         :'closed_to_departure' => :'Boolean',
         :'available_units' => :'Integer',
         :'dates' => :'Array<Date>',
-        :'property_ids' => :'Array<Integer>'
+        :'property_ids' => :'Array<Integer>',
+        :'channels' => :'Array<String>',
+        :'operations' => :'Array<ChannelScopedAvailabilityChange>',
+        :'start_date' => :'Date',
+        :'end_date' => :'Date',
+        :'busy_subtype' => :'String',
+        :'notes' => :'String'
       }
     end
 
@@ -152,6 +203,34 @@ module Repull
       else
         self.property_ids = nil
       end
+
+      if attributes.key?(:'channels')
+        if (value = attributes[:'channels']).is_a?(Array)
+          self.channels = value
+        end
+      end
+
+      if attributes.key?(:'operations')
+        if (value = attributes[:'operations']).is_a?(Array)
+          self.operations = value
+        end
+      end
+
+      if attributes.key?(:'start_date')
+        self.start_date = attributes[:'start_date']
+      end
+
+      if attributes.key?(:'end_date')
+        self.end_date = attributes[:'end_date']
+      end
+
+      if attributes.key?(:'busy_subtype')
+        self.busy_subtype = attributes[:'busy_subtype']
+      end
+
+      if attributes.key?(:'notes')
+        self.notes = attributes[:'notes']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -201,6 +280,8 @@ module Repull
       return false if @dates.length > 731
       return false if @property_ids.nil?
       return false if @property_ids.length > 500
+      busy_subtype_validator = EnumAttributeValidator.new('String', ["BLOCKED_BY_HOST", "OUTSIDE_RESERVATION"])
+      return false unless busy_subtype_validator.valid?(@busy_subtype)
       true
     end
 
@@ -274,6 +355,16 @@ module Repull
       @property_ids = property_ids
     end
 
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] busy_subtype Object to be assigned
+    def busy_subtype=(busy_subtype)
+      validator = EnumAttributeValidator.new('String', ["BLOCKED_BY_HOST", "OUTSIDE_RESERVATION"])
+      unless validator.valid?(busy_subtype)
+        fail ArgumentError, "invalid value for \"busy_subtype\", must be one of #{validator.allowable_values}."
+      end
+      @busy_subtype = busy_subtype
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
@@ -287,7 +378,13 @@ module Repull
           closed_to_departure == o.closed_to_departure &&
           available_units == o.available_units &&
           dates == o.dates &&
-          property_ids == o.property_ids
+          property_ids == o.property_ids &&
+          channels == o.channels &&
+          operations == o.operations &&
+          start_date == o.start_date &&
+          end_date == o.end_date &&
+          busy_subtype == o.busy_subtype &&
+          notes == o.notes
     end
 
     # @see the `==` method
@@ -299,7 +396,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [available, price, min_nights, max_nights, closed_to_arrival, closed_to_departure, available_units, dates, property_ids].hash
+      [available, price, min_nights, max_nights, closed_to_arrival, closed_to_departure, available_units, dates, property_ids, channels, operations, start_date, end_date, busy_subtype, notes].hash
     end
 
     # Builds the object from hash

@@ -15,13 +15,16 @@ require 'time'
 
 module Repull
   class UpdateAirbnbListingFees200Response < ApiModelBase
-    # Airbnb's pricing settings after the write.
-    attr_accessor :data
+    attr_accessor :listing_id
+
+    # The listing's fees as Airbnb holds them after the write (read back from Airbnb).
+    attr_accessor :fees
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
-        :'data' => :'data'
+        :'listing_id' => :'listingId',
+        :'fees' => :'fees'
       }
     end
 
@@ -38,7 +41,8 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'data' => :'Hash<String, Object>'
+        :'listing_id' => :'String',
+        :'fees' => :'Array<GetAirbnbListingPricing200ResponseDataPricingStandardFeesInner>'
       }
     end
 
@@ -64,10 +68,18 @@ module Repull
         h[k.to_sym] = v
       }
 
-      if attributes.key?(:'data')
-        if (value = attributes[:'data']).is_a?(Hash)
-          self.data = value
+      if attributes.key?(:'listing_id')
+        self.listing_id = attributes[:'listing_id']
+      else
+        self.listing_id = nil
+      end
+
+      if attributes.key?(:'fees')
+        if (value = attributes[:'fees']).is_a?(Array)
+          self.fees = value
         end
+      else
+        self.fees = nil
       end
     end
 
@@ -76,6 +88,14 @@ module Repull
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
+      if @listing_id.nil?
+        invalid_properties.push('invalid value for "listing_id", listing_id cannot be nil.')
+      end
+
+      if @fees.nil?
+        invalid_properties.push('invalid value for "fees", fees cannot be nil.')
+      end
+
       invalid_properties
     end
 
@@ -83,7 +103,29 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      return false if @listing_id.nil?
+      return false if @fees.nil?
       true
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] listing_id Value to be assigned
+    def listing_id=(listing_id)
+      if listing_id.nil?
+        fail ArgumentError, 'listing_id cannot be nil'
+      end
+
+      @listing_id = listing_id
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] fees Value to be assigned
+    def fees=(fees)
+      if fees.nil?
+        fail ArgumentError, 'fees cannot be nil'
+      end
+
+      @fees = fees
     end
 
     # Checks equality by comparing each attribute.
@@ -91,7 +133,8 @@ module Repull
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
-          data == o.data
+          listing_id == o.listing_id &&
+          fees == o.fees
     end
 
     # @see the `==` method
@@ -103,7 +146,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [data].hash
+      [listing_id, fees].hash
     end
 
     # Builds the object from hash

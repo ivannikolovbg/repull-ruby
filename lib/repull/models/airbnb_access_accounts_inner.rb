@@ -27,6 +27,9 @@ module Repull
 
     attr_accessor :disconnected_at
 
+    # Whether Airbnb lists this host as a Superhost on the listing. `null` when Airbnb did not say. Kept current on import, refresh and the listing webhook.
+    attr_accessor :is_superhost
+
     class EnumAttributeValidator
       attr_reader :datatype
       attr_reader :allowable_values
@@ -56,7 +59,8 @@ module Repull
         :'name' => :'name',
         :'role' => :'role',
         :'state' => :'state',
-        :'disconnected_at' => :'disconnectedAt'
+        :'disconnected_at' => :'disconnectedAt',
+        :'is_superhost' => :'isSuperhost'
       }
     end
 
@@ -77,7 +81,8 @@ module Repull
         :'name' => :'String',
         :'role' => :'String',
         :'state' => :'String',
-        :'disconnected_at' => :'Time'
+        :'disconnected_at' => :'Time',
+        :'is_superhost' => :'Boolean'
       }
     end
 
@@ -85,7 +90,8 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'name',
-        :'disconnected_at'
+        :'disconnected_at',
+        :'is_superhost'
       ])
     end
 
@@ -133,6 +139,10 @@ module Repull
         self.disconnected_at = attributes[:'disconnected_at']
       else
         self.disconnected_at = nil
+      end
+
+      if attributes.key?(:'is_superhost')
+        self.is_superhost = attributes[:'is_superhost']
       end
     end
 
@@ -209,7 +219,8 @@ module Repull
           name == o.name &&
           role == o.role &&
           state == o.state &&
-          disconnected_at == o.disconnected_at
+          disconnected_at == o.disconnected_at &&
+          is_superhost == o.is_superhost
     end
 
     # @see the `==` method
@@ -221,7 +232,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [account, name, role, state, disconnected_at].hash
+      [account, name, role, state, disconnected_at, is_superhost].hash
     end
 
     # Builds the object from hash

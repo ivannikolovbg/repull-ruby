@@ -161,6 +161,157 @@ module Repull
       return data, status_code, headers
     end
 
+    # Create a seasonal rule group
+    # Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ \"type\": \"seasonal_rules\" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).  **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+    # @param create_seasonal_rule_group_request [CreateSeasonalRuleGroupRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :account The Airbnb account (&#x60;airbnb:&lt;host id&gt;&#x60;, the &#x60;externalAccountId&#x60; of &#x60;GET /v1/connect/airbnb&#x60;). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+    # @option opts [String] :pricing_model Airbnb keeps separate groups for listings on Standard pricing (&#x60;standard&#x60;) and on LOS records (&#x60;los&#x60;). (default to 'standard')
+    # @return [ListSeasonalRuleGroups200Response]
+    def create_seasonal_rule_group(create_seasonal_rule_group_request, opts = {})
+      data, _status_code, _headers = create_seasonal_rule_group_with_http_info(create_seasonal_rule_group_request, opts)
+      data
+    end
+
+    # Create a seasonal rule group
+    # Create a rule group of pricing rules on the account. Apply it to a listing&#39;s dates with &#x60;PUT /v1/listings/{id}/pricing&#x60; &#x60;{ \&quot;type\&quot;: \&quot;seasonal_rules\&quot; }&#x60;. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer &#x60;403 airbnb_feature_not_enabled&#x60; (reads work).  **Errors:** &#x60;403 airbnb_feature_not_enabled&#x60; (Airbnb has not enabled the feature for this integration yet; not about the host&#39;s connection, reconnecting will not help; the error carries &#x60;feature&#x60;). &#x60;422 invalid_params&#x60; (a field failed validation, named in &#x60;field&#x60;; nothing sent to Airbnb). &#x60;422 airbnb_rejected&#x60; (Airbnb refused the call; &#x60;message&#x60; is Airbnb&#39;s). &#x60;403 insufficient_access&#x60; (the account is connected Read only or with Messaging &amp; reviews; writes need Full access; nothing sent). &#x60;403 connection_reauth_required&#x60; (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). &#x60;404 not_found&#x60; (&#x60;account&#x60; is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). &#x60;404 no_connection&#x60; (the account&#39;s Airbnb connection is gone: reconnect it). &#x60;429 airbnb_rate_limited&#x60;, &#x60;502 airbnb_error&#x60; (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+    # @param create_seasonal_rule_group_request [CreateSeasonalRuleGroupRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :account The Airbnb account (&#x60;airbnb:&lt;host id&gt;&#x60;, the &#x60;externalAccountId&#x60; of &#x60;GET /v1/connect/airbnb&#x60;). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+    # @option opts [String] :pricing_model Airbnb keeps separate groups for listings on Standard pricing (&#x60;standard&#x60;) and on LOS records (&#x60;los&#x60;). (default to 'standard')
+    # @return [Array<(ListSeasonalRuleGroups200Response, Integer, Hash)>] ListSeasonalRuleGroups200Response data, response status code and response headers
+    def create_seasonal_rule_group_with_http_info(create_seasonal_rule_group_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: PricingApi.create_seasonal_rule_group ...'
+      end
+      # verify the required parameter 'create_seasonal_rule_group_request' is set
+      if @api_client.config.client_side_validation && create_seasonal_rule_group_request.nil?
+        fail ArgumentError, "Missing the required parameter 'create_seasonal_rule_group_request' when calling PricingApi.create_seasonal_rule_group"
+      end
+      allowable_values = ["standard", "los"]
+      if @api_client.config.client_side_validation && opts[:'pricing_model'] && !allowable_values.include?(opts[:'pricing_model'])
+        fail ArgumentError, "invalid value for \"pricing_model\", must be one of #{allowable_values}"
+      end
+      # resource path
+      local_var_path = '/v1/pricing/seasonal-rule-groups'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'account'] = opts[:'account'] if !opts[:'account'].nil?
+      query_params[:'pricingModel'] = opts[:'pricing_model'] if !opts[:'pricing_model'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(create_seasonal_rule_group_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ListSeasonalRuleGroups200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"PricingApi.create_seasonal_rule_group",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: PricingApi#create_seasonal_rule_group\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Delete a seasonal rule group
+    # Delete the rule group on Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).  **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+    # @param id [String] Airbnb&#39;s rule group id.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :account The Airbnb account (&#x60;airbnb:&lt;host id&gt;&#x60;, the &#x60;externalAccountId&#x60; of &#x60;GET /v1/connect/airbnb&#x60;). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+    # @option opts [String] :pricing_model Airbnb keeps separate groups for listings on Standard pricing (&#x60;standard&#x60;) and on LOS records (&#x60;los&#x60;). (default to 'standard')
+    # @return [DeleteSeasonalRuleGroup200Response]
+    def delete_seasonal_rule_group(id, opts = {})
+      data, _status_code, _headers = delete_seasonal_rule_group_with_http_info(id, opts)
+      data
+    end
+
+    # Delete a seasonal rule group
+    # Delete the rule group on Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer &#x60;403 airbnb_feature_not_enabled&#x60; (reads work).  **Errors:** &#x60;403 airbnb_feature_not_enabled&#x60; (Airbnb has not enabled the feature for this integration yet; not about the host&#39;s connection, reconnecting will not help; the error carries &#x60;feature&#x60;). &#x60;422 invalid_params&#x60; (a field failed validation, named in &#x60;field&#x60;; nothing sent to Airbnb). &#x60;422 airbnb_rejected&#x60; (Airbnb refused the call; &#x60;message&#x60; is Airbnb&#39;s). &#x60;403 insufficient_access&#x60; (the account is connected Read only or with Messaging &amp; reviews; writes need Full access; nothing sent). &#x60;403 connection_reauth_required&#x60; (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). &#x60;404 not_found&#x60; (&#x60;account&#x60; is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). &#x60;404 no_connection&#x60; (the account&#39;s Airbnb connection is gone: reconnect it). &#x60;429 airbnb_rate_limited&#x60;, &#x60;502 airbnb_error&#x60; (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+    # @param id [String] Airbnb&#39;s rule group id.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :account The Airbnb account (&#x60;airbnb:&lt;host id&gt;&#x60;, the &#x60;externalAccountId&#x60; of &#x60;GET /v1/connect/airbnb&#x60;). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+    # @option opts [String] :pricing_model Airbnb keeps separate groups for listings on Standard pricing (&#x60;standard&#x60;) and on LOS records (&#x60;los&#x60;). (default to 'standard')
+    # @return [Array<(DeleteSeasonalRuleGroup200Response, Integer, Hash)>] DeleteSeasonalRuleGroup200Response data, response status code and response headers
+    def delete_seasonal_rule_group_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: PricingApi.delete_seasonal_rule_group ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling PricingApi.delete_seasonal_rule_group"
+      end
+      allowable_values = ["standard", "los"]
+      if @api_client.config.client_side_validation && opts[:'pricing_model'] && !allowable_values.include?(opts[:'pricing_model'])
+        fail ArgumentError, "invalid value for \"pricing_model\", must be one of #{allowable_values}"
+      end
+      # resource path
+      local_var_path = '/v1/pricing/seasonal-rule-groups/{id}'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'account'] = opts[:'account'] if !opts[:'account'].nil?
+      query_params[:'pricingModel'] = opts[:'pricing_model'] if !opts[:'pricing_model'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'DeleteSeasonalRuleGroup200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"PricingApi.delete_seasonal_rule_group",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:DELETE, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: PricingApi#delete_seasonal_rule_group\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Get length-of-stay discounts
     # The listing's length-of-stay discount tiers (for example 5% off 3+ nights, 10% off 7+, 20% off 28+), and for each channel whether the listing is connected and which tiers it takes.  Returns `403 listing_inactive` when the listing is inactive.
     # @param id [Integer] Listing ID
@@ -224,40 +375,34 @@ module Repull
       return data, status_code, headers
     end
 
-    # Get pricing recommendations
-    # Returns date-by-date pricing recommendations for a listing's upcoming calendar window, plus the listing's base-price context and a 5km comp summary. Recommendations come from the Atlas pricing model — pre-computed nightly and stored in `pricing_recommendations`. Use POST to apply or decline pending recommendations.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Read back the length-of-stay prices Repull sent (beta)
+    # Repull’s own copy of the length-of-stay prices it sent for this listing — NOT read from the channel. Neither Booking.com nor Airbnb can read length-of-stay prices back, so this is the only record of them: every write the channels answered (`PUT` on this path returning 200) is kept, and returned here newest first (the last 20), each with `sentAt`, the `rates` as sent, and each channel’s answer at the time. `source` is always `repull_copy`. A price changed since in the channel’s own extranet does not show here.  Prices are as sent to Repull, in the listing currency; a channel in another currency received them converted.  Beta: enabled per workspace (`403 feature_not_enabled` otherwise).
     # @param id [Integer] Listing ID
     # @param [Hash] opts the optional parameters
-    # @option opts [Date] :start_date Inclusive start of the calendar window. Defaults to today.
-    # @option opts [Date] :end_date Inclusive end of the calendar window. Defaults to today + 90 days.
-    # @return [ListingPricingResponse]
-    def get_listing_pricing(id, opts = {})
-      data, _status_code, _headers = get_listing_pricing_with_http_info(id, opts)
+    # @return [GetLengthOfStayPrices200Response]
+    def get_length_of_stay_prices(id, opts = {})
+      data, _status_code, _headers = get_length_of_stay_prices_with_http_info(id, opts)
       data
     end
 
-    # Get pricing recommendations
-    # Returns date-by-date pricing recommendations for a listing&#39;s upcoming calendar window, plus the listing&#39;s base-price context and a 5km comp summary. Recommendations come from the Atlas pricing model — pre-computed nightly and stored in &#x60;pricing_recommendations&#x60;. Use POST to apply or decline pending recommendations.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # Read back the length-of-stay prices Repull sent (beta)
+    # Repull’s own copy of the length-of-stay prices it sent for this listing — NOT read from the channel. Neither Booking.com nor Airbnb can read length-of-stay prices back, so this is the only record of them: every write the channels answered (&#x60;PUT&#x60; on this path returning 200) is kept, and returned here newest first (the last 20), each with &#x60;sentAt&#x60;, the &#x60;rates&#x60; as sent, and each channel’s answer at the time. &#x60;source&#x60; is always &#x60;repull_copy&#x60;. A price changed since in the channel’s own extranet does not show here.  Prices are as sent to Repull, in the listing currency; a channel in another currency received them converted.  Beta: enabled per workspace (&#x60;403 feature_not_enabled&#x60; otherwise).
     # @param id [Integer] Listing ID
     # @param [Hash] opts the optional parameters
-    # @option opts [Date] :start_date Inclusive start of the calendar window. Defaults to today.
-    # @option opts [Date] :end_date Inclusive end of the calendar window. Defaults to today + 90 days.
-    # @return [Array<(ListingPricingResponse, Integer, Hash)>] ListingPricingResponse data, response status code and response headers
-    def get_listing_pricing_with_http_info(id, opts = {})
+    # @return [Array<(GetLengthOfStayPrices200Response, Integer, Hash)>] GetLengthOfStayPrices200Response data, response status code and response headers
+    def get_length_of_stay_prices_with_http_info(id, opts = {})
       if @api_client.config.debugging
-        @api_client.config.logger.debug 'Calling API: PricingApi.get_listing_pricing ...'
+        @api_client.config.logger.debug 'Calling API: PricingApi.get_length_of_stay_prices ...'
       end
       # verify the required parameter 'id' is set
       if @api_client.config.client_side_validation && id.nil?
-        fail ArgumentError, "Missing the required parameter 'id' when calling PricingApi.get_listing_pricing"
+        fail ArgumentError, "Missing the required parameter 'id' when calling PricingApi.get_length_of_stay_prices"
       end
       # resource path
-      local_var_path = '/v1/listings/{id}/pricing'.sub('{id}', CGI.escape(id.to_s))
+      local_var_path = '/v1/listings/{id}/pricing/length-of-stay/prices'.sub('{id}', CGI.escape(id.to_s))
 
       # query parameters
       query_params = opts[:query_params] || {}
-      query_params[:'startDate'] = opts[:'start_date'] if !opts[:'start_date'].nil?
-      query_params[:'endDate'] = opts[:'end_date'] if !opts[:'end_date'].nil?
 
       # header parameters
       header_params = opts[:header_params] || {}
@@ -271,7 +416,83 @@ module Repull
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'ListingPricingResponse'
+      return_type = opts[:debug_return_type] || 'GetLengthOfStayPrices200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"PricingApi.get_length_of_stay_prices",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: PricingApi#get_length_of_stay_prices\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Get pricing recommendations
+    # Returns date-by-date pricing recommendations for a listing's upcoming calendar window, plus the listing's base-price context and a 5km comp summary. Recommendations come from the Atlas pricing model — pre-computed nightly and stored in `pricing_recommendations`. Use POST to apply or decline pending recommendations.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # @param id [Integer] Listing ID
+    # @param [Hash] opts the optional parameters
+    # @option opts [Date] :start_date Inclusive start of the calendar window. Defaults to today.
+    # @option opts [Date] :end_date Inclusive end of the calendar window. Defaults to today + 90 days.
+    # @option opts [String] :type &#x60;recommendations&#x60; (default): the pricing recommendations below. &#x60;seasonal_rules&#x60;: the Airbnb seasonal rule groups applied to the listing, read from Airbnb — &#x60;{ listingId, type, pricingModel, account, data }&#x60; with Airbnb&#39;s timeline in &#x60;data&#x60;. Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups (default to 'recommendations')
+    # @return [GetListingPricing200Response]
+    def get_listing_pricing(id, opts = {})
+      data, _status_code, _headers = get_listing_pricing_with_http_info(id, opts)
+      data
+    end
+
+    # Get pricing recommendations
+    # Returns date-by-date pricing recommendations for a listing&#39;s upcoming calendar window, plus the listing&#39;s base-price context and a 5km comp summary. Recommendations come from the Atlas pricing model — pre-computed nightly and stored in &#x60;pricing_recommendations&#x60;. Use POST to apply or decline pending recommendations.  Returns &#x60;403 listing_inactive&#x60; when the listing is inactive. An inactive listing&#39;s data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+    # @param id [Integer] Listing ID
+    # @param [Hash] opts the optional parameters
+    # @option opts [Date] :start_date Inclusive start of the calendar window. Defaults to today.
+    # @option opts [Date] :end_date Inclusive end of the calendar window. Defaults to today + 90 days.
+    # @option opts [String] :type &#x60;recommendations&#x60; (default): the pricing recommendations below. &#x60;seasonal_rules&#x60;: the Airbnb seasonal rule groups applied to the listing, read from Airbnb — &#x60;{ listingId, type, pricingModel, account, data }&#x60; with Airbnb&#39;s timeline in &#x60;data&#x60;. Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups (default to 'recommendations')
+    # @return [Array<(GetListingPricing200Response, Integer, Hash)>] GetListingPricing200Response data, response status code and response headers
+    def get_listing_pricing_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: PricingApi.get_listing_pricing ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling PricingApi.get_listing_pricing"
+      end
+      allowable_values = ["recommendations", "seasonal_rules"]
+      if @api_client.config.client_side_validation && opts[:'type'] && !allowable_values.include?(opts[:'type'])
+        fail ArgumentError, "invalid value for \"type\", must be one of #{allowable_values}"
+      end
+      # resource path
+      local_var_path = '/v1/listings/{id}/pricing'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'startDate'] = opts[:'start_date'] if !opts[:'start_date'].nil?
+      query_params[:'endDate'] = opts[:'end_date'] if !opts[:'end_date'].nil?
+      query_params[:'type'] = opts[:'type'] if !opts[:'type'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetListingPricing200Response'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['bearerAuth']
@@ -450,6 +671,230 @@ module Repull
       return data, status_code, headers
     end
 
+    # Get a seasonal rule group
+    # One rule group, read from Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).  **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+    # @param id [String] Airbnb&#39;s rule group id.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :account The Airbnb account (&#x60;airbnb:&lt;host id&gt;&#x60;, the &#x60;externalAccountId&#x60; of &#x60;GET /v1/connect/airbnb&#x60;). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+    # @option opts [String] :pricing_model Airbnb keeps separate groups for listings on Standard pricing (&#x60;standard&#x60;) and on LOS records (&#x60;los&#x60;). (default to 'standard')
+    # @return [ListSeasonalRuleGroups200Response]
+    def get_seasonal_rule_group(id, opts = {})
+      data, _status_code, _headers = get_seasonal_rule_group_with_http_info(id, opts)
+      data
+    end
+
+    # Get a seasonal rule group
+    # One rule group, read from Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer &#x60;403 airbnb_feature_not_enabled&#x60; (reads work).  **Errors:** &#x60;403 airbnb_feature_not_enabled&#x60; (Airbnb has not enabled the feature for this integration yet; not about the host&#39;s connection, reconnecting will not help; the error carries &#x60;feature&#x60;). &#x60;422 invalid_params&#x60; (a field failed validation, named in &#x60;field&#x60;; nothing sent to Airbnb). &#x60;422 airbnb_rejected&#x60; (Airbnb refused the call; &#x60;message&#x60; is Airbnb&#39;s). &#x60;403 insufficient_access&#x60; (the account is connected Read only or with Messaging &amp; reviews; writes need Full access; nothing sent). &#x60;403 connection_reauth_required&#x60; (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). &#x60;404 not_found&#x60; (&#x60;account&#x60; is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). &#x60;404 no_connection&#x60; (the account&#39;s Airbnb connection is gone: reconnect it). &#x60;429 airbnb_rate_limited&#x60;, &#x60;502 airbnb_error&#x60; (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+    # @param id [String] Airbnb&#39;s rule group id.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :account The Airbnb account (&#x60;airbnb:&lt;host id&gt;&#x60;, the &#x60;externalAccountId&#x60; of &#x60;GET /v1/connect/airbnb&#x60;). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+    # @option opts [String] :pricing_model Airbnb keeps separate groups for listings on Standard pricing (&#x60;standard&#x60;) and on LOS records (&#x60;los&#x60;). (default to 'standard')
+    # @return [Array<(ListSeasonalRuleGroups200Response, Integer, Hash)>] ListSeasonalRuleGroups200Response data, response status code and response headers
+    def get_seasonal_rule_group_with_http_info(id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: PricingApi.get_seasonal_rule_group ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling PricingApi.get_seasonal_rule_group"
+      end
+      allowable_values = ["standard", "los"]
+      if @api_client.config.client_side_validation && opts[:'pricing_model'] && !allowable_values.include?(opts[:'pricing_model'])
+        fail ArgumentError, "invalid value for \"pricing_model\", must be one of #{allowable_values}"
+      end
+      # resource path
+      local_var_path = '/v1/pricing/seasonal-rule-groups/{id}'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'account'] = opts[:'account'] if !opts[:'account'].nil?
+      query_params[:'pricingModel'] = opts[:'pricing_model'] if !opts[:'pricing_model'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ListSeasonalRuleGroups200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"PricingApi.get_seasonal_rule_group",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: PricingApi#get_seasonal_rule_group\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # List seasonal rule groups
+    # Every Airbnb seasonal rule group of one Airbnb account. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).  **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :account The Airbnb account (&#x60;airbnb:&lt;host id&gt;&#x60;, the &#x60;externalAccountId&#x60; of &#x60;GET /v1/connect/airbnb&#x60;). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+    # @option opts [String] :pricing_model Airbnb keeps separate groups for listings on Standard pricing (&#x60;standard&#x60;) and on LOS records (&#x60;los&#x60;). (default to 'standard')
+    # @return [ListSeasonalRuleGroups200Response]
+    def list_seasonal_rule_groups(opts = {})
+      data, _status_code, _headers = list_seasonal_rule_groups_with_http_info(opts)
+      data
+    end
+
+    # List seasonal rule groups
+    # Every Airbnb seasonal rule group of one Airbnb account. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer &#x60;403 airbnb_feature_not_enabled&#x60; (reads work).  **Errors:** &#x60;403 airbnb_feature_not_enabled&#x60; (Airbnb has not enabled the feature for this integration yet; not about the host&#39;s connection, reconnecting will not help; the error carries &#x60;feature&#x60;). &#x60;422 invalid_params&#x60; (a field failed validation, named in &#x60;field&#x60;; nothing sent to Airbnb). &#x60;422 airbnb_rejected&#x60; (Airbnb refused the call; &#x60;message&#x60; is Airbnb&#39;s). &#x60;403 insufficient_access&#x60; (the account is connected Read only or with Messaging &amp; reviews; writes need Full access; nothing sent). &#x60;403 connection_reauth_required&#x60; (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). &#x60;404 not_found&#x60; (&#x60;account&#x60; is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). &#x60;404 no_connection&#x60; (the account&#39;s Airbnb connection is gone: reconnect it). &#x60;429 airbnb_rate_limited&#x60;, &#x60;502 airbnb_error&#x60; (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :account The Airbnb account (&#x60;airbnb:&lt;host id&gt;&#x60;, the &#x60;externalAccountId&#x60; of &#x60;GET /v1/connect/airbnb&#x60;). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+    # @option opts [String] :pricing_model Airbnb keeps separate groups for listings on Standard pricing (&#x60;standard&#x60;) and on LOS records (&#x60;los&#x60;). (default to 'standard')
+    # @return [Array<(ListSeasonalRuleGroups200Response, Integer, Hash)>] ListSeasonalRuleGroups200Response data, response status code and response headers
+    def list_seasonal_rule_groups_with_http_info(opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: PricingApi.list_seasonal_rule_groups ...'
+      end
+      allowable_values = ["standard", "los"]
+      if @api_client.config.client_side_validation && opts[:'pricing_model'] && !allowable_values.include?(opts[:'pricing_model'])
+        fail ArgumentError, "invalid value for \"pricing_model\", must be one of #{allowable_values}"
+      end
+      # resource path
+      local_var_path = '/v1/pricing/seasonal-rule-groups'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'account'] = opts[:'account'] if !opts[:'account'].nil?
+      query_params[:'pricingModel'] = opts[:'pricing_model'] if !opts[:'pricing_model'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ListSeasonalRuleGroups200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"PricingApi.list_seasonal_rule_groups",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: PricingApi#list_seasonal_rule_groups\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Replace a seasonal rule group
+    # Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).  **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+    # @param id [String] Airbnb&#39;s rule group id.
+    # @param create_seasonal_rule_group_request [CreateSeasonalRuleGroupRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :account The Airbnb account (&#x60;airbnb:&lt;host id&gt;&#x60;, the &#x60;externalAccountId&#x60; of &#x60;GET /v1/connect/airbnb&#x60;). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+    # @option opts [String] :pricing_model Airbnb keeps separate groups for listings on Standard pricing (&#x60;standard&#x60;) and on LOS records (&#x60;los&#x60;). (default to 'standard')
+    # @return [ListSeasonalRuleGroups200Response]
+    def replace_seasonal_rule_group(id, create_seasonal_rule_group_request, opts = {})
+      data, _status_code, _headers = replace_seasonal_rule_group_with_http_info(id, create_seasonal_rule_group_request, opts)
+      data
+    end
+
+    # Replace a seasonal rule group
+    # Change the rule group: only the fields you send (&#x60;title&#x60;, &#x60;color&#x60;, &#x60;pricingRules&#x60;) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. &#x60;pricingRules&#x60;, when sent, replaces the group&#39;s pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is &#x60;422&#x60;. If Airbnb&#39;s copy of the group cannot be read, nothing is changed (&#x60;502 airbnb_error&#x60;). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer &#x60;403 airbnb_feature_not_enabled&#x60; (reads work).  **Errors:** &#x60;403 airbnb_feature_not_enabled&#x60; (Airbnb has not enabled the feature for this integration yet; not about the host&#39;s connection, reconnecting will not help; the error carries &#x60;feature&#x60;). &#x60;422 invalid_params&#x60; (a field failed validation, named in &#x60;field&#x60;; nothing sent to Airbnb). &#x60;422 airbnb_rejected&#x60; (Airbnb refused the call; &#x60;message&#x60; is Airbnb&#39;s). &#x60;403 insufficient_access&#x60; (the account is connected Read only or with Messaging &amp; reviews; writes need Full access; nothing sent). &#x60;403 connection_reauth_required&#x60; (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). &#x60;404 not_found&#x60; (&#x60;account&#x60; is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). &#x60;404 no_connection&#x60; (the account&#39;s Airbnb connection is gone: reconnect it). &#x60;429 airbnb_rate_limited&#x60;, &#x60;502 airbnb_error&#x60; (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+    # @param id [String] Airbnb&#39;s rule group id.
+    # @param create_seasonal_rule_group_request [CreateSeasonalRuleGroupRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :account The Airbnb account (&#x60;airbnb:&lt;host id&gt;&#x60;, the &#x60;externalAccountId&#x60; of &#x60;GET /v1/connect/airbnb&#x60;). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+    # @option opts [String] :pricing_model Airbnb keeps separate groups for listings on Standard pricing (&#x60;standard&#x60;) and on LOS records (&#x60;los&#x60;). (default to 'standard')
+    # @return [Array<(ListSeasonalRuleGroups200Response, Integer, Hash)>] ListSeasonalRuleGroups200Response data, response status code and response headers
+    def replace_seasonal_rule_group_with_http_info(id, create_seasonal_rule_group_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: PricingApi.replace_seasonal_rule_group ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling PricingApi.replace_seasonal_rule_group"
+      end
+      # verify the required parameter 'create_seasonal_rule_group_request' is set
+      if @api_client.config.client_side_validation && create_seasonal_rule_group_request.nil?
+        fail ArgumentError, "Missing the required parameter 'create_seasonal_rule_group_request' when calling PricingApi.replace_seasonal_rule_group"
+      end
+      allowable_values = ["standard", "los"]
+      if @api_client.config.client_side_validation && opts[:'pricing_model'] && !allowable_values.include?(opts[:'pricing_model'])
+        fail ArgumentError, "invalid value for \"pricing_model\", must be one of #{allowable_values}"
+      end
+      # resource path
+      local_var_path = '/v1/pricing/seasonal-rule-groups/{id}'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'account'] = opts[:'account'] if !opts[:'account'].nil?
+      query_params[:'pricingModel'] = opts[:'pricing_model'] if !opts[:'pricing_model'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(create_seasonal_rule_group_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ListSeasonalRuleGroups200Response'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"PricingApi.replace_seasonal_rule_group",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: PricingApi#replace_seasonal_rule_group\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Set length-of-stay discounts
     # Sets the listing's length-of-stay discounts once for Airbnb, Booking.com and Vrbo. The request replaces the whole set; `[]` removes every tier.  - **Booking.com**: one promotion per tier on the listing's room (tiers up to 30 nights). - **Airbnb**: one length-of-stay discount per tier. Other length-of-stay discounts on the listing are removed; last-minute and early-bird discounts are kept. - **Vrbo**: only the weekly (7 nights) and monthly (28 nights) discounts.  Every channel in `channels` (default: every connected channel) is checked first. If one can't take the whole set, the answer is a 422 and nothing is changed on any channel. After that, `results` says what each channel did.  `weeklyDiscount` and `monthlyDiscount` on `PATCH /v1/listings/{id}` stay matched to the 7- and 28-night tiers, both ways, and `GET /v1/quotes` applies the best tier a stay reaches. A later publish sends the same tiers.
     # @param id [Integer] Listing ID
@@ -525,7 +970,7 @@ module Repull
     end
 
     # Set length-of-stay prices (beta)
-    # Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:  - **Booking.com**: room-rates already on length-of-stay pricing. Booking.com switches a room-rate to it (through its Connectivity Support; this clears the room-rate's prices). Repull never switches it. Without `ratePlanId`, every length-of-stay room-rate of the listing's room is written. - **Airbnb**: listings on Airbnb's length-of-stay records. - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).  Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: \"unverified\"`.  Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
+    # Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:  - **Booking.com**: room-rates already on length-of-stay pricing. Booking.com switches a room-rate to it (through its Connectivity Support; this clears the room-rate's prices). Repull never switches it. Without `ratePlanId`, every length-of-stay room-rate of the listing's room is written. - **Airbnb**: listings on Airbnb's length-of-stay records. - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).  Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: \"unverified\"`; `GET` on this path returns Repull’s copy of what it sent, with `sentAt`.  Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
     # @param id [Integer] Listing ID
     # @param set_length_of_stay_prices_request [SetLengthOfStayPricesRequest] 
     # @param [Hash] opts the optional parameters
@@ -536,7 +981,7 @@ module Repull
     end
 
     # Set length-of-stay prices (beta)
-    # Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:  - **Booking.com**: room-rates already on length-of-stay pricing. Booking.com switches a room-rate to it (through its Connectivity Support; this clears the room-rate&#39;s prices). Repull never switches it. Without &#x60;ratePlanId&#x60;, every length-of-stay room-rate of the listing&#39;s room is written. - **Airbnb**: listings on Airbnb&#39;s length-of-stay records. - **Vrbo** has no length-of-stay prices (&#x60;422 los_prices_not_supported&#x60;).  Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as &#x60;applied: \&quot;unverified\&quot;&#x60;.  Beta: enabled per workspace (&#x60;403 feature_not_enabled&#x60; otherwise). For discounts on every channel, use &#x60;PUT /v1/listings/{id}/pricing/length-of-stay&#x60;.
+    # Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:  - **Booking.com**: room-rates already on length-of-stay pricing. Booking.com switches a room-rate to it (through its Connectivity Support; this clears the room-rate&#39;s prices). Repull never switches it. Without &#x60;ratePlanId&#x60;, every length-of-stay room-rate of the listing&#39;s room is written. - **Airbnb**: listings on Airbnb&#39;s length-of-stay records. - **Vrbo** has no length-of-stay prices (&#x60;422 los_prices_not_supported&#x60;).  Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as &#x60;applied: \&quot;unverified\&quot;&#x60;; &#x60;GET&#x60; on this path returns Repull’s copy of what it sent, with &#x60;sentAt&#x60;.  Beta: enabled per workspace (&#x60;403 feature_not_enabled&#x60; otherwise). For discounts on every channel, use &#x60;PUT /v1/listings/{id}/pricing/length-of-stay&#x60;.
     # @param id [Integer] Listing ID
     # @param set_length_of_stay_prices_request [SetLengthOfStayPricesRequest] 
     # @param [Hash] opts the optional parameters
@@ -594,6 +1039,80 @@ module Repull
       data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: PricingApi#set_length_of_stay_prices\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Apply or remove seasonal rule groups on a listing
+    # Apply Airbnb seasonal rule groups to the listing over date ranges, or remove them. `type` is `seasonal_rules`, the only type this method writes.  - `assignments`: `[{ ruleGroupId, startDate, endDate }]` — the group applies on those dates (inclusive). - `removals`: `[{ startDate, endDate }]` — no group on those dates. This is also how an assignment is shortened.  Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).  Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).  **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+    # @param id [Integer] Listing ID
+    # @param update_listing_pricing_request [UpdateListingPricingRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [GetListingPricing200ResponseOneOf]
+    def update_listing_pricing(id, update_listing_pricing_request, opts = {})
+      data, _status_code, _headers = update_listing_pricing_with_http_info(id, update_listing_pricing_request, opts)
+      data
+    end
+
+    # Apply or remove seasonal rule groups on a listing
+    # Apply Airbnb seasonal rule groups to the listing over date ranges, or remove them. &#x60;type&#x60; is &#x60;seasonal_rules&#x60;, the only type this method writes.  - &#x60;assignments&#x60;: &#x60;[{ ruleGroupId, startDate, endDate }]&#x60; — the group applies on those dates (inclusive). - &#x60;removals&#x60;: &#x60;[{ startDate, endDate }]&#x60; — no group on those dates. This is also how an assignment is shortened.  Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing&#39;s Airbnb pricing model; a listing on rate plans is &#x60;422&#x60;. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (&#x60;applied&#x60; and &#x60;total&#x60; on the error).  Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer &#x60;403 airbnb_feature_not_enabled&#x60; (reads work).  **Errors:** &#x60;403 airbnb_feature_not_enabled&#x60; (Airbnb has not enabled the feature for this integration yet; not about the host&#39;s connection, reconnecting will not help; the error carries &#x60;feature&#x60;). &#x60;422 invalid_params&#x60; (a field failed validation, named in &#x60;field&#x60;; nothing sent to Airbnb). &#x60;422 airbnb_rejected&#x60; (Airbnb refused the call; &#x60;message&#x60; is Airbnb&#39;s). &#x60;403 insufficient_access&#x60; (the account is connected Read only or with Messaging &amp; reviews; writes need Full access; nothing sent). &#x60;403 connection_reauth_required&#x60; (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). &#x60;404 not_found&#x60; (&#x60;account&#x60; is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). &#x60;404 no_connection&#x60; (the account&#39;s Airbnb connection is gone: reconnect it). &#x60;429 airbnb_rate_limited&#x60;, &#x60;502 airbnb_error&#x60; (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+    # @param id [Integer] Listing ID
+    # @param update_listing_pricing_request [UpdateListingPricingRequest] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(GetListingPricing200ResponseOneOf, Integer, Hash)>] GetListingPricing200ResponseOneOf data, response status code and response headers
+    def update_listing_pricing_with_http_info(id, update_listing_pricing_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: PricingApi.update_listing_pricing ...'
+      end
+      # verify the required parameter 'id' is set
+      if @api_client.config.client_side_validation && id.nil?
+        fail ArgumentError, "Missing the required parameter 'id' when calling PricingApi.update_listing_pricing"
+      end
+      # verify the required parameter 'update_listing_pricing_request' is set
+      if @api_client.config.client_side_validation && update_listing_pricing_request.nil?
+        fail ArgumentError, "Missing the required parameter 'update_listing_pricing_request' when calling PricingApi.update_listing_pricing"
+      end
+      # resource path
+      local_var_path = '/v1/listings/{id}/pricing'.sub('{id}', CGI.escape(id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(update_listing_pricing_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'GetListingPricing200ResponseOneOf'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['bearerAuth']
+
+      new_options = opts.merge(
+        :operation => :"PricingApi.update_listing_pricing",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:PUT, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: PricingApi#update_listing_pricing\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # Update what kind of property this is, when the quiet hours are, how the guest gets in, the house manual, directions, Wi-Fi details or the host-only listing nickname. At least one field required. These are among the attributes Airbnb locks on established listings — see `blockedFields` on the response.
+  # Update what kind of property this is, how many guests it sleeps and its bedrooms, beds and bathrooms, when the quiet hours are, how the guest gets in, the house manual, directions, Wi-Fi details or the host-only listing nickname. At least one field required. These are among the attributes Airbnb locks on established listings — see `blockedFields` on the response.
   class AirbnbListingDetailsWriteRequest < ApiModelBase
     # The coarse building family.
     attr_accessor :property_type_group
@@ -42,6 +42,18 @@ module Repull
     # Wi-Fi password.
     attr_accessor :wifi_password
 
+    # The most guests the place sleeps. Read back as `personCapacity`.
+    attr_accessor :person_capacity
+
+    # Number of bedrooms (0 for a studio). Read back as `bedrooms`.
+    attr_accessor :bedrooms
+
+    # Number of beds. Read back as `beds`.
+    attr_accessor :beds
+
+    # Number of bathrooms, in halves (1.5 = one full and one half bathroom). Read back as `bathrooms` (a string, e.g. `\"2.5\"`).
+    attr_accessor :bathrooms
+
     # The listing's internal name in Airbnb — shown only to the host (in the listings list, calendar and reservations), never to guests. 1-40 characters; Airbnb refuses longer. Not the guest-facing title, which is `name` on `PUT …/descriptions`. Read it back as `listingNickname` on `GET …/details`.
     attr_accessor :listing_nickname
 
@@ -57,6 +69,10 @@ module Repull
         :'directions' => :'directions',
         :'wifi_network' => :'wifi_network',
         :'wifi_password' => :'wifi_password',
+        :'person_capacity' => :'person_capacity',
+        :'bedrooms' => :'bedrooms',
+        :'beds' => :'beds',
+        :'bathrooms' => :'bathrooms',
         :'listing_nickname' => :'listing_nickname'
       }
     end
@@ -83,6 +99,10 @@ module Repull
         :'directions' => :'String',
         :'wifi_network' => :'String',
         :'wifi_password' => :'String',
+        :'person_capacity' => :'Integer',
+        :'bedrooms' => :'Integer',
+        :'beds' => :'Integer',
+        :'bathrooms' => :'Float',
         :'listing_nickname' => :'String'
       }
     end
@@ -151,6 +171,22 @@ module Repull
         self.wifi_password = attributes[:'wifi_password']
       end
 
+      if attributes.key?(:'person_capacity')
+        self.person_capacity = attributes[:'person_capacity']
+      end
+
+      if attributes.key?(:'bedrooms')
+        self.bedrooms = attributes[:'bedrooms']
+      end
+
+      if attributes.key?(:'beds')
+        self.beds = attributes[:'beds']
+      end
+
+      if attributes.key?(:'bathrooms')
+        self.bathrooms = attributes[:'bathrooms']
+      end
+
       if attributes.key?(:'listing_nickname')
         self.listing_nickname = attributes[:'listing_nickname']
       end
@@ -181,6 +217,38 @@ module Repull
         invalid_properties.push('invalid value for "wifi_password", the character length must be smaller than or equal to 255.')
       end
 
+      if !@person_capacity.nil? && @person_capacity > 50
+        invalid_properties.push('invalid value for "person_capacity", must be smaller than or equal to 50.')
+      end
+
+      if !@person_capacity.nil? && @person_capacity < 1
+        invalid_properties.push('invalid value for "person_capacity", must be greater than or equal to 1.')
+      end
+
+      if !@bedrooms.nil? && @bedrooms > 50
+        invalid_properties.push('invalid value for "bedrooms", must be smaller than or equal to 50.')
+      end
+
+      if !@bedrooms.nil? && @bedrooms < 0
+        invalid_properties.push('invalid value for "bedrooms", must be greater than or equal to 0.')
+      end
+
+      if !@beds.nil? && @beds > 100
+        invalid_properties.push('invalid value for "beds", must be smaller than or equal to 100.')
+      end
+
+      if !@beds.nil? && @beds < 0
+        invalid_properties.push('invalid value for "beds", must be greater than or equal to 0.')
+      end
+
+      if !@bathrooms.nil? && @bathrooms > 50
+        invalid_properties.push('invalid value for "bathrooms", must be smaller than or equal to 50.')
+      end
+
+      if !@bathrooms.nil? && @bathrooms < 0
+        invalid_properties.push('invalid value for "bathrooms", must be greater than or equal to 0.')
+      end
+
       if !@listing_nickname.nil? && @listing_nickname.to_s.length > 40
         invalid_properties.push('invalid value for "listing_nickname", the character length must be smaller than or equal to 40.')
       end
@@ -201,6 +269,14 @@ module Repull
       return false if !@directions.nil? && @directions.to_s.length > 5000
       return false if !@wifi_network.nil? && @wifi_network.to_s.length > 255
       return false if !@wifi_password.nil? && @wifi_password.to_s.length > 255
+      return false if !@person_capacity.nil? && @person_capacity > 50
+      return false if !@person_capacity.nil? && @person_capacity < 1
+      return false if !@bedrooms.nil? && @bedrooms > 50
+      return false if !@bedrooms.nil? && @bedrooms < 0
+      return false if !@beds.nil? && @beds > 100
+      return false if !@beds.nil? && @beds < 0
+      return false if !@bathrooms.nil? && @bathrooms > 50
+      return false if !@bathrooms.nil? && @bathrooms < 0
       return false if !@listing_nickname.nil? && @listing_nickname.to_s.length > 40
       return false if !@listing_nickname.nil? && @listing_nickname.to_s.length < 1
       true
@@ -261,6 +337,78 @@ module Repull
     end
 
     # Custom attribute writer method with validation
+    # @param [Object] person_capacity Value to be assigned
+    def person_capacity=(person_capacity)
+      if person_capacity.nil?
+        fail ArgumentError, 'person_capacity cannot be nil'
+      end
+
+      if person_capacity > 50
+        fail ArgumentError, 'invalid value for "person_capacity", must be smaller than or equal to 50.'
+      end
+
+      if person_capacity < 1
+        fail ArgumentError, 'invalid value for "person_capacity", must be greater than or equal to 1.'
+      end
+
+      @person_capacity = person_capacity
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] bedrooms Value to be assigned
+    def bedrooms=(bedrooms)
+      if bedrooms.nil?
+        fail ArgumentError, 'bedrooms cannot be nil'
+      end
+
+      if bedrooms > 50
+        fail ArgumentError, 'invalid value for "bedrooms", must be smaller than or equal to 50.'
+      end
+
+      if bedrooms < 0
+        fail ArgumentError, 'invalid value for "bedrooms", must be greater than or equal to 0.'
+      end
+
+      @bedrooms = bedrooms
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] beds Value to be assigned
+    def beds=(beds)
+      if beds.nil?
+        fail ArgumentError, 'beds cannot be nil'
+      end
+
+      if beds > 100
+        fail ArgumentError, 'invalid value for "beds", must be smaller than or equal to 100.'
+      end
+
+      if beds < 0
+        fail ArgumentError, 'invalid value for "beds", must be greater than or equal to 0.'
+      end
+
+      @beds = beds
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] bathrooms Value to be assigned
+    def bathrooms=(bathrooms)
+      if bathrooms.nil?
+        fail ArgumentError, 'bathrooms cannot be nil'
+      end
+
+      if bathrooms > 50
+        fail ArgumentError, 'invalid value for "bathrooms", must be smaller than or equal to 50.'
+      end
+
+      if bathrooms < 0
+        fail ArgumentError, 'invalid value for "bathrooms", must be greater than or equal to 0.'
+      end
+
+      @bathrooms = bathrooms
+    end
+
+    # Custom attribute writer method with validation
     # @param [Object] listing_nickname Value to be assigned
     def listing_nickname=(listing_nickname)
       if listing_nickname.nil?
@@ -292,6 +440,10 @@ module Repull
           directions == o.directions &&
           wifi_network == o.wifi_network &&
           wifi_password == o.wifi_password &&
+          person_capacity == o.person_capacity &&
+          bedrooms == o.bedrooms &&
+          beds == o.beds &&
+          bathrooms == o.bathrooms &&
           listing_nickname == o.listing_nickname
     end
 
@@ -304,7 +456,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [property_type_group, property_type_category, room_type_category, quiet_hours, check_in_option, house_manual, directions, wifi_network, wifi_password, listing_nickname].hash
+      [property_type_group, property_type_category, room_type_category, quiet_hours, check_in_option, house_manual, directions, wifi_network, wifi_password, person_capacity, bedrooms, beds, bathrooms, listing_nickname].hash
     end
 
     # Builds the object from hash

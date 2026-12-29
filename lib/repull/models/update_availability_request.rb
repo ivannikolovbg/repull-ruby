@@ -20,7 +20,9 @@ module Repull
       def openapi_one_of
         [
           :'AirbnbOnlyAvailabilityWrite',
+          :'AvailabilityOperationsWrite',
           :'AvailabilityWriteRequest',
+          :'ChannelScopedAvailabilityWrite',
           :'RatePlanAvailabilityWriteRequest',
           :'VrboOnlyAvailabilityWrite'
         ]

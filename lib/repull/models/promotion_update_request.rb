@@ -24,6 +24,12 @@ module Repull
     # Required when the promotion also covers other listings’ rooms — the change applies to them too.
     attr_accessor :confirm_shared
 
+    # Expedia only: the rate plans the promotion covers.
+    attr_accessor :rate_plan_ids
+
+    # Expedia only: `false` pauses the promotion (how Expedia ends one), `true` resumes it. Can be sent alone, or with the changes.
+    attr_accessor :active
+
     attr_accessor :blackout_dates
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -33,6 +39,8 @@ module Repull
         :'discount_percent' => :'discountPercent',
         :'rules' => :'rules',
         :'confirm_shared' => :'confirmShared',
+        :'rate_plan_ids' => :'ratePlanIds',
+        :'active' => :'active',
         :'blackout_dates' => :'blackoutDates'
       }
     end
@@ -54,6 +62,8 @@ module Repull
         :'discount_percent' => :'Integer',
         :'rules' => :'PromotionRules',
         :'confirm_shared' => :'Boolean',
+        :'rate_plan_ids' => :'Array<String>',
+        :'active' => :'Boolean',
         :'blackout_dates' => :'PromotionBlackoutDatesChange'
       }
     end
@@ -96,6 +106,16 @@ module Repull
         self.confirm_shared = attributes[:'confirm_shared']
       end
 
+      if attributes.key?(:'rate_plan_ids')
+        if (value = attributes[:'rate_plan_ids']).is_a?(Array)
+          self.rate_plan_ids = value
+        end
+      end
+
+      if attributes.key?(:'active')
+        self.active = attributes[:'active']
+      end
+
       if attributes.key?(:'blackout_dates')
         self.blackout_dates = attributes[:'blackout_dates']
       end
@@ -125,6 +145,8 @@ module Repull
           discount_percent == o.discount_percent &&
           rules == o.rules &&
           confirm_shared == o.confirm_shared &&
+          rate_plan_ids == o.rate_plan_ids &&
+          active == o.active &&
           blackout_dates == o.blackout_dates
     end
 
@@ -137,7 +159,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [name, discount_percent, rules, confirm_shared, blackout_dates].hash
+      [name, discount_percent, rules, confirm_shared, rate_plan_ids, active, blackout_dates].hash
     end
 
     # Builds the object from hash

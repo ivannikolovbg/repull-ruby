@@ -15,7 +15,9 @@ Repull::UpdateAvailabilityRequest.openapi_one_of
 # =>
 # [
 #   :'AirbnbOnlyAvailabilityWrite',
+#   :'AvailabilityOperationsWrite',
 #   :'AvailabilityWriteRequest',
+#   :'ChannelScopedAvailabilityWrite',
 #   :'RatePlanAvailabilityWriteRequest',
 #   :'VrboOnlyAvailabilityWrite'
 # ]
@@ -46,7 +48,9 @@ Repull::UpdateAvailabilityRequest.build(data_that_doesnt_match)
 #### Return type
 
 - `AirbnbOnlyAvailabilityWrite`
+- `AvailabilityOperationsWrite`
 - `AvailabilityWriteRequest`
+- `ChannelScopedAvailabilityWrite`
 - `RatePlanAvailabilityWriteRequest`
 - `VrboOnlyAvailabilityWrite`
 - `nil` (if no type matches)

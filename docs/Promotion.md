@@ -8,12 +8,12 @@
 | **listing_id** | **String** |  | [optional] |
 | **channel** | **String** |  | [optional] |
 | **type** | [**PromotionType**](PromotionType.md) |  | [optional] |
-| **channel_type** | **String** | The channel’s own name, e.g. &#x60;HIGH_RATED_GUEST_DISCOUNT&#x60;, &#x60;basic&#x60;, &#x60;campaign_getaway&#x60;. | [optional] |
+| **channel_type** | **String** | The channel’s own name, e.g. &#x60;HIGH_RATED_GUEST_DISCOUNT&#x60;, &#x60;basic&#x60;, &#x60;campaign_getaway&#x60;. Expedia: &#x60;basic&#x60;, &#x60;early_booking&#x60;, &#x60;last_minute&#x60;, &#x60;same_day&#x60;, &#x60;mobile&#x60;, &#x60;members_only&#x60;, &#x60;package&#x60;, &#x60;international&#x60;. | [optional] |
 | **external_id** | **String** | The channel’s promotion id. Booking.com may issue a new one when a promotion is changed; the Repull &#x60;id&#x60; stays the same. | [optional] |
-| **channel_property_id** | **String** | Airbnb listing id, or the Booking.com property (hotel id) the promotion belongs to. | [optional] |
+| **channel_property_id** | **String** | Airbnb listing id, or the Booking.com property (hotel id) / Expedia property id the promotion belongs to. | [optional] |
 | **name** | **String** |  | [optional] |
-| **status** | **String** | &#x60;eligible&#x60;: the listing qualifies but is not enrolled (Airbnb new listing promotion). &#x60;inactive&#x60;: switched off; Booking.com keeps deactivated promotions. | [optional] |
-| **managed_by** | **String** | &#x60;channel&#x60;: created in the channel’s own tools and read-only here (Airbnb Custom promotions). | [optional] |
+| **status** | **String** | &#x60;eligible&#x60;: the listing qualifies but is not enrolled (Airbnb new listing promotion). &#x60;inactive&#x60;: switched off; Booking.com keeps deactivated promotions, and an Expedia promotion is paused (Expedia has no delete). | [optional] |
+| **managed_by** | **String** | &#x60;channel&#x60;: created in the channel’s own tools and read-only here (Airbnb Custom promotions, Expedia contracted deals). | [optional] |
 | **managed_key** | **String** | Set when it comes from the listing’s weekly or monthly discount in its pricing settings — change those instead. | [optional] |
 | **editable** | **Boolean** |  | [optional] |
 | **removable** | **Boolean** |  | [optional] |

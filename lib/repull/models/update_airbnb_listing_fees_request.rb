@@ -37,7 +37,7 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'fees' => :'Array<GetAirbnbListingFees200ResponseDataInner>'
+        :'fees' => :'Array<UpdateAirbnbListingFeesRequestFeesInner>'
       }
     end
 

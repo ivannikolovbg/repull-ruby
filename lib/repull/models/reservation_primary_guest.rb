@@ -44,6 +44,12 @@ module Repull
     # The guest's postal address, in the same shape listings use. Booking.com often sends the booker's street, city and postal code with the country; a part it left out is `null`. `null` when nothing beyond the country is known (Airbnb, Vrbo, or a Booking.com booker who gave only a country). Always present.
     attr_accessor :address
 
+    # Airbnb reservations only: the guest's Airbnb reputation as Airbnb last reported it — reviews from hosts, verified, joined. `null` when Airbnb has not given it (Airbnb shares guest details only for reservations that end after the host connected). Absent on other channels.
+    attr_accessor :reputation
+
+    # Airbnb reservations only: the same, as it was when this reservation first came in with it (kept, not refreshed). `null` when unknown. Absent on other channels.
+    attr_accessor :reputation_at_booking
+
     class EnumAttributeValidator
       attr_reader :datatype
       attr_reader :allowable_values
@@ -78,7 +84,9 @@ module Repull
         :'phone_expires_at' => :'phoneExpiresAt',
         :'language' => :'language',
         :'country' => :'country',
-        :'address' => :'address'
+        :'address' => :'address',
+        :'reputation' => :'reputation',
+        :'reputation_at_booking' => :'reputationAtBooking'
       }
     end
 
@@ -104,7 +112,9 @@ module Repull
         :'phone_expires_at' => :'Time',
         :'language' => :'String',
         :'country' => :'String',
-        :'address' => :'PostalAddress'
+        :'address' => :'PostalAddress',
+        :'reputation' => :'GuestReputation',
+        :'reputation_at_booking' => :'GuestReputation'
       }
     end
 
@@ -118,7 +128,9 @@ module Repull
         :'phone_expires_at',
         :'language',
         :'country',
-        :'address'
+        :'address',
+        :'reputation',
+        :'reputation_at_booking'
       ])
     end
 
@@ -177,6 +189,14 @@ module Repull
       if attributes.key?(:'address')
         self.address = attributes[:'address']
       end
+
+      if attributes.key?(:'reputation')
+        self.reputation = attributes[:'reputation']
+      end
+
+      if attributes.key?(:'reputation_at_booking')
+        self.reputation_at_booking = attributes[:'reputation_at_booking']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -208,7 +228,9 @@ module Repull
           phone_expires_at == o.phone_expires_at &&
           language == o.language &&
           country == o.country &&
-          address == o.address
+          address == o.address &&
+          reputation == o.reputation &&
+          reputation_at_booking == o.reputation_at_booking
     end
 
     # @see the `==` method
@@ -220,7 +242,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, first_name, last_name, email, phone, phone_type, phone_expires_at, language, country, address].hash
+      [id, first_name, last_name, email, phone, phone_type, phone_expires_at, language, country, address, reputation, reputation_at_booking].hash
     end
 
     # Builds the object from hash

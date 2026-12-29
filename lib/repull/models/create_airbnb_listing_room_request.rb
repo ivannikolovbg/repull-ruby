@@ -18,12 +18,13 @@ module Repull
     # The room's position among the listing's rooms. Airbnb keys rooms of the same type by this number, so two bedrooms are 1 and 2.
     attr_accessor :room_number
 
+    # Airbnb room type. Every type Airbnb returns on synced listings is accepted, e.g. `full_bathroom`, `half_bathroom`, `exterior`, `kitchenette`, `pool`.
     attr_accessor :room_type
 
     # The room's whole sleeping arrangement. Replaces what is there — send every bed, not just the changed one.
     attr_accessor :beds
 
-    # Amenities attached to this room, not to the listing.
+    # Amenities attached to this room, not to the listing. Once Airbnb accepts them they are kept in Repull's copy and returned as `roomAmenities` on `GET …/rooms`.
     attr_accessor :room_amenities
 
     attr_accessor :is_private
@@ -186,7 +187,7 @@ module Repull
       return false if @room_number.nil?
       return false if @room_number < 1
       return false if @room_type.nil?
-      room_type_validator = EnumAttributeValidator.new('String', ["bedroom", "bathroom", "living_room", "kitchen", "studio", "dining_room", "family_room", "office", "garage", "laundry_room", "entrance_to_home", "recreation_area", "outdoor_space"])
+      room_type_validator = EnumAttributeValidator.new('String', ["bedroom", "full_bathroom", "half_bathroom", "living_room", "kitchen", "kitchenette", "exterior", "dining_room", "laundry_room", "balcony", "pool", "patio", "backyard", "gym", "hot_tub", "common_spaces", "workspace", "garage", "studio", "terrace", "game_room", "rooftop", "office", "porch", "deck", "courtyard", "garden", "event_room", "childrens_playroom", "movie_theater", "front_yard", "sunroom", "theme_room", "library", "wine_cellar", "workshop", "music_studio", "photography_studio", "bowling_alley", "bathroom", "family_room", "entrance_to_home", "recreation_area", "outdoor_space"])
       return false unless room_type_validator.valid?(@room_type)
       return false if !@beds.nil? && @beds.length > 20
       return false if !@room_amenities.nil? && @room_amenities.length > 50
@@ -210,7 +211,7 @@ module Repull
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] room_type Object to be assigned
     def room_type=(room_type)
-      validator = EnumAttributeValidator.new('String', ["bedroom", "bathroom", "living_room", "kitchen", "studio", "dining_room", "family_room", "office", "garage", "laundry_room", "entrance_to_home", "recreation_area", "outdoor_space"])
+      validator = EnumAttributeValidator.new('String', ["bedroom", "full_bathroom", "half_bathroom", "living_room", "kitchen", "kitchenette", "exterior", "dining_room", "laundry_room", "balcony", "pool", "patio", "backyard", "gym", "hot_tub", "common_spaces", "workspace", "garage", "studio", "terrace", "game_room", "rooftop", "office", "porch", "deck", "courtyard", "garden", "event_room", "childrens_playroom", "movie_theater", "front_yard", "sunroom", "theme_room", "library", "wine_cellar", "workshop", "music_studio", "photography_studio", "bowling_alley", "bathroom", "family_room", "entrance_to_home", "recreation_area", "outdoor_space"])
       unless validator.valid?(room_type)
         fail ArgumentError, "invalid value for \"room_type\", must be one of #{validator.allowable_values}."
       end

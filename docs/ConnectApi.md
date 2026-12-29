@@ -48,7 +48,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**submit_vrbo_credentials**](ConnectApi.md#submit_vrbo_credentials) | **POST** /v1/connect/vrbo/credentials | Submit Vrbo credentials for a Connect session |
 | [**tokeet_connect_callback**](ConnectApi.md#tokeet_connect_callback) | **GET** /v1/connect/tokeet/callback | Tokeet OAuth callback |
 | [**update_connect_write_policy**](ConnectApi.md#update_connect_write_policy) | **PATCH** /v1/connect/{provider}/write-policy | Change what the app may change in a PMS |
-| [**verify_booking_hotel**](ConnectApi.md#verify_booking_hotel) | **POST** /v1/connect/booking/verify | Verify a Booking.com hotel ID for a Connect session |
+| [**verify_booking_hotel**](ConnectApi.md#verify_booking_hotel) | **POST** /v1/connect/booking/verify | Verify Booking.com Hotel IDs: one in a Connect session, or many with an API key |
 | [**verify_tiket_claim**](ConnectApi.md#verify_tiket_claim) | **POST** /v1/connect/tiket/verify | Claim a tiket.com property in a Connect session |
 | [**vrbo_login**](ConnectApi.md#vrbo_login) | **POST** /v1/connect/vrbo-login/session | Sign in with a Vrbo host account |
 | [**zeevou_connect_callback**](ConnectApi.md#zeevou_connect_callback) | **GET** /v1/connect/zeevou/callback | Zeevou OAuth callback |
@@ -3020,24 +3020,29 @@ end
 
 ## verify_booking_hotel
 
-> <BookingVerifyHotelResponse> verify_booking_hotel(booking_verify_hotel_request)
+> <VerifyBookingHotel200Response> verify_booking_hotel(verify_booking_hotel_request)
 
-Verify a Booking.com hotel ID for a Connect session
+Verify Booking.com Hotel IDs: one in a Connect session, or many with an API key
 
-Manual-paste fallback that closes the Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker.  Validates the hotel against Booking's property API, persists the `pms_connections` row, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`.  No API key required — the `sessionId` is the capability token. Sessions in any terminal state are rejected.
+Two ways to call it.  **One Hotel ID in a Connect session** (`{ sessionId, hotelId }`, no API key): the manual-paste fallback that closes the hosted Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker. Validates the hotel against Booking's property API, persists the connection, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`. The `sessionId` is the capability token. Sessions in any terminal state are rejected.  **Many Hotel IDs with an API key** (`{ hotelIds: [...] }`, up to 25 per call): claims each property for the API key's workspace and answers `200` with one result per Hotel ID: `claimed`, `awaiting_designation`, `property_already_connected`, `not_found`, `invalid_format` or `error`. Each Hotel ID goes through the same two checks as the hosted claim: Booking.com has authorised us for the property, and no other workspace holds it. A property this workspace already holds answers `claimed` again (its rooms are re-imported). Each Hotel ID runs under its own Connect session (`sessionId` in its result), so its rooms are read and mapped with `GET /v1/connect/booking/rooms?sessionId=` and `POST /v1/connect/booking/map-rooms` exactly like a hosted claim. A Hotel ID still `awaiting_designation` is kept for 48 hours and connected automatically once Booking.com approves it.
 
 ### Examples
 
 ```ruby
 require 'time'
 require 'repull'
+# setup authorization
+Repull.configure do |config|
+  # Configure Bearer authorization (API Key): bearerAuth
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
 
 api_instance = Repull::ConnectApi.new
-booking_verify_hotel_request = Repull::BookingVerifyHotelRequest.new({session_id: 'cs_8gQrT2v9k3M4nLp7wJxYzAbCdEfGhIjKlMnOp', hotel_id: '12345678'}) # BookingVerifyHotelRequest | 
+verify_booking_hotel_request = Repull::BookingBulkVerifyHotelsRequest.new({hotel_ids: ["1234567", "7654321"]}) # VerifyBookingHotelRequest | 
 
 begin
-  # Verify a Booking.com hotel ID for a Connect session
-  result = api_instance.verify_booking_hotel(booking_verify_hotel_request)
+  # Verify Booking.com Hotel IDs: one in a Connect session, or many with an API key
+  result = api_instance.verify_booking_hotel(verify_booking_hotel_request)
   p result
 rescue Repull::ApiError => e
   puts "Error when calling ConnectApi->verify_booking_hotel: #{e}"
@@ -3048,15 +3053,15 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<BookingVerifyHotelResponse>, Integer, Hash)> verify_booking_hotel_with_http_info(booking_verify_hotel_request)
+> <Array(<VerifyBookingHotel200Response>, Integer, Hash)> verify_booking_hotel_with_http_info(verify_booking_hotel_request)
 
 ```ruby
 begin
-  # Verify a Booking.com hotel ID for a Connect session
-  data, status_code, headers = api_instance.verify_booking_hotel_with_http_info(booking_verify_hotel_request)
+  # Verify Booking.com Hotel IDs: one in a Connect session, or many with an API key
+  data, status_code, headers = api_instance.verify_booking_hotel_with_http_info(verify_booking_hotel_request)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <BookingVerifyHotelResponse>
+  p data # => <VerifyBookingHotel200Response>
 rescue Repull::ApiError => e
   puts "Error when calling ConnectApi->verify_booking_hotel_with_http_info: #{e}"
 end
@@ -3066,15 +3071,15 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **booking_verify_hotel_request** | [**BookingVerifyHotelRequest**](BookingVerifyHotelRequest.md) |  |  |
+| **verify_booking_hotel_request** | [**VerifyBookingHotelRequest**](VerifyBookingHotelRequest.md) |  |  |
 
 ### Return type
 
-[**BookingVerifyHotelResponse**](BookingVerifyHotelResponse.md)
+[**VerifyBookingHotel200Response**](VerifyBookingHotel200Response.md)
 
 ### Authorization
 
-No authorization required
+[bearerAuth](../README.md#bearerAuth)
 
 ### HTTP request headers
 

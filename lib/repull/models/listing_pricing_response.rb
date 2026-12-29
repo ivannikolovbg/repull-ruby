@@ -25,8 +25,6 @@ module Repull
 
     attr_accessor :comp_summary
 
-    attr_accessor :import_notice
-
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -34,8 +32,7 @@ module Repull
         :'date_range' => :'dateRange',
         :'recommendations' => :'recommendations',
         :'listing' => :'listing',
-        :'comp_summary' => :'compSummary',
-        :'import_notice' => :'importNotice'
+        :'comp_summary' => :'compSummary'
       }
     end
 
@@ -53,11 +50,10 @@ module Repull
     def self.openapi_types
       {
         :'listing_id' => :'String',
-        :'date_range' => :'ListingPricingResponseDateRange',
+        :'date_range' => :'GetLengthOfStayPrices200ResponseDataSendsInnerRatesInnerCheckIn',
         :'recommendations' => :'Array<ListingPricingRecommendation>',
         :'listing' => :'ListingPricingResponseListing',
-        :'comp_summary' => :'ListingPricingResponseCompSummary',
-        :'import_notice' => :'ImportNotice'
+        :'comp_summary' => :'ListingPricingResponseCompSummary'
       }
     end
 
@@ -65,7 +61,7 @@ module Repull
     def self.openapi_nullable
       Set.new([
         :'listing',
-        :'comp_summary',
+        :'comp_summary'
       ])
     end
 
@@ -106,10 +102,6 @@ module Repull
       if attributes.key?(:'comp_summary')
         self.comp_summary = attributes[:'comp_summary']
       end
-
-      if attributes.key?(:'import_notice')
-        self.import_notice = attributes[:'import_notice']
-      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -136,8 +128,7 @@ module Repull
           date_range == o.date_range &&
           recommendations == o.recommendations &&
           listing == o.listing &&
-          comp_summary == o.comp_summary &&
-          import_notice == o.import_notice
+          comp_summary == o.comp_summary
     end
 
     # @see the `==` method
@@ -149,7 +140,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [listing_id, date_range, recommendations, listing, comp_summary, import_notice].hash
+      [listing_id, date_range, recommendations, listing, comp_summary].hash
     end
 
     # Builds the object from hash

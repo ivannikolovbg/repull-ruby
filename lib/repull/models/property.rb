@@ -16,6 +16,9 @@ require 'time'
 module Repull
   # A vacation rental property in your Repull workspace. Backed by the core `listings` row — enriched per-PMS fields (bedrooms, property type, provider id, etc.) live in provider-specific detail tables and are NOT returned here.  Field availability differs by endpoint: - `channels` is returned by the list endpoint (`GET /v1/properties`) only. - `latitude`, `longitude`, `createdAt`, and `amenities` are returned by the detail endpoint (`GET /v1/properties/{id}`) only. `amenities` requires `?include=amenities`.  An **inactive** property (`status: inactive`) appears only in the list endpoint, and only when `?status=inactive|all` asks for it. Such a row carries identity fields only — `id`, `name`, `city`, `status`, `inactiveReason`, `lifecycleStatus`, `channels`, `accounts`, `updatedAt` — so every other field is absent until the property is activated. `inactiveReason` is `plan_limit` (held back by the plan; activating needs a free slot or an upgrade), `unlisted_on_airbnb`, or `deactivated` (switched off by you). Every other endpoint answers `403 listing_inactive` for it.
   class Property < ApiModelBase
+    # Active Airbnb properties: Guest Favorite, quality score and Superhost. Absent when the property has no Airbnb connection.
+    attr_accessor :airbnb_standing
+
     # The connected account the property belongs to on each channel it is on. List endpoint.
     attr_accessor :accounts
 
@@ -66,6 +69,7 @@ module Repull
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
+        :'airbnb_standing' => :'airbnbStanding',
         :'accounts' => :'accounts',
         :'id' => :'id',
         :'name' => :'name',
@@ -98,6 +102,7 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
+        :'airbnb_standing' => :'AirbnbListingStanding',
         :'accounts' => :'Array<RecordAccount>',
         :'id' => :'String',
         :'name' => :'String',
@@ -145,6 +150,10 @@ module Repull
         end
         h[k.to_sym] = v
       }
+
+      if attributes.key?(:'airbnb_standing')
+        self.airbnb_standing = attributes[:'airbnb_standing']
+      end
 
       if attributes.key?(:'accounts')
         if (value = attributes[:'accounts']).is_a?(Array)
@@ -237,6 +246,7 @@ module Repull
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
+          airbnb_standing == o.airbnb_standing &&
           accounts == o.accounts &&
           id == o.id &&
           name == o.name &&
@@ -264,7 +274,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [accounts, id, name, public_name, address, city, address_details, latitude, longitude, currency, status, lifecycle_status, created_at, updated_at, channels, amenities].hash
+      [airbnb_standing, accounts, id, name, public_name, address, city, address_details, latitude, longitude, currency, status, lifecycle_status, created_at, updated_at, channels, amenities].hash
     end
 
     # Builds the object from hash

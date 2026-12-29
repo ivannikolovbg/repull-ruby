@@ -6,7 +6,7 @@ All URIs are relative to *https://api.repull.dev*
 | ------ | ------------ | ----------- |
 | [**accept_airbnb_alteration**](AirbnbApi.md#accept_airbnb_alteration) | **POST** /v1/channels/airbnb/alterations/{id}/accept | Accept Airbnb alteration |
 | [**add_airbnb_property_photos**](AirbnbApi.md#add_airbnb_property_photos) | **POST** /v1/channels/airbnb/properties/{id}/photos | Add photos to an Airbnb property |
-| [**airbnb_listing_action**](AirbnbApi.md#airbnb_listing_action) | **POST** /v1/channels/airbnb/listings/{id} | Listing action (delete/push/publish/unlist/relist) |
+| [**airbnb_listing_action**](AirbnbApi.md#airbnb_listing_action) | **POST** /v1/channels/airbnb/listings/{id} | Listing action (delete/push/publish/unlist/relist/set_sync_category) |
 | [**airbnb_reservation_action**](AirbnbApi.md#airbnb_reservation_action) | **POST** /v1/channels/airbnb/reservations/{code} | Accept, decline or cancel an Airbnb reservation |
 | [**airbnb_setup**](AirbnbApi.md#airbnb_setup) | **POST** /v1/channels/airbnb/setup | Airbnb multi-unit property setup actions |
 | [**bulk_decide_airbnb_optimize_opportunities**](AirbnbApi.md#bulk_decide_airbnb_optimize_opportunities) | **POST** /v1/channels/airbnb/optimize/bulk | Opt in or out of many Optimize for Airbnb opportunities |
@@ -77,7 +77,7 @@ All URIs are relative to *https://api.repull.dev*
 | [**update_airbnb_listing_availability**](AirbnbApi.md#update_airbnb_listing_availability) | **PUT** /v1/channels/airbnb/listings/{id}/availability | Update Airbnb availability |
 | [**update_airbnb_listing_cancellation**](AirbnbApi.md#update_airbnb_listing_cancellation) | **PUT** /v1/channels/airbnb/listings/{id}/cancellation | Update the Airbnb cancellation policy |
 | [**update_airbnb_listing_description**](AirbnbApi.md#update_airbnb_listing_description) | **PUT** /v1/channels/airbnb/listings/{id}/descriptions | Update an Airbnb description for one locale |
-| [**update_airbnb_listing_details**](AirbnbApi.md#update_airbnb_listing_details) | **PUT** /v1/channels/airbnb/listings/{id}/details | Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname |
+| [**update_airbnb_listing_details**](AirbnbApi.md#update_airbnb_listing_details) | **PUT** /v1/channels/airbnb/listings/{id}/details | Update property type, quiet hours, check-in method, capacity, bedrooms, beds, bathrooms, house manual, directions, Wi-Fi or nickname |
 | [**update_airbnb_listing_fees**](AirbnbApi.md#update_airbnb_listing_fees) | **PUT** /v1/channels/airbnb/listings/{id}/fees | Update Airbnb fees |
 | [**update_airbnb_listing_permits**](AirbnbApi.md#update_airbnb_listing_permits) | **PUT** /v1/channels/airbnb/listings/{id}/permits | Answer Airbnb permit questions |
 | [**update_airbnb_listing_photo**](AirbnbApi.md#update_airbnb_listing_photo) | **PATCH** /v1/channels/airbnb/listings/{id}/photos | Update an Airbnb photo |
@@ -95,11 +95,11 @@ All URIs are relative to *https://api.repull.dev*
 
 ## accept_airbnb_alteration
 
-> accept_airbnb_alteration(id, opts)
+> <AcceptAirbnbAlteration200Response> accept_airbnb_alteration(id, opts)
 
 Accept Airbnb alteration
 
-Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.  Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.  Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 
@@ -120,7 +120,8 @@ opts = {
 
 begin
   # Accept Airbnb alteration
-  api_instance.accept_airbnb_alteration(id, opts)
+  result = api_instance.accept_airbnb_alteration(id, opts)
+  p result
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->accept_airbnb_alteration: #{e}"
 end
@@ -128,9 +129,9 @@ end
 
 #### Using the accept_airbnb_alteration_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> accept_airbnb_alteration_with_http_info(id, opts)
+> <Array(<AcceptAirbnbAlteration200Response>, Integer, Hash)> accept_airbnb_alteration_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -138,7 +139,7 @@ begin
   data, status_code, headers = api_instance.accept_airbnb_alteration_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <AcceptAirbnbAlteration200Response>
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->accept_airbnb_alteration_with_http_info: #{e}"
 end
@@ -153,7 +154,7 @@ end
 
 ### Return type
 
-nil (empty response body)
+[**AcceptAirbnbAlteration200Response**](AcceptAirbnbAlteration200Response.md)
 
 ### Authorization
 
@@ -240,9 +241,9 @@ end
 
 > <AirbnbListingAction200Response> airbnb_listing_action(id, opts)
 
-Listing action (delete/push/publish/unlist/relist)
+Listing action (delete/push/publish/unlist/relist/set_sync_category)
 
-Apply a state action to a listing by id. The path `id` is the canonical Repull listing id.  **`delete` here never touches Airbnb. Read this before you call it.**  | | `action: \"delete\"` (this endpoint) | `action: \"unlist\"` (this endpoint) | |---|---|---| | What it changes | The Repull record | The live Airbnb listing | | Calls Airbnb | **No. Never.** | Yes | | The guest-facing listing | Stays live and keeps taking bookings | **Goes down** and stops taking bookings | | Billing and plan limits | No longer billed, no longer counts toward the cap | Unchanged | | API access to the listing | `403 listing_inactive` until reactivated | Unchanged — you can still read and write it | | Reverse it with | `PATCH /v1/listings/{id}` `{ \"active\": true }` | `action: \"relist\"` | | Data kept | Yes; activating imports anything missing, including the calendar | Yes |  Neither one deletes anything on Airbnb. **There is no endpoint on this API that deletes an Airbnb listing** — the word `delete` on this route means \"deactivate the Repull record\" and nothing else.  `delete` is idempotent. To take a listing off the market on every channel at once — Airbnb and Booking.com together — use `POST /v1/listings/{id}/offline`.  `unlist` calls Airbnb and **takes the live listing down**: it is deactivated with a valid deactivation reason and then READ BACK, so \"Airbnb accepted the call but the listing is still live\" is reported as a failure rather than a success. Requires `airbnbConnectionId` — a listing can be connected to more than one Airbnb listing, and taking down the wrong one is not undoable through this API. `relist` puts it back up (re-enables sync and makes the listing available again); it does not push content.  `relist` goes through the channel-publish billing gate and `unlist` does not, so on a workspace whose subscription has lapsed a listing can be taken down and not put back until billing is sorted out. That refusal comes back as `402` with the action that fixes it — never as an Airbnb error, because retrying and reconnecting Airbnb do nothing for it.  `push` / `publish` push the listing's content to Airbnb via the same host-side sync orchestrator as `POST /v1/listings/{id}/publish/airbnb` — pass `airbnbConnectionId` to update an already-mapped Airbnb listing, or `hostId` to create + publish a new one under that host. `force` re-pushes every field, ignoring dirty-field tracking. The result is per-section: see `AirbnbPublishResult`.  Any other action (e.g. `pull`) returns a structured 422 naming the supported actions.  Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist` when the listing is inactive. `delete` (deactivation) is always accepted.
+Apply a state action to a listing by id. The path `id` is the canonical Repull listing id.  **`delete` here never touches Airbnb. Read this before you call it.**  | | `action: \"delete\"` (this endpoint) | `action: \"unlist\"` (this endpoint) | |---|---|---| | What it changes | The Repull record | The live Airbnb listing | | Calls Airbnb | **No. Never.** | Yes | | The guest-facing listing | Stays live and keeps taking bookings | **Goes down** and stops taking bookings | | Billing and plan limits | No longer billed, no longer counts toward the cap | Unchanged | | API access to the listing | `403 listing_inactive` until reactivated | Unchanged — you can still read and write it | | Reverse it with | `PATCH /v1/listings/{id}` `{ \"active\": true }` | `action: \"relist\"` | | Data kept | Yes; activating imports anything missing, including the calendar | Yes |  Neither one deletes anything on Airbnb. **There is no endpoint on this API that deletes an Airbnb listing** — the word `delete` on this route means \"deactivate the Repull record\" and nothing else.  `delete` is idempotent. To take a listing off the market on every channel at once — Airbnb and Booking.com together — use `POST /v1/listings/{id}/offline`.  `unlist` calls Airbnb and **takes the live listing down**: it is deactivated with a valid deactivation reason and then READ BACK, so \"Airbnb accepted the call but the listing is still live\" is reported as a failure rather than a success. Requires `airbnbConnectionId` — a listing can be connected to more than one Airbnb listing, and taking down the wrong one is not undoable through this API. `relist` puts it back up (re-enables sync and makes the listing available again); it does not push content.  `relist` goes through the channel-publish billing gate and `unlist` does not, so on a workspace whose subscription has lapsed a listing can be taken down and not put back until billing is sorted out. That refusal comes back as `402` with the action that fixes it — never as an Airbnb error, because retrying and reconnecting Airbnb do nothing for it.  `push` / `publish` push the listing's content to Airbnb via the same host-side sync orchestrator as `POST /v1/listings/{id}/publish/airbnb` — pass `airbnbConnectionId` to update an already-mapped Airbnb listing, or `hostId` to create + publish a new one under that host. `force` re-pushes every field, ignoring dirty-field tracking. The result is per-section: see `AirbnbPublishResult`.  `set_sync_category` switches what Airbnb lets Repull manage on the listing: `{ \"action\": \"set_sync_category\", \"syncCategory\": \"sync_all\" }` (content, rates and availability) or `\"sync_rates_and_availability\"` (rates and availability only; the host edits content on Airbnb). Airbnb may refuse `sync_rates_and_availability`: on a tested listing it answered `synchronization_category must be one of [sync_all, none]`, returned as `422 airbnb_rejected`, and the listing kept its category; `sync_all` is the switch that works. `none` is not offered: it would stop API management of the listing. Repull sends the switch to Airbnb, reads the listing back, and returns and stores the category Airbnb reports, so `GET /v1/channels/airbnb/listings/{id}` shows it right away. If Airbnb accepts the call but the read-back still shows the old category, the answer is `422 airbnb_rejected`. `none` (disconnect) is not offered: a listing in `none` refuses every API write. `airbnbConnectionId` is optional (defaults to the primary connection). Needs a Full access Airbnb connection: Read only and Messaging & reviews connections get `403 insufficient_access` and nothing is sent. Some listings accept only `sync_all`; Airbnb refusing the value is `422 airbnb_rejected` with its reason, and the listing keeps its category.  Any other action (e.g. `pull`) returns a structured 422 naming the supported actions.  Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist`/`set_sync_category` when the listing is inactive. `delete` (deactivation) is always accepted.
 
 ### Examples
 
@@ -263,7 +264,7 @@ opts = {
 }
 
 begin
-  # Listing action (delete/push/publish/unlist/relist)
+  # Listing action (delete/push/publish/unlist/relist/set_sync_category)
   result = api_instance.airbnb_listing_action(id, opts)
   p result
 rescue Repull::ApiError => e
@@ -279,7 +280,7 @@ This returns an Array which contains the response data, status code and headers.
 
 ```ruby
 begin
-  # Listing action (delete/push/publish/unlist/relist)
+  # Listing action (delete/push/publish/unlist/relist/set_sync_category)
   data, status_code, headers = api_instance.airbnb_listing_action_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
@@ -317,7 +318,7 @@ end
 
 Accept, decline or cancel an Airbnb reservation
 
-Act on an Airbnb reservation by its Airbnb confirmation code. **Write-side** — calls Airbnb upstream, as the Airbnb account that owns the booking.  - `accept` — accept a pending booking request. - `decline` — decline a pending booking request. Requires `reason` (one of Airbnb's decline reasons) and `message` (sent to the guest, at most 500 characters). - `cancel` — cancel a confirmed booking as the host. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**  The body is validated before anything reaches Airbnb; unknown fields are refused. There is no `pre-approve` action: a pre-approval answers an inquiry, which has no confirmation code — use `POST /v1/conversations/{id}/pre-approval`. For accept/decline, `POST /v1/reservations/{id}/accept` and `/decline` do the same by Repull id and keep the reservation in Repull in sync.  Airbnb refusals are mapped rather than returned as a 500: a request that already moved on is `409 request_no_longer_pending` (do not retry), an expired one `409 request_expired`, any other refusal `422 airbnb_rejected` with Airbnb's reason.  Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Send `Idempotency-Key` to make a retry safe.
+Act on an Airbnb reservation by its Airbnb confirmation code. **Write-side** — calls Airbnb upstream, as the Airbnb account that owns the booking.  - `accept` — accept a pending booking request. - `decline` — decline a pending booking request. Requires `reason` (one of Airbnb's decline reasons) and `message` (sent to the guest, at most 500 characters). - `cancel` — **deprecated: use `POST /v1/reservations/{id}/cancel` with `reasonCode`** (and `dryRun` to preview). This action now runs that same path and answers in its shape. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**  The body is validated before anything reaches Airbnb; unknown fields are refused. There is no `pre-approve` action: a pre-approval answers an inquiry, which has no confirmation code — use `POST /v1/conversations/{id}/pre-approval`. For accept/decline, `POST /v1/reservations/{id}/accept` and `/decline` do the same by Repull id and keep the reservation in Repull in sync.  Airbnb refusals are mapped rather than returned as a 500: a request that already moved on is `409 request_no_longer_pending` (do not retry), an expired one `409 request_expired`, any other refusal `422 airbnb_rejected` with Airbnb's reason.  Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.  Send `Idempotency-Key` to make a retry safe.
 
 ### Examples
 
@@ -530,11 +531,11 @@ end
 
 ## cancel_airbnb_alteration
 
-> cancel_airbnb_alteration(id, opts)
+> <CancelAirbnbAlteration200Response> cancel_airbnb_alteration(id, opts)
 
 Cancel Airbnb alteration
 
-Withdraw an alteration you proposed, before the other side has answered it. **Write-side** — calls Airbnb upstream (`respondToAlteration` with status `canceled`). Use this when you sent the wrong dates, guest count, price or listing: the alteration stops being pending instead of sitting there until the guest acts on it.  This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.  Airbnb decides whether an alteration can still be withdrawn — one that has already been accepted or declined is refused upstream, and Airbnb's own reason comes back in `message`.  Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+Withdraw an alteration you proposed, before the other side has answered it. **Write-side** — calls Airbnb upstream (`respondToAlteration` with status `canceled`). Use this when you sent the wrong dates, guest count, price or listing: the alteration stops being pending instead of sitting there until the guest acts on it.  This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.  Only an alteration you proposed can be withdrawn: one the guest proposed is refused before Airbnb (`422 airbnb_rejected`, `reason: not_host_proposal`) — decline it instead. One already answered is `422 airbnb_rejected` with `reason: alteration_not_pending`. Otherwise Airbnb decides, and its own reason comes back in `message`.  Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 
@@ -555,7 +556,8 @@ opts = {
 
 begin
   # Cancel Airbnb alteration
-  api_instance.cancel_airbnb_alteration(id, opts)
+  result = api_instance.cancel_airbnb_alteration(id, opts)
+  p result
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->cancel_airbnb_alteration: #{e}"
 end
@@ -563,9 +565,9 @@ end
 
 #### Using the cancel_airbnb_alteration_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> cancel_airbnb_alteration_with_http_info(id, opts)
+> <Array(<CancelAirbnbAlteration200Response>, Integer, Hash)> cancel_airbnb_alteration_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -573,7 +575,7 @@ begin
   data, status_code, headers = api_instance.cancel_airbnb_alteration_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <CancelAirbnbAlteration200Response>
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->cancel_airbnb_alteration_with_http_info: #{e}"
 end
@@ -588,7 +590,7 @@ end
 
 ### Return type
 
-nil (empty response body)
+[**CancelAirbnbAlteration200Response**](CancelAirbnbAlteration200Response.md)
 
 ### Authorization
 
@@ -887,11 +889,11 @@ end
 
 ## decline_airbnb_alteration
 
-> decline_airbnb_alteration(id, opts)
+> <DeclineAirbnbAlteration200Response> decline_airbnb_alteration(id, opts)
 
 Decline Airbnb alteration
 
-Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.  Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.  Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 
@@ -912,7 +914,8 @@ opts = {
 
 begin
   # Decline Airbnb alteration
-  api_instance.decline_airbnb_alteration(id, opts)
+  result = api_instance.decline_airbnb_alteration(id, opts)
+  p result
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->decline_airbnb_alteration: #{e}"
 end
@@ -920,9 +923,9 @@ end
 
 #### Using the decline_airbnb_alteration_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> decline_airbnb_alteration_with_http_info(id, opts)
+> <Array(<DeclineAirbnbAlteration200Response>, Integer, Hash)> decline_airbnb_alteration_with_http_info(id, opts)
 
 ```ruby
 begin
@@ -930,7 +933,7 @@ begin
   data, status_code, headers = api_instance.decline_airbnb_alteration_with_http_info(id, opts)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <DeclineAirbnbAlteration200Response>
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->decline_airbnb_alteration_with_http_info: #{e}"
 end
@@ -945,7 +948,7 @@ end
 
 ### Return type
 
-nil (empty response body)
+[**DeclineAirbnbAlteration200Response**](DeclineAirbnbAlteration200Response.md)
 
 ### Authorization
 
@@ -1458,7 +1461,7 @@ end
 
 Get Airbnb booking settings
 
-Read how an Airbnb listing takes bookings and what happens when a guest cancels: booking mode, Instant Book state, the good-track-record requirement, check-in/check-out times, advance notice, preparation time, booking window, the short-stay and long-stay cancellation policies, and the non-refundable option.  **This is Repull's stored copy, not a live call to Airbnb.** Values come from the local Airbnb mirror that the sync workers fill, so the response always carries `dataFreshness` — check `dataFreshness.stale` (and `dataFreshness.accounts[]` when the workspace has several Airbnb accounts) before treating a value as current.  **Not exposed by Airbnb.** The pre-reservation message and automatic stay extension have no field on Airbnb's `booking_settings` resource, so neither can be read or written here; set the pre-reservation message in the Airbnb host dashboard, and handle extensions through `/v1/channels/airbnb/alterations`. The same-day cutoff is Airbnb's advance-notice hours counted back from 11:59 PM on the check-in day: read it as `advanceNotice.sameDayCutoff` (e.g. `23:00`) or `advanceNotice.hours` (e.g. `1`), and write either one.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive — an inactive listing's data is kept, but it cannot be read or changed through the API until it is activated, and activating it imports anything it is missing, including its calendar.  **Grouped listings (Airbnb properties).** For a listing Airbnb has grouped into a property (`airbnbPropertyId`), check-in/out, Instant Book and the cancellation settings (policies and the non-refundable option) are read live from the property — what guests actually see — and listed in `propertyFields`; everything else is Repull's stored copy.
+Read how an Airbnb listing takes bookings and what happens when a guest cancels: booking mode, Instant Book state, the good-track-record requirement, check-in/check-out times, advance notice, preparation time, booking window, the short-stay and long-stay cancellation policies with the policies Airbnb lets the listing use (`cancellation.eligiblePolicies`), the non-refundable option, and the guest controls (children, infants, pets, smoking, events).  **Cancellation policies by Airbnb id.** `cancellation.shortStayPolicyId` is Airbnb's id (`CANCEL_FIRM_14`) and `shortStayPolicy` Repull's short name for it. Airbnb's Limited is `limited` (CANCEL_FIRM_14) and its Firm is `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD).  **This is Repull's stored copy, not a live call to Airbnb.** Values come from the local Airbnb mirror that the sync workers fill, so the response always carries `dataFreshness` — check `dataFreshness.stale` (and `dataFreshness.accounts[]` when the workspace has several Airbnb accounts) before treating a value as current.  **Not exposed by Airbnb.** The pre-reservation message and automatic stay extension have no field on Airbnb's `booking_settings` resource, so neither can be read or written here; set the pre-reservation message in the Airbnb host dashboard, and handle extensions through `/v1/channels/airbnb/alterations`. The same-day cutoff is Airbnb's advance-notice hours counted back from 11:59 PM on the check-in day: read it as `advanceNotice.sameDayCutoff` (e.g. `23:00`) or `advanceNotice.hours` (e.g. `1`), and write either one.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive — an inactive listing's data is kept, but it cannot be read or changed through the API until it is activated, and activating it imports anything it is missing, including its calendar.  **Grouped listings (Airbnb properties).** For a listing Airbnb has grouped into a property (`airbnbPropertyId`), check-in/out, Instant Book and the cancellation settings (policies and the non-refundable option) are read live from the property — what guests actually see — and listed in `propertyFields`; everything else is Repull's stored copy.
 
 ### Examples
 
@@ -2028,7 +2031,7 @@ nil (empty response body)
 
 Get the Airbnb cancellation policy
 
-The short-stay and long-stay cancellation policies and the non-refundable option — the same section as `GET /v1/channels/vrbo/listings/{id}/cancellation`, and the `cancellation` of `GET …/booking-settings`. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+The short-stay and long-stay cancellation policies, the non-refundable option, and the policies Airbnb lets this listing use (`eligiblePolicies`) — the same section as `GET /v1/channels/vrbo/listings/{id}/cancellation`, and the `cancellation` of `GET …/booking-settings`. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 
 ### Examples
 
@@ -2166,7 +2169,7 @@ end
 
 Get Airbnb listing details
 
-What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.  **Pure DB read** from the local mirror, one entry per Airbnb connection.  Read `lockedFields` before a content write. Airbnb does not refuse a write to a locked attribute: it returns 200, reports the attribute as locked, and applies nothing — which is why a write can look successful and change nothing. Airbnb locks an attribute when the host edits it on Airbnb. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+What kind of property Airbnb thinks this is — property type group and category, room type, capacity, bedrooms, beds, bathrooms — plus the check-in method (`checkInOption`), the Wi-Fi network and password guests see (`wifiNetwork`, `wifiPassword`), the house manual (`houseManual`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.  **Pure DB read** from the local mirror, one entry per Airbnb connection.  Read `lockedFields` before a content write. Airbnb does not refuse a write to a locked attribute: it returns 200, reports the attribute as locked, and applies nothing — which is why a write can look successful and change nothing. Airbnb locks an attribute when the host edits it on Airbnb. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 
 ### Examples
 
@@ -2369,11 +2372,11 @@ end
 
 ## get_airbnb_listing_pricing
 
-> get_airbnb_listing_pricing(id)
+> <GetAirbnbListingPricing200Response> get_airbnb_listing_pricing(id)
 
 Get Airbnb pricing
 
-Read the current pricing config (base price, weekend uplift, length-of-stay discounts, smart-pricing bounds) for an Airbnb listing.  `model` is the listing's Airbnb pricing-and-availability model: `{ modelType, inModelTransition, updatedAt }`, where `modelType` is `STANDARD`, `LOS_RECORD` or `RATE_PLAN` (null when Airbnb has none set) and `inModelTransition` is true while Airbnb moves the listing between models. It is kept current by `PUT .../pricing` `type: \"model\"`, by `POST /v1/listings/{id}/pull/airbnb` and by the Airbnb import. When Repull has not stored it yet, a Full access connection reads it from Airbnb once; `model` is `null` when the model is not known.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+Repull's stored copy of the listing's Airbnb pricing: `model`, `pricing` (base and weekend price, guests included, extra-person price, service-fee split, `standardFees`, taxes and the default pricing rules: length of stay, last minute, early bird), and the same `fees` and `taxes` as `GET …/fees` and `GET …/taxes`. Every key is camelCase, like every Repull response. Check `dataFreshness`; `POST /v1/listings/{id}/pull/airbnb` refreshes the copy.  **Units:** prices (`defaultDailyPrice`, `weekendPrice`, `pricePerExtraPerson`) are decimal strings in plain units of `listingCurrency`. Fees: Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). Writes (`PUT …/pricing` `type: \"fees\"`, `PUT …/fees`) take the same units.  `model` is the listing's Airbnb pricing-and-availability model: `{ modelType, inModelTransition, updatedAt }`, where `modelType` is `STANDARD`, `LOS_RECORD` or `RATE_PLAN` (null when Airbnb has none set) and `inModelTransition` is true while Airbnb moves the listing between models. It is kept current by `PUT .../pricing` `type: \"model\"`, by `POST /v1/listings/{id}/pull/airbnb` and by the Airbnb import. When Repull has not stored it yet, a Full access connection reads it from Airbnb once; `model` is `null` when the model is not known.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 
@@ -2391,7 +2394,8 @@ id = 'id_example' # String |
 
 begin
   # Get Airbnb pricing
-  api_instance.get_airbnb_listing_pricing(id)
+  result = api_instance.get_airbnb_listing_pricing(id)
+  p result
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->get_airbnb_listing_pricing: #{e}"
 end
@@ -2399,9 +2403,9 @@ end
 
 #### Using the get_airbnb_listing_pricing_with_http_info variant
 
-This returns an Array which contains the response data (`nil` in this case), status code and headers.
+This returns an Array which contains the response data, status code and headers.
 
-> <Array(nil, Integer, Hash)> get_airbnb_listing_pricing_with_http_info(id)
+> <Array(<GetAirbnbListingPricing200Response>, Integer, Hash)> get_airbnb_listing_pricing_with_http_info(id)
 
 ```ruby
 begin
@@ -2409,7 +2413,7 @@ begin
   data, status_code, headers = api_instance.get_airbnb_listing_pricing_with_http_info(id)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => nil
+  p data # => <GetAirbnbListingPricing200Response>
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->get_airbnb_listing_pricing_with_http_info: #{e}"
 end
@@ -2423,7 +2427,7 @@ end
 
 ### Return type
 
-nil (empty response body)
+[**GetAirbnbListingPricing200Response**](GetAirbnbListingPricing200Response.md)
 
 ### Authorization
 
@@ -3426,11 +3430,11 @@ nil (empty response body)
 
 ## list_airbnb_listing_rooms
 
-> <GetAirbnbCheckinGuide200Response> list_airbnb_listing_rooms(id)
+> <ListAirbnbListingRooms200Response> list_airbnb_listing_rooms(id)
 
 List Airbnb rooms
 
-List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds`. **Pure DB read** from `listings_airbnb_rooms` + `listings_airbnb_beds`. Returns `404` when the listing has no Airbnb connection in this workspace.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds`, its accessibility features in `roomAccessibilityFeatures` (as Airbnb returns them) and the fixtures written through Repull in `roomAmenities` (Airbnb does not return fixtures on its rooms read). Only the rooms of the Airbnb listing the connection is live on are returned. Bathrooms come as `full_bathroom` or `half_bathroom`, the outside of the home as `exterior`. **Pure DB read** of Repull's copy. Returns `404` when the listing has no Airbnb connection in this workspace.  Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 
 ### Examples
 
@@ -3459,7 +3463,7 @@ end
 
 This returns an Array which contains the response data, status code and headers.
 
-> <Array(<GetAirbnbCheckinGuide200Response>, Integer, Hash)> list_airbnb_listing_rooms_with_http_info(id)
+> <Array(<ListAirbnbListingRooms200Response>, Integer, Hash)> list_airbnb_listing_rooms_with_http_info(id)
 
 ```ruby
 begin
@@ -3467,7 +3471,7 @@ begin
   data, status_code, headers = api_instance.list_airbnb_listing_rooms_with_http_info(id)
   p status_code # => 2xx
   p headers # => { ... }
-  p data # => <GetAirbnbCheckinGuide200Response>
+  p data # => <ListAirbnbListingRooms200Response>
 rescue Repull::ApiError => e
   puts "Error when calling AirbnbApi->list_airbnb_listing_rooms_with_http_info: #{e}"
 end
@@ -3481,7 +3485,7 @@ end
 
 ### Return type
 
-[**GetAirbnbCheckinGuide200Response**](GetAirbnbCheckinGuide200Response.md)
+[**ListAirbnbListingRooms200Response**](ListAirbnbListingRooms200Response.md)
 
 ### Authorization
 
@@ -4754,7 +4758,7 @@ end
 
 Update Airbnb booking settings
 
-Set any subset of a listing's booking settings on Airbnb. Partial — a field you do not send is left as it is.  `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id; Repull translates it before calling Airbnb.  The body is validated before anything reaches Airbnb, so a bad value is a `422` naming the field rather than a failed upstream call. Unknown fields are refused rather than dropped.  **Two groups, applied in order.** Instant Book, check-in/out and the cancellation fields go to Airbnb's booking-settings resource. Advance notice, preparation time and booking window go to Airbnb's availability rules — Airbnb replaces that whole document, so Repull reads the current rules first and merges your change onto them, which is why setting a preparation time does not blank the listing's min/max nights. The response's `applied` array names the groups that were written.  **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.  **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.  **Not exposed by Airbnb:** `preReservationMessage` and `automaticStayExtension`. Sending either returns a `422` explaining where to set it instead.  **Errors:** `403 connection_reauth_required` — Airbnb no longer accepts the connection for this listing (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 invalid_params` — the body is wrong; `field` names it. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
+Set any subset of a listing's booking settings on Airbnb. Partial — a field you do not send is left as it is.  `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id; Repull translates it before calling Airbnb.  The body is validated before anything reaches Airbnb, so a bad value is a `422` naming the field rather than a failed upstream call. Unknown fields are refused rather than dropped.  **Two groups, applied in order.** Instant Book, check-in/out and the cancellation fields go to Airbnb's booking-settings resource. Advance notice, preparation time and booking window go to Airbnb's availability rules — Airbnb replaces that whole document, so Repull reads the current rules first and merges your change onto them, which is why setting a preparation time does not blank the listing's min/max nights. The response's `applied` array names the groups that were written.  **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.  **Cancellation policies.** `cancellation.shortStayPolicy` takes a short name (`flexible`, `moderate`, `limited`, `firm`, `strict`, `super_strict`) or Airbnb's id (`CANCEL_FIRM_14`). Before writing, Repull reads the policies Airbnb lets the listing use; any other policy is `422 invalid_params` with `field`, `valid_values` (the eligible ids) and a `fix` naming them, and nothing is written. `strict` and `super_strict` are deprecated by Airbnb and accepted only where the listing is still eligible for them. Before Dec 2026 Repull sent `firm` as CANCEL_FIRM_14, which is Airbnb's Limited; `firm` is now Airbnb's Firm, CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD.  **Guest controls.** `guestControls` sets whether the place suits children and infants and allows pets, smoking and events: `{\"guestControls\": {\"allowsPets\": true}}`. The ones you leave out keep their value.  **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.  **Not exposed by Airbnb:** `preReservationMessage` and `automaticStayExtension`. Sending either returns a `422` explaining where to set it instead.  **Errors:** `403 connection_reauth_required` — Airbnb no longer accepts the connection for this listing (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 invalid_params` — the body is wrong; `field` names it. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 
 ### Examples
 
@@ -4967,7 +4971,7 @@ end
 
 Update Airbnb house rules
 
-Two kinds of write, one per request:  **Listing-wide rules** — any of `requestsDuringStay` (the house rules as one text), `localRules` (`{ types, description }`, types `HOMEOWNERS_ASSOCIATION` / `LOCAL_GOVERNMENT`; rules that carry fines go here) and `quietHours` (`{ start, end }`, whole hours, one window that may not overlap 9:00–17:00). Written to the listing on Airbnb; the answer is what Airbnb holds after the write, read back. Send only the fields to change; a field you leave out keeps its value. `null` (or `\"\"` for text) removes a field — Repull sends Airbnb the value that clears it.  Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.  Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).  **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).  On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+Two kinds of write, one per request:  **Listing-wide rules** — any of `requestsDuringStay` (the house rules as one text), `localRules` (`{ types, description }`, types `HOMEOWNERS_ASSOCIATION` / `LOCAL_GOVERNMENT`; rules that carry fines go here) and `quietHours` (`{ start, end }`, whole hours, one window that may not overlap 9:00–17:00). Written to the listing on Airbnb; the answer is what Airbnb holds after the write, read back. Send only the fields to change; a field you leave out keeps its value. `null` (or `\"\"` for text) removes a field — Repull sends Airbnb the value that clears it.  Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.  Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).  **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).  On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether children, infants, pets, smoking and events are allowed is set with `PUT …/booking-settings` and `guestControls` (e.g. `{\"guestControls\": {\"allowsPets\": true}}`); sending `pets` & co. here is a `422` that says so.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 
 ### Examples
 
@@ -5180,7 +5184,7 @@ end
 
 Update the Airbnb cancellation policy
 
-Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ \"cancellation\": … }`; the answer is the policy Airbnb holds after it.  On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ \"cancellation\": … }`; the answer is the policy Airbnb holds after it.  `shortStayPolicy` takes a short name or Airbnb's id: `flexible`, `moderate`, `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), and the deprecated `strict` / `super_strict`. Repull first reads the policies Airbnb lets the listing use: any other is `422 invalid_params` with `valid_values` (the eligible ids) and nothing is written. Non-refundable (CANCEL_TIERED_PRICING_NON_REFUNDABLE) is the `nonRefundable` option, not a `shortStayPolicy`.  On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 
 ### Examples
 
@@ -5324,9 +5328,9 @@ end
 
 > <AirbnbContentWriteResponse> update_airbnb_listing_details(id, airbnb_listing_details_write_request, opts)
 
-Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
+Update property type, quiet hours, check-in method, capacity, bedrooms, beds, bathrooms, house manual, directions, Wi-Fi or nickname
 
-Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.  This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.  **A 200 does not by itself mean the change was applied.** `property_type_category`, `property_type_group`, `check_in_option`, `house_manual`, `directions`, `wifi_network` and `wifi_password` are among the attributes Airbnb locks on some listings: the write returns 200, and Airbnb applies nothing for the locked ones. The response reports `blockedFields` — the fields YOU sent that Airbnb dropped — and `blockedFields: []` is what a landed write looks like. `GET …/details` reports the same list as `lockedFields` so you can check first.  Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.  Send `Idempotency-Key` to make a retry safe.  A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.  **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
+Change what kind of property the Airbnb listing is, how many guests it sleeps (`person_capacity`) and its `bedrooms`, `beds` and `bathrooms` (in halves: 1.5), when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.  This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.  **A 200 does not by itself mean the change was applied.** `property_type_category`, `property_type_group`, `check_in_option`, `house_manual`, `directions`, `wifi_network` and `wifi_password` are among the attributes Airbnb locks on some listings: the write returns 200, and Airbnb applies nothing for the locked ones. The response reports `blockedFields` — the fields YOU sent that Airbnb dropped — and `blockedFields: []` is what a landed write looks like. `GET …/details` reports the same list as `lockedFields` so you can check first.  Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.  Send `Idempotency-Key` to make a retry safe.  Every field Airbnb accepted is also saved to Repull’s copy, as Airbnb reads it back, so `GET …/details` returns it straight away: `listingNickname`, `personCapacity`, `bedrooms`, `beds`, `bathrooms`, `wifiNetwork`, `wifiPassword`, `houseManual` and the property and room type.  **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 
 ### Examples
 
@@ -5347,7 +5351,7 @@ opts = {
 }
 
 begin
-  # Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
+  # Update property type, quiet hours, check-in method, capacity, bedrooms, beds, bathrooms, house manual, directions, Wi-Fi or nickname
   result = api_instance.update_airbnb_listing_details(id, airbnb_listing_details_write_request, opts)
   p result
 rescue Repull::ApiError => e
@@ -5363,7 +5367,7 @@ This returns an Array which contains the response data, status code and headers.
 
 ```ruby
 begin
-  # Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
+  # Update property type, quiet hours, check-in method, capacity, bedrooms, beds, bathrooms, house manual, directions, Wi-Fi or nickname
   data, status_code, headers = api_instance.update_airbnb_listing_details_with_http_info(id, airbnb_listing_details_write_request, opts)
   p status_code # => 2xx
   p headers # => { ... }
@@ -5401,7 +5405,7 @@ end
 
 Update Airbnb fees
 
-Set Airbnb fees by type: each fee you send replaces that type, the others are kept. The same write as `PUT …/pricing` `{ \"type\": \"fees\", \"fees\": […] }`; `amount: null` removes a fee. `fee_type` is Airbnb's (`PASS_THROUGH_CLEANING_FEE`, `PASS_THROUGH_PET_FEE`, `PASS_THROUGH_SHORT_TERM_CLEANING_FEE`, …).  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+Set Airbnb fees by type: each fee you send replaces that type, the others are kept. The same write as `PUT …/pricing` `{ \"type\": \"fees\", \"fees\": […] }`; `amount: null` removes a fee. `fee_type` is Airbnb's (`PASS_THROUGH_CLEANING_FEE`, `PASS_THROUGH_PET_FEE`, `PASS_THROUGH_SHORT_TERM_CLEANING_FEE`, …).  The body uses Airbnb's snake_case names (`fee_type`, `amount_type`, `charge_type`, `charge_period`); the read returns the same fields camelCased. **Units:** Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). A 90.00 cleaning fee is `{ \"fee_type\": \"PASS_THROUGH_CLEANING_FEE\", \"amount\": 90000000, \"amount_type\": \"flat\" }`.  Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 
 ### Examples
 
@@ -5416,7 +5420,7 @@ end
 
 api_instance = Repull::AirbnbApi.new
 id = 'id_example' # String | Repull listing id (numeric string), not the Airbnb listing id.
-update_airbnb_listing_fees_request = Repull::UpdateAirbnbListingFeesRequest.new({fees: [Repull::GetAirbnbListingFees200ResponseDataInner.new]}) # UpdateAirbnbListingFeesRequest | 
+update_airbnb_listing_fees_request = Repull::UpdateAirbnbListingFeesRequest.new({fees: [Repull::UpdateAirbnbListingFeesRequestFeesInner.new({fee_type: 'PASS_THROUGH_CLEANING_FEE', amount: 90000000})]}) # UpdateAirbnbListingFeesRequest | 
 
 begin
   # Update Airbnb fees
@@ -5618,7 +5622,7 @@ end
 
 Update Airbnb pricing
 
-Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: \"calendar\"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: \"unavailable\"`).   **`type: \"standard\"` changes only the fields you send.** `{\"type\":\"standard\",\"settings\":{\"guests_included\":2,\"price_per_extra_person\":10}}` sets those two and leaves every other setting as Airbnb holds it; there is no need to GET first. Airbnb's snake_case names and the camelCase names GET returns are both accepted, read-only fields (`host_fee_percent`, `guest_fee_percent`, `airbnb_collected_taxes`, ids, timestamps) are dropped, and a field equal to what GET returns is not re-sent. Lists inside it are sent whole: `default_pricing_rules` (early-bird `BOOKED_BEYOND_AT_LEAST_X_DAYS`, last-minute `BOOKED_WITHIN_AT_MOST_X_DAYS`, length of stay `STAYED_AT_LEAST_X_DAYS` with `threshold_one` 7 for weekly and 28 for monthly) and `pass_through_taxes` are what Airbnb keeps, so to change or delete one rule send the list with it changed or left out, and `[]` removes them all. The answer is Airbnb's, `{}` with 200 (`{\"updated\":false,\"unchanged\":true}` when nothing differed and nothing was sent); to see what Airbnb kept, `POST /v1/listings/{id}/pull/airbnb` and GET again. `type: \"fees\"` with `fees` merges by fee type (see the `fees` field); `type: \"rate-plan\"` replaces the whole rate-plan settings object.  `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.  The body is validated before anything reaches Airbnb: a malformed body is `422 invalid_params` naming the `field`. Calendar operations accept only the documented fields.  **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `\"unavailable\"`. If an operation leaves it out, Repull sends `busy_subtype: \"BLOCKED_BY_HOST\"`; send `\"OUTSIDE_RESERVATION\"` for dates held by a booking made on another channel.  **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); reconnect the Airbnb account with Full access (the import that follows switches every listing on) or use the `relist` action on `POST /v1/channels/airbnb/listings/{id}`; there is no setting for it in Airbnb. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `422 airbnb_pricing_model_required` — Airbnb has no pricing model set for the listing; set one with `PUT /v1/channels/airbnb/listings/{id}/pricing` `{\"type\":\"model\",\"modelType\":\"STANDARD\"}` and retry. On Full access a `type: \"calendar\"` write sets STANDARD itself when Airbnb reports no model and retries once; the response then carries `pricingModelSet: \"STANDARD\"` and a `warning`. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.  **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: \"repull\"` for a channel booking).
+Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: \"calendar\"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: \"unavailable\"`).   **`type: \"standard\"` changes only the fields you send.** `{\"type\":\"standard\",\"settings\":{\"guests_included\":2,\"price_per_extra_person\":10}}` sets those two and leaves every other setting as Airbnb holds it; there is no need to GET first. Airbnb's snake_case names and the camelCase names GET returns are both accepted, read-only fields (`host_fee_percent`, `guest_fee_percent`, `airbnb_collected_taxes`, ids, timestamps) are dropped, and a field equal to what GET returns is not re-sent. Lists inside it are sent whole: `default_pricing_rules` (early-bird `BOOKED_BEYOND_AT_LEAST_X_DAYS`, last-minute `BOOKED_WITHIN_AT_MOST_X_DAYS`, length of stay `STAYED_AT_LEAST_X_DAYS` with `threshold_one` 7 for weekly and 28 for monthly) and `pass_through_taxes` are what Airbnb keeps, so to change or delete one rule send the list with it changed or left out, and `[]` removes them all. The answer is Airbnb's, `{}` with 200 (`{\"updated\":false,\"unchanged\":true}` when nothing differed and nothing was sent); to see what Airbnb kept, `POST /v1/listings/{id}/pull/airbnb` and GET again. `type: \"fees\"` with `fees` merges by fee type (see the `fees` field); `type: \"rate-plan\"` replaces the whole rate-plan settings object.  **`type: \"calendar\"` is deprecated** — use `PUT /v1/availability/{id}` with `channels: [\"airbnb\"]` and `operations[]` (each with its own dates and values), which this type is now an alias of: same write, same answer. `availability: \"default\"` is still taken: the night is opened and the push applies the listing's own rules (booking window, advance notice). The settings types (`model`, `standard`, `los`, `rate-plan`, `fees`, `currency`, `rule`) are not deprecated.  `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.  The body is validated before anything reaches Airbnb: a malformed body is `422 invalid_params` naming the `field`. Calendar operations accept only the documented fields.  **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `\"unavailable\"`. If an operation leaves it out, Repull sends `busy_subtype: \"BLOCKED_BY_HOST\"`; send `\"OUTSIDE_RESERVATION\"` for dates held by a booking made on another channel.  **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); reconnect the Airbnb account with Full access (the import that follows switches every listing on) or use the `relist` action on `POST /v1/channels/airbnb/listings/{id}`; there is no setting for it in Airbnb. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `422 airbnb_pricing_model_required` — Airbnb has no pricing model set for the listing; set one with `PUT /v1/channels/airbnb/listings/{id}/pricing` `{\"type\":\"model\",\"modelType\":\"STANDARD\"}` and retry. On Full access a `type: \"calendar\"` write sets STANDARD itself when Airbnb reports no model and retries once; the response then carries `pricingModelSet: \"STANDARD\"` and a `warning`. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.  **Nights a reservation holds** (from any channel) are never opened, on Airbnb or in Repull's calendar: the rest of the operation (price, stay rules) is applied. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: \"repull\"` for a channel booking).
 
 ### Examples
 

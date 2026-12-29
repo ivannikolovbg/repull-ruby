@@ -47,7 +47,7 @@ module Repull
     def self.openapi_types
       {
         :'city' => :'String',
-        :'date_range' => :'ListingPricingResponseDateRange',
+        :'date_range' => :'GetLengthOfStayPrices200ResponseDataSendsInnerRatesInnerCheckIn',
         :'days' => :'Array<MarketCalendarDay>',
         :'events' => :'Array<MarketEvent>'
       }

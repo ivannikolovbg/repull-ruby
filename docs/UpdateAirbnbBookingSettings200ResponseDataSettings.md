@@ -12,6 +12,7 @@
 | **preparation_time** | [**GetAirbnbBookingSettings200ResponseDataPreparationTime**](GetAirbnbBookingSettings200ResponseDataPreparationTime.md) |  | [optional] |
 | **booking_window** | [**GetAirbnbBookingSettings200ResponseDataBookingWindow**](GetAirbnbBookingSettings200ResponseDataBookingWindow.md) |  | [optional] |
 | **cancellation** | [**GetAirbnbBookingSettings200ResponseDataCancellation**](GetAirbnbBookingSettings200ResponseDataCancellation.md) |  | [optional] |
+| **guest_controls** | [**GetAirbnbBookingSettings200ResponseDataGuestControls**](GetAirbnbBookingSettings200ResponseDataGuestControls.md) |  | [optional] |
 
 ## Example
 
@@ -26,7 +27,8 @@ instance = Repull::UpdateAirbnbBookingSettings200ResponseDataSettings.new(
   advance_notice: null,
   preparation_time: null,
   booking_window: null,
-  cancellation: null
+  cancellation: null,
+  guest_controls: null
 )
 ```
 

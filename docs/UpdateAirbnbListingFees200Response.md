@@ -4,7 +4,8 @@
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **data** | **Hash&lt;String, Object&gt;** | Airbnb&#39;s pricing settings after the write. | [optional] |
+| **listing_id** | **String** |  |  |
+| **fees** | [**Array&lt;GetAirbnbListingPricing200ResponseDataPricingStandardFeesInner&gt;**](GetAirbnbListingPricing200ResponseDataPricingStandardFeesInner.md) | The listing&#39;s fees as Airbnb holds them after the write (read back from Airbnb). |  |
 
 ## Example
 
@@ -12,7 +13,8 @@
 require 'repull'
 
 instance = Repull::UpdateAirbnbListingFees200Response.new(
-  data: null
+  listing_id: 98765,
+  fees: null
 )
 ```
 

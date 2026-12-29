@@ -21,7 +21,7 @@ module Repull
 
     attr_accessor :reason
 
-    # Booking.com properties the listing has a room on.
+    # Booking.com properties the listing has a room on, or the Expedia property it is a unit of.
     attr_accessor :properties
 
     attr_accessor :entries
@@ -139,7 +139,7 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
-      channel_validator = EnumAttributeValidator.new('String', ["airbnb", "booking"])
+      channel_validator = EnumAttributeValidator.new('String', ["airbnb", "booking", "expedia"])
       return false unless channel_validator.valid?(@channel)
       true
     end
@@ -147,7 +147,7 @@ module Repull
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] channel Object to be assigned
     def channel=(channel)
-      validator = EnumAttributeValidator.new('String', ["airbnb", "booking"])
+      validator = EnumAttributeValidator.new('String', ["airbnb", "booking", "expedia"])
       unless validator.valid?(channel)
         fail ArgumentError, "invalid value for \"channel\", must be one of #{validator.allowable_values}."
       end

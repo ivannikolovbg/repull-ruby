@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Repull
-  # One promotion on one listing. Airbnb sets the discount for its promotions (`discount.setBy: channel`); Booking.com promotions belong to the property and list the rooms they cover in `appliesTo`.
+  # One promotion on one listing. Airbnb sets the discount for its promotions (`discount.setBy: channel`); Booking.com promotions belong to the property and list the rooms they cover in `appliesTo`. Expedia promotions belong to the Expedia property the listing is a unit of and list the rate plans they cover in `appliesTo.ratePlans`; their `id` is Expedia’s promotion id (a UUID for a member-only deal with tiers).
   class Promotion < ApiModelBase
     # Repull id of this promotion on this listing (use it in `/promotions/{promotionId}`).
     attr_accessor :id
@@ -25,21 +25,21 @@ module Repull
 
     attr_accessor :type
 
-    # The channel’s own name, e.g. `HIGH_RATED_GUEST_DISCOUNT`, `basic`, `campaign_getaway`.
+    # The channel’s own name, e.g. `HIGH_RATED_GUEST_DISCOUNT`, `basic`, `campaign_getaway`. Expedia: `basic`, `early_booking`, `last_minute`, `same_day`, `mobile`, `members_only`, `package`, `international`.
     attr_accessor :channel_type
 
     # The channel’s promotion id. Booking.com may issue a new one when a promotion is changed; the Repull `id` stays the same.
     attr_accessor :external_id
 
-    # Airbnb listing id, or the Booking.com property (hotel id) the promotion belongs to.
+    # Airbnb listing id, or the Booking.com property (hotel id) / Expedia property id the promotion belongs to.
     attr_accessor :channel_property_id
 
     attr_accessor :name
 
-    # `eligible`: the listing qualifies but is not enrolled (Airbnb new listing promotion). `inactive`: switched off; Booking.com keeps deactivated promotions.
+    # `eligible`: the listing qualifies but is not enrolled (Airbnb new listing promotion). `inactive`: switched off; Booking.com keeps deactivated promotions, and an Expedia promotion is paused (Expedia has no delete).
     attr_accessor :status
 
-    # `channel`: created in the channel’s own tools and read-only here (Airbnb Custom promotions).
+    # `channel`: created in the channel’s own tools and read-only here (Airbnb Custom promotions, Expedia contracted deals).
     attr_accessor :managed_by
 
     # Set when it comes from the listing’s weekly or monthly discount in its pricing settings — change those instead.
