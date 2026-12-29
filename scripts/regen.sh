@@ -82,11 +82,23 @@ HOIST = [
      ['responses', '200', 'content', 'application/json', 'schema', 'properties', 'data', 'items',
       'properties', 'additionalFields', 'items', 'properties', 'possibleValues', 'items'],
      'GuestMisconductFieldPossibleValue'),
+    ('/v1/channels/booking/charges', 'get',
+     ['responses', '200', 'content', 'application/json', 'schema', 'properties', 'data', 'properties',
+      'propertyCharges', 'items', 'properties', 'chargePeriods', 'items', 'properties', 'configuration'],
+     'BookingChargeConfiguration'),
+    ('/v1/channels/expedia/listings/{id}/connectivity', 'get',
+     ['responses', '200', 'content', 'application/json', 'schema', 'properties', 'data', 'properties',
+      'connectivity', 'properties', 'providers', 'oneOf', 0, 'items', 'properties', 'services', 'items'],
+     'ExpediaConnectivityProviderService'),
 ]
 for path_tpl, method, keys, name in HOIST:
     node = spec.get('paths', {}).get(path_tpl, {}).get(method)
     for k in keys[:-1]:
-        node = node.get(k) if isinstance(node, dict) else None
+        # Integer keys index into lists (e.g. a oneOf branch).
+        if isinstance(k, int):
+            node = node[k] if isinstance(node, list) and k < len(node) else None
+        else:
+            node = node.get(k) if isinstance(node, dict) else None
     if not isinstance(node, dict) or not isinstance(node.get(keys[-1]), dict) or '$ref' in node[keys[-1]]:
         print(f'hoist skipped (shape changed): {name}')
         continue
