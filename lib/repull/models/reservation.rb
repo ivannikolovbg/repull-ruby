@@ -122,7 +122,7 @@ module Repull
     # Pre-resolved display name (`firstName lastName`) from the joined guest row. Undefined when no first name is available.
     attr_accessor :guest_name
 
-    # The rate plan the booking was sold on, with what it includes. `null` when the channel did not state it. Filled for Booking.com reservations that carry their rate plan (`benefits` is then `[]`). `financials.ratePlan` keeps serving the id and name.
+    # The rate plan the booking was sold on, with what it includes. `null` when the channel did not state it. Filled for Booking.com reservations that carry their rate plan (`benefits` is then `[]`), and whenever the channel stated a meal plan (`mealPlan`: Booking.com, Expedia, bookings through Cloudbeds) — then `id` and `name` may be null. `financials.ratePlan` keeps serving the id and name.
     attr_accessor :rate_plan
 
     # The channel's own sales sub-channel the booking came through (e.g. its mobile app). Not the platform — that is `source`. `null` when the channel does not report one.

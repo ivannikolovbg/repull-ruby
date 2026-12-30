@@ -14,9 +14,9 @@ require 'date'
 require 'time'
 
 module Repull
-  # The channel rate plan the booking was sold on. `null` when the channel did not state it. Filled for Booking.com Extranet reservations; `id` is the Booking.com rate id, or `null` when the rate plan no longer exists on the property.
+  # The rate plan the booking was sold on. `null` when the source did not state it. Filled for Booking.com Extranet and Expedia reservations, and for bookings through Cloudbeds; `id` is `null` when the rate plan no longer exists on the property.
   class ReservationFinancialsRatePlan < ApiModelBase
-    # Channel rate plan id (Booking.com rate id).
+    # The rate plan id from the source the booking was read from: the channel's (the Booking.com rate id, the Expedia rate plan id), or the PMS's rate id for a booking through a PMS (Cloudbeds) — `pmsReservationId` is set on those.
     attr_accessor :id
 
     # Rate plan name as the channel shows it, without the deals applied to the booking.

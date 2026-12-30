@@ -16,21 +16,25 @@ require 'time'
 module Repull
   # The rate plan the booking was sold on, with the inclusions the channel lists for it.
   class ReservationBookingRatePlan < ApiModelBase
-    # The channel's rate plan id.
+    # The rate plan id from the source the booking was read from: the channel's own rate plan id for a booking read from the channel (Booking.com, Expedia), or the PMS's rate id for a booking that came through a PMS (Cloudbeds) — see the reservation's `pmsReservationId` to tell them apart.
     attr_accessor :id
 
-    # Rate plan name as the channel shows it.
+    # Rate plan name as that source shows it (for a booking through Cloudbeds, the rate plan's public name in Cloudbeds).
     attr_accessor :name
 
     # What the rate includes, as the channel names it (e.g. `Breakfast`, `Free WiFi`). `[]` when the channel lists none.
     attr_accessor :benefits
+
+    # The meals the booking includes. `null` when the channel did not state them. Booking.com: the booked room's meal plan. Expedia: the booked rate plan's meal value-adds (a plan with none is `none`). Bookings through Cloudbeds: the reservation's meal plans.
+    attr_accessor :meal_plan
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'id' => :'id',
         :'name' => :'name',
-        :'benefits' => :'benefits'
+        :'benefits' => :'benefits',
+        :'meal_plan' => :'mealPlan'
       }
     end
 
@@ -49,7 +53,8 @@ module Repull
       {
         :'id' => :'String',
         :'name' => :'String',
-        :'benefits' => :'Array<String>'
+        :'benefits' => :'Array<String>',
+        :'meal_plan' => :'ReservationMealPlan'
       }
     end
 
@@ -58,6 +63,7 @@ module Repull
       Set.new([
         :'id',
         :'name',
+        :'meal_plan'
       ])
     end
 
@@ -95,6 +101,12 @@ module Repull
         end
       else
         self.benefits = nil
+      end
+
+      if attributes.key?(:'meal_plan')
+        self.meal_plan = attributes[:'meal_plan']
+      else
+        self.meal_plan = nil
       end
     end
 
@@ -135,7 +147,8 @@ module Repull
       self.class == o.class &&
           id == o.id &&
           name == o.name &&
-          benefits == o.benefits
+          benefits == o.benefits &&
+          meal_plan == o.meal_plan
     end
 
     # @see the `==` method
@@ -147,7 +160,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, name, benefits].hash
+      [id, name, benefits, meal_plan].hash
     end
 
     # Builds the object from hash
