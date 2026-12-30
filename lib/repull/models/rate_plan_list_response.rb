@@ -26,6 +26,8 @@ module Repull
     # Set with `linkErrors`: what the caller should know about the list.
     attr_accessor :warnings
 
+    attr_accessor :capabilities
+
     attr_accessor :import_notice
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -35,6 +37,7 @@ module Repull
         :'sync_error' => :'syncError',
         :'link_errors' => :'linkErrors',
         :'warnings' => :'warnings',
+        :'capabilities' => :'capabilities',
         :'import_notice' => :'importNotice'
       }
     end
@@ -56,6 +59,7 @@ module Repull
         :'sync_error' => :'String',
         :'link_errors' => :'Array<RatePlanListResponseLinkErrorsInner>',
         :'warnings' => :'Array<String>',
+        :'capabilities' => :'RatePlanListResponseCapabilities',
         :'import_notice' => :'ImportNotice'
       }
     end
@@ -105,6 +109,10 @@ module Repull
         end
       end
 
+      if attributes.key?(:'capabilities')
+        self.capabilities = attributes[:'capabilities']
+      end
+
       if attributes.key?(:'import_notice')
         self.import_notice = attributes[:'import_notice']
       end
@@ -134,6 +142,7 @@ module Repull
           sync_error == o.sync_error &&
           link_errors == o.link_errors &&
           warnings == o.warnings &&
+          capabilities == o.capabilities &&
           import_notice == o.import_notice
     end
 
@@ -146,7 +155,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [data, sync_error, link_errors, warnings, import_notice].hash
+      [data, sync_error, link_errors, warnings, capabilities, import_notice].hash
     end
 
     # Builds the object from hash
