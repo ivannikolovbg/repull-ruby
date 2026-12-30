@@ -15,7 +15,7 @@ require 'time'
 
 module Repull
   class UpdateListingSettings200ResponseListing < ApiModelBase
-    # The listing's own values that changed.
+    # The listing's own values that changed. A `sameDayCutoff` that Airbnb or Booking.com took is listed as `advanceNotice`, the listing value it sets.
     attr_accessor :updated
 
     class EnumAttributeValidator
