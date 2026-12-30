@@ -14,6 +14,7 @@
 | **property_id** | **String** | Booking.com Hotel ID / Expedia property id. | [optional] |
 | **derived** | [**RatePlanDerived**](RatePlanDerived.md) |  | [optional] |
 | **also_changed** | **Array&lt;String&gt;** | Expedia, only on the answer to a derived-plan write that changed the discount: the other plans of the same kind on the room type, which Partner Central moved to the same discount. | [optional] |
+| **also_created** | **Array&lt;String&gt;** | Expedia, only on the answer to a create of a &#x60;non_refundable&#x60; derived plan: the other plans Partner Central made with it (the non-refundable copy of the room type&#39;s package plan). | [optional] |
 | **cancellation_policy** | [**RatePlanCancellationPolicy**](RatePlanCancellationPolicy.md) |  | [optional] |
 | **meal_plan** | **String** |  | [optional] |
 | **rooms** | [**Array&lt;RatePlanRoomsInner&gt;**](RatePlanRoomsInner.md) |  | [optional] |
@@ -40,6 +41,7 @@ instance = Repull::RatePlan.new(
   property_id: null,
   derived: null,
   also_changed: null,
+  also_created: null,
   cancellation_policy: null,
   meal_plan: null,
   rooms: null,
