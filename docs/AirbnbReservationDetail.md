@@ -35,7 +35,7 @@
 | **cancellation_reason** | **String** |  | [optional] |
 | **cancellation_date** | **Time** |  | [optional] |
 | **free_cancellation_until** | **Time** | The last moment the guest can cancel free of charge; null when not stated. Same value as &#x60;financials.freeCancellationUntil&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
-| **rate_plan_id** | **String** | The channel rate plan id the booking was sold on; null when not stated. Same as &#x60;financials.ratePlan.id&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
+| **rate_plan_id** | **String** | The rate plan id the booking was sold on, from the source it was read from (the channel, or the PMS for a booking through a PMS); null when not stated. Same as &#x60;financials.ratePlan.id&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
 | **rate_plan_name** | **String** | The rate plan&#39;s name; null when not stated. Same as &#x60;financials.ratePlan.name&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
 | **host_notes** | **String** |  | [optional] |
 | **guest_notes** | **String** |  | [optional] |

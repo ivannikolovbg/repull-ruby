@@ -91,7 +91,7 @@ module Repull
     # The last moment the guest can cancel free of charge; null when not stated. Same value as `financials.freeCancellationUntil` on `GET /v1/reservations/{id}`.
     attr_accessor :free_cancellation_until
 
-    # The channel rate plan id the booking was sold on; null when not stated. Same as `financials.ratePlan.id` on `GET /v1/reservations/{id}`.
+    # The rate plan id the booking was sold on, from the source it was read from (the channel, or the PMS for a booking through a PMS); null when not stated. Same as `financials.ratePlan.id` on `GET /v1/reservations/{id}`.
     attr_accessor :rate_plan_id
 
     # The rate plan's name; null when not stated. Same as `financials.ratePlan.name` on `GET /v1/reservations/{id}`.
