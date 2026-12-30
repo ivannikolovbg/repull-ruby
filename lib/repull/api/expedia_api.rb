@@ -4413,7 +4413,7 @@ module Repull
     end
 
     # Update the booking settings
-    # Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`).
+    # Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`). The same-day booking cut-off (`cutoffTimes.bookingCutoffTime` / `bookingCutoffDay`) is a deprecated alias of `sameDayCutoff` on `PATCH /v1/listings/{id}/settings`: same Partner Central write.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param update_expedia_listing_booking_settings_request [UpdateExpediaListingBookingSettingsRequest] 
     # @param [Hash] opts the optional parameters
@@ -4425,7 +4425,7 @@ module Repull
     end
 
     # Update the booking settings
-    # Check-in window / check-out time (&#x60;checkInOut&#x60;) and cutoff times (&#x60;cutoffTimes&#x60;).
+    # Check-in window / check-out time (&#x60;checkInOut&#x60;) and cutoff times (&#x60;cutoffTimes&#x60;). The same-day booking cut-off (&#x60;cutoffTimes.bookingCutoffTime&#x60; / &#x60;bookingCutoffDay&#x60;) is a deprecated alias of &#x60;sameDayCutoff&#x60; on &#x60;PATCH /v1/listings/{id}/settings&#x60;: same Partner Central write.
     # @param id [Integer] Repull listing id, mapped as a unit of an Expedia room type.
     # @param update_expedia_listing_booking_settings_request [UpdateExpediaListingBookingSettingsRequest] 
     # @param [Hash] opts the optional parameters

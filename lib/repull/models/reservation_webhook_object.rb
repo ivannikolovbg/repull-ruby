@@ -82,6 +82,9 @@ module Repull
     # Same as `paymentCollection` on `GET /v1/reservations/{id}`.
     attr_accessor :payment_collection
 
+    # Same as `card` on `GET /v1/reservations/{id}`: only with the card vault on.
+    attr_accessor :card
+
     attr_accessor :primary_guest
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -109,6 +112,7 @@ module Repull
         :'extra_beds' => :'extraBeds',
         :'special_requests' => :'specialRequests',
         :'payment_collection' => :'paymentCollection',
+        :'card' => :'card',
         :'primary_guest' => :'primaryGuest'
       }
     end
@@ -148,6 +152,7 @@ module Repull
         :'extra_beds' => :'ReservationExtraBeds',
         :'special_requests' => :'Array<String>',
         :'payment_collection' => :'ReservationPaymentCollection',
+        :'card' => :'VaultCard',
         :'primary_guest' => :'ReservationWebhookObjectPrimaryGuest'
       }
     end
@@ -166,6 +171,7 @@ module Repull
         :'sales_channel',
         :'extra_beds',
         :'payment_collection',
+        :'card',
       ])
     end
 
@@ -291,6 +297,10 @@ module Repull
 
       if attributes.key?(:'payment_collection')
         self.payment_collection = attributes[:'payment_collection']
+      end
+
+      if attributes.key?(:'card')
+        self.card = attributes[:'card']
       end
 
       if attributes.key?(:'primary_guest')
@@ -460,6 +470,7 @@ module Repull
           extra_beds == o.extra_beds &&
           special_requests == o.special_requests &&
           payment_collection == o.payment_collection &&
+          card == o.card &&
           primary_guest == o.primary_guest
     end
 
@@ -472,7 +483,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, uid, channel, listing_id, customer_id, checkin_date, checkout_date, status, status_detail, cancellation_policy, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection, primary_guest].hash
+      [id, uid, channel, listing_id, customer_id, checkin_date, checkout_date, status, status_detail, cancellation_policy, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection, card, primary_guest].hash
     end
 
     # Builds the object from hash

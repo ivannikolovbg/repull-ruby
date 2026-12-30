@@ -4,7 +4,7 @@
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **id** | **String** | Channel rate plan id (Booking.com rate id). |  |
+| **id** | **String** | The rate plan id from the source the booking was read from: the channel&#39;s (the Booking.com rate id, the Expedia rate plan id), or the PMS&#39;s rate id for a booking through a PMS (Cloudbeds) — &#x60;pmsReservationId&#x60; is set on those. |  |
 | **name** | **String** | Rate plan name as the channel shows it, without the deals applied to the booking. |  |
 
 ## Example

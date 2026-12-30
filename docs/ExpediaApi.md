@@ -4631,7 +4631,7 @@ end
 
 Update the booking settings
 
-Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`).
+Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`). The same-day booking cut-off (`cutoffTimes.bookingCutoffTime` / `bookingCutoffDay`) is a deprecated alias of `sameDayCutoff` on `PATCH /v1/listings/{id}/settings`: same Partner Central write.
 
 ### Examples
 

@@ -26,6 +26,7 @@
 | **extra_beds** | [**ReservationExtraBeds**](ReservationExtraBeds.md) | Same as &#x60;extraBeds&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
 | **special_requests** | **Array&lt;String&gt;** | Same as &#x60;specialRequests&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
 | **payment_collection** | [**ReservationPaymentCollection**](ReservationPaymentCollection.md) | Same as &#x60;paymentCollection&#x60; on &#x60;GET /v1/reservations/{id}&#x60;. | [optional] |
+| **card** | [**VaultCard**](VaultCard.md) | Same as &#x60;card&#x60; on &#x60;GET /v1/reservations/{id}&#x60;: only with the card vault on. | [optional] |
 | **primary_guest** | [**ReservationWebhookObjectPrimaryGuest**](ReservationWebhookObjectPrimaryGuest.md) |  | [optional] |
 
 ## Example
@@ -56,6 +57,7 @@ instance = Repull::ReservationWebhookObject.new(
   extra_beds: null,
   special_requests: null,
   payment_collection: null,
+  card: null,
   primary_guest: null
 )
 ```
