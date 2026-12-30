@@ -37,7 +37,7 @@ module Repull
     # With `pricingType: \"rlo\"` only: the occupancy the single price is for (at most the room's max adults). Default: the room's max adults.
     attr_accessor :max_occupancy
 
-    # Required as `true` with a `pricingType` that changes a room-rate: you accept that Booking.com removes its prices. Without it the request is refused with `422 confirmation_required` and nothing is sent.
+    # Required as `true` with a `pricingType` that changes a room-rate: you accept that Booking.com removes its prices. Without it the request is refused with `422 confirmation_required` and nothing is sent. Expedia: required as `true` with a derived plan's new `adjustPercent` while other plans of the same kind on the room type use the old one (Partner Central moves them all).
     attr_accessor :confirm
 
     attr_accessor :occupancy_rules

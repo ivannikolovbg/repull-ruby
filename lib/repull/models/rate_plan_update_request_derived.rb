@@ -14,10 +14,13 @@ require 'date'
 require 'time'
 
 module Repull
+  # Expedia: `{ adjustPercent }` on a derived plan, sent on its own (with `confirm` at most). Its parent and kind can't change.
   class RatePlanUpdateRequestDerived < ApiModelBase
     attr_accessor :parent_rate_plan_id
 
     attr_accessor :adjust_percent
+
+    attr_accessor :kind
 
     attr_accessor :follows_restrictions
 
@@ -25,11 +28,34 @@ module Repull
 
     attr_accessor :follows_cancellation_policy
 
+    class EnumAttributeValidator
+      attr_reader :datatype
+      attr_reader :allowable_values
+
+      def initialize(datatype, allowable_values)
+        @allowable_values = allowable_values.map do |value|
+          case datatype.to_s
+          when /Integer/i
+            value.to_i
+          when /Float/i
+            value.to_f
+          else
+            value
+          end
+        end
+      end
+
+      def valid?(value)
+        !value || allowable_values.include?(value)
+      end
+    end
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'parent_rate_plan_id' => :'parentRatePlanId',
         :'adjust_percent' => :'adjustPercent',
+        :'kind' => :'kind',
         :'follows_restrictions' => :'followsRestrictions',
         :'follows_closed' => :'followsClosed',
         :'follows_cancellation_policy' => :'followsCancellationPolicy'
@@ -51,6 +77,7 @@ module Repull
       {
         :'parent_rate_plan_id' => :'String',
         :'adjust_percent' => :'Float',
+        :'kind' => :'String',
         :'follows_restrictions' => :'Boolean',
         :'follows_closed' => :'Boolean',
         :'follows_cancellation_policy' => :'Boolean'
@@ -87,6 +114,10 @@ module Repull
         self.adjust_percent = attributes[:'adjust_percent']
       end
 
+      if attributes.key?(:'kind')
+        self.kind = attributes[:'kind']
+      end
+
       if attributes.key?(:'follows_restrictions')
         self.follows_restrictions = attributes[:'follows_restrictions']
       end
@@ -112,7 +143,19 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      kind_validator = EnumAttributeValidator.new('String', ["non_refundable", "package"])
+      return false unless kind_validator.valid?(@kind)
       true
+    end
+
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] kind Object to be assigned
+    def kind=(kind)
+      validator = EnumAttributeValidator.new('String', ["non_refundable", "package"])
+      unless validator.valid?(kind)
+        fail ArgumentError, "invalid value for \"kind\", must be one of #{validator.allowable_values}."
+      end
+      @kind = kind
     end
 
     # Checks equality by comparing each attribute.
@@ -122,6 +165,7 @@ module Repull
       self.class == o.class &&
           parent_rate_plan_id == o.parent_rate_plan_id &&
           adjust_percent == o.adjust_percent &&
+          kind == o.kind &&
           follows_restrictions == o.follows_restrictions &&
           follows_closed == o.follows_closed &&
           follows_cancellation_policy == o.follows_cancellation_policy
@@ -136,7 +180,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [parent_rate_plan_id, adjust_percent, follows_restrictions, follows_closed, follows_cancellation_policy].hash
+      [parent_rate_plan_id, adjust_percent, kind, follows_restrictions, follows_closed, follows_cancellation_policy].hash
     end
 
     # Builds the object from hash

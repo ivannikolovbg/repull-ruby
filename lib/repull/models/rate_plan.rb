@@ -38,6 +38,9 @@ module Repull
 
     attr_accessor :derived
 
+    # Expedia, only on the answer to a derived-plan write that changed the discount: the other plans of the same kind on the room type, which Partner Central moved to the same discount.
+    attr_accessor :also_changed
+
     attr_accessor :cancellation_policy
 
     attr_accessor :meal_plan
@@ -72,6 +75,7 @@ module Repull
         :'scope' => :'scope',
         :'property_id' => :'propertyId',
         :'derived' => :'derived',
+        :'also_changed' => :'alsoChanged',
         :'cancellation_policy' => :'cancellationPolicy',
         :'meal_plan' => :'mealPlan',
         :'rooms' => :'rooms',
@@ -106,6 +110,7 @@ module Repull
         :'scope' => :'String',
         :'property_id' => :'String',
         :'derived' => :'RatePlanDerived',
+        :'also_changed' => :'Array<String>',
         :'cancellation_policy' => :'RatePlanCancellationPolicy',
         :'meal_plan' => :'String',
         :'rooms' => :'Array<RatePlanRoomsInner>',
@@ -181,6 +186,12 @@ module Repull
         self.derived = attributes[:'derived']
       end
 
+      if attributes.key?(:'also_changed')
+        if (value = attributes[:'also_changed']).is_a?(Array)
+          self.also_changed = value
+        end
+      end
+
       if attributes.key?(:'cancellation_policy')
         self.cancellation_policy = attributes[:'cancellation_policy']
       end
@@ -253,6 +264,7 @@ module Repull
           scope == o.scope &&
           property_id == o.property_id &&
           derived == o.derived &&
+          also_changed == o.also_changed &&
           cancellation_policy == o.cancellation_policy &&
           meal_plan == o.meal_plan &&
           rooms == o.rooms &&
@@ -273,7 +285,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, channel, channel_rate_plan_id, name, type, active, scope, property_id, derived, cancellation_policy, meal_plan, rooms, pricing_type, pricing_type_change, is_calendar_plan, managed_by, warnings, expedia].hash
+      [id, channel, channel_rate_plan_id, name, type, active, scope, property_id, derived, also_changed, cancellation_policy, meal_plan, rooms, pricing_type, pricing_type_change, is_calendar_plan, managed_by, warnings, expedia].hash
     end
 
     # Builds the object from hash

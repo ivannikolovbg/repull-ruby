@@ -13,6 +13,7 @@
 | **scope** | **String** | Booking.com plans belong to the property and are sold on the rooms in &#x60;rooms&#x60;; Expedia plans belong to one room type. | [optional] |
 | **property_id** | **String** | Booking.com Hotel ID / Expedia property id. | [optional] |
 | **derived** | [**RatePlanDerived**](RatePlanDerived.md) |  | [optional] |
+| **also_changed** | **Array&lt;String&gt;** | Expedia, only on the answer to a derived-plan write that changed the discount: the other plans of the same kind on the room type, which Partner Central moved to the same discount. | [optional] |
 | **cancellation_policy** | [**RatePlanCancellationPolicy**](RatePlanCancellationPolicy.md) |  | [optional] |
 | **meal_plan** | **String** |  | [optional] |
 | **rooms** | [**Array&lt;RatePlanRoomsInner&gt;**](RatePlanRoomsInner.md) |  | [optional] |
@@ -38,6 +39,7 @@ instance = Repull::RatePlan.new(
   scope: null,
   property_id: null,
   derived: null,
+  also_changed: null,
   cancellation_policy: null,
   meal_plan: null,
   rooms: null,
