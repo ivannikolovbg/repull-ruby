@@ -10,6 +10,7 @@
 | **preparation_time** | [**GetListingSettings200ResponseChannelsAirbnbPreparationTime**](GetListingSettings200ResponseChannelsAirbnbPreparationTime.md) |  | [optional] |
 | **check_in** | [**GetListingSettings200ResponseChannelsAirbnbCheckIn**](GetListingSettings200ResponseChannelsAirbnbCheckIn.md) |  | [optional] |
 | **check_out** | [**GetListingSettings200ResponseChannelsAirbnbCheckOut**](GetListingSettings200ResponseChannelsAirbnbCheckOut.md) |  | [optional] |
+| **same_day_cutoff** | [**GetListingSettings200ResponseChannelsAirbnbSameDayCutoff**](GetListingSettings200ResponseChannelsAirbnbSameDayCutoff.md) |  | [optional] |
 | **last_pushed_at** | **Time** | Booking.com only: when the advance booking window last reached every Booking.com room of the listing. | [optional] |
 | **last_push_error** | **String** | Booking.com only: why the last push did not reach every room, in Booking.com&#39;s words. | [optional] |
 
@@ -25,6 +26,7 @@ instance = Repull::GetListingSettings200ResponseChannelsAirbnb.new(
   preparation_time: null,
   check_in: null,
   check_out: null,
+  same_day_cutoff: null,
   last_pushed_at: null,
   last_push_error: null
 )

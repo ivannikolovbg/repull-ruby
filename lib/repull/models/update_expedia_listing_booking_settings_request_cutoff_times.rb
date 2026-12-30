@@ -17,8 +17,10 @@ module Repull
   class UpdateExpediaListingBookingSettingsRequestCutoffTimes < ApiModelBase
     attr_accessor :cancellation_time
 
+    # The same-day booking cut-off, \"HH:MM\". Deprecated alias of `sameDayCutoff` on `PATCH /v1/listings/{id}/settings`, which sets the same Partner Central cut-off and the Airbnb and Booking.com equivalents in one call. Still works.
     attr_accessor :booking_cutoff_time
 
+    # `SameDay` (default) or `NextDay` (after midnight). Deprecated alias of `sameDayCutoff` on `PATCH /v1/listings/{id}/settings`, which sets the same Partner Central cut-off and the Airbnb and Booking.com equivalents in one call. Still works.
     attr_accessor :booking_cutoff_day
 
     class EnumAttributeValidator

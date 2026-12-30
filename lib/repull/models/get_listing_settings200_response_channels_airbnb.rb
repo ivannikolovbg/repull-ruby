@@ -27,6 +27,8 @@ module Repull
 
     attr_accessor :check_out
 
+    attr_accessor :same_day_cutoff
+
     # Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
     attr_accessor :last_pushed_at
 
@@ -42,6 +44,7 @@ module Repull
         :'preparation_time' => :'preparationTime',
         :'check_in' => :'checkIn',
         :'check_out' => :'checkOut',
+        :'same_day_cutoff' => :'sameDayCutoff',
         :'last_pushed_at' => :'lastPushedAt',
         :'last_push_error' => :'lastPushError'
       }
@@ -66,6 +69,7 @@ module Repull
         :'preparation_time' => :'GetListingSettings200ResponseChannelsAirbnbPreparationTime',
         :'check_in' => :'GetListingSettings200ResponseChannelsAirbnbCheckIn',
         :'check_out' => :'GetListingSettings200ResponseChannelsAirbnbCheckOut',
+        :'same_day_cutoff' => :'GetListingSettings200ResponseChannelsAirbnbSameDayCutoff',
         :'last_pushed_at' => :'Time',
         :'last_push_error' => :'String'
       }
@@ -119,6 +123,10 @@ module Repull
         self.check_out = attributes[:'check_out']
       end
 
+      if attributes.key?(:'same_day_cutoff')
+        self.same_day_cutoff = attributes[:'same_day_cutoff']
+      end
+
       if attributes.key?(:'last_pushed_at')
         self.last_pushed_at = attributes[:'last_pushed_at']
       end
@@ -154,6 +162,7 @@ module Repull
           preparation_time == o.preparation_time &&
           check_in == o.check_in &&
           check_out == o.check_out &&
+          same_day_cutoff == o.same_day_cutoff &&
           last_pushed_at == o.last_pushed_at &&
           last_push_error == o.last_push_error
     end
@@ -167,7 +176,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [advance_notice, booking_window, instant_book, preparation_time, check_in, check_out, last_pushed_at, last_push_error].hash
+      [advance_notice, booking_window, instant_book, preparation_time, check_in, check_out, same_day_cutoff, last_pushed_at, last_push_error].hash
     end
 
     # Builds the object from hash

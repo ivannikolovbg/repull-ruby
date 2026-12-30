@@ -28,6 +28,8 @@ module Repull
 
     attr_accessor :check_out
 
+    attr_accessor :same_day_cutoff
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -36,7 +38,8 @@ module Repull
         :'instant_book' => :'instantBook',
         :'preparation_time' => :'preparationTime',
         :'check_in' => :'checkIn',
-        :'check_out' => :'checkOut'
+        :'check_out' => :'checkOut',
+        :'same_day_cutoff' => :'sameDayCutoff'
       }
     end
 
@@ -58,7 +61,8 @@ module Repull
         :'instant_book' => :'UpdateListingSettingsRequestChannelsAirbnbInstantBook',
         :'preparation_time' => :'UpdateListingSettingsRequestChannelsAirbnbPreparationTime',
         :'check_in' => :'UpdateListingSettingsRequestChannelsAirbnbCheckIn',
-        :'check_out' => :'UpdateListingSettingsRequestChannelsAirbnbCheckOut'
+        :'check_out' => :'UpdateListingSettingsRequestChannelsAirbnbCheckOut',
+        :'same_day_cutoff' => :'UpdateListingSettingsRequestChannelsAirbnbSameDayCutoff'
       }
     end
 
@@ -70,7 +74,8 @@ module Repull
         :'instant_book',
         :'preparation_time',
         :'check_in',
-        :'check_out'
+        :'check_out',
+        :'same_day_cutoff'
       ])
     end
 
@@ -113,6 +118,10 @@ module Repull
       if attributes.key?(:'check_out')
         self.check_out = attributes[:'check_out']
       end
+
+      if attributes.key?(:'same_day_cutoff')
+        self.same_day_cutoff = attributes[:'same_day_cutoff']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -140,7 +149,8 @@ module Repull
           instant_book == o.instant_book &&
           preparation_time == o.preparation_time &&
           check_in == o.check_in &&
-          check_out == o.check_out
+          check_out == o.check_out &&
+          same_day_cutoff == o.same_day_cutoff
     end
 
     # @see the `==` method
@@ -152,7 +162,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [advance_notice, booking_window, instant_book, preparation_time, check_in, check_out].hash
+      [advance_notice, booking_window, instant_book, preparation_time, check_in, check_out, same_day_cutoff].hash
     end
 
     # Builds the object from hash
