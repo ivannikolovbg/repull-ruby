@@ -14,25 +14,47 @@ require 'date'
 require 'time'
 
 module Repull
-  # A guest's Airbnb reputation, from Airbnb's reservation data (`guest_reputation`, `guest_joined_at`, `is_guest_verified`).
+  # What the channel says about the guest. `channel` says which fields apply. **Airbnb** (`channel: \"airbnb\"`): from Airbnb's reservation data (`guest_reputation`, `guest_joined_at`, `is_guest_verified`) — `verified`, `reviewScore`, `reviewCount`, `categoryRatings`. **Booking.com** (`channel: \"booking\"`): from the guest's Request to Book (`guestInfo`) — `emailVerified`, `phoneVerified`, `completedStays`, `hasNoShow`, `hasPastMisconduct`, `domestic`, `stayedWithHostBefore`; Booking.com sends no reviews. `joinedAt` and `observedAt` apply to both. A signal the channel did not give is `null`. Never contains the guest's email address or phone number.
   class GuestReputation < ApiModelBase
     attr_accessor :channel
 
-    # Airbnb's `is_guest_verified`; `null` when Airbnb did not say.
+    # Airbnb only: Airbnb's `is_guest_verified`; `null` when Airbnb did not say.
     attr_accessor :verified
 
-    # Average of the category ratings (1–5). `null` when the guest has no ratings.
+    # Airbnb only: average of the category ratings (1–5). `null` when the guest has no ratings.
     attr_accessor :review_score
 
-    # Reviews the guest received as the primary booker. `0` when Airbnb reports none.
+    # Airbnb only: reviews the guest received as the primary booker. `0` when Airbnb reports none.
     attr_accessor :review_count
 
+    # Airbnb only.
     attr_accessor :category_ratings
 
-    # Year and month the guest joined Airbnb.
+    # Booking.com only: the guest verified their email address with Booking.com.
+    attr_accessor :email_verified
+
+    # Booking.com only: the guest verified their phone number with Booking.com.
+    attr_accessor :phone_verified
+
+    # Booking.com only: completed stays on Booking.com, as Booking.com states it. `\"5+\"` means at least five; `null` when Booking.com gives no count.
+    attr_accessor :completed_stays
+
+    # Booking.com only: the guest has a no-show on record.
+    attr_accessor :has_no_show
+
+    # Booking.com only: the guest has past misconduct on record.
+    attr_accessor :has_past_misconduct
+
+    # Booking.com only: the guest lives in the property's country.
+    attr_accessor :domestic
+
+    # Booking.com only: the guest stayed with you before (Booking.com's `hasStayWithPartnerBefore`).
+    attr_accessor :stayed_with_host_before
+
+    # When the guest joined the channel: year and month on Airbnb (`2021-04`), the year on Booking.com (`2018`).
     attr_accessor :joined_at
 
-    # When Repull read it from Airbnb.
+    # When Repull read it from Airbnb; on Booking.com, when Booking.com last updated the request.
     attr_accessor :observed_at
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -43,6 +65,13 @@ module Repull
         :'review_score' => :'reviewScore',
         :'review_count' => :'reviewCount',
         :'category_ratings' => :'categoryRatings',
+        :'email_verified' => :'emailVerified',
+        :'phone_verified' => :'phoneVerified',
+        :'completed_stays' => :'completedStays',
+        :'has_no_show' => :'hasNoShow',
+        :'has_past_misconduct' => :'hasPastMisconduct',
+        :'domestic' => :'domestic',
+        :'stayed_with_host_before' => :'stayedWithHostBefore',
         :'joined_at' => :'joinedAt',
         :'observed_at' => :'observedAt'
       }
@@ -66,6 +95,13 @@ module Repull
         :'review_score' => :'Float',
         :'review_count' => :'Integer',
         :'category_ratings' => :'Array<GuestReputationCategoryRatingsInner>',
+        :'email_verified' => :'Boolean',
+        :'phone_verified' => :'Boolean',
+        :'completed_stays' => :'String',
+        :'has_no_show' => :'Boolean',
+        :'has_past_misconduct' => :'Boolean',
+        :'domestic' => :'Boolean',
+        :'stayed_with_host_before' => :'Boolean',
         :'joined_at' => :'String',
         :'observed_at' => :'Time'
       }
@@ -76,6 +112,13 @@ module Repull
       Set.new([
         :'verified',
         :'review_score',
+        :'email_verified',
+        :'phone_verified',
+        :'completed_stays',
+        :'has_no_show',
+        :'has_past_misconduct',
+        :'domestic',
+        :'stayed_with_host_before',
         :'joined_at',
         :'observed_at'
       ])
@@ -119,6 +162,34 @@ module Repull
         end
       end
 
+      if attributes.key?(:'email_verified')
+        self.email_verified = attributes[:'email_verified']
+      end
+
+      if attributes.key?(:'phone_verified')
+        self.phone_verified = attributes[:'phone_verified']
+      end
+
+      if attributes.key?(:'completed_stays')
+        self.completed_stays = attributes[:'completed_stays']
+      end
+
+      if attributes.key?(:'has_no_show')
+        self.has_no_show = attributes[:'has_no_show']
+      end
+
+      if attributes.key?(:'has_past_misconduct')
+        self.has_past_misconduct = attributes[:'has_past_misconduct']
+      end
+
+      if attributes.key?(:'domestic')
+        self.domestic = attributes[:'domestic']
+      end
+
+      if attributes.key?(:'stayed_with_host_before')
+        self.stayed_with_host_before = attributes[:'stayed_with_host_before']
+      end
+
       if attributes.key?(:'joined_at')
         self.joined_at = attributes[:'joined_at']
       end
@@ -153,6 +224,13 @@ module Repull
           review_score == o.review_score &&
           review_count == o.review_count &&
           category_ratings == o.category_ratings &&
+          email_verified == o.email_verified &&
+          phone_verified == o.phone_verified &&
+          completed_stays == o.completed_stays &&
+          has_no_show == o.has_no_show &&
+          has_past_misconduct == o.has_past_misconduct &&
+          domestic == o.domestic &&
+          stayed_with_host_before == o.stayed_with_host_before &&
           joined_at == o.joined_at &&
           observed_at == o.observed_at
     end
@@ -166,7 +244,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [channel, verified, review_score, review_count, category_ratings, joined_at, observed_at].hash
+      [channel, verified, review_score, review_count, category_ratings, email_verified, phone_verified, completed_stays, has_no_show, has_past_misconduct, domestic, stayed_with_host_before, joined_at, observed_at].hash
     end
 
     # Builds the object from hash

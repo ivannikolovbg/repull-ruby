@@ -52,7 +52,7 @@ module Repull
     # Local check-out time, `HH:MM` on a 24-hour clock in the property's own timezone. Pair it with `checkoutDate` to schedule the turnover. `null` when unknown.
     attr_accessor :check_out_time
 
-    # What the guest wrote with the booking — on Booking.com, the estimated arrival time and special requests. Free text. `null` when there were none.
+    # What the guest wrote with the booking — on Booking.com, the estimated arrival time and special requests, or on a Request to Book the message the guest asked with. Free text. `null` when there were none.
     attr_accessor :guest_notes
 
     # The conversation with this guest — pass it to `GET /v1/conversations/{id}` and `/v1/conversations/{id}/messages`. It is the same conversation from inquiry through pre-approval to the confirmed booking, and the same id the message webhooks carry, so a booking links straight to the messages that led to it. `null` when the channel has no conversation for this booking.
@@ -82,6 +82,8 @@ module Repull
     # Same as `paymentCollection` on `GET /v1/reservations/{id}`.
     attr_accessor :payment_collection
 
+    attr_accessor :primary_guest
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
@@ -106,7 +108,8 @@ module Repull
         :'promotions' => :'promotions',
         :'extra_beds' => :'extraBeds',
         :'special_requests' => :'specialRequests',
-        :'payment_collection' => :'paymentCollection'
+        :'payment_collection' => :'paymentCollection',
+        :'primary_guest' => :'primaryGuest'
       }
     end
 
@@ -144,7 +147,8 @@ module Repull
         :'promotions' => :'Array<ReservationPromotion>',
         :'extra_beds' => :'ReservationExtraBeds',
         :'special_requests' => :'Array<String>',
-        :'payment_collection' => :'ReservationPaymentCollection'
+        :'payment_collection' => :'ReservationPaymentCollection',
+        :'primary_guest' => :'ReservationWebhookObjectPrimaryGuest'
       }
     end
 
@@ -161,7 +165,7 @@ module Repull
         :'rate_plan',
         :'sales_channel',
         :'extra_beds',
-        :'payment_collection'
+        :'payment_collection',
       ])
     end
 
@@ -287,6 +291,10 @@ module Repull
 
       if attributes.key?(:'payment_collection')
         self.payment_collection = attributes[:'payment_collection']
+      end
+
+      if attributes.key?(:'primary_guest')
+        self.primary_guest = attributes[:'primary_guest']
       end
     end
 
@@ -451,7 +459,8 @@ module Repull
           promotions == o.promotions &&
           extra_beds == o.extra_beds &&
           special_requests == o.special_requests &&
-          payment_collection == o.payment_collection
+          payment_collection == o.payment_collection &&
+          primary_guest == o.primary_guest
     end
 
     # @see the `==` method
@@ -463,7 +472,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, uid, channel, listing_id, customer_id, checkin_date, checkout_date, status, status_detail, cancellation_policy, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection].hash
+      [id, uid, channel, listing_id, customer_id, checkin_date, checkout_date, status, status_detail, cancellation_policy, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection, primary_guest].hash
     end
 
     # Builds the object from hash
