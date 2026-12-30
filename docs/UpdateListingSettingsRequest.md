@@ -10,6 +10,7 @@
 | **preparation_time** | [**UpdateListingSettingsRequestPreparationTime**](UpdateListingSettingsRequestPreparationTime.md) |  | [optional] |
 | **check_in** | [**UpdateListingSettingsRequestCheckIn**](UpdateListingSettingsRequestCheckIn.md) |  | [optional] |
 | **check_out** | [**UpdateListingSettingsRequestCheckOut**](UpdateListingSettingsRequestCheckOut.md) |  | [optional] |
+| **same_day_cutoff** | [**UpdateListingSettingsRequestSameDayCutoff**](UpdateListingSettingsRequestSameDayCutoff.md) |  | [optional] |
 | **channels** | [**UpdateListingSettingsRequestChannels**](UpdateListingSettingsRequestChannels.md) |  | [optional] |
 
 ## Example
@@ -24,6 +25,7 @@ instance = Repull::UpdateListingSettingsRequest.new(
   preparation_time: null,
   check_in: null,
   check_out: null,
+  same_day_cutoff: null,
   channels: null
 )
 ```

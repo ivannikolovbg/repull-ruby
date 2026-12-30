@@ -28,6 +28,8 @@ module Repull
 
     attr_accessor :check_out
 
+    attr_accessor :same_day_cutoff
+
     attr_accessor :channels
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -39,6 +41,7 @@ module Repull
         :'preparation_time' => :'preparationTime',
         :'check_in' => :'checkIn',
         :'check_out' => :'checkOut',
+        :'same_day_cutoff' => :'sameDayCutoff',
         :'channels' => :'channels'
       }
     end
@@ -62,6 +65,7 @@ module Repull
         :'preparation_time' => :'UpdateListingSettingsRequestPreparationTime',
         :'check_in' => :'UpdateListingSettingsRequestCheckIn',
         :'check_out' => :'UpdateListingSettingsRequestCheckOut',
+        :'same_day_cutoff' => :'UpdateListingSettingsRequestSameDayCutoff',
         :'channels' => :'UpdateListingSettingsRequestChannels'
       }
     end
@@ -112,6 +116,10 @@ module Repull
         self.check_out = attributes[:'check_out']
       end
 
+      if attributes.key?(:'same_day_cutoff')
+        self.same_day_cutoff = attributes[:'same_day_cutoff']
+      end
+
       if attributes.key?(:'channels')
         self.channels = attributes[:'channels']
       end
@@ -143,6 +151,7 @@ module Repull
           preparation_time == o.preparation_time &&
           check_in == o.check_in &&
           check_out == o.check_out &&
+          same_day_cutoff == o.same_day_cutoff &&
           channels == o.channels
     end
 
@@ -155,7 +164,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [advance_notice, booking_window, instant_book, preparation_time, check_in, check_out, channels].hash
+      [advance_notice, booking_window, instant_book, preparation_time, check_in, check_out, same_day_cutoff, channels].hash
     end
 
     # Builds the object from hash

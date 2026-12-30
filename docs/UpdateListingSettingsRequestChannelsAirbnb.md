@@ -10,6 +10,7 @@
 | **preparation_time** | [**UpdateListingSettingsRequestChannelsAirbnbPreparationTime**](UpdateListingSettingsRequestChannelsAirbnbPreparationTime.md) |  | [optional] |
 | **check_in** | [**UpdateListingSettingsRequestChannelsAirbnbCheckIn**](UpdateListingSettingsRequestChannelsAirbnbCheckIn.md) |  | [optional] |
 | **check_out** | [**UpdateListingSettingsRequestChannelsAirbnbCheckOut**](UpdateListingSettingsRequestChannelsAirbnbCheckOut.md) |  | [optional] |
+| **same_day_cutoff** | [**UpdateListingSettingsRequestChannelsAirbnbSameDayCutoff**](UpdateListingSettingsRequestChannelsAirbnbSameDayCutoff.md) |  | [optional] |
 
 ## Example
 
@@ -22,7 +23,8 @@ instance = Repull::UpdateListingSettingsRequestChannelsAirbnb.new(
   instant_book: null,
   preparation_time: null,
   check_in: null,
-  check_out: null
+  check_out: null,
+  same_day_cutoff: null
 )
 ```
 
