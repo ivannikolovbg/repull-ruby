@@ -29,6 +29,12 @@ module Repull
 
     attr_accessor :shared_discount
 
+    # Whether Partner Central offers linked (derived) plans on this listing's room type right now; false on properties where it answers its sheet with an error (create is `422 derived_not_available`), null when it could not be checked.
+    attr_accessor :available
+
+    # Set when `available` is false or null.
+    attr_accessor :reason
+
     class EnumAttributeValidator
       attr_reader :datatype
       attr_reader :allowable_values
@@ -59,7 +65,9 @@ module Repull
         :'adjust_amount' => :'adjustAmount',
         :'follows_restrictions' => :'followsRestrictions',
         :'follows_closed' => :'followsClosed',
-        :'shared_discount' => :'sharedDiscount'
+        :'shared_discount' => :'sharedDiscount',
+        :'available' => :'available',
+        :'reason' => :'reason'
       }
     end
 
@@ -81,13 +89,16 @@ module Repull
         :'adjust_amount' => :'Boolean',
         :'follows_restrictions' => :'Boolean',
         :'follows_closed' => :'Boolean',
-        :'shared_discount' => :'String'
+        :'shared_discount' => :'String',
+        :'available' => :'Boolean',
+        :'reason' => :'String'
       }
     end
 
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'available',
       ])
     end
 
@@ -132,6 +143,14 @@ module Repull
       if attributes.key?(:'shared_discount')
         self.shared_discount = attributes[:'shared_discount']
       end
+
+      if attributes.key?(:'available')
+        self.available = attributes[:'available']
+      end
+
+      if attributes.key?(:'reason')
+        self.reason = attributes[:'reason']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -159,7 +178,9 @@ module Repull
           adjust_amount == o.adjust_amount &&
           follows_restrictions == o.follows_restrictions &&
           follows_closed == o.follows_closed &&
-          shared_discount == o.shared_discount
+          shared_discount == o.shared_discount &&
+          available == o.available &&
+          reason == o.reason
     end
 
     # @see the `==` method
@@ -171,7 +192,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [kinds, adjust_percent, adjust_amount, follows_restrictions, follows_closed, shared_discount].hash
+      [kinds, adjust_percent, adjust_amount, follows_restrictions, follows_closed, shared_discount, available, reason].hash
     end
 
     # Builds the object from hash

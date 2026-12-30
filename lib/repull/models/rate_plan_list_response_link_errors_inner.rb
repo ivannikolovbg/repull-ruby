@@ -21,6 +21,9 @@ module Repull
 
     attr_accessor :kind
 
+    # Partner Central does not offer linked plans on the property right now.
+    attr_accessor :code
+
     attr_accessor :error
 
     class EnumAttributeValidator
@@ -51,6 +54,7 @@ module Repull
         :'channel' => :'channel',
         :'room_type_id' => :'roomTypeId',
         :'kind' => :'kind',
+        :'code' => :'code',
         :'error' => :'error'
       }
     end
@@ -71,6 +75,7 @@ module Repull
         :'channel' => :'String',
         :'room_type_id' => :'String',
         :'kind' => :'String',
+        :'code' => :'String',
         :'error' => :'String'
       }
     end
@@ -109,6 +114,10 @@ module Repull
         self.kind = attributes[:'kind']
       end
 
+      if attributes.key?(:'code')
+        self.code = attributes[:'code']
+      end
+
       if attributes.key?(:'error')
         self.error = attributes[:'error']
       end
@@ -130,6 +139,8 @@ module Repull
       return false unless channel_validator.valid?(@channel)
       kind_validator = EnumAttributeValidator.new('String', ["non_refundable", "package"])
       return false unless kind_validator.valid?(@kind)
+      code_validator = EnumAttributeValidator.new('String', ["derived_not_available"])
+      return false unless code_validator.valid?(@code)
       true
     end
 
@@ -153,6 +164,16 @@ module Repull
       @kind = kind
     end
 
+    # Custom attribute writer method checking allowed values (enum).
+    # @param [Object] code Object to be assigned
+    def code=(code)
+      validator = EnumAttributeValidator.new('String', ["derived_not_available"])
+      unless validator.valid?(code)
+        fail ArgumentError, "invalid value for \"code\", must be one of #{validator.allowable_values}."
+      end
+      @code = code
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
@@ -161,6 +182,7 @@ module Repull
           channel == o.channel &&
           room_type_id == o.room_type_id &&
           kind == o.kind &&
+          code == o.code &&
           error == o.error
     end
 
@@ -173,7 +195,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [channel, room_type_id, kind, error].hash
+      [channel, room_type_id, kind, code, error].hash
     end
 
     # Builds the object from hash
