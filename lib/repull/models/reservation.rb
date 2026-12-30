@@ -140,6 +140,9 @@ module Repull
     # Who collects the guest's payment, and the virtual card the channel pays with. Filled for Expedia reservations paid by an Expedia virtual card (Expedia Collect → `channel` with the card's summary; the full card is at `virtualCard.detailsUrl`) and Booking.com reservations (Payments by Booking.com or a virtual card → `channel`; paid to the property → `property`; a virtual card's fields are `null` when Booking.com did not share its details). `null` when the channel did not state it.
     attr_accessor :payment_collection
 
+    # Only for workspaces with the card vault on (`PATCH /v1/workspace/settings`); absent otherwise. The card stored on the reservation, masked, with its token: show it once with `POST /v1/cards/{token}/reveal`, wipe it with `DELETE /v1/cards/{token}`. Never the number or security code. `null` when the reservation has no stored card.
+    attr_accessor :card
+
     # Only on `GET /v1/reservations/{id}` (absent on list rows and webhooks): which reservation actions work on it right now, and when the window-bound ones open and close.
     attr_accessor :capabilities
 
@@ -189,6 +192,7 @@ module Repull
         :'extra_beds' => :'extraBeds',
         :'special_requests' => :'specialRequests',
         :'payment_collection' => :'paymentCollection',
+        :'card' => :'card',
         :'capabilities' => :'capabilities'
       }
     end
@@ -249,6 +253,7 @@ module Repull
         :'extra_beds' => :'ReservationExtraBeds',
         :'special_requests' => :'Array<String>',
         :'payment_collection' => :'ReservationPaymentCollection',
+        :'card' => :'VaultCard',
         :'capabilities' => :'ReservationActionCapabilities'
       }
     end
@@ -276,6 +281,7 @@ module Repull
         :'sales_channel',
         :'extra_beds',
         :'payment_collection',
+        :'card',
       ])
     end
 
@@ -491,6 +497,10 @@ module Repull
         self.payment_collection = attributes[:'payment_collection']
       end
 
+      if attributes.key?(:'card')
+        self.card = attributes[:'card']
+      end
+
       if attributes.key?(:'capabilities')
         self.capabilities = attributes[:'capabilities']
       end
@@ -679,6 +689,7 @@ module Repull
           extra_beds == o.extra_beds &&
           special_requests == o.special_requests &&
           payment_collection == o.payment_collection &&
+          card == o.card &&
           capabilities == o.capabilities
     end
 
@@ -691,7 +702,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [account, channel_data, channel_data_error, id, listing_id, listing_name, guest_id, check_in, check_out, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, status, status_detail, pending_reason, respond_by, source, platform, confirmation_code, unit, pms_reservation_id, access_codes, suggested_door_code, channel_details, primary_guest, occupancy, financials, total_price, currency, guest_details, created_at, updated_at, booked_at, guest_name, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection, capabilities].hash
+      [account, channel_data, channel_data_error, id, listing_id, listing_name, guest_id, check_in, check_out, check_in_time, check_out_time, guest_notes, conversation_id, external_thread_id, inquiry_id, status, status_detail, pending_reason, respond_by, source, platform, confirmation_code, unit, pms_reservation_id, access_codes, suggested_door_code, channel_details, primary_guest, occupancy, financials, total_price, currency, guest_details, created_at, updated_at, booked_at, guest_name, rate_plan, sales_channel, promotions, extra_beds, special_requests, payment_collection, card, capabilities].hash
     end
 
     # Builds the object from hash

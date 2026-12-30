@@ -47,6 +47,7 @@
 | **extra_beds** | [**ReservationExtraBeds**](ReservationExtraBeds.md) | Extra beds booked with the stay, and their charge. &#x60;null&#x60; when none were booked or the channel does not report them. | [optional] |
 | **special_requests** | **Array&lt;String&gt;** | The guest&#39;s special requests as separate items (e.g. &#x60;Non-smoking room&#x60;, &#x60;Late check-in&#x60;), when the channel sends them as a list. &#x60;[]&#x60; otherwise. Free-text remarks stay in &#x60;guestNotes&#x60;. | [optional] |
 | **payment_collection** | [**ReservationPaymentCollection**](ReservationPaymentCollection.md) | Who collects the guest&#39;s payment, and the virtual card the channel pays with. Filled for Expedia reservations paid by an Expedia virtual card (Expedia Collect → &#x60;channel&#x60; with the card&#39;s summary; the full card is at &#x60;virtualCard.detailsUrl&#x60;) and Booking.com reservations (Payments by Booking.com or a virtual card → &#x60;channel&#x60;; paid to the property → &#x60;property&#x60;; a virtual card&#39;s fields are &#x60;null&#x60; when Booking.com did not share its details). &#x60;null&#x60; when the channel did not state it. | [optional] |
+| **card** | [**VaultCard**](VaultCard.md) | Only for workspaces with the card vault on (&#x60;PATCH /v1/workspace/settings&#x60;); absent otherwise. The card stored on the reservation, masked, with its token: show it once with &#x60;POST /v1/cards/{token}/reveal&#x60;, wipe it with &#x60;DELETE /v1/cards/{token}&#x60;. Never the number or security code. &#x60;null&#x60; when the reservation has no stored card. | [optional] |
 | **capabilities** | [**ReservationActionCapabilities**](ReservationActionCapabilities.md) | Only on &#x60;GET /v1/reservations/{id}&#x60; (absent on list rows and webhooks): which reservation actions work on it right now, and when the window-bound ones open and close. | [optional] |
 
 ## Example
@@ -98,6 +99,7 @@ instance = Repull::Reservation.new(
   extra_beds: null,
   special_requests: [&quot;Non-smoking room&quot;,&quot;Late check-in&quot;],
   payment_collection: null,
+  card: null,
   capabilities: null
 )
 ```
