@@ -2,6 +2,10 @@
 
 All notable changes to the `repull` gem are documented here.
 
+## 0.2.117 — 2026-12-30
+
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.116 — 2026-12-29
 
 New endpoints:
