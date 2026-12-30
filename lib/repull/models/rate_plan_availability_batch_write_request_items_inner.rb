@@ -17,10 +17,9 @@ module Repull
   class RatePlanAvailabilityBatchWriteRequestItemsInner < ApiModelBase
     attr_accessor :dates
 
-    # `booking:<id>` (or the bare Booking.com id) or `expedia:<id>`: a `ratePlanId` from `rates[]` on `GET /v1/availability/{propertyId}?source=channel`, or an `id` from `GET /v1/listings/{id}/rate-plans`.
+    # `booking:<id>` (or the bare Booking.com id). Expedia plans are not taken in a batch.
     attr_accessor :rate_plan_id
 
-    # Optional. A rate-plan write reaches the plan's channel only.
     attr_accessor :channels
 
     # Nightly price. The guest count is the rate plan's own (read from Booking.com). Expedia: only on a property with `pricingModel: per_day`.
@@ -295,6 +294,11 @@ module Repull
         invalid_properties.push('invalid value for "rate_plan_id", rate_plan_id cannot be nil.')
       end
 
+      pattern = Regexp.new(/^(booking:)?\d+$/)
+      if @rate_plan_id !~ pattern
+        invalid_properties.push("invalid value for \"rate_plan_id\", must conform to the pattern #{pattern}.")
+      end
+
       if !@price.nil? && @price < 0
         invalid_properties.push('invalid value for "price", must be greater than or equal to 0.')
       end
@@ -333,6 +337,7 @@ module Repull
       return false if @dates.nil?
       return false if @dates.length > 366
       return false if @rate_plan_id.nil?
+      return false if @rate_plan_id !~ Regexp.new(/^(booking:)?\d+$/)
       return false if !@price.nil? && @price < 0
       return false if !@min_nights.nil? && @min_nights < 0
       return false if !@max_nights.nil? && @max_nights < 0
@@ -362,6 +367,11 @@ module Repull
     def rate_plan_id=(rate_plan_id)
       if rate_plan_id.nil?
         fail ArgumentError, 'rate_plan_id cannot be nil'
+      end
+
+      pattern = Regexp.new(/^(booking:)?\d+$/)
+      if rate_plan_id !~ pattern
+        fail ArgumentError, "invalid value for \"rate_plan_id\", must conform to the pattern #{pattern}."
       end
 
       @rate_plan_id = rate_plan_id
