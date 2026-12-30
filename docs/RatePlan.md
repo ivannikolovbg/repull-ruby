@@ -18,6 +18,8 @@
 | **meal_plan** | **String** |  | [optional] |
 | **rooms** | [**Array&lt;RatePlanRoomsInner&gt;**](RatePlanRoomsInner.md) |  | [optional] |
 | **pricing_type** | **String** | Booking.com: the pricing type of the plan&#39;s room-rates; &#x60;mixed&#x60; when its rooms differ, null when it is sold on none. Change it with PATCH &#x60;pricingType&#x60;. | [optional] |
+| **pricing_model** | **String** | Expedia: how the property prices — &#x60;per_day&#x60; (one rate per night for the guests the plan includes) or &#x60;occupancy_based&#x60; (a rate per guest count: &#x60;occupancyPrices&#x60; on &#x60;PUT /v1/availability/{propertyId}&#x60;). Set per property in Partner Central. Null when Partner Central did not say. | [optional] |
+| **occupancy_rules** | [**RatePlanOccupancyRules**](RatePlanOccupancyRules.md) |  | [optional] |
 | **pricing_type_change** | [**RatePlanPricingTypeChange**](RatePlanPricingTypeChange.md) |  | [optional] |
 | **is_calendar_plan** | **Boolean** | The plan the listing calendar prices. It can&#39;t be deactivated, unlinked or made derived. | [optional] |
 | **managed_by** | **String** | &#x60;api&#x60;: created through the API. &#x60;channel&#x60;: made on the channel (Extranet, Partner Central) or the listing&#39;s own plan. | [optional] |
@@ -44,6 +46,8 @@ instance = Repull::RatePlan.new(
   meal_plan: null,
   rooms: null,
   pricing_type: null,
+  pricing_model: null,
+  occupancy_rules: null,
   pricing_type_change: null,
   is_calendar_plan: null,
   managed_by: null,

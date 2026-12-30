@@ -14,20 +14,20 @@ require 'date'
 require 'time'
 
 module Repull
-  # Write one Booking.com rate plan of this listing's room, on Booking.com only — the write `PUT /v1/channels/booking/availability` makes. Repull's stored calendar is not changed, so a later calendar push can set these nights again. Consecutive dates are sent as one range.
+  # Write one Booking.com or Expedia rate plan of this listing's room, on that channel only — for Booking.com the write `PUT /v1/channels/booking/availability` makes; for Expedia (`expedia:<id>`) Partner Central's bulk rates write, read back. Repull's stored calendar is not changed, so a later calendar push can set these nights again. Consecutive dates are sent as one range.
   class RatePlanAvailabilityWriteRequest < ApiModelBase
     attr_accessor :dates
 
-    # `booking:<id>` (or the bare Booking.com id): a `ratePlanId` from `rates[]` on `GET /v1/availability/{propertyId}?source=channel`, or from `GET /v1/listings/{id}/rate-plans`.
+    # `booking:<id>` (or the bare Booking.com id) or `expedia:<id>`: a `ratePlanId` from `rates[]` on `GET /v1/availability/{propertyId}?source=channel`, or an `id` from `GET /v1/listings/{id}/rate-plans`.
     attr_accessor :rate_plan_id
 
-    # Optional. A rate-plan write reaches Booking.com only.
+    # Optional. A rate-plan write reaches the plan's channel only.
     attr_accessor :channels
 
-    # Nightly price. The guest count is the rate plan's own (read from Booking.com).
+    # Nightly price. The guest count is the rate plan's own (read from Booking.com). Expedia: only on a property with `pricingModel: per_day`.
     attr_accessor :price
 
-    # Instead of `price`: the price for the rate plan's full occupancy (the entry with the most guests) and, optionally, a single-guest price (`guests: 1`). Prices for other guest counts come from occupancy rules (`PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` with `occupancyRules`).
+    # Instead of `price`. Booking.com: the price for the rate plan's full occupancy (the entry with the most guests) and, optionally, a single-guest price (`guests: 1`); prices for other guest counts come from occupancy rules (`PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` with `occupancyRules`). Expedia: a rate for each guest count you send (1 up to the room type's maximum), on a property with `pricingModel: occupancy_based` only — on a `per_day` property it is `422 pricing_model_not_supported`, naming the model and how to switch.
     attr_accessor :occupancy_prices
 
     # ISO currency of the prices. Defaults to the listing's currency.
