@@ -327,7 +327,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, channel, channel_rate_plan_id, name, type, active, scope, property_id, derived, also_changed, also_created, already_existed, cancellation_policy, meal_plan, rooms, pricing_type, pricing_type_change, is_calendar_plan, managed_by, warnings, expedia].hash
+      [id, channel, channel_rate_plan_id, name, type, active, scope, property_id, derived, also_changed, also_created, already_existed, cancellation_policy, meal_plan, rooms, pricing_type, pricing_model, occupancy_rules, pricing_type_change, is_calendar_plan, managed_by, warnings, expedia].hash
     end
 
     # Builds the object from hash
