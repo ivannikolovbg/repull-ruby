@@ -15,6 +15,8 @@ Repull::WebhookEvent.openapi_one_of
 # =>
 # [
 #   :'AccountCalendarAccessChangedEvent',
+#   :'AccountCardVaultResumedEvent',
+#   :'AccountCardVaultSuspendedEvent',
 #   :'AccountCreatedEvent',
 #   :'AccountDisconnectedEvent',
 #   :'AccountImportCompletedEvent',
@@ -53,7 +55,9 @@ Repull::WebhookEvent.openapi_one_of
 #   :'ReservationAlterationCreatedEvent',
 #   :'ReservationAlterationRespondedEvent',
 #   :'ReservationCancelledEvent',
+#   :'ReservationCardDeletedEvent',
 #   :'ReservationCardStatusChangedEvent',
+#   :'ReservationCardTokenizedEvent',
 #   :'ReservationCreatedEvent',
 #   :'ReservationMessageReactionEvent',
 #   :'ReservationMessageReadEvent',
@@ -96,6 +100,8 @@ Repull::WebhookEvent.openapi_discriminator_mapping
 # =>
 # {
 #   :'account.calendar_access_changed' => :'AccountCalendarAccessChangedEvent',
+#   :'account.card_vault.resumed' => :'AccountCardVaultResumedEvent',
+#   :'account.card_vault.suspended' => :'AccountCardVaultSuspendedEvent',
 #   :'account.created' => :'AccountCreatedEvent',
 #   :'account.disconnected' => :'AccountDisconnectedEvent',
 #   :'account.import.completed' => :'AccountImportCompletedEvent',
@@ -134,7 +140,9 @@ Repull::WebhookEvent.openapi_discriminator_mapping
 #   :'reservation.alteration.created' => :'ReservationAlterationCreatedEvent',
 #   :'reservation.alteration.responded' => :'ReservationAlterationRespondedEvent',
 #   :'reservation.cancelled' => :'ReservationCancelledEvent',
+#   :'reservation.card.deleted' => :'ReservationCardDeletedEvent',
 #   :'reservation.card.status_changed' => :'ReservationCardStatusChangedEvent',
+#   :'reservation.card.tokenized' => :'ReservationCardTokenizedEvent',
 #   :'reservation.created' => :'ReservationCreatedEvent',
 #   :'reservation.message.reaction' => :'ReservationMessageReactionEvent',
 #   :'reservation.message.read' => :'ReservationMessageReadEvent',
@@ -176,6 +184,8 @@ Repull::WebhookEvent.build(data_that_doesnt_match)
 #### Return type
 
 - `AccountCalendarAccessChangedEvent`
+- `AccountCardVaultResumedEvent`
+- `AccountCardVaultSuspendedEvent`
 - `AccountCreatedEvent`
 - `AccountDisconnectedEvent`
 - `AccountImportCompletedEvent`
@@ -214,7 +224,9 @@ Repull::WebhookEvent.build(data_that_doesnt_match)
 - `ReservationAlterationCreatedEvent`
 - `ReservationAlterationRespondedEvent`
 - `ReservationCancelledEvent`
+- `ReservationCardDeletedEvent`
 - `ReservationCardStatusChangedEvent`
+- `ReservationCardTokenizedEvent`
 - `ReservationCreatedEvent`
 - `ReservationMessageReactionEvent`
 - `ReservationMessageReadEvent`

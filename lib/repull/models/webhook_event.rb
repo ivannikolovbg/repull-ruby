@@ -21,6 +21,8 @@ module Repull
       def openapi_one_of
         [
           :'AccountCalendarAccessChangedEvent',
+          :'AccountCardVaultResumedEvent',
+          :'AccountCardVaultSuspendedEvent',
           :'AccountCreatedEvent',
           :'AccountDisconnectedEvent',
           :'AccountImportCompletedEvent',
@@ -59,7 +61,9 @@ module Repull
           :'ReservationAlterationCreatedEvent',
           :'ReservationAlterationRespondedEvent',
           :'ReservationCancelledEvent',
+          :'ReservationCardDeletedEvent',
           :'ReservationCardStatusChangedEvent',
+          :'ReservationCardTokenizedEvent',
           :'ReservationCreatedEvent',
           :'ReservationMessageReactionEvent',
           :'ReservationMessageReadEvent',
@@ -85,6 +89,8 @@ module Repull
       def openapi_discriminator_mapping
         {
           :'account.calendar_access_changed' => :'AccountCalendarAccessChangedEvent',
+          :'account.card_vault.resumed' => :'AccountCardVaultResumedEvent',
+          :'account.card_vault.suspended' => :'AccountCardVaultSuspendedEvent',
           :'account.created' => :'AccountCreatedEvent',
           :'account.disconnected' => :'AccountDisconnectedEvent',
           :'account.import.completed' => :'AccountImportCompletedEvent',
@@ -123,7 +129,9 @@ module Repull
           :'reservation.alteration.created' => :'ReservationAlterationCreatedEvent',
           :'reservation.alteration.responded' => :'ReservationAlterationRespondedEvent',
           :'reservation.cancelled' => :'ReservationCancelledEvent',
+          :'reservation.card.deleted' => :'ReservationCardDeletedEvent',
           :'reservation.card.status_changed' => :'ReservationCardStatusChangedEvent',
+          :'reservation.card.tokenized' => :'ReservationCardTokenizedEvent',
           :'reservation.created' => :'ReservationCreatedEvent',
           :'reservation.message.reaction' => :'ReservationMessageReactionEvent',
           :'reservation.message.read' => :'ReservationMessageReadEvent',
