@@ -15,7 +15,7 @@
 require 'repull'
 
 instance = Repull::UpdateListingSettings200Response.new(
-  listing_id: 43939,
+  listing_id: 12345,
   channels: null,
   listing: null,
   settings: null
