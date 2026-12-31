@@ -32,6 +32,8 @@ module Repull
     # Expedia: the plan fields a create / update takes.
     attr_accessor :fields
 
+    attr_accessor :derived
+
     attr_accessor :note
 
     class EnumAttributeValidator
@@ -67,6 +69,7 @@ module Repull
         :'limits' => :'limits',
         :'calendar_plan_id' => :'calendarPlanId',
         :'fields' => :'fields',
+        :'derived' => :'derived',
         :'note' => :'note'
       }
     end
@@ -92,6 +95,7 @@ module Repull
         :'limits' => :'RatePlanCatalogResponseDataChannelsInnerLimits',
         :'calendar_plan_id' => :'String',
         :'fields' => :'Array<String>',
+        :'derived' => :'RatePlanCatalogResponseDataChannelsInnerDerived',
         :'note' => :'String'
       }
     end
@@ -159,6 +163,10 @@ module Repull
         end
       end
 
+      if attributes.key?(:'derived')
+        self.derived = attributes[:'derived']
+      end
+
       if attributes.key?(:'note')
         self.note = attributes[:'note']
       end
@@ -204,6 +212,7 @@ module Repull
           limits == o.limits &&
           calendar_plan_id == o.calendar_plan_id &&
           fields == o.fields &&
+          derived == o.derived &&
           note == o.note
     end
 
@@ -216,7 +225,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [channel, property_id, capabilities, meal_plans, cancellation_policies, limits, calendar_plan_id, fields, note].hash
+      [channel, property_id, capabilities, meal_plans, cancellation_policies, limits, calendar_plan_id, fields, derived, note].hash
     end
 
     # Builds the object from hash

@@ -19,10 +19,13 @@ module Repull
 
     attr_accessor :name
 
-    # Booking.com. Default: `derived` when `derived` is sent, else `standalone`.
+    # Default: `derived` when `derived` is sent, else `standalone`.
     attr_accessor :type
 
     attr_accessor :derived
+
+    # Expedia derived plans: Partner Central keeps one discount per kind and room type, so a discount that differs from the one the room type's other plans of that kind use changes them too. Send `true` to go ahead; without it that write is `422 confirmation_required` and nothing is sent.
+    attr_accessor :confirm
 
     attr_accessor :meal_plan
 
@@ -45,6 +48,7 @@ module Repull
         :'name' => :'name',
         :'type' => :'type',
         :'derived' => :'derived',
+        :'confirm' => :'confirm',
         :'meal_plan' => :'mealPlan',
         :'cancellation_policy' => :'cancellationPolicy',
         :'listing_ids' => :'listingIds',
@@ -70,6 +74,7 @@ module Repull
         :'name' => :'String',
         :'type' => :'String',
         :'derived' => :'RatePlanCreateRequestDerived',
+        :'confirm' => :'Boolean',
         :'meal_plan' => :'String',
         :'cancellation_policy' => :'String',
         :'listing_ids' => :'Array<Integer>',
@@ -118,6 +123,10 @@ module Repull
 
       if attributes.key?(:'derived')
         self.derived = attributes[:'derived']
+      end
+
+      if attributes.key?(:'confirm')
+        self.confirm = attributes[:'confirm']
       end
 
       if attributes.key?(:'meal_plan')
@@ -234,6 +243,7 @@ module Repull
           name == o.name &&
           type == o.type &&
           derived == o.derived &&
+          confirm == o.confirm &&
           meal_plan == o.meal_plan &&
           cancellation_policy == o.cancellation_policy &&
           listing_ids == o.listing_ids &&
@@ -250,7 +260,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [channel, name, type, derived, meal_plan, cancellation_policy, listing_ids, property_id, base_rate].hash
+      [channel, name, type, derived, confirm, meal_plan, cancellation_policy, listing_ids, property_id, base_rate].hash
     end
 
     # Builds the object from hash

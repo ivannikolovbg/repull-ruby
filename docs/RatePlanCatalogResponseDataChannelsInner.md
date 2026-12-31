@@ -12,6 +12,7 @@
 | **limits** | [**RatePlanCatalogResponseDataChannelsInnerLimits**](RatePlanCatalogResponseDataChannelsInnerLimits.md) |  | [optional] |
 | **calendar_plan_id** | **String** |  | [optional] |
 | **fields** | **Array&lt;String&gt;** | Expedia: the plan fields a create / update takes. | [optional] |
+| **derived** | [**RatePlanCatalogResponseDataChannelsInnerDerived**](RatePlanCatalogResponseDataChannelsInnerDerived.md) |  | [optional] |
 | **note** | **String** |  | [optional] |
 
 ## Example
@@ -28,6 +29,7 @@ instance = Repull::RatePlanCatalogResponseDataChannelsInner.new(
   limits: null,
   calendar_plan_id: null,
   fields: null,
+  derived: null,
   note: null
 )
 ```

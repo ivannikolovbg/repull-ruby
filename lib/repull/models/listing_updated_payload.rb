@@ -14,11 +14,11 @@ require 'date'
 require 'time'
 
 module Repull
-  # Payload for `listing.updated`. Something about the listing changed on the channel — content, pricing, booking settings, house rules, availability, sync settings or promotions.
+  # Payload for `listing.updated`. Something about the listing changed on the channel — not only content: pricing, availability (open or closed nights), booking settings, house rules, sync settings, promotions or the listing's status on the channel. `area` says which.
   class ListingUpdatedPayload < ApiModelBase
     attr_accessor :object
 
-    # Which part moved. Airbnb sends one notification per area rather than a diff, so this is the signal for what to re-read. `promotions`: the listing’s Airbnb or Booking.com promotions changed — re-read `GET /v1/listings/{id}/promotions`.
+    # Which part moved. Airbnb sends one notification per area rather than a diff, so this is the signal for what to re-read. `promotions`: the listing’s Airbnb or Booking.com promotions changed — re-read `GET /v1/listings/{id}/promotions`. `pricing` / `availability`: prices or open/closed nights changed — re-read the calendar. `status`: the listing's status on the channel changed (`channelStatus` names it).
     attr_accessor :area
 
     # Fields that changed and their prior values, when the source reports them.
