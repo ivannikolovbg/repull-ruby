@@ -26,7 +26,7 @@ instance = Repull::ListingPublishBookingAccepted.new(
   already_running: null,
   started_at: null,
   hotel_id: null,
-  status_url: /v1/listings/43939/publish-status
+  status_url: /v1/listings/12345/publish-status
 )
 ```
 
