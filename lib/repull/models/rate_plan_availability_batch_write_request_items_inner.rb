@@ -17,16 +17,15 @@ module Repull
   class RatePlanAvailabilityBatchWriteRequestItemsInner < ApiModelBase
     attr_accessor :dates
 
-    # `booking:<id>` (or the bare Booking.com id): a `ratePlanId` from `rates[]` on `GET /v1/availability/{propertyId}?source=channel`, or from `GET /v1/listings/{id}/rate-plans`.
+    # `booking:<id>` (or the bare Booking.com id). Expedia plans are not taken in a batch.
     attr_accessor :rate_plan_id
 
-    # Optional. A rate-plan write reaches Booking.com only.
     attr_accessor :channels
 
-    # Nightly price. The guest count is the rate plan's own (read from Booking.com).
+    # Nightly price. The guest count is the rate plan's own (read from Booking.com). Expedia: only on a property with `pricingModel: per_day`.
     attr_accessor :price
 
-    # Instead of `price`: the price for the rate plan's full occupancy (the entry with the most guests) and, optionally, a single-guest price (`guests: 1`). Prices for other guest counts come from occupancy rules (`PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` with `occupancyRules`).
+    # Instead of `price`. Booking.com: the price for the rate plan's full occupancy (the entry with the most guests) and, optionally, a single-guest price (`guests: 1`); prices for other guest counts come from occupancy rules (`PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` with `occupancyRules`). Expedia: a rate for each guest count you send (1 up to the room type's maximum), on a property with `pricingModel: occupancy_based` only — on a `per_day` property it is `422 pricing_model_not_supported`, naming the model and how to switch.
     attr_accessor :occupancy_prices
 
     # ISO currency of the prices. Defaults to the listing's currency.
@@ -295,6 +294,11 @@ module Repull
         invalid_properties.push('invalid value for "rate_plan_id", rate_plan_id cannot be nil.')
       end
 
+      pattern = Regexp.new(/^(booking:)?\d+$/)
+      if @rate_plan_id !~ pattern
+        invalid_properties.push("invalid value for \"rate_plan_id\", must conform to the pattern #{pattern}.")
+      end
+
       if !@price.nil? && @price < 0
         invalid_properties.push('invalid value for "price", must be greater than or equal to 0.')
       end
@@ -333,6 +337,7 @@ module Repull
       return false if @dates.nil?
       return false if @dates.length > 366
       return false if @rate_plan_id.nil?
+      return false if @rate_plan_id !~ Regexp.new(/^(booking:)?\d+$/)
       return false if !@price.nil? && @price < 0
       return false if !@min_nights.nil? && @min_nights < 0
       return false if !@max_nights.nil? && @max_nights < 0
@@ -362,6 +367,11 @@ module Repull
     def rate_plan_id=(rate_plan_id)
       if rate_plan_id.nil?
         fail ArgumentError, 'rate_plan_id cannot be nil'
+      end
+
+      pattern = Regexp.new(/^(booking:)?\d+$/)
+      if rate_plan_id !~ pattern
+        fail ArgumentError, "invalid value for \"rate_plan_id\", must conform to the pattern #{pattern}."
       end
 
       @rate_plan_id = rate_plan_id

@@ -25,7 +25,19 @@ module Repull
 
     attr_accessor :rate_plan_id
 
+    # Expedia: how the property prices.
+    attr_accessor :pricing_model
+
     attr_accessor :dates
+
+    # Expedia: each date range sent and whether Partner Central took it.
+    attr_accessor :ranges
+
+    # Expedia: nights Partner Central reads back differently (`field` is `price`, `occupancyPrices.<guests>`, `minNights`, …; `got: null` = not in the read-back).
+    attr_accessor :mismatches
+
+    # Expedia: set while the property's rates & availability sync is on — the listing calendar is unchanged, so the next push of these nights sends its values.
+    attr_accessor :warning
 
     # `verified`: read back, Booking.com holds what was sent. `acknowledged`: Booking.com took it and nothing was read back (`verify: false`, or rooms to sell). `unverified`: not read back. `mismatch`: read back and some nights differ. `partial`: one part landed and another did not. `rejected`: Booking.com refused it.
     attr_accessor :applied
@@ -44,7 +56,11 @@ module Repull
         :'hotel_id' => :'hotelId',
         :'room_id' => :'roomId',
         :'rate_plan_id' => :'ratePlanId',
+        :'pricing_model' => :'pricingModel',
         :'dates' => :'dates',
+        :'ranges' => :'ranges',
+        :'mismatches' => :'mismatches',
+        :'warning' => :'warning',
         :'applied' => :'applied',
         :'rates' => :'rates',
         :'availability' => :'availability'
@@ -69,7 +85,11 @@ module Repull
         :'hotel_id' => :'String',
         :'room_id' => :'String',
         :'rate_plan_id' => :'String',
+        :'pricing_model' => :'String',
         :'dates' => :'Integer',
+        :'ranges' => :'Array<RatePlanAvailabilityWriteResultRangesInner>',
+        :'mismatches' => :'Array<RatePlanAvailabilityWriteResultMismatchesInner>',
+        :'warning' => :'String',
         :'applied' => :'String',
         :'rates' => :'Hash<String, Object>',
         :'availability' => :'Hash<String, Object>'
@@ -79,6 +99,7 @@ module Repull
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
+        :'pricing_model',
       ])
     end
 
@@ -118,8 +139,28 @@ module Repull
         self.rate_plan_id = attributes[:'rate_plan_id']
       end
 
+      if attributes.key?(:'pricing_model')
+        self.pricing_model = attributes[:'pricing_model']
+      end
+
       if attributes.key?(:'dates')
         self.dates = attributes[:'dates']
+      end
+
+      if attributes.key?(:'ranges')
+        if (value = attributes[:'ranges']).is_a?(Array)
+          self.ranges = value
+        end
+      end
+
+      if attributes.key?(:'mismatches')
+        if (value = attributes[:'mismatches']).is_a?(Array)
+          self.mismatches = value
+        end
+      end
+
+      if attributes.key?(:'warning')
+        self.warning = attributes[:'warning']
       end
 
       if attributes.key?(:'applied')
@@ -164,7 +205,11 @@ module Repull
           hotel_id == o.hotel_id &&
           room_id == o.room_id &&
           rate_plan_id == o.rate_plan_id &&
+          pricing_model == o.pricing_model &&
           dates == o.dates &&
+          ranges == o.ranges &&
+          mismatches == o.mismatches &&
+          warning == o.warning &&
           applied == o.applied &&
           rates == o.rates &&
           availability == o.availability
@@ -179,7 +224,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [property_id, channel, hotel_id, room_id, rate_plan_id, dates, applied, rates, availability].hash
+      [property_id, channel, hotel_id, room_id, rate_plan_id, pricing_model, dates, ranges, mismatches, warning, applied, rates, availability].hash
     end
 
     # Builds the object from hash

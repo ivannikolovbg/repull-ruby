@@ -5,10 +5,10 @@
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **dates** | **Array&lt;Date&gt;** |  |  |
-| **rate_plan_id** | **String** | &#x60;booking:&lt;id&gt;&#x60; (or the bare Booking.com id): a &#x60;ratePlanId&#x60; from &#x60;rates[]&#x60; on &#x60;GET /v1/availability/{propertyId}?source&#x3D;channel&#x60;, or from &#x60;GET /v1/listings/{id}/rate-plans&#x60;. |  |
-| **channels** | **Array&lt;String&gt;** | Optional. A rate-plan write reaches Booking.com only. | [optional] |
-| **price** | **Float** | Nightly price. The guest count is the rate plan&#39;s own (read from Booking.com). | [optional] |
-| **occupancy_prices** | [**Array&lt;OccupancyPrice&gt;**](OccupancyPrice.md) | Instead of &#x60;price&#x60;: the price for the rate plan&#39;s full occupancy (the entry with the most guests) and, optionally, a single-guest price (&#x60;guests: 1&#x60;). Prices for other guest counts come from occupancy rules (&#x60;PATCH /v1/listings/{id}/rate-plans/{ratePlanId}&#x60; with &#x60;occupancyRules&#x60;). | [optional] |
+| **rate_plan_id** | **String** | &#x60;booking:&lt;id&gt;&#x60; (or the bare Booking.com id). Expedia plans are not taken in a batch. |  |
+| **channels** | **Array&lt;String&gt;** |  | [optional] |
+| **price** | **Float** | Nightly price. The guest count is the rate plan&#39;s own (read from Booking.com). Expedia: only on a property with &#x60;pricingModel: per_day&#x60;. | [optional] |
+| **occupancy_prices** | [**Array&lt;OccupancyPrice&gt;**](OccupancyPrice.md) | Instead of &#x60;price&#x60;. Booking.com: the price for the rate plan&#39;s full occupancy (the entry with the most guests) and, optionally, a single-guest price (&#x60;guests: 1&#x60;); prices for other guest counts come from occupancy rules (&#x60;PATCH /v1/listings/{id}/rate-plans/{ratePlanId}&#x60; with &#x60;occupancyRules&#x60;). Expedia: a rate for each guest count you send (1 up to the room type&#39;s maximum), on a property with &#x60;pricingModel: occupancy_based&#x60; only — on a &#x60;per_day&#x60; property it is &#x60;422 pricing_model_not_supported&#x60;, naming the model and how to switch. | [optional] |
 | **currency** | **String** | ISO currency of the prices. Defaults to the listing&#39;s currency. | [optional] |
 | **min_nights** | **Integer** | Minimum stay through these nights. &#x60;0&#x60; clears it. | [optional] |
 | **max_nights** | **Integer** |  | [optional] |
@@ -32,7 +32,7 @@ require 'repull'
 
 instance = Repull::RatePlanAvailabilityBatchWriteRequestItemsInner.new(
   dates: null,
-  rate_plan_id: booking:69881241,
+  rate_plan_id: null,
   channels: null,
   price: null,
   occupancy_prices: null,
