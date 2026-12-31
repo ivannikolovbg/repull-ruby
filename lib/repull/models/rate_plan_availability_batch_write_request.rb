@@ -15,7 +15,7 @@ require 'time'
 
 module Repull
   class RatePlanAvailabilityBatchWriteRequest < ApiModelBase
-    # Booking.com rate plans only. An Expedia rate plan (`expedia:<id>`) is written one listing at a time with `PUT /v1/availability/{propertyId}`.
+    # Booking.com rate plans only: `ratePlanId` is `booking:<id>` (or the bare Booking.com id) and `channels`, if sent, is `[\"booking\"]`. An Expedia rate plan (`expedia:<id>`) is written one listing at a time with `PUT /v1/availability/{propertyId}`.
     attr_accessor :items
 
     # Read every write back off Booking.com.
