@@ -35,11 +35,11 @@ require 'repull'
 instance = Repull::ReservationMessageReceivedPayload.new(
   hotel_id: 10433861,
   reservation_id: 215906,
-  thread_id: 532457,
+  thread_id: 9870004,
   external_thread_id: 2603530383,
   listing_id: 5668,
   channel: airbnb,
-  message_id: 1847801,
+  message_id: 987000001,
   external_message_id: 32837172376,
   confirmation_code: HMEXAMPLE1,
   from: null,

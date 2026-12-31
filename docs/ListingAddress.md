@@ -18,12 +18,12 @@
 require 'repull'
 
 instance = Repull::ListingAddress.new(
-  street: 2700 Northwest 2nd Avenue,
-  line1: 2700 Northwest 2nd Avenue,
+  street: 123 Example Street,
+  line1: 123 Example Street,
   line2: Unit 241,
   city: Miami,
   state: FL,
-  postal_code: 33127,
+  postal_code: 33101,
   country_code: US
 )
 ```

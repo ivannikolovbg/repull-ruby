@@ -18,7 +18,7 @@ require 'repull'
 
 instance = Repull::AirbnbOptimizeWindowObject.new(
   id: 812,
-  listing_id: 4118,
+  listing_id: 12345,
   opportunity_id: null,
   channel: null,
   nights: null,

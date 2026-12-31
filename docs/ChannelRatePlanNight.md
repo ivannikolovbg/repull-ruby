@@ -22,7 +22,7 @@
 require 'repull'
 
 instance = Repull::ChannelRatePlanNight.new(
-  rate_plan_id: booking:69881241,
+  rate_plan_id: booking:30000004,
   price: 203.53,
   occupancy_prices: null,
   closed: null,

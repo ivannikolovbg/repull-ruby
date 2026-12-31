@@ -17,7 +17,7 @@ require 'repull'
 
 instance = Repull::GetAirbnbContentReviews200ResponseData.new(
   listing_id: 6250,
-  airbnb_listing_id: 1287102331028457223,
+  airbnb_listing_id: 1234567890123456001,
   read_from: null,
   fields: null,
   summary: null

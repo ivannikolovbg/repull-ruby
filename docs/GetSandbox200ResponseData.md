@@ -17,7 +17,7 @@
 require 'repull'
 
 instance = Repull::GetSandbox200ResponseData.new(
-  workspace_id: 2210,
+  workspace_id: 87655,
   name: Acme Rentals (demo sandbox),
   is_demo: null,
   created_at: null,

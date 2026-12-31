@@ -15,8 +15,8 @@
 require 'repull'
 
 instance = Repull::BookingDerivedPricingUpdate.new(
-  room_id: 1761085301,
-  rate_id: 70596570,
+  room_id: 1234000301,
+  rate_id: 30000002,
   leading_occupancy: 3,
   occupancies: [{&quot;persons&quot;:2,&quot;additional&quot;:-12.01},{&quot;persons&quot;:1,&quot;additional&quot;:-12.01}]
 )

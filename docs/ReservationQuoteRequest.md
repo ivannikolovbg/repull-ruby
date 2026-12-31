@@ -18,7 +18,7 @@
 require 'repull'
 
 instance = Repull::ReservationQuoteRequest.new(
-  listing_id: 4118,
+  listing_id: 12345,
   check_in: Thu Oct 01 00:00:00 UTC 2026,
   check_out: Mon Oct 05 00:00:00 UTC 2026,
   adults: 2,

@@ -15,7 +15,7 @@
 require 'repull'
 
 instance = Repull::GetLengthOfStayDiscounts200ResponseData.new(
-  listing_id: 30084,
+  listing_id: 98708,
   discounts: null,
   managed: null,
   channels: null

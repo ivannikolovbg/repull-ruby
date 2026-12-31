@@ -16,7 +16,7 @@ require 'repull'
 
 instance = Repull::RecordAccount.new(
   provider: airbnb,
-  external_account_id: 79730216,
+  external_account_id: 11110001,
   connection_id: 126,
   hotel_id: 10433861
 )

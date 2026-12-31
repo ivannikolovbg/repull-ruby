@@ -30,7 +30,7 @@
 require 'repull'
 
 instance = Repull::ReservationCreateRequest.new(
-  listing_id: 4118,
+  listing_id: 12345,
   units: null,
   group_hold_id: AB12CD,
   check_in: Thu Oct 01 00:00:00 UTC 2026,

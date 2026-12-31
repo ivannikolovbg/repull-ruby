@@ -26,7 +26,7 @@
 require 'repull'
 
 instance = Repull::ConnectStatusAccountsInner.new(
-  external_account_id: 79730216,
+  external_account_id: 11110001,
   connection_id: 135,
   name: Casey,
   picture_url: null,

@@ -14,7 +14,7 @@
 require 'repull'
 
 instance = Repull::GetAirbnbCheckoutGuide200ResponseDataInner.new(
-  listing_airbnb_id: 4071,
+  listing_airbnb_id: 98799,
   task_type: return_keys,
   instructions: Please return the keys to the key box.
 )

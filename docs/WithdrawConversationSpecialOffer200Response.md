@@ -16,7 +16,7 @@ require 'repull'
 
 instance = Repull::WithdrawConversationSpecialOffer200Response.new(
   id: 1459920384,
-  conversation_id: 164743,
+  conversation_id: 9870001,
   channel: airbnb,
   status: null
 )

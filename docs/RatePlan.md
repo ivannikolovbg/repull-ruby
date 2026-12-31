@@ -34,9 +34,9 @@
 require 'repull'
 
 instance = Repull::RatePlan.new(
-  id: booking:70596571,
+  id: booking:30000003,
   channel: null,
-  channel_rate_plan_id: 70596571,
+  channel_rate_plan_id: 30000003,
   name: null,
   type: null,
   active: null,

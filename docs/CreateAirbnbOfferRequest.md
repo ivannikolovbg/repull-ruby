@@ -22,7 +22,7 @@ instance = Repull::CreateAirbnbOfferRequest.new(
   type: null,
   thread_id: 2675957479,
   block_instant_booking: null,
-  listing_id: 955656266214757921,
+  listing_id: 1234567890123456004,
   start_date: Thu Oct 01 00:00:00 UTC 2026,
   nights: 4,
   total_price: 880,

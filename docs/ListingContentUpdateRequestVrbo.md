@@ -21,7 +21,7 @@
 require 'repull'
 
 instance = Repull::ListingContentUpdateRequestVrbo.new(
-  property_name: 202 Creekside,
+  property_name: 101 Lakeview,
   description: null,
   story: null,
   additional_info: null,

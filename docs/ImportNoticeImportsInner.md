@@ -23,10 +23,10 @@ require 'repull'
 
 instance = Repull::ImportNoticeImportsInner.new(
   import_id: null,
-  connection: airbnb:477790856,
+  connection: airbnb:11110007,
   provider: airbnb,
   channel: Airbnb,
-  account_id: 477790856,
+  account_id: 11110007,
   trigger: null,
   started_at: null,
   last_activity_at: null,

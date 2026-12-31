@@ -15,7 +15,7 @@
 require 'repull'
 
 instance = Repull::GroupHoldUnitsInner.new(
-  listing_id: 30908,
+  listing_id: 98709,
   date: null,
   held: 5,
   booked: 1

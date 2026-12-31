@@ -32,11 +32,11 @@ require 'repull'
 
 instance = Repull::CreateConversationSpecialOffer201Response.new(
   id: 1459920384,
-  conversation_id: 164743,
+  conversation_id: 9870001,
   channel: airbnb,
   status: active,
-  listing_id: 23892,
-  airbnb_listing_id: 955656266214757921,
+  listing_id: 98705,
+  airbnb_listing_id: 1234567890123456004,
   check_in: Thu Oct 01 00:00:00 UTC 2026,
   check_out: Mon Oct 05 00:00:00 UTC 2026,
   nights: 4,

@@ -18,7 +18,7 @@
 require 'repull'
 
 instance = Repull::Workspace.new(
-  workspace_id: 1204,
+  workspace_id: 87654,
   name: Seaside Rentals,
   external_ref: acct_8812,
   created_via: null,

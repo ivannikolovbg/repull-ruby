@@ -27,7 +27,7 @@ require 'repull'
 instance = Repull::GetAirbnbProperty200Response.new(
   property_id: 1516536547027629608,
   hotel_id: airbnb:1516536547027629608,
-  host_id: 22756813,
+  host_id: 11110002,
   type: BNB,
   status: null,
   name: null,

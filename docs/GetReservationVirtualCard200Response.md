@@ -24,7 +24,7 @@
 require 'repull'
 
 instance = Repull::GetReservationVirtualCard200Response.new(
-  reservation_id: 700501,
+  reservation_id: 987610,
   channel: expedia,
   card_number: 5555555555554444,
   expiry: 03/2027,

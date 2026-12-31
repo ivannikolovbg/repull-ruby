@@ -19,8 +19,8 @@ require 'repull'
 instance = Repull::ImportNotice.new(
   code: null,
   counts_final: null,
-  message: An import is still running for Airbnb account 477790856 (started 17 minutes ago; listings, reservations, conversations still importing). Lists, totals and counts in this response are not final: items that have not been imported yet are missing, not absent. Read again once the import completes.,
-  fix: Follow it on GET /v1/connections/airbnb:477790856/imports or wait for the account.import.completed webhook, then read again. Most accounts finish in 5 to 15 minutes; accounts with hundreds of listings can take an hour or more.,
+  message: An import is still running for Airbnb account 11110007 (started 17 minutes ago; listings, reservations, conversations still importing). Lists, totals and counts in this response are not final: items that have not been imported yet are missing, not absent. Read again once the import completes.,
+  fix: Follow it on GET /v1/connections/airbnb:11110007/imports or wait for the account.import.completed webhook, then read again. Most accounts finish in 5 to 15 minutes; accounts with hundreds of listings can take an hour or more.,
   docs_url: https://repull.dev/docs/imports,
   imports: null
 )

@@ -14,7 +14,7 @@
 require 'repull'
 
 instance = Repull::WithdrawConversationPreapproval200Response.new(
-  conversation_id: 166599,
+  conversation_id: 9870003,
   channel: vrbo,
   status: null
 )

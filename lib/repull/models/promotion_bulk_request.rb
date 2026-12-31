@@ -15,7 +15,7 @@ require 'time'
 
 module Repull
   class PromotionBulkRequest < ApiModelBase
-    # Repull listing ids. The ids as reads return them (strings such as `\"4118\"`) are accepted too.
+    # Repull listing ids. The ids as reads return them (strings such as `\"12345\"`) are accepted too.
     attr_accessor :listing_ids
 
     # `update`: change each listing’s running promotion of that channel and type — with `changes` (the fields of `PATCH /v1/listings/{id}/promotions/{promotionId}`, e.g. a Booking.com deal’s `discountPercent` or `rules`), or with `blackoutDates` (Airbnb top-rated guests or mobile-only). Expedia: `add` creates the promotion once per Expedia property (it belongs to the property) and answers it for each of that property’s listings; `remove` pauses the property’s running promotions of that type and audience.

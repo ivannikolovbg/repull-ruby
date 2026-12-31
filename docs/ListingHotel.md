@@ -14,7 +14,7 @@
 require 'repull'
 
 instance = Repull::ListingHotel.new(
-  id: booking:255832,
+  id: booking:987608,
   name: null,
   source: null
 )

@@ -25,7 +25,7 @@
 require 'repull'
 
 instance = Repull::GetBookingHostProfile200Response.new(
-  listing_id: 30084,
+  listing_id: 98708,
   hotel_id: 17319836,
   other_hotel_ids: null,
   profile_exists: null,

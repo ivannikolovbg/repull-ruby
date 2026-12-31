@@ -13,7 +13,7 @@
 require 'repull'
 
 instance = Repull::CreatePriceLabsKeyRequest.new(
-  listing_ids: [&quot;4118&quot;,&quot;4119&quot;],
+  listing_ids: [&quot;12345&quot;,&quot;98701&quot;],
   label: PriceLabs — beach houses
 )
 ```

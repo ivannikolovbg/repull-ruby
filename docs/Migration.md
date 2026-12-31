@@ -19,7 +19,7 @@
 require 'repull'
 
 instance = Repull::Migration.new(
-  workspace_id: 1204,
+  workspace_id: 87654,
   name: Seaside Rentals,
   external_ref: null,
   created_at: null,

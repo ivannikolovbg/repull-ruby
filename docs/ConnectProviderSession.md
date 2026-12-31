@@ -22,7 +22,7 @@ instance = Repull::ConnectProviderSession.new(
   session_id: cs_8gQrT2v9k3M4nLp7wJxYzAbCdEfGhIjKlMnOp,
   expires_at: null,
   state: null,
-  workspace_id: 1204
+  workspace_id: 87654
 )
 ```
 

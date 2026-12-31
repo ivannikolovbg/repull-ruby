@@ -104,7 +104,7 @@ end
 
 api_instance = Repull::RatePlansApi.new
 id = 56 # Integer | Listing ID
-rate_plan_id = 'rate_plan_id_example' # String | The plan's `id`, e.g. `booking:70596571` or `expedia:123`. A bare number works when the listing is on only one of the two channels.
+rate_plan_id = 'rate_plan_id_example' # String | The plan's `id`, e.g. `booking:30000003` or `expedia:123`. A bare number works when the listing is on only one of the two channels.
 opts = {
   property_id: 'property_id_example' # String | Booking.com property (Hotel ID), when the listing is on several.
 }
@@ -141,7 +141,7 @@ end
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **id** | **Integer** | Listing ID |  |
-| **rate_plan_id** | **String** | The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:70596571&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels. |  |
+| **rate_plan_id** | **String** | The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:30000003&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels. |  |
 | **property_id** | **String** | Booking.com property (Hotel ID), when the listing is on several. | [optional] |
 
 ### Return type
@@ -179,7 +179,7 @@ end
 
 api_instance = Repull::RatePlansApi.new
 id = 56 # Integer | Listing ID
-rate_plan_id = 'rate_plan_id_example' # String | The plan's `id`, e.g. `booking:70596571` or `expedia:123`. A bare number works when the listing is on only one of the two channels.
+rate_plan_id = 'rate_plan_id_example' # String | The plan's `id`, e.g. `booking:30000003` or `expedia:123`. A bare number works when the listing is on only one of the two channels.
 opts = {
   property_id: 'property_id_example' # String | Booking.com property (Hotel ID), when the listing is on several.
 }
@@ -216,7 +216,7 @@ end
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **id** | **Integer** | Listing ID |  |
-| **rate_plan_id** | **String** | The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:70596571&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels. |  |
+| **rate_plan_id** | **String** | The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:30000003&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels. |  |
 | **property_id** | **String** | Booking.com property (Hotel ID), when the listing is on several. | [optional] |
 
 ### Return type
@@ -312,7 +312,7 @@ end
 
 List a listing's rate plans
 
-The Booking.com and Expedia rate plans of the listing, in one model. A Booking.com plan belongs to the property (`scope: property`) and is sold on the rooms in `rooms`; `isCalendarPlan` marks the plan the listing calendar prices. Derived plans follow their parent's price; standalone plans other than the calendar plan are priced with `PUT /v1/channels/booking/availability` (`rateId` = `channelRatePlanId`).  The id (`booking:70596571`) is the value reservations carry in `financials.ratePlan.id`.  Airbnb and Vrbo have no rate plans: `channel=airbnb` or `channel=vrbo` is `422 rate_plans_not_supported`.
+The Booking.com and Expedia rate plans of the listing, in one model. A Booking.com plan belongs to the property (`scope: property`) and is sold on the rooms in `rooms`; `isCalendarPlan` marks the plan the listing calendar prices. Derived plans follow their parent's price; standalone plans other than the calendar plan are priced with `PUT /v1/channels/booking/availability` (`rateId` = `channelRatePlanId`).  The id (`booking:30000003`) is the value reservations carry in `financials.ratePlan.id`.  Airbnb and Vrbo have no rate plans: `channel=airbnb` or `channel=vrbo` is `422 rate_plans_not_supported`.
 
 ### Examples
 
@@ -404,7 +404,7 @@ end
 
 api_instance = Repull::RatePlansApi.new
 id = 56 # Integer | Listing ID
-rate_plan_id = 'rate_plan_id_example' # String | The plan's `id`, e.g. `booking:70596571` or `expedia:123`. A bare number works when the listing is on only one of the two channels.
+rate_plan_id = 'rate_plan_id_example' # String | The plan's `id`, e.g. `booking:30000003` or `expedia:123`. A bare number works when the listing is on only one of the two channels.
 rate_plan_update_request = Repull::RatePlanUpdateRequest.new # RatePlanUpdateRequest | 
 opts = {
   property_id: 'property_id_example' # String | Booking.com property (Hotel ID), when the listing is on several.
@@ -442,7 +442,7 @@ end
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **id** | **Integer** | Listing ID |  |
-| **rate_plan_id** | **String** | The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:70596571&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels. |  |
+| **rate_plan_id** | **String** | The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:30000003&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels. |  |
 | **rate_plan_update_request** | [**RatePlanUpdateRequest**](RatePlanUpdateRequest.md) |  |  |
 | **property_id** | **String** | Booking.com property (Hotel ID), when the listing is on several. | [optional] |
 

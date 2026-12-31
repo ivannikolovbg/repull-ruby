@@ -22,7 +22,7 @@ require 'repull'
 
 instance = Repull::AirbnbOptimizeHold.new(
   id: 812,
-  listing_id: 4118,
+  listing_id: 12345,
   opportunity_id: null,
   exclusive_channel: null,
   nights: null,

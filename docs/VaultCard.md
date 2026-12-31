@@ -32,7 +32,7 @@ instance = Repull::VaultCard.new(
   is_virtual: true,
   chargeable_from: Sun Jan 10 00:00:00 UTC 2027,
   status: active,
-  reservation_id: 700501,
+  reservation_id: 987610,
   tokenized_at: 2026-12-30T17:00Z,
   deleted_at: null
 )

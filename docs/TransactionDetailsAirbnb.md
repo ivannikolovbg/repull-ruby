@@ -26,7 +26,7 @@
 require 'repull'
 
 instance = Repull::TransactionDetailsAirbnb.new(
-  transaction_id: M-HQLLNSWKUWK7R:reservation:HMRQ8FC4YN:1,
+  transaction_id: M-HQLLNSWKUWK7R:reservation:HMEXAMPLE4:1,
   account_name: null,
   airbnb_listing_id: null,
   listing_name: null,

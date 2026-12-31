@@ -14,7 +14,7 @@
 require 'repull'
 
 instance = Repull::AirbnbOptimizeBulkRequestItemsInner.new(
-  listing_id: 4118,
+  listing_id: 12345,
   opportunity_id: null,
   exclusions: null
 )

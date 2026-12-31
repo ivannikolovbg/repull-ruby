@@ -17,9 +17,9 @@
 require 'repull'
 
 instance = Repull::ReservationCreateResponseReservationsInner.new(
-  id: 215709,
-  confirmation_code: CB3279855914878-2,
-  listing_id: 30909,
+  id: 987606,
+  confirmation_code: CB1234567890123-2,
+  listing_id: 98710,
   status: confirmed,
   unit: null,
   total_price: null

@@ -22,7 +22,7 @@ require 'repull'
 
 instance = Repull::BookingRoomSettingsResponse.new(
   hotel_id: 17319836,
-  listing_id: 30084,
+  listing_id: 98708,
   room_id: 1731983601,
   occupancy: null,
   bathrooms: null,

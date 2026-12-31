@@ -36,7 +36,7 @@ Repull.configure do |config|
 end
 
 api_instance = Repull::HotelsApi.new
-group_hold_create_request = Repull::GroupHoldCreateRequest.new({name: 'Feather offsite', start_date: Date.parse('Wed Mar 10 00:00:00 UTC 2027'), end_date: Date.parse('Fri Mar 12 00:00:00 UTC 2027'), units: [Repull::GroupHoldCreateRequestUnitsInner.new({listing_id: 30908, quantity: 5})]}) # GroupHoldCreateRequest | 
+group_hold_create_request = Repull::GroupHoldCreateRequest.new({name: 'Feather offsite', start_date: Date.parse('Wed Mar 10 00:00:00 UTC 2027'), end_date: Date.parse('Fri Mar 12 00:00:00 UTC 2027'), units: [Repull::GroupHoldCreateRequestUnitsInner.new({listing_id: 98709, quantity: 5})]}) # GroupHoldCreateRequest | 
 
 begin
   # Create a group hold
@@ -105,7 +105,7 @@ Repull.configure do |config|
 end
 
 api_instance = Repull::HotelsApi.new
-unit_block_create_request = Repull::UnitBlockCreateRequest.new({type: 'type_example', start_date: Date.parse('Wed Mar 10 00:00:00 UTC 2027'), end_date: Date.parse('Fri Mar 12 00:00:00 UTC 2027'), units: [Repull::UnitBlockCreateRequestUnitsInner.new({listing_id: 30908, unit_id: '679314-2'})]}) # UnitBlockCreateRequest | 
+unit_block_create_request = Repull::UnitBlockCreateRequest.new({type: 'type_example', start_date: Date.parse('Wed Mar 10 00:00:00 UTC 2027'), end_date: Date.parse('Fri Mar 12 00:00:00 UTC 2027'), units: [Repull::UnitBlockCreateRequestUnitsInner.new({listing_id: 98709, unit_id: '679314-2'})]}) # UnitBlockCreateRequest | 
 
 begin
   # Block units
@@ -381,7 +381,7 @@ Repull.configure do |config|
 end
 
 api_instance = Repull::HotelsApi.new
-id = 'booking:255832' # String | A hotel id from `GET /v1/hotels`, or a listing's `hotel.id`: a Repull hotel id (`30910`), `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
+id = 'booking:987608' # String | A hotel id from `GET /v1/hotels`, or a listing's `hotel.id`: a Repull hotel id (`98711`), `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 
 begin
   # Get a hotel
@@ -414,7 +414,7 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **id** | **String** | A hotel id from &#x60;GET /v1/hotels&#x60;, or a listing&#39;s &#x60;hotel.id&#x60;: a Repull hotel id (&#x60;30910&#x60;), &#x60;booking:&lt;hotelId&gt;&#x60; for a Booking.com property, or &#x60;airbnb:&lt;propertyId&gt;&#x60; for an Airbnb property. |  |
+| **id** | **String** | A hotel id from &#x60;GET /v1/hotels&#x60;, or a listing&#39;s &#x60;hotel.id&#x60;: a Repull hotel id (&#x60;98711&#x60;), &#x60;booking:&lt;hotelId&gt;&#x60; for a Booking.com property, or &#x60;airbnb:&lt;propertyId&gt;&#x60; for an Airbnb property. |  |
 
 ### Return type
 

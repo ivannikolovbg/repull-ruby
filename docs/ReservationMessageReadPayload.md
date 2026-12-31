@@ -20,12 +20,12 @@
 require 'repull'
 
 instance = Repull::ReservationMessageReadPayload.new(
-  reservation_id: 235970,
-  thread_id: 900301,
+  reservation_id: 987603,
+  thread_id: 9870006,
   external_thread_id: 2648057088,
-  listing_id: 23893,
+  listing_id: 98706,
   channel: airbnb,
-  message_id: 1854462,
+  message_id: 987000020,
   external_message_id: 32877308873,
   read_at: null,
   reader: null

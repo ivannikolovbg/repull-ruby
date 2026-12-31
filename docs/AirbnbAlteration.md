@@ -55,8 +55,8 @@ instance = Repull::AirbnbAlteration.new(
   new_total_price: null,
   original_host_payout: 1520.4,
   new_host_payout: 1712.85,
-  new_listing_id: 4118,
-  new_airbnb_listing_id: 18871326,
+  new_listing_id: 12345,
+  new_airbnb_listing_id: 11223345,
   created_at: null,
   updated_at: null
 )

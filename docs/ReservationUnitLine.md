@@ -16,7 +16,7 @@
 require 'repull'
 
 instance = Repull::ReservationUnitLine.new(
-  listing_id: 30908,
+  listing_id: 98709,
   quantity: 2,
   unit_id: 679315-4,
   adults: 2,

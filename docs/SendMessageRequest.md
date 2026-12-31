@@ -17,7 +17,7 @@ require 'repull'
 instance = Repull::SendMessageRequest.new(
   message: Here is the parking map — the gate code is 4821.,
   channel: email,
-  account: airbnb:483175841,
+  account: airbnb:11110006,
   attachments: null
 )
 ```

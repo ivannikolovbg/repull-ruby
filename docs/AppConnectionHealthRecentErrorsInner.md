@@ -18,7 +18,7 @@ require 'repull'
 instance = Repull::AppConnectionHealthRecentErrorsInner.new(
   at: null,
   method: PUT,
-  endpoint: /calendar/batch/4118,
+  endpoint: /calendar/batch/12345,
   status_code: 404,
   message: null
 )

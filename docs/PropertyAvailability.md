@@ -17,7 +17,7 @@
 require 'repull'
 
 instance = Repull::PropertyAvailability.new(
-  property_id: 4118,
+  property_id: 12345,
   currency: USD,
   days: null,
   coverage: null,

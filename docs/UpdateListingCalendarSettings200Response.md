@@ -26,7 +26,7 @@
 require 'repull'
 
 instance = Repull::UpdateListingCalendarSettings200Response.new(
-  listing_id: 4118,
+  listing_id: 12345,
   channel: null,
   default_min_nights: 2,
   default_max_nights: 30,

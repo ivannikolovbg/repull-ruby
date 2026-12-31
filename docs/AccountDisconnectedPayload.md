@@ -18,8 +18,8 @@
 require 'repull'
 
 instance = Repull::AccountDisconnectedPayload.new(
-  workspace_id: 1204,
-  account_id: 79730216,
+  workspace_id: 87654,
+  account_id: 11110001,
   connection_id: 135,
   provider: airbnb,
   disconnected_at: 2026-05-01T17:00Z,

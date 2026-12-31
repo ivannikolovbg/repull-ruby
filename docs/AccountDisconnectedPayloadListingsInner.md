@@ -13,7 +13,7 @@
 require 'repull'
 
 instance = Repull::AccountDisconnectedPayloadListingsInner.new(
-  id: 4118,
+  id: 12345,
   name: Ocean View Villa
 )
 ```

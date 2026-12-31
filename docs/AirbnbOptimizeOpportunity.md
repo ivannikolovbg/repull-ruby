@@ -21,7 +21,7 @@ require 'repull'
 
 instance = Repull::AirbnbOptimizeOpportunity.new(
   id: f7d9c2a4-5b1e-4f0a-9c3d-2e8b6a1f4d70,
-  listing_id: 4118,
+  listing_id: 12345,
   airbnb_listing_id: 1234567890123456789,
   state: null,
   booking_period: null,

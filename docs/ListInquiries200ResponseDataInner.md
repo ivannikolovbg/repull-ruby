@@ -27,9 +27,9 @@
 require 'repull'
 
 instance = Repull::ListInquiries200ResponseDataInner.new(
-  id: 25173,
-  conversation_id: 164743,
-  listing_id: 23892,
+  id: 987001,
+  conversation_id: 9870001,
+  listing_id: 98705,
   channel: airbnb,
   status: null,
   check_in: Wed Sep 23 00:00:00 UTC 2026,

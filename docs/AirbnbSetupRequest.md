@@ -24,7 +24,7 @@ instance = Repull::AirbnbSetupRequest.new(
   name: null,
   host_id: null,
   property_id: 1516536547027629608,
-  listing_id: 41821,
+  listing_id: 98714,
   replace_settings: null,
   confirm: null
 )

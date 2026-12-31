@@ -23,9 +23,9 @@
 require 'repull'
 
 instance = Repull::ReportGuestMisconduct200Response.new(
-  id: 236400,
+  id: 987602,
   confirmation_code: 4312338472,
-  listing_id: 4118,
+  listing_id: 12345,
   channel: booking,
   action: no_show,
   status: reported,

@@ -23,7 +23,7 @@ instance = Repull::ReservationUpdateRequest.new(
   check_in_time: 16:00,
   check_out_time: 10:00,
   guest_count: 3,
-  listing_id: 4119,
+  listing_id: 98701,
   total: 410
 )
 ```

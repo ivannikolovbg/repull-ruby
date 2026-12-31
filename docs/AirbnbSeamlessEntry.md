@@ -21,7 +21,7 @@
 require 'repull'
 
 instance = Repull::AirbnbSeamlessEntry.new(
-  listing_id: 4118,
+  listing_id: 12345,
   airbnb_listing_id: 1234567890123456789,
   enabled: null,
   status: null,

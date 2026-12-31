@@ -19,7 +19,7 @@ require 'repull'
 
 instance = Repull::GetAirbnbListingContract200ResponseData.new(
   listing_id: 6250,
-  airbnb_listing_id: 1287102331028457223,
+  airbnb_listing_id: 1234567890123456001,
   has_contract: null,
   reasons: null,
   available_reason_types: [&quot;required_by_law_or_hoa&quot;,&quot;optional_amenities&quot;,&quot;monthly_stays&quot;],

@@ -345,7 +345,7 @@ Repull.configure do |config|
 end
 
 api_instance = Repull::AvailabilityApi.new
-listing_ids = '4118,4119,4120' # String | Comma-separated listing ids, at most 50.
+listing_ids = '12345,98701,98702' # String | Comma-separated listing ids, at most 50.
 from = Date.parse('2013-10-20') # Date | Start of the window (inclusive). `start_date` is accepted as an alias.
 to = Date.parse('2013-10-20') # Date | End of the window (inclusive). `end_date` is accepted, or give `number_of_days`.
 opts = {

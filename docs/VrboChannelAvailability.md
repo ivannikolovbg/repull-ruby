@@ -20,11 +20,11 @@
 require 'repull'
 
 instance = Repull::VrboChannelAvailability.new(
-  property_id: 50652,
+  property_id: 98717,
   currency: USD,
   source: null,
   channel: null,
-  vrbo_listing_number: 5608138,
+  vrbo_listing_number: 3210002,
   days: null,
   coverage: null,
   warning: null,

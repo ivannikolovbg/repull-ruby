@@ -17,7 +17,7 @@
 require 'repull'
 
 instance = Repull::AirbnbConnectionHost.new(
-  airbnb_user_id: 719854265,
+  airbnb_user_id: 11110003,
   name: STR Assistance,
   is_connected: false,
   last_synced_at: null,
