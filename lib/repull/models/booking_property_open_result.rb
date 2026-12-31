@@ -28,7 +28,7 @@ module Repull
     # Booking.com's status for the property before anything was sent, e.g. `XML: Ready to open`, when it was read.
     attr_accessor :booking_status
 
-    # Booking.com's own reasons it will not open the property, e.g. \"Room 1554900501 does not have kitchen or kitchenette\". Empty unless `outcome` is `refused`.
+    # Booking.com's own reasons it will not open the property, e.g. \"Room 1234000701 does not have kitchen or kitchenette\". Empty unless `outcome` is `refused`.
     attr_accessor :blockers
 
     # Attribute mapping from ruby-style variable name to JSON key.

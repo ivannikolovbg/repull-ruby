@@ -13,7 +13,7 @@
 require 'repull'
 
 instance = Repull::GetListingCalendarSync200Response.new(
-  listing_id: 6199,
+  listing_id: 98704,
   channels: null
 )
 ```

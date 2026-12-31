@@ -20,7 +20,7 @@
 require 'repull'
 
 instance = Repull::ListHotels200ResponseDataInner.new(
-  id: 30910,
+  id: 98711,
   name: null,
   source: null,
   provider: cloudbeds,
@@ -28,7 +28,7 @@ instance = Repull::ListHotels200ResponseDataInner.new(
   room_type_count: null,
   unit_count: null,
   status: published,
-  host_id: 22756813
+  host_id: 11110002
 )
 ```
 

@@ -31,7 +31,7 @@
 require 'repull'
 
 instance = Repull::Transaction.new(
-  transaction_id: booking_payout_5463377687_bank_transfer,
+  transaction_id: booking_payout_1234567890_bank_transfer,
   platform: booking,
   type: Payout,
   is_payout: null,
@@ -42,9 +42,9 @@ instance = Repull::Transaction.new(
   gross_amount: 22272,
   fees: null,
   payout: null,
-  confirmation_code: 5463377687,
+  confirmation_code: 1234567890,
   reservation_id: 900123,
-  listing_id: 4118,
+  listing_id: 12345,
   on_inactive_listing: null,
   collapsed_line_count: null,
   synced_at: null,

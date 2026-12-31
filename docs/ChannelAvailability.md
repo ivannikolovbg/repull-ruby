@@ -20,12 +20,12 @@
 require 'repull'
 
 instance = Repull::ChannelAvailability.new(
-  property_id: 4118,
+  property_id: 12345,
   currency: EUR,
   source: null,
   channel: null,
-  hotel_id: 17436439,
-  room_id: 1743643901,
+  hotel_id: 12340002,
+  room_id: 1234000201,
   days: null,
   coverage: null,
   channel_data: null

@@ -13,7 +13,7 @@
 require 'repull'
 
 instance = Repull::BulkPricingItem.new(
-  listing_id: 4118,
+  listing_id: 12345,
   dates: [&quot;2026-05-14&quot;,&quot;2026-05-15&quot;]
 )
 ```

@@ -15,7 +15,7 @@
 require 'repull'
 
 instance = Repull::GetBilling200ResponseBillableByListingInner.new(
-  listing_id: 34488,
+  listing_id: 98712,
   name: null,
   rooms: 4,
   connectivity: null

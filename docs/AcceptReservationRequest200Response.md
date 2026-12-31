@@ -18,8 +18,8 @@
 require 'repull'
 
 instance = Repull::AcceptReservationRequest200Response.new(
-  reservation_id: 236354,
-  confirmation_code: HM9J2MFR3W,
+  reservation_id: 987601,
+  confirmation_code: HMEXAMPLE2,
   channel: airbnb,
   pms: guesty,
   action: null,

@@ -17,7 +17,7 @@
 require 'repull'
 
 instance = Repull::PreapproveConversation201Response.new(
-  conversation_id: 164743,
+  conversation_id: 9870001,
   channel: airbnb,
   status: null,
   block_instant_booking: false,

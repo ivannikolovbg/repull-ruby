@@ -36,7 +36,7 @@
 require 'repull'
 
 instance = Repull::AirbnbTransaction.new(
-  transaction_id: M-HQLLNSWKUWK7R:reservation:HMRQ8FC4YN:1,
+  transaction_id: M-HQLLNSWKUWK7R:reservation:HMEXAMPLE4:1,
   account_id: 10000001,
   account_name: Seaside Stays,
   status: null,
@@ -48,7 +48,7 @@ instance = Repull::AirbnbTransaction.new(
   gross_amount: 48.05,
   fees: null,
   payout: null,
-  confirmation_code: HMRQ8FC4YN,
+  confirmation_code: HMEXAMPLE4,
   reservation_id: null,
   listing_id: null,
   listing_name: null,

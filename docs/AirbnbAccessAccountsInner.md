@@ -17,8 +17,8 @@
 require 'repull'
 
 instance = Repull::AirbnbAccessAccountsInner.new(
-  account: airbnb:228981432,
-  name: Team Co-Host,
+  account: airbnb:11110005,
+  name: Co-host,
   role: null,
   state: null,
   disconnected_at: null,

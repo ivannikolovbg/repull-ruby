@@ -23,7 +23,7 @@ instance = Repull::ListingPublishStatusConnection.new(
   connected: null,
   sync_enabled: null,
   since: null,
-  platform_id: 5121372,
+  platform_id: 3210001,
   channel_status: online,
   channel_status_detail: LIVE,
   locked_fields: [&quot;name&quot;,&quot;property_type_category&quot;]

@@ -21,7 +21,7 @@
 require 'repull'
 
 instance = Repull::GetHotel200Response.new(
-  id: 30910,
+  id: 98711,
   name: null,
   source: null,
   provider: cloudbeds,

@@ -16,8 +16,8 @@
 require 'repull'
 
 instance = Repull::ConversationMessageStatusChangedPayload.new(
-  conversation_id: 549555,
-  message_id: 1861207,
+  conversation_id: 9870005,
+  message_id: 987000030,
   status: null,
   status_reason: null,
   channel: booking

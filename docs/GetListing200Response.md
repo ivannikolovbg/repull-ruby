@@ -50,7 +50,7 @@ instance = Repull::GetListing200Response.new(
   units: null,
   id: null,
   name: I - Stafford Apartment,
-  public_name: Centre Oxford bright single room D,
+  public_name: Bright single room near the centre,
   address: null,
   currency: USD,
   latitude: 25.7617,

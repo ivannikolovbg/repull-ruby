@@ -18,7 +18,7 @@
 require 'repull'
 
 instance = Repull::AlterationWebhookObject.new(
-  id: 4471,
+  id: 9871,
   alteration_id: RAX9K2M4C1,
   channel: airbnb,
   reservation_id: 215906,

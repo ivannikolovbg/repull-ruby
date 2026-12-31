@@ -985,7 +985,7 @@ Repull.configure do |config|
 end
 
 api_instance = Repull::ListingsApi.new
-id = '4118' # String | Repull listing id (numeric string).
+id = '12345' # String | Repull listing id (numeric string).
 
 begin
   # Get a listing's booking settings
@@ -2000,7 +2000,7 @@ nil (empty response body)
 
 Activate or deactivate listings in bulk
 
-Sets up to 500 listings active or inactive in one call. Send `{ \"listingIds\": [\"4118\", \"4119\"], \"active\": false }` to deactivate them, or `\"active\": true` to activate them.  An inactive listing is not counted toward your plan's listing limit or billed. It is NOT deleted and nothing is pushed to the upstream channel (Airbnb / Booking.com / your PMS) — its data is kept, and activating it imports anything it is missing, including its calendar. Until then it cannot be read, changed, or receive webhooks.  **Activating opens the listing's Booking.com property.** Repull opens a Booking.com property automatically only while every listing mapped to it is active. Keep a listing that is not ready inactive and its property is never opened; activate it and Repull opens the property, provided Booking.com's own readiness check passes. `bookingProperties` in the response says, per property, whether it was opened or what Booking.com said is missing. Sending `active: true` again for a listing that is already active retries the open. Deactivating never closes a property that is already open — use the `close` action on `POST /v1/channels/booking/properties/{id}`.  **All or nothing.** Nothing changes unless the whole request can be applied: - If any id is not one of your listings, the call returns `404` naming those ids. - If activating would take you over your plan's listing limit, the call returns `402 listings_limit_exceeded`. Only listings that are currently inactive count toward the new total, so re-sending ids that are already active never trips the limit.  Deactivating is always allowed, including when your account is already over its limit — it is how you get back under it.  **Idempotent.** Ids already in the requested state are returned in `unchanged`; ids this call changed are returned in `updated`.  For a single listing, `PATCH /v1/listings/{id}` does the same.
+Sets up to 500 listings active or inactive in one call. Send `{ \"listingIds\": [\"12345\", \"98701\"], \"active\": false }` to deactivate them, or `\"active\": true` to activate them.  An inactive listing is not counted toward your plan's listing limit or billed. It is NOT deleted and nothing is pushed to the upstream channel (Airbnb / Booking.com / your PMS) — its data is kept, and activating it imports anything it is missing, including its calendar. Until then it cannot be read, changed, or receive webhooks.  **Activating opens the listing's Booking.com property.** Repull opens a Booking.com property automatically only while every listing mapped to it is active. Keep a listing that is not ready inactive and its property is never opened; activate it and Repull opens the property, provided Booking.com's own readiness check passes. `bookingProperties` in the response says, per property, whether it was opened or what Booking.com said is missing. Sending `active: true` again for a listing that is already active retries the open. Deactivating never closes a property that is already open — use the `close` action on `POST /v1/channels/booking/properties/{id}`.  **All or nothing.** Nothing changes unless the whole request can be applied: - If any id is not one of your listings, the call returns `404` naming those ids. - If activating would take you over your plan's listing limit, the call returns `402 listings_limit_exceeded`. Only listings that are currently inactive count toward the new total, so re-sending ids that are already active never trips the limit.  Deactivating is always allowed, including when your account is already over its limit — it is how you get back under it.  **Idempotent.** Ids already in the requested state are returned in `unchanged`; ids this call changed are returned in `updated`.  For a single listing, `PATCH /v1/listings/{id}` does the same.
 
 ### Examples
 
@@ -2014,7 +2014,7 @@ Repull.configure do |config|
 end
 
 api_instance = Repull::ListingsApi.new
-listing_status_batch_request = Repull::ListingStatusBatchRequest.new({listing_ids: ['4118'], active: false}) # ListingStatusBatchRequest | 
+listing_status_batch_request = Repull::ListingStatusBatchRequest.new({listing_ids: ['12345'], active: false}) # ListingStatusBatchRequest | 
 
 begin
   # Activate or deactivate listings in bulk
@@ -2454,7 +2454,7 @@ Repull.configure do |config|
 end
 
 api_instance = Repull::ListingsApi.new
-id = '4118' # String | Repull listing id (numeric string).
+id = '12345' # String | Repull listing id (numeric string).
 update_listing_settings_request = Repull::UpdateListingSettingsRequest.new # UpdateListingSettingsRequest | 
 
 begin

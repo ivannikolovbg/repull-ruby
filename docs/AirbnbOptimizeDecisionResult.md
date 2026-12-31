@@ -21,7 +21,7 @@
 require 'repull'
 
 instance = Repull::AirbnbOptimizeDecisionResult.new(
-  listing_id: 4118,
+  listing_id: 12345,
   opportunity_id: null,
   activated: null,
   decision: null,

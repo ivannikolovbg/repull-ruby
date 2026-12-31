@@ -28,7 +28,7 @@ require 'repull'
 
 instance = Repull::Resolution.new(
   resolution_id: CLSF-06464054,
-  confirmation_code: HMZKMYCBC5,
+  confirmation_code: HMEXAMPLE6,
   reservation_id: null,
   listing_name: null,
   status: OPEN,

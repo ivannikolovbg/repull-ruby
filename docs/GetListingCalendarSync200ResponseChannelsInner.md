@@ -22,7 +22,7 @@ require 'repull'
 
 instance = Repull::GetListingCalendarSync200ResponseChannelsInner.new(
   channel: vrbo,
-  platform_id: 5121372,
+  platform_id: 3210001,
   sync_enabled: null,
   status: null,
   off_reason: null,

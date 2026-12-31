@@ -19,7 +19,7 @@ require 'repull'
 instance = Repull::AirbnbListing.new(
   listing_id: 6248,
   name: Oceanview Villa,
-  public_name: Centre Oxford bright single room D,
+  public_name: Bright single room near the centre,
   city: Malibu,
   thumbnail_url: null,
   connections: null

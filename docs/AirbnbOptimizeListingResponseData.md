@@ -16,7 +16,7 @@
 require 'repull'
 
 instance = Repull::AirbnbOptimizeListingResponseData.new(
-  listing_id: 4118,
+  listing_id: 12345,
   airbnb_listing_id: 1234567890123456789,
   feature: null,
   opportunities: null,

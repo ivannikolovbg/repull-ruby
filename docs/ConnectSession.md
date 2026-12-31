@@ -24,7 +24,7 @@ instance = Repull::ConnectSession.new(
   state: null,
   purpose: null,
   include_request_only: null,
-  workspace_id: 1204
+  workspace_id: 87654
 )
 ```
 

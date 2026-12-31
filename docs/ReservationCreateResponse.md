@@ -24,9 +24,9 @@
 require 'repull'
 
 instance = Repull::ReservationCreateResponse.new(
-  id: 215708,
+  id: 987605,
   confirmation_code: DIR-8H2K4N,
-  listing_id: 4118,
+  listing_id: 12345,
   platform: direct,
   status: confirmed,
   check_in: null,

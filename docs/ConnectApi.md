@@ -352,7 +352,7 @@ end
 api_instance = Repull::ConnectApi.new
 provider = 'provider_example' # String | PMS provider slug (e.g., hostaway, guesty, ownerrez)
 opts = {
-  account_id: '143778955', # String | The account to disconnect: the Airbnb host id (`accounts[].externalAccountId` on `GET /v1/connect/airbnb`), the Booking.com hotel id, or for `booking-extranet-login` and `vrbo-login` the platform's account id (`accounts[].externalAccountId` on `GET /v1/connect/{provider}`). Required when the workspace has more than one connected account for the provider. Not the same as the `X-Account-Id` header.
+  account_id: '11110004', # String | The account to disconnect: the Airbnb host id (`accounts[].externalAccountId` on `GET /v1/connect/airbnb`), the Booking.com hotel id, or for `booking-extranet-login` and `vrbo-login` the platform's account id (`accounts[].externalAccountId` on `GET /v1/connect/{provider}`). Required when the workspace has more than one connected account for the provider. Not the same as the `X-Account-Id` header.
   id: '812' # String | PriceLabs only: the connection to revoke (`accounts[].id` on `GET /v1/connect/pricelabs`). Required when the workspace has more than one.
 }
 

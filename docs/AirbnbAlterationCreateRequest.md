@@ -24,8 +24,8 @@ instance = Repull::AirbnbAlterationCreateRequest.new(
   check_out: Thu Aug 06 00:00:00 UTC 2026,
   number_of_guests: 3,
   total_price: 640,
-  listing_id: 4118,
-  airbnb_listing_id: 18871326,
+  listing_id: 12345,
+  airbnb_listing_id: 11223345,
   guest_details: null
 )
 ```

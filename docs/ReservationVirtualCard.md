@@ -22,7 +22,7 @@ instance = Repull::ReservationVirtualCard.new(
   activates_on: Fri Feb 12 00:00:00 UTC 2027,
   expires_on: Sun Feb 28 00:00:00 UTC 2027,
   details_available: true,
-  details_url: /v1/reservations/700501/virtual-card
+  details_url: /v1/reservations/987610/virtual-card
 )
 ```
 

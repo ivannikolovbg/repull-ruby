@@ -20,7 +20,7 @@
 require 'repull'
 
 instance = Repull::ReservationQuoteResponse.new(
-  listing_id: 4118,
+  listing_id: 12345,
   provider: hostaway,
   check_in: null,
   check_out: null,

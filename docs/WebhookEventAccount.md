@@ -16,7 +16,7 @@ require 'repull'
 instance = Repull::WebhookEventAccount.new(
   id: 135,
   provider: airbnb,
-  external_account_id: 79730216
+  external_account_id: 11110001
 )
 ```
 

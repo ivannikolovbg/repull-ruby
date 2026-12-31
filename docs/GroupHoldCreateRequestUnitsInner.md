@@ -15,7 +15,7 @@
 require 'repull'
 
 instance = Repull::GroupHoldCreateRequestUnitsInner.new(
-  listing_id: 30908,
+  listing_id: 98709,
   quantity: 5,
   start_date: null,
   end_date: null

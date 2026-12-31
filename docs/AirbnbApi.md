@@ -332,7 +332,7 @@ Repull.configure do |config|
 end
 
 api_instance = Repull::AirbnbApi.new
-code = 'code_example' # String | Airbnb confirmation code, e.g. `HM9J2MFR3W`.
+code = 'code_example' # String | Airbnb confirmation code, e.g. `HMEXAMPLE2`.
 airbnb_reservation_action_request = Repull::AirbnbReservationActionRequest.new({action: 'accept'}) # AirbnbReservationActionRequest | 
 opts = {
   idempotency_key: '9f1c2f7e-4a3b-4f2e-9c8d-1b6a0e5d7c31' # String | Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged `Idempotency-Status: cached` — without running the operation again, so no duplicate reservation, guest or guest message is created.  - Same key while the first request is still in flight → `409 idempotency_key_in_use`. - Same key with a DIFFERENT payload → `422 idempotency_key_reused`. Generate a new key per distinct request; reuse one only when retrying that exact request. - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status >= 500, `408`, `425` and `429`, and the refusals that happen before anything is done and tell you to fix something outside the request first — `connection_reauth_required`, `listing_inactive`, and the rate/daily limits. Every other answer, including a final refusal such as `422 airbnb_rejected`, is stored and replayed.
@@ -369,7 +369,7 @@ end
 
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
-| **code** | **String** | Airbnb confirmation code, e.g. &#x60;HM9J2MFR3W&#x60;. |  |
+| **code** | **String** | Airbnb confirmation code, e.g. &#x60;HMEXAMPLE2&#x60;. |  |
 | **airbnb_reservation_action_request** | [**AirbnbReservationActionRequest**](AirbnbReservationActionRequest.md) |  |  |
 | **idempotency_key** | **String** | Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged &#x60;Idempotency-Status: cached&#x60; — without running the operation again, so no duplicate reservation, guest or guest message is created.  - Same key while the first request is still in flight → &#x60;409 idempotency_key_in_use&#x60;. - Same key with a DIFFERENT payload → &#x60;422 idempotency_key_reused&#x60;. Generate a new key per distinct request; reuse one only when retrying that exact request. - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status &gt;&#x3D; 500, &#x60;408&#x60;, &#x60;425&#x60; and &#x60;429&#x60;, and the refusals that happen before anything is done and tell you to fix something outside the request first — &#x60;connection_reauth_required&#x60;, &#x60;listing_inactive&#x60;, and the rate/daily limits. Every other answer, including a final refusal such as &#x60;422 airbnb_rejected&#x60;, is stored and replayed. | [optional] |
 
@@ -480,7 +480,7 @@ Repull.configure do |config|
 end
 
 api_instance = Repull::AirbnbApi.new
-airbnb_optimize_bulk_request = Repull::AirbnbOptimizeBulkRequest.new({activated: false, items: [Repull::AirbnbOptimizeBulkRequestItemsInner.new({listing_id: 4118, opportunity_id: 'opportunity_id_example'})]}) # AirbnbOptimizeBulkRequest | 
+airbnb_optimize_bulk_request = Repull::AirbnbOptimizeBulkRequest.new({activated: false, items: [Repull::AirbnbOptimizeBulkRequestItemsInner.new({listing_id: 12345, opportunity_id: 'opportunity_id_example'})]}) # AirbnbOptimizeBulkRequest | 
 
 begin
   # Opt in or out of many Optimize for Airbnb opportunities

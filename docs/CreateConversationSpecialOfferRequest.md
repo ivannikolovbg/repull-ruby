@@ -20,7 +20,7 @@
 require 'repull'
 
 instance = Repull::CreateConversationSpecialOfferRequest.new(
-  listing_id: 23892,
+  listing_id: 98705,
   check_in: Thu Oct 01 00:00:00 UTC 2026,
   check_out: Mon Oct 05 00:00:00 UTC 2026,
   guests: null,

@@ -113,7 +113,7 @@ Repull.configure do |config|
 end
 
 api_instance = Repull::PricingApi.new
-bulk_pricing_request = Repull::BulkPricingRequest.new({action: 'action_example', items: [Repull::BulkPricingItem.new({listing_id: '4118', dates: ["2026-05-14", "2026-05-15"]})]}) # BulkPricingRequest | 
+bulk_pricing_request = Repull::BulkPricingRequest.new({action: 'action_example', items: [Repull::BulkPricingItem.new({listing_id: '12345', dates: ["2026-05-14", "2026-05-15"]})]}) # BulkPricingRequest | 
 
 begin
   # Bulk apply or decline pricing recommendations

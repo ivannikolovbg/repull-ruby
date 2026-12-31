@@ -96,7 +96,7 @@ module Repull
     # Deactivate a rate plan
     # Deactivates the plan: the channel stops selling it and keeps it, inactive (list it with `status=inactive`; reactivate with `PATCH {\"active\": true}`). Returns the plan with `active: false`.  Refused with `409 rate_plan_has_reservations` while upcoming bookings (not yet checked out) were made on the plan — they are listed in `reservations` — and with `409 calendar_plan_protected` for the plan the listing calendar prices.
     # @param id [Integer] Listing ID
-    # @param rate_plan_id [String] The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:70596571&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels.
+    # @param rate_plan_id [String] The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:30000003&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :property_id Booking.com property (Hotel ID), when the listing is on several.
     # @return [RatePlanResponse]
@@ -108,7 +108,7 @@ module Repull
     # Deactivate a rate plan
     # Deactivates the plan: the channel stops selling it and keeps it, inactive (list it with &#x60;status&#x3D;inactive&#x60;; reactivate with &#x60;PATCH {\&quot;active\&quot;: true}&#x60;). Returns the plan with &#x60;active: false&#x60;.  Refused with &#x60;409 rate_plan_has_reservations&#x60; while upcoming bookings (not yet checked out) were made on the plan — they are listed in &#x60;reservations&#x60; — and with &#x60;409 calendar_plan_protected&#x60; for the plan the listing calendar prices.
     # @param id [Integer] Listing ID
-    # @param rate_plan_id [String] The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:70596571&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels.
+    # @param rate_plan_id [String] The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:30000003&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :property_id Booking.com property (Hotel ID), when the listing is on several.
     # @return [Array<(RatePlanResponse, Integer, Hash)>] RatePlanResponse data, response status code and response headers
@@ -168,7 +168,7 @@ module Repull
     # Get a rate plan
     # One rate plan of the listing, read live from the channel.
     # @param id [Integer] Listing ID
-    # @param rate_plan_id [String] The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:70596571&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels.
+    # @param rate_plan_id [String] The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:30000003&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :property_id Booking.com property (Hotel ID), when the listing is on several.
     # @return [RatePlanResponse]
@@ -180,7 +180,7 @@ module Repull
     # Get a rate plan
     # One rate plan of the listing, read live from the channel.
     # @param id [Integer] Listing ID
-    # @param rate_plan_id [String] The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:70596571&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels.
+    # @param rate_plan_id [String] The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:30000003&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels.
     # @param [Hash] opts the optional parameters
     # @option opts [String] :property_id Booking.com property (Hotel ID), when the listing is on several.
     # @return [Array<(RatePlanResponse, Integer, Hash)>] RatePlanResponse data, response status code and response headers
@@ -304,7 +304,7 @@ module Repull
     end
 
     # List a listing's rate plans
-    # The Booking.com and Expedia rate plans of the listing, in one model. A Booking.com plan belongs to the property (`scope: property`) and is sold on the rooms in `rooms`; `isCalendarPlan` marks the plan the listing calendar prices. Derived plans follow their parent's price; standalone plans other than the calendar plan are priced with `PUT /v1/channels/booking/availability` (`rateId` = `channelRatePlanId`).  The id (`booking:70596571`) is the value reservations carry in `financials.ratePlan.id`.  Airbnb and Vrbo have no rate plans: `channel=airbnb` or `channel=vrbo` is `422 rate_plans_not_supported`.
+    # The Booking.com and Expedia rate plans of the listing, in one model. A Booking.com plan belongs to the property (`scope: property`) and is sold on the rooms in `rooms`; `isCalendarPlan` marks the plan the listing calendar prices. Derived plans follow their parent's price; standalone plans other than the calendar plan are priced with `PUT /v1/channels/booking/availability` (`rateId` = `channelRatePlanId`).  The id (`booking:30000003`) is the value reservations carry in `financials.ratePlan.id`.  Airbnb and Vrbo have no rate plans: `channel=airbnb` or `channel=vrbo` is `422 rate_plans_not_supported`.
     # @param id [Integer] Listing ID
     # @param [Hash] opts the optional parameters
     # @option opts [String] :channel Only this channel&#39;s plans. Default: every channel the listing is on.
@@ -317,7 +317,7 @@ module Repull
     end
 
     # List a listing&#39;s rate plans
-    # The Booking.com and Expedia rate plans of the listing, in one model. A Booking.com plan belongs to the property (&#x60;scope: property&#x60;) and is sold on the rooms in &#x60;rooms&#x60;; &#x60;isCalendarPlan&#x60; marks the plan the listing calendar prices. Derived plans follow their parent&#39;s price; standalone plans other than the calendar plan are priced with &#x60;PUT /v1/channels/booking/availability&#x60; (&#x60;rateId&#x60; &#x3D; &#x60;channelRatePlanId&#x60;).  The id (&#x60;booking:70596571&#x60;) is the value reservations carry in &#x60;financials.ratePlan.id&#x60;.  Airbnb and Vrbo have no rate plans: &#x60;channel&#x3D;airbnb&#x60; or &#x60;channel&#x3D;vrbo&#x60; is &#x60;422 rate_plans_not_supported&#x60;.
+    # The Booking.com and Expedia rate plans of the listing, in one model. A Booking.com plan belongs to the property (&#x60;scope: property&#x60;) and is sold on the rooms in &#x60;rooms&#x60;; &#x60;isCalendarPlan&#x60; marks the plan the listing calendar prices. Derived plans follow their parent&#39;s price; standalone plans other than the calendar plan are priced with &#x60;PUT /v1/channels/booking/availability&#x60; (&#x60;rateId&#x60; &#x3D; &#x60;channelRatePlanId&#x60;).  The id (&#x60;booking:30000003&#x60;) is the value reservations carry in &#x60;financials.ratePlan.id&#x60;.  Airbnb and Vrbo have no rate plans: &#x60;channel&#x3D;airbnb&#x60; or &#x60;channel&#x3D;vrbo&#x60; is &#x60;422 rate_plans_not_supported&#x60;.
     # @param id [Integer] Listing ID
     # @param [Hash] opts the optional parameters
     # @option opts [String] :channel Only this channel&#39;s plans. Default: every channel the listing is on.
@@ -386,7 +386,7 @@ module Repull
     # Update a rate plan
     # Changes what you send. **Booking.com:** `name`; `derived` (merged into the current settings; a standalone plan other than the calendar plan becomes derived with `parentRatePlanId` and `adjustPercent`); `mealPlan` and `cancellationPolicy` (applied on every room the plan is sold on); `listingIds` (the full set of linked listings: new ones are linked, missing ones unlinked); `active` (`false` deactivates like DELETE, `true` reactivates and links the plan to its rooms again); `pricingType` (`standard`, `rlo`, `obp`, `los`, with `maxOccupancy` for `rlo`) on every room the plan is sold on.  **Changing the pricing type removes the plan's prices on Booking.com.** Booking.com deletes the existing prices of each room-rate whose pricing type changes. Send `\"confirm\": true` to go ahead; without it the request is refused with `422 confirmation_required` and nothing is sent. The answer's `pricingTypeChange` says which rooms changed and `pricesRemoved`; send the prices again afterwards (`PUT /v1/availability/{propertyId}`). `rlo` is one price with occupancy offsets (Booking.com sets it with the room-rate's max occupancy — the room's max adults unless you send `maxOccupancy`); `obp` and `los` work only where Booking.com has enabled them for the property (otherwise `422 booking_rejected` with Booking.com's reason). Sending the type a room already has changes nothing.  The calendar plan can't be made derived, unlinked from its room or deactivated: `409 calendar_plan_protected`.  **Occupancy rules (Booking.com):** `occupancyRules: { leadingOccupancy, occupancies: [{ persons, additional | percentage, round? }] }`, sent on its own, sets the prices for fewer guests (derived pricing) — the write `PUT /v1/channels/booking/availability` with `type: \"derived-pricing\"` makes. The list replaces the rate plan's rules; `leadingOccupancy` must be the rate plan's `maxPersons`. The answer has `applied` (`verified` when read back) and the rules Booking.com holds.  **Expedia:** the fields of `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`, and `active`. On a derived plan, `derived: { adjustPercent }` sent on its own (with `confirm` at most) changes its discount; Partner Central keeps one discount per kind and room type, so while other plans of that kind use the old one it needs `confirm: true` (they move too and are listed in `alsoChanged`). A derived plan can't change parent or kind, and a standalone plan can't become derived (`422`): create a new derived plan instead.
     # @param id [Integer] Listing ID
-    # @param rate_plan_id [String] The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:70596571&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels.
+    # @param rate_plan_id [String] The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:30000003&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels.
     # @param rate_plan_update_request [RatePlanUpdateRequest] 
     # @param [Hash] opts the optional parameters
     # @option opts [String] :property_id Booking.com property (Hotel ID), when the listing is on several.
@@ -399,7 +399,7 @@ module Repull
     # Update a rate plan
     # Changes what you send. **Booking.com:** &#x60;name&#x60;; &#x60;derived&#x60; (merged into the current settings; a standalone plan other than the calendar plan becomes derived with &#x60;parentRatePlanId&#x60; and &#x60;adjustPercent&#x60;); &#x60;mealPlan&#x60; and &#x60;cancellationPolicy&#x60; (applied on every room the plan is sold on); &#x60;listingIds&#x60; (the full set of linked listings: new ones are linked, missing ones unlinked); &#x60;active&#x60; (&#x60;false&#x60; deactivates like DELETE, &#x60;true&#x60; reactivates and links the plan to its rooms again); &#x60;pricingType&#x60; (&#x60;standard&#x60;, &#x60;rlo&#x60;, &#x60;obp&#x60;, &#x60;los&#x60;, with &#x60;maxOccupancy&#x60; for &#x60;rlo&#x60;) on every room the plan is sold on.  **Changing the pricing type removes the plan&#39;s prices on Booking.com.** Booking.com deletes the existing prices of each room-rate whose pricing type changes. Send &#x60;\&quot;confirm\&quot;: true&#x60; to go ahead; without it the request is refused with &#x60;422 confirmation_required&#x60; and nothing is sent. The answer&#39;s &#x60;pricingTypeChange&#x60; says which rooms changed and &#x60;pricesRemoved&#x60;; send the prices again afterwards (&#x60;PUT /v1/availability/{propertyId}&#x60;). &#x60;rlo&#x60; is one price with occupancy offsets (Booking.com sets it with the room-rate&#39;s max occupancy — the room&#39;s max adults unless you send &#x60;maxOccupancy&#x60;); &#x60;obp&#x60; and &#x60;los&#x60; work only where Booking.com has enabled them for the property (otherwise &#x60;422 booking_rejected&#x60; with Booking.com&#39;s reason). Sending the type a room already has changes nothing.  The calendar plan can&#39;t be made derived, unlinked from its room or deactivated: &#x60;409 calendar_plan_protected&#x60;.  **Occupancy rules (Booking.com):** &#x60;occupancyRules: { leadingOccupancy, occupancies: [{ persons, additional | percentage, round? }] }&#x60;, sent on its own, sets the prices for fewer guests (derived pricing) — the write &#x60;PUT /v1/channels/booking/availability&#x60; with &#x60;type: \&quot;derived-pricing\&quot;&#x60; makes. The list replaces the rate plan&#39;s rules; &#x60;leadingOccupancy&#x60; must be the rate plan&#39;s &#x60;maxPersons&#x60;. The answer has &#x60;applied&#x60; (&#x60;verified&#x60; when read back) and the rules Booking.com holds.  **Expedia:** the fields of &#x60;PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}&#x60;, and &#x60;active&#x60;. On a derived plan, &#x60;derived: { adjustPercent }&#x60; sent on its own (with &#x60;confirm&#x60; at most) changes its discount; Partner Central keeps one discount per kind and room type, so while other plans of that kind use the old one it needs &#x60;confirm: true&#x60; (they move too and are listed in &#x60;alsoChanged&#x60;). A derived plan can&#39;t change parent or kind, and a standalone plan can&#39;t become derived (&#x60;422&#x60;): create a new derived plan instead.
     # @param id [Integer] Listing ID
-    # @param rate_plan_id [String] The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:70596571&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels.
+    # @param rate_plan_id [String] The plan&#39;s &#x60;id&#x60;, e.g. &#x60;booking:30000003&#x60; or &#x60;expedia:123&#x60;. A bare number works when the listing is on only one of the two channels.
     # @param rate_plan_update_request [RatePlanUpdateRequest] 
     # @param [Hash] opts the optional parameters
     # @option opts [String] :property_id Booking.com property (Hotel ID), when the listing is on several.

@@ -32,7 +32,7 @@ require 'repull'
 
 instance = Repull::RatePlanAvailabilityBatchWriteRequestItemsInner.new(
   dates: null,
-  rate_plan_id: booking:69881241,
+  rate_plan_id: booking:30000004,
   channels: null,
   price: null,
   occupancy_prices: null,

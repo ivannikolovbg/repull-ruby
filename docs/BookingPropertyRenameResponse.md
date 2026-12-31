@@ -19,7 +19,7 @@ require 'repull'
 
 instance = Repull::BookingPropertyRenameResponse.new(
   hotel_id: 17319836,
-  listing_id: 30084,
+  listing_id: 98708,
   name: Maple Road Apartments,
   changed: null,
   verified: null,

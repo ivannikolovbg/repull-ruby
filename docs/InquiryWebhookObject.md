@@ -27,9 +27,9 @@
 require 'repull'
 
 instance = Repull::InquiryWebhookObject.new(
-  id: 25173,
-  conversation_id: 164743,
-  listing_id: 23892,
+  id: 987001,
+  conversation_id: 9870001,
+  listing_id: 98705,
   channel: airbnb,
   status: open,
   check_in: Fri Oct 23 00:00:00 UTC 2026,

@@ -13,7 +13,7 @@
 require 'repull'
 
 instance = Repull::AirbnbAccess.new(
-  default_account: airbnb:483175841,
+  default_account: airbnb:11110006,
   accounts: null
 )
 ```

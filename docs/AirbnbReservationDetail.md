@@ -56,15 +56,15 @@
 require 'repull'
 
 instance = Repull::AirbnbReservationDetail.new(
-  id: 667929,
-  reservation_id: 667929,
-  confirmation_code: HMAS8FEPJM,
-  listing_id: 42343,
+  id: 987609,
+  reservation_id: 987609,
+  confirmation_code: HMEXAMPLE5,
+  listing_id: 98716,
   airbnb_listing_id: null,
   account_id: null,
   account_name: null,
   guest_id: null,
-  guest_airbnb_id: 248029928,
+  guest_airbnb_id: 22220001,
   platform: airbnb,
   pms_source: null,
   booking_reservation_number: null,

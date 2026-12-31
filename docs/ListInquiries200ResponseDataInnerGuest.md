@@ -14,8 +14,8 @@
 require 'repull'
 
 instance = Repull::ListInquiries200ResponseDataInnerGuest.new(
-  id: 365763,
-  first_name: Ximena,
+  id: 9876543,
+  first_name: Ada,
   reputation: null
 )
 ```

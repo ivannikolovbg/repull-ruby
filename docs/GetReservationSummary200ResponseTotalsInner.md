@@ -32,7 +32,7 @@ require 'repull'
 
 instance = Repull::GetReservationSummary200ResponseTotalsInner.new(
   month: 2026-12,
-  listing_id: 4011,
+  listing_id: 98703,
   listing_name: Lakeside Cabin,
   channel: airbnb,
   currency: CAD,
