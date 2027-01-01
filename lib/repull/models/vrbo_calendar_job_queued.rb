@@ -19,11 +19,15 @@ module Repull
 
     attr_accessor :vrbo_listing_number
 
+    # Present when some nights were not written, e.g. nights after the end of the calendar (today + 1,095 days) — the same `warning` the other answers of this write carry.
+    attr_accessor :warning
+
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'data' => :'data',
-        :'vrbo_listing_number' => :'vrboListingNumber'
+        :'vrbo_listing_number' => :'vrboListingNumber',
+        :'warning' => :'warning'
       }
     end
 
@@ -40,8 +44,9 @@ module Repull
     # Attribute type mapping.
     def self.openapi_types
       {
-        :'data' => :'UpdateVrboListingAvailability202ResponseData',
-        :'vrbo_listing_number' => :'String'
+        :'data' => :'VrboCalendarJobQueuedData',
+        :'vrbo_listing_number' => :'String',
+        :'warning' => :'String'
       }
     end
 
@@ -74,6 +79,10 @@ module Repull
       if attributes.key?(:'vrbo_listing_number')
         self.vrbo_listing_number = attributes[:'vrbo_listing_number']
       end
+
+      if attributes.key?(:'warning')
+        self.warning = attributes[:'warning']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -97,7 +106,8 @@ module Repull
       return true if self.equal?(o)
       self.class == o.class &&
           data == o.data &&
-          vrbo_listing_number == o.vrbo_listing_number
+          vrbo_listing_number == o.vrbo_listing_number &&
+          warning == o.warning
     end
 
     # @see the `==` method
@@ -109,7 +119,7 @@ module Repull
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [data, vrbo_listing_number].hash
+      [data, vrbo_listing_number, warning].hash
     end
 
     # Builds the object from hash

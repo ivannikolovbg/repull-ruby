@@ -29,7 +29,7 @@ module Repull
     # Minimum age of the main guest. `null` removes it.
     attr_accessor :minimum_age
 
-    # Vrbo's own house rules (at most 3, shown in Vrbo's house rules). The listing's full `policies.houseRules` text follows the Vrbo description under HOUSE RULES (Vrbo has no other free-text place for it), unless the description already contains it.
+    # Vrbo's own house rules (at most 3, up to 150 characters each, shown in Vrbo's house rules). The listing's full `policies.houseRules` text follows the Vrbo description under HOUSE RULES (Vrbo has no other free-text place for it), unless the description already contains it.
     attr_accessor :custom_rules
 
     # Vrbo amenity fields by group and Vrbo field id — the ids Vrbo's own property editor uses, as `GET /v1/channels/vrbo/listings/{id}/amenities` lists them (`id`, `type`, `options`, `shownWhen`). A checkbox takes `true`/`false`; a choice one of its `options` (`\"yes\"`, `\"no\"`, `\"free\"`, `\"8\"`, …); a description box text. They win over what the listing's `amenities` map to: ticking one option of a Vrbo option group (e.g. `outdoorSpace:yes:outdoorAreasGroup:balcony`) un-ticks the options the mapping guessed in that group. Covers amenity descriptions (`garage:description`), location and view (`locationAndView`), local attractions, check-out instructions (`checkoutInstructions`), Wi-Fi speed, dining seats, emergency exit instructions (`homeSafety.instructions`) and the rest. Vrbo checks each id and value when it is written and answers per field in the publish job.

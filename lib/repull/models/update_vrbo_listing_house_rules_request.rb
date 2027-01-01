@@ -25,6 +25,7 @@ module Repull
 
     attr_accessor :occupancy_note
 
+    # `null` or `0` removes the minimum age.
     attr_accessor :minimum_age
 
     attr_accessor :minimum_age_note
@@ -37,6 +38,7 @@ module Repull
 
     attr_accessor :events
 
+    # Up to 3 rules of your own, at most 150 characters each. Replaces the current list.
     attr_accessor :custom_rules
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -177,8 +179,36 @@ module Repull
         invalid_properties.push("invalid value for \"check_out_time\", must conform to the pattern #{pattern}.")
       end
 
+      if !@max_guests.nil? && @max_guests > 99
+        invalid_properties.push('invalid value for "max_guests", must be smaller than or equal to 99.')
+      end
+
       if !@max_guests.nil? && @max_guests < 1
         invalid_properties.push('invalid value for "max_guests", must be greater than or equal to 1.')
+      end
+
+      if !@max_adults.nil? && @max_adults > 99
+        invalid_properties.push('invalid value for "max_adults", must be smaller than or equal to 99.')
+      end
+
+      if !@max_adults.nil? && @max_adults < 1
+        invalid_properties.push('invalid value for "max_adults", must be greater than or equal to 1.')
+      end
+
+      if !@occupancy_note.nil? && @occupancy_note.to_s.length > 50
+        invalid_properties.push('invalid value for "occupancy_note", the character length must be smaller than or equal to 50.')
+      end
+
+      if !@minimum_age.nil? && @minimum_age > 100
+        invalid_properties.push('invalid value for "minimum_age", must be smaller than or equal to 100.')
+      end
+
+      if !@minimum_age.nil? && @minimum_age < 0
+        invalid_properties.push('invalid value for "minimum_age", must be greater than or equal to 0.')
+      end
+
+      if !@minimum_age_note.nil? && @minimum_age_note.to_s.length > 50
+        invalid_properties.push('invalid value for "minimum_age_note", the character length must be smaller than or equal to 50.')
       end
 
       if !@custom_rules.nil? && @custom_rules.length > 3
@@ -194,7 +224,14 @@ module Repull
       warn '[DEPRECATED] the `valid?` method is obsolete'
       return false if !@check_in_time.nil? && @check_in_time !~ Regexp.new(/^(Flexible|([01]\d|2[0-3]):(00|30))$/)
       return false if !@check_out_time.nil? && @check_out_time !~ Regexp.new(/^(Flexible|([01]\d|2[0-3]):(00|30))$/)
+      return false if !@max_guests.nil? && @max_guests > 99
       return false if !@max_guests.nil? && @max_guests < 1
+      return false if !@max_adults.nil? && @max_adults > 99
+      return false if !@max_adults.nil? && @max_adults < 1
+      return false if !@occupancy_note.nil? && @occupancy_note.to_s.length > 50
+      return false if !@minimum_age.nil? && @minimum_age > 100
+      return false if !@minimum_age.nil? && @minimum_age < 0
+      return false if !@minimum_age_note.nil? && @minimum_age_note.to_s.length > 50
       return false if !@custom_rules.nil? && @custom_rules.length > 3
       true
     end
@@ -236,11 +273,63 @@ module Repull
         fail ArgumentError, 'max_guests cannot be nil'
       end
 
+      if max_guests > 99
+        fail ArgumentError, 'invalid value for "max_guests", must be smaller than or equal to 99.'
+      end
+
       if max_guests < 1
         fail ArgumentError, 'invalid value for "max_guests", must be greater than or equal to 1.'
       end
 
       @max_guests = max_guests
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] max_adults Value to be assigned
+    def max_adults=(max_adults)
+      if !max_adults.nil? && max_adults > 99
+        fail ArgumentError, 'invalid value for "max_adults", must be smaller than or equal to 99.'
+      end
+
+      if !max_adults.nil? && max_adults < 1
+        fail ArgumentError, 'invalid value for "max_adults", must be greater than or equal to 1.'
+      end
+
+      @max_adults = max_adults
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] occupancy_note Value to be assigned
+    def occupancy_note=(occupancy_note)
+      if !occupancy_note.nil? && occupancy_note.to_s.length > 50
+        fail ArgumentError, 'invalid value for "occupancy_note", the character length must be smaller than or equal to 50.'
+      end
+
+      @occupancy_note = occupancy_note
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] minimum_age Value to be assigned
+    def minimum_age=(minimum_age)
+      if !minimum_age.nil? && minimum_age > 100
+        fail ArgumentError, 'invalid value for "minimum_age", must be smaller than or equal to 100.'
+      end
+
+      if !minimum_age.nil? && minimum_age < 0
+        fail ArgumentError, 'invalid value for "minimum_age", must be greater than or equal to 0.'
+      end
+
+      @minimum_age = minimum_age
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] minimum_age_note Value to be assigned
+    def minimum_age_note=(minimum_age_note)
+      if !minimum_age_note.nil? && minimum_age_note.to_s.length > 50
+        fail ArgumentError, 'invalid value for "minimum_age_note", the character length must be smaller than or equal to 50.'
+      end
+
+      @minimum_age_note = minimum_age_note
     end
 
     # Custom attribute writer method with validation
