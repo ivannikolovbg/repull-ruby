@@ -100,6 +100,14 @@ module Repull
     def list_invalid_properties
       warn '[DEPRECATED] the `list_invalid_properties` method is obsolete'
       invalid_properties = Array.new
+      if !@allowed_events_note.nil? && @allowed_events_note.to_s.length > 50
+        invalid_properties.push('invalid value for "allowed_events_note", the character length must be smaller than or equal to 50.')
+      end
+
+      if !@note.nil? && @note.to_s.length > 50
+        invalid_properties.push('invalid value for "note", the character length must be smaller than or equal to 50.')
+      end
+
       invalid_properties
     end
 
@@ -107,7 +115,29 @@ module Repull
     # @return true if the model is valid
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
+      return false if !@allowed_events_note.nil? && @allowed_events_note.to_s.length > 50
+      return false if !@note.nil? && @note.to_s.length > 50
       true
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] allowed_events_note Value to be assigned
+    def allowed_events_note=(allowed_events_note)
+      if !allowed_events_note.nil? && allowed_events_note.to_s.length > 50
+        fail ArgumentError, 'invalid value for "allowed_events_note", the character length must be smaller than or equal to 50.'
+      end
+
+      @allowed_events_note = allowed_events_note
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] note Value to be assigned
+    def note=(note)
+      if !note.nil? && note.to_s.length > 50
+        fail ArgumentError, 'invalid value for "note", the character length must be smaller than or equal to 50.'
+      end
+
+      @note = note
     end
 
     # Checks equality by comparing each attribute.
