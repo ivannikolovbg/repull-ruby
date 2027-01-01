@@ -27,6 +27,7 @@ module Repull
     # Airbnb's room type, e.g. `bedroom`, `full_bathroom`, `half_bathroom`, `exterior`.
     attr_accessor :room_type
 
+    # The room's position among the listing's rooms of the same type, from 1, in Airbnb's order — what Airbnb shows as \"Bedroom 2\". Airbnb does not return the number a room was created with, so this is worked out from Airbnb's order on every read.
     attr_accessor :room_number
 
     attr_accessor :is_private
@@ -207,6 +208,10 @@ module Repull
         invalid_properties.push('invalid value for "room_type", room_type cannot be nil.')
       end
 
+      if @room_number < 1
+        invalid_properties.push('invalid value for "room_number", must be greater than or equal to 1.')
+      end
+
       if @created_at.nil?
         invalid_properties.push('invalid value for "created_at", created_at cannot be nil.')
       end
@@ -230,6 +235,7 @@ module Repull
       return false if @listing_airbnb_id.nil?
       return false if @room_id.nil?
       return false if @room_type.nil?
+      return false if @room_number < 1
       return false if @created_at.nil?
       return false if @updated_at.nil?
       return false if @beds.nil?
@@ -274,6 +280,16 @@ module Repull
       end
 
       @room_type = room_type
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] room_number Value to be assigned
+    def room_number=(room_number)
+      if !room_number.nil? && room_number < 1
+        fail ArgumentError, 'invalid value for "room_number", must be greater than or equal to 1.'
+      end
+
+      @room_number = room_number
     end
 
     # Custom attribute writer method with validation

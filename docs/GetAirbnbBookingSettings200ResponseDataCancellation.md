@@ -8,7 +8,7 @@
 | **short_stay_policy_id** | **String** | Airbnb&#39;s id for the short-stay policy. |  |
 | **long_stay_policy** | **String** | Airbnb&#39;s long-term-stay policy id, for stays of 28+ nights: &#x60;CANCEL_LONG_TERM_FAIR&#x60; or &#x60;CANCEL_LONG_TERM_WITH_GRACE_PERIOD&#x60;. |  |
 | **non_refundable** | [**GetAirbnbBookingSettings200ResponseDataCancellationNonRefundable**](GetAirbnbBookingSettings200ResponseDataCancellationNonRefundable.md) |  |  |
-| **eligible_policies** | [**Array&lt;GetAirbnbBookingSettings200ResponseDataCancellationEligiblePoliciesInner&gt;**](GetAirbnbBookingSettings200ResponseDataCancellationEligiblePoliciesInner.md) | The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with &#x60;422&#x60;. &#x60;null&#x60; until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live. |  |
+| **eligible_policies** | [**Array&lt;GetAirbnbBookingSettings200ResponseDataCancellationEligiblePoliciesInner&gt;**](GetAirbnbBookingSettings200ResponseDataCancellationEligiblePoliciesInner.md) | The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with &#x60;422&#x60;. The non-refundable option is not listed: Airbnb offers it on top of the short-stay policy, so it is set and read with &#x60;nonRefundable&#x60;. &#x60;null&#x60; until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live. |  |
 
 ## Example
 

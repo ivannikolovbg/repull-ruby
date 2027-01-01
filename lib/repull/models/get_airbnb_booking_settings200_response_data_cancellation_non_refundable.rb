@@ -15,6 +15,7 @@ require 'time'
 
 module Repull
   class GetAirbnbBookingSettings200ResponseDataCancellationNonRefundable < ApiModelBase
+    # Whether Airbnb offers the non-refundable rate on this listing (its CANCEL_TIERED_PRICING_NON_REFUNDABLE option), as Airbnb reports it after a write or a pull.
     attr_accessor :enabled
 
     # Whole-percent discount a guest gets for giving up refundability.
